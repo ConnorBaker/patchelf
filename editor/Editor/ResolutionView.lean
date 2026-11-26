@@ -41,17 +41,21 @@ def validDescriptor (b : ByteArray) := b.size ≥ 2 && b.extract (b.size-2) b.si
 
 open Header (View tableSpec table check format)
 
+private def originAt (size : Nat) (ps : Array Entry) (p : Entry) (page : Nat) : Option Area := do
+  guard (p.file.len == p.extent && Header.compatible ps page)
+  let pos ← ps.findSome? fun l =>
+    let off := p.va+l.file.pos-l.va
+    if l.kind == 1 && p.va+l.file.pos ≥ l.va && off+p.file.len ≤ size &&
+        Header.filePagesWith ps page (fun fl => fl &&& 4 != 0) off p.va p.file.len then some off else none
+  return ⟨pos,p.file.len⟩
+
 def noteOrigins (size : Nat) (ps : Array Entry) (p : Entry) : E (List Area) := do
   unless p.file.len == p.extent do throw "partially file-backed runtime note"
   let worlds := Header.pageSizes.filter (Header.compatible ps)
   if worlds.isEmpty then throw "no compatible note page size"
   worlds.mapM fun page => do
-    let some pos := ps.findSome? (fun l =>
-      let off := p.va+l.file.pos-l.va
-      if l.kind == 1 && p.va+l.file.pos ≥ l.va && off+p.file.len ≤ size &&
-          Header.filePagesWith ps page (fun fl => fl &&& 4 != 0) off p.va p.file.len then some off else none)
-      | throw "unmapped runtime note"
-    return ⟨pos,p.file.len⟩
+    let some a := originAt size ps p page | throw "unmapped runtime note"
+    return a
 
 def mappedNotes (src : ByteArray) (ps : Array Entry) (p : Entry) : E (List ByteArray) :=
   return (← noteOrigins src.size ps p).map (·.bytes src)
@@ -61,6 +65,25 @@ private def noteEntries (head : ByteArray) (size : Nat) (pg : Bool) : Reading (A
   let raw ← fetch ⟨t.pos,t.stride*t.count⟩
   let tableView : View := ⟨size,fun i j => raw.extract (i-t.pos) (j-t.pos)⟩
   return (← liftExcept (table tableView head pg)).2
+
+abbrev Carriers (α : Type) := List α × List (α × List (Option α))
+
+/-- Observe each section and segment carrier in directory order. A page world
+    can select a different backing, or have none. Enrolling the complete opaque
+    payload includes the bytes between records. -/
+def carriers (size : Nat) (read : Area → Reading α) : Reading (Carriers α) := do
+  let head ← fetch ⟨0,64⟩
+  let ss ← noteEntries head size false
+  let ps ← noteEntries head size true
+  let sections ← (ss.toList.filter (·.kind == 7)).mapM fun s => read s.file
+  let segments ← (ps.toList.filter (·.kind == 4)).mapM fun p => do
+    let mapped ← Header.pageSizes.mapM fun q => (originAt size ps p q).mapM read
+    return (← read p.file,mapped)
+  return (sections,segments)
+
+def carrierAreas (size : Nat) : Reading (List Area) := do
+  let (ss,ps) ← carriers size pure
+  return ss ++ ps.flatMap fun (p,worlds) => p :: worlds.reduceOption
 
 /-- Trace the actual section, segment and page-selected NOTE observations. -/
 def reading (size : Nat) : Reading Views := do
@@ -86,6 +109,18 @@ def reading (size : Nat) : Reading Views := do
   return ⟨named,runtime⟩
 
 def inspect (src : ByteArray) : E Views := (reading src.size).run.run src
+
+abbrev NoteState := Option Views × Option (Carriers ByteArray)
+
+/-- Preserve the selected records and each original opaque carrier's payload. -/
+def noteState (size : Nat) : Query NoteState := do
+  return ((← (reading size).run).toOption,(← (carriers size fetch).run).toOption)
+
+def state (src : View) := (noteState src.size).run src
+
+@[simp] theorem state_fst (src : ByteArray) : (state src).1 = (inspect src).toOption := by
+  simp only [state,noteState,inspect,bind,Query.run_bind]
+  rfl
 
 /-- Only the ELF readers establish note presence. A literal match alone is inconclusive. -/
 def marked (b : ByteArray) : Bool := Id.run do

@@ -78,14 +78,21 @@ def Capacity (p : Plan src) (op : Operation) : Prop :=
 
 def Source (src : ByteArray) (op : Operation) := ∃ i, acquire? src op = some i ∧ ∃ moved p, i.prepare? moved = some p ∧ Capacity p op
 
-private def Plan.solve (p : Plan src) (op : Operation) :=
-  Family.realize? (p.fields.materialize src p.length) p.layoutWithFrame p.layout.refs (VersionEdit.demand op) p.window []
+private def Plan.solve (p : Plan src) (op : Operation) (held : List Area := []) :=
+  Family.realize? (p.fields.materialize src p.length) {p.layoutWithFrame with frame := held ++ p.layoutWithFrame.frame} p.layout.refs (VersionEdit.demand op) p.window []
 
 private def Input.attempt (i : Input src) (op : Operation) (moved : Bool) := (i.prepare? moved).bind (·.solve op)
 
 def grow? (src : ByteArray) (op : Operation) := do
   let i ← acquire? src op
   [false,true].findSome? (i.attempt op)
+
+/-- Retain original carrier bytes while choosing either supported extent. -/
+def growWith? (src : ByteArray) (op : Operation) (held : List Area) (accept : ByteArray → Option α) := do
+  let i ← acquire? src op
+  [false,true].findSome? fun moved => do
+    let p ← i.prepare? moved
+    accept (← p.solve op held)
 
 def edit? (src : ByteArray) (sub : ByteArray → ByteArray) :=
   Replacement.edit? src sub <|> grow? src (VersionEdit.change sub)
@@ -97,6 +104,7 @@ private theorem capacity_iff (p : Plan src) : Capacity p op ↔ (p.solve op).isS
     simp only [offers,Family.options,funext (viewByte_source file),Ref.nameView_source]
     rfl
   simp only [Capacity,Plan.alternatives,show p.view = View.source _ from p.fields.view_eq ..,eq,Family.Source]
+  rfl
 
 private theorem readings_stable (prefixes : List Area) (sites : List Area) (l : NeededRead.Layout)
     (a b : ByteArray) (size : b.size = a.size)

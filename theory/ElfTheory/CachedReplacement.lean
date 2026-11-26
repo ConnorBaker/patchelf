@@ -45,8 +45,26 @@ def cached? (src : ByteArray) (sub : substitution) : Option ByteArray := do
   guard ((ResolutionNote.inspect out).toOption == some ⟨none,[]⟩ && held.all (fun a => a.bytes out == a.bytes src))
   return out
 
+def agrees (before : NoteState) (out : ByteArray) : Bool :=
+  let after := state out
+  decide (before.2 = after.2) && match before.1 with
+    | some original => decide (after.1 = some original)
+    | none => !ResolutionNote.marked out
+
+private def publish (before : NoteState) (out : ByteArray) : Option {b // agrees before b} :=
+  if h : agrees before out then some ⟨out,h⟩ else none
+
+private def unmarked? (src : ByteArray) (sub : substitution) (before : NoteState) := do
+  let accept := publish before
+  let fixed := fun (held : List Area) z l => retaining held (PoolUses.query z l)
+  (TableReplacement.edit? src sub).bind accept <|> (do
+    let held := ((carrierAreas src.size).run.run src).toOption.getD []
+    (Replacement.apply? (fixed held) src sub).bind accept <|>
+      TableReplacement.growWith? src (VersionEdit.change sub) held accept)
+
 def edit? (src : ByteArray) (sub : substitution) :=
-  if ResolutionNote.marked src then cached? src sub else TableReplacement.edit? src sub
+  if ResolutionNote.marked src then cached? src sub else
+    Subtype.val <$> unmarked? src sub (state src)
 
 def cacheFrame (p : Removal.FilePlan mid) (held : List Area) :=
   let areas := held ++ (ResolutionNote.reading mid.size).run.spans mid
@@ -81,14 +99,47 @@ def removePaths? (src : ByteArray) : Option ByteArray := do
 theorem removePaths_uncached (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩) :
     removePaths? src = (Removal.filter? src .paths <|> Removal.pathless? src) := by simp [removePaths?,free,Except.toOption]
 
-theorem uncached (free : ResolutionNote.marked src = false) :
-    edit? src sub = TableReplacement.edit? src sub := by simp [edit?,free]
+/-- Any prior public choice retaining the original note interpretation still wins. -/
+theorem uncached (free : ResolutionNote.marked src = false)
+    (first : TableReplacement.edit? src sub = some out) (retains : agrees (state src) out) :
+    edit? src sub = some out := by simp [edit?,free,unmarked?,first,publish,retains]
 
-private theorem runBind (q : Query α) (k : α → Query β) (v : View) :
-    (q.bind k).run v = (k (q.run v)).run v := by
-  induction q with
-  | done => rfl
-  | bytes a next ih => exact ih _
+theorem unmarked_agrees (free : ResolutionNote.marked src = false)
+    (done : edit? src sub = some out) : agrees (state src) out := by
+  simp only [edit?,free,Bool.false_eq_true,↓reduceIte] at done
+  obtain ⟨r,_,rfl⟩ := Option.map_eq_some_iff.mp done
+  exact r.property
+
+/-- Original note-selection bytes that the ordinary fixed-pool inverse cannot
+    alter. The source qualifier computes permissions, without proposing a file. -/
+def frozen (src : ByteArray) (sub : substitution) (l : NeededRead.Layout) : Bool :=
+  let framed := {l with frame := (PoolUses.query src.size l).spans src ++ l.frame}
+  let write := NeededPool.writableBy framed l.refs (NeededPool.Family.Demand.slot ∘ VersionEdit.demand (VersionEdit.change sub))
+    ⟨0,l.pool.len⟩ (Replacement.retained src l sub)
+  (noteState src.size).spans src |>.all fun a => (List.range' a.pos a.len).all fun i => !write i
+
+/-- An independently protected original NOTE reading and an ordinary fixed-pool
+    resource entail the winning public file, including the requested role change. -/
+theorem unmarked_from_source (free : ResolutionNote.marked src = false)
+    (original : (ResolutionNote.inspect src).toOption = some v) (route : VersionOwners.route src = some l)
+    (stable : frozen src sub l) (capacity : Replacement.Source PoolUses.query src sub) :
+    ∃ out names aux, edit? src sub = some out ∧ state out = state src ∧ roles src = some names ∧
+      roles out = some (names.map fun (r,n) => (r,VersionEdit.change sub r n)) ∧
+      subscribers src = some aux ∧ subscribers out = some aux := by
+  obtain ⟨out,names,aux,fixed,size,old,new,read,read',_⟩ := Replacement.realizes capacity
+  obtain ⟨m,ns,r,seen,available⟩ := capacity
+  cases Option.some.inj (r.symm.trans route)
+  obtain ⟨file,chosen,sz,frame,_⟩ := NeededPool.Family.from_resources src available (NeededRead.routeWith_bounds route).2.2
+  have sameFile : Replacement.edit? src sub = some file := by
+    simpa [Replacement.edit?,Replacement.apply?,Replacement.applyWith?,route,seen,Except.toOption] using chosen
+  cases Option.some.inj (sameFile.symm.trans fixed)
+  have unchanged := (noteState src.size).locality src _ fun a ha => NeededPool.same_window size a fun i lo hi => by
+    have site : i ∈ List.range' a.pos a.len := List.mem_range'.mpr ⟨i-a.pos,by dsimp [Area.stop] at hi; omega,by simp; omega⟩
+    have h := List.all_eq_true.mp (List.all_eq_true.mp stable a ha) i site
+    exact frame i (by simpa using h)
+  have notes : state out = state src := by simpa only [state,View.source_size,size] using unchanged
+  have yes : agrees (state src) out := by simp [agrees,notes,original]
+  exact ⟨out,names,aux,uncached free (TableReplacement.fixed_success fixed) yes,notes,old,new,read,read'⟩
 
 private theorem runMarked (held : List Area) (z : Nat) (l : NeededRead.Layout) (b : ByteArray) :
     (markedReader held z l).run b = (do
@@ -97,9 +148,9 @@ private theorem runMarked (held : List Area) (z : Nat) (l : NeededRead.Layout) (
       return (n,a)) := by
   induction held with
   | nil =>
-    simp only [markedReader,retaining,List.foldr,bind,ExceptT.bind,ExceptT.mk,ExceptT.run,pure,ExceptT.pure,runBind]
+    simp only [markedReader,retaining,List.foldr,bind,ExceptT.bind,ExceptT.mk,ExceptT.run,pure,ExceptT.pure,Query.run_bind]
     cases hn : Query.run (View.source b) (ResolutionNote.reading z) <;> cases ha : (PoolUses.query z l).run b <;>
-      simp [ha,ExceptT.bindCont,runBind,Except.bind,Except.pure] <;> rfl
+      simp [ha,ExceptT.bindCont,Query.run_bind,Except.bind,Except.pure] <;> rfl
   | cons h rest ih => exact ih
 
 private theorem heldSpans (held : List Area) (q : Query α) (v : View) :

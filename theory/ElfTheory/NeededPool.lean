@@ -125,7 +125,7 @@ theorem mappedNames {ps : List α} {old : α → Option β} {new : α → Option
     obtain ⟨xs,hs,ht⟩ := ih fun a m => h a (.tail _ m)
     exact ⟨x::xs,by simp [List.mapM_cons,hx,hs],by simp [List.mapM_cons,hy,ht]⟩
 
-private theorem same_window {src out : ByteArray} (sz : out.size = src.size) (a : Area)
+theorem same_window {src out : ByteArray} (sz : out.size = src.size) (a : Area)
     (h : ∀ i, a.pos ≤ i → i < a.stop → out[i]? = src[i]?) : a.bytes out = a.bytes src := by
   apply ByteArray.ext_getElem (by simp [Area.bytes,sz])
   intro i ho hs

@@ -32,6 +32,12 @@ instance : Monad Query where
   pure := Query.done
   bind := Query.bind
 
+theorem Query.run_bind (q : Query α) (k : α → Query β) (v : View) :
+    (q.bind k).run v = (k (q.run v)).run v := by
+  induction q with
+  | done => rfl
+  | bytes a next ih => exact ih _
+
 abbrev Reading := ExceptT String Query
 
 def fetch (a : Area) : Reading ByteArray := ExceptT.mk (.bytes a (fun b => .done (.ok b)))

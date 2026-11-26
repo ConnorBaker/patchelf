@@ -272,14 +272,9 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
 
 private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
 
-/-- ELF elects named and mapped cache notes independently. Reinterpret both on the proposed writes. -/
-def cacheViews (src : ByteArray) (ws : Writes) :=
-  let v := View.schedule src ws
-  ((ResolutionNote.reading v.size).run.run v).toOption
-
-/-- Original subscribers of the writes; a changed search path also keeps both cache views absent. -/
+/-- A changed path retains enrolled source reads, opaque note payloads and cache absence. -/
 def enrolled? (o : Removal.Original src) (after : List Removal.Row) (ws : Writes) (dynamic := false) (path := dynamic) := do
-  if path then guard (cacheViews src ws = some (ResolutionNote.Views.mk none []))
+  if path then guard (ResolutionNote.state (View.schedule src ws) = (some (ResolutionNote.Views.mk none []),(ResolutionNote.state src).2))
   let targets := (ws.map fun (w : Nat × ByteArray) => Area.mk w.1 w.2.size) ++ (if dynamic then [o.root.named.file] else [])
   let seen ← Removal.subscribers? src o.root o.rows targets
   let _ ← Removal.licensesStartup? src o.root o.rows after seen
@@ -418,16 +413,18 @@ def PathReads (src out name : ByteArray) (force : Bool) : Prop :=
     LoadMapping.agrees o.root.programs f.root.programs ∧ out.size = src.size ∧
     out = emit src ws ∧ enrolled? o f.rows ws dynamic true = some spans ∧ ∀ a ∈ spans, a.bytes out = a.bytes src
 
-theorem PathReads.cache (h : PathReads src out name force) : ResolutionNote.inspect out = .ok ⟨none,[]⟩ := by
+theorem PathReads.notes (h : PathReads src out name force) :
+    ResolutionNote.state out = (some ⟨none,[]⟩,(ResolutionNote.state src).2) := by
   obtain ⟨o,f,b,ws,d,sp,_,_,_,_,_,_,_,_,rfl,found,_⟩ := h
-  have eq : cacheViews src ws = some ⟨none,[]⟩ := by
-    by_cases ok : cacheViews src ws = some ⟨none,[]⟩
-    · exact ok
-    · simp [enrolled?,ok,guard] at found
-      cases found
-  simp only [cacheViews,View.schedule_eq,View.source_size] at eq
-  change (ResolutionNote.inspect (emit src ws)).toOption = _ at eq
-  cases h : ResolutionNote.inspect (emit src ws) <;> simp_all [Except.toOption]
+  by_cases ok : ResolutionNote.state (View.schedule src ws) = (some ⟨none,[]⟩,(ResolutionNote.state src).2)
+  · simpa only [View.schedule_eq] using ok
+  · simp [enrolled?,ok,guard] at found
+    cases found
+
+theorem PathReads.cache (h : PathReads src out name force) : ResolutionNote.inspect out = .ok ⟨none,[]⟩ := by
+  have view := congrArg Prod.fst h.notes
+  rw [ResolutionNote.state_fst] at view
+  cases eq : ResolutionNote.inspect out <;> simp_all [Except.toOption]
 
 private theorem Plan.pathReads (p : Plan src [name] (pathSelection force)) : PathReads src p.rows.output name force := by
   obtain ⟨sz,⟨f,root,rows,tables,lines⟩,_⟩ := p.rows.capture

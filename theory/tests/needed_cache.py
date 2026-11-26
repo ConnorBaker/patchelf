@@ -92,6 +92,8 @@ def check(work, reference, editor, require_success, check_source=False):
     cached = root / "cached.so"
     run(reference, "--build-resolution-cache", "--output", cached, src)
     if check_source:
+        subprocess.run(["lake", "env", "lean", "--run", "tests/CachedReplacementSource.lean",
+                        "--unmarked", src, OLD, NEW], cwd=THEORY, check=True)
         for target in (NEW, b"old.so"):
             subprocess.run(["lake", "env", "lean", "--run", "tests/CachedReplacementSource.lean",
                             cached, OLD, target], cwd=THEORY, check=True)
