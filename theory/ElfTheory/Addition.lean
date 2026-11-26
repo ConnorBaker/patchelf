@@ -1,4 +1,4 @@
-import ElfTheory.Removal
+import ElfTheory.PathFitting
 import ElfTheory.LoadMapping
 import ElfTheory.TableReplacement
 import Std.Data.TreeSet.Basic
@@ -189,9 +189,8 @@ structure Input (src : ByteArray) (requests : List ByteArray) (which := Selectio
   named : Removal.names bound.tables after = some (which.dependencies requests original.lines)
   pathFrame : which.pathFrame original bound.tables after
 
-def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which := Selection.needed) :
+private def inputUsing? (orig : Removal.Original src) (requests : List ByteArray) (moved : Bool) (which := Selection.needed) (rewrite : Option Writes := none) :
     Option (Input src requests which) := do
-  let orig ← Removal.original? src
   let tag := which.tag
   let ⟨before,known⟩ ← (which.read orig).attach
   let ns := ordered requests
@@ -202,12 +201,16 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
   let binding : Writes → Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := fun ws => do
     let o ← Removal.original? (emit src ws)
     return ⟨ws,o,← solve o⟩
-  let ⟨stage,o,indices,answers⟩ ← (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns moved).bind binding)
+  let ⟨stage,o,indices,answers⟩ ← match rewrite with
+    | some ws => binding ws
+    | none => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns moved).bind binding)
   let file := emit src stage
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
       LoadMapping.agrees orig.root.programs o.root.programs then
-    if prior : which.read o = some before then
+    let ⟨staged,knownStage⟩ ← (which.read o).attach
+    guard (rewrite.isSome || staged == before)
+    if prior : staged.map (which.replace ns) = before.map (which.replace ns) then
       let old := which.rows o.rows.dropLast
       let live := occupants tag old indices
       let f := o.root.f
@@ -232,7 +235,8 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
           have ix : NeededRead.values after tag = indices := by
             cases which <;> simpa [after,NeededRead.values,List.filterMap_append,live,tag,Selection.tag] using val
           unfold Removal.roleNames; rw [ix]
-          exact Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some before from prior) fun t m os found =>
+          rw [← prior]
+          exact Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some staged from knownStage) fun t m os found =>
             (answers t m).trans (congrArg some (wanted_names which t ns _ found))
         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
           cases which with
@@ -255,6 +259,9 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
       else none
     else none
   else none
+
+def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which := Selection.needed) :=
+  (Removal.original? src).bind fun o => inputUsing? o requests moved which
 
 private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
 
@@ -281,32 +288,67 @@ private theorem Plan.keeps (p : Plan src ns which) (a : Area) (ha : a ∈ p.span
   have equal := OldStorage.emit_keeps src p.input.writes p.spans a p.frame.2 ha (p.frame.1 a ha)
   simpa only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded] using equal
 
-private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
+private def qualify? (i : Input src ns which) : Option {p : Plan src ns which // p.input = i} := do
   let ⟨spans,found⟩ ← i.protection?.attach
   if frame : (∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans i.writes then
     let ⟨p,input,after,lines,raw⟩ ← i.bound.place? i.after i.raw i.encoded _ i.samePools i.named
-    return ⟨i,p,input,raw,after,lines,spans,found,frame⟩
+    return ⟨⟨i,p,input,raw,after,lines,spans,found,frame⟩,rfl⟩
   else none
 
+abbrev Input.Same (i : Input src ns which) (ws : Writes) :=
+  i.stage = ws ∧ i.raw = i.bound.root.named.file.bytes (emit src i.stage) ∧
+    i.bound.root.named.file.stop ≤ (emit src i.stage).size ∧ i.after = i.original.rows
+
+private theorem Plan.same_output (p : Plan src ns which) (h : p.input.Same ws) :
+    p.rows.output = emit src ws := by
+  change emit _ [(p.rows.input.root.named.file.pos,p.rows.raw)] = _
+  rw [p.located,p.encoded,h.2.1,PathFitting.write_same _ _ h.2.2.1,h.1]
+
+def fittingInput? (src name : ByteArray) (which : Selection) :
+    Option ((s : PathFitting.Slot src name) × {i : Input src [name] which // i.Same s.writes}) := do
+  let o ← Removal.original? src
+  let s ← PathFitting.acquire? src o which.tag name
+  let i ← inputUsing? o [name] false which (some s.writes)
+  if h : i.Same s.writes then return ⟨s,i,h⟩ else none
+
+/-- Only a fully qualified binding can preempt the existing placements. -/
+def fitted? (src name : ByteArray) (which : Selection) :
+    Option ((s : PathFitting.Slot src name) × {p : Plan src [name] which // p.rows.output = emit src s.writes}) := do
+  let ⟨s,i,same⟩ ← fittingInput? src name which
+  let ⟨p,eq⟩ ← qualify? i
+  return ⟨s,p,p.same_output (eq ▸ same)⟩
+
+private def fitChoice? (src : ByteArray) (which : Selection) : (ns : List ByteArray) → Option (Plan src ns which)
+  | [name] => if which = .rpath ∨ which = .runpath then (fitted? src name which).map (fun c => c.2.val) else none
+  | _ => none
+
 def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
-  [false,true].findSome? fun moved => (input? src requests moved which).bind qualify?
+  fitChoice? src which requests <|> [false,true].findSome? fun moved =>
+    (input? src requests moved which).bind fun i => (qualify? i).map Subtype.val
 
 def add? (src : ByteArray) (requests : List ByteArray) :=
   (prepare? src requests).map (fun p => p.rows.output)
 
-/-- Original qualifying resources: one table binding and encoded row sequence, old
-    subscribers through the complete writes, and a licensed fixed-size row publication. -/
+/-- Capacity of both publication stages, measured before writing either table. -/
+def Input.Qualified (i : Input src ns which) (binding : Prop) : Prop := ∃ (spans extra : List Area), binding ∧
+  i.protection? = some spans ∧ ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans i.writes) ∧
+  i.bound.support? i.after i.raw = some extra ∧ Removal.licensed i.bound i.raw extra
+
+private theorem Input.admitted (capacity : i.Qualified binding) : binding ∧ (qualify? i).isSome := by
+  obtain ⟨spans,extra,h,found,framed,support,room⟩ := capacity
+  exact ⟨h,by
+    simp [qualify?,found,framed.2,Removal.Original.place?,support,room,Option.attach]
+    exact framed.1⟩
+
 def Source (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) : Prop :=
-  ∃ (moved : Bool) (i : Input src requests which) (spans extra : List Area), input? src requests moved which = some i ∧
-    i.protection? = some spans ∧ ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans i.writes) ∧
-    i.bound.support? i.after i.raw = some extra ∧ Removal.licensed i.bound i.raw extra
+  ∃ (moved : Bool) (i : Input src requests which), i.Qualified (input? src requests moved which = some i)
 
 private theorem feasible (h : Source src requests which) : (prepare? src requests which).isSome := by
-  obtain ⟨m,i,spans,extra,bound,found,framed,support,room⟩ := h
-  apply List.findSome?_isSome_iff.mpr
-  exact ⟨m,by cases m <;> simp,by
-      simp [bound,qualify?,found,framed.2,Removal.Original.place?,support,room,Option.attach]
-      exact framed.1⟩
+  obtain ⟨m,i,paid⟩ := h
+  obtain ⟨bound,admitted⟩ := Input.admitted (i := i) paid
+  unfold prepare?
+  cases fitChoice? src which requests <;> first | rfl | skip
+  exact List.findSome?_isSome_iff.mpr ⟨m,by cases m <;> simp,by simpa [bound] using admitted⟩
 
 theorem from_source (h : Source src requests) : ∃ (p : Plan src requests) (out : ByteArray),
     prepare? src requests = some p ∧ add? src requests = some out ∧ out.size = src.size ∧
@@ -399,16 +441,18 @@ def pathNames (src : ByteArray) (force : Bool) := do
   let o ← Removal.original? src
   Removal.roleNames (pathSelection force).tag o.tables o.rows
 
-theorem path_from_source (changed : changesPath? src name force = some true)
-    (capacity : Source src [name] (pathSelection force)) :
+abbrev PathEffect (src name : ByteArray) (force : Bool) : Prop :=
     ∃ (p : Plan src [name] (pathSelection force)) (out : ByteArray),
       prepare? src [name] (pathSelection force) = some p ∧ setPath? src name force = some out ∧
       out.size = src.size ∧ pathNames out force = some (p.input.before.map (fun xs => xs.dropLast ++ [name])) ∧
       (∃ fresh : Removal.Original out, NeededRead.values fresh.rows (pathSelection (!force)).tag = [] ∧
         Removal.roleNames 14 fresh.tables fresh.rows = soname src) ∧
       Removal.observe src = some (p.input.original.rows,p.input.original.lines) ∧
-      Removal.observe out = some (p.rows.after,p.input.original.lines) ∧ ∀ a ∈ p.spans, a.bytes out = a.bytes src := by
-  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
+      Removal.observe out = some (p.rows.after,p.input.original.lines) ∧ ∀ a ∈ p.spans, a.bytes out = a.bytes src
+
+private theorem path_effect (changed : changesPath? src name force = some true)
+    (selected : (prepare? src [name] (pathSelection force)).isSome) : PathEffect src name force := by
+  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp selected
   obtain ⟨sz,⟨fresh,_,rows,tables,lines⟩,_⟩ := p.rows.capture
   refine ⟨p,_,hp,by simp [setPath?,changed,hp],sz.trans p.input.sized,?_,?_,p.input.original.observed,?_,?_⟩
   · have sel := p.input.selected
@@ -420,5 +464,32 @@ theorem path_from_source (changed : changesPath? src name force = some true)
       simpa [rows,tables,p.located,p.resultRows,soname,p.input.original.selected,pathSelection,Selection.tag] using And.intro framed.1.1 framed.2
   · cases force <;> simpa only [rows,lines,p.lines,pathSelection,Selection.dependencies] using fresh.observed
   · exact p.keeps
+
+theorem path_from_source (changed : changesPath? src name force = some true)
+    (capacity : Source src [name] (pathSelection force)) : PathEffect src name force :=
+  path_effect changed (feasible capacity)
+
+/-- An original fitting slot, compatible staged readings and row encoding, and
+    the ordinary original-file licenses. The exact published bytes are determined. -/
+def FittingSource (which : Selection) (s : PathFitting.Slot src name) : Prop :=
+  ∃ i : {i : Input src [name] which // i.Same s.writes},
+    i.val.Qualified (fittingInput? src name which = some ⟨s,i⟩)
+
+theorem path_fitting_from_source {s : PathFitting.Slot src name} (changed : changesPath? src name force = some true)
+    (capacity : FittingSource (pathSelection force) s) :
+    setPath? src name force = some (emit src s.writes) ∧ PathEffect src name force ∧
+      Removal.observe (emit src s.writes) = Removal.observe src := by
+  obtain ⟨i,paid⟩ := capacity
+  obtain ⟨bound,yes⟩ := Input.admitted (i := i.val) paid
+  obtain ⟨q,chosen⟩ := Option.isSome_iff_exists.mp yes
+  have mode : pathSelection force = .rpath ∨ pathSelection force = .runpath := by cases force <;> simp [pathSelection]
+  have hp : prepare? src [name] (pathSelection force) = some q.val := by
+    simp [prepare?,fitChoice?,mode,fitted?,bound,chosen]
+  have same : q.val.input.Same s.writes := q.property.symm ▸ i.property
+  refine ⟨by simpa [setPath?,changed,hp] using congrArg some (q.val.same_output same),
+    path_effect changed (Option.isSome_of_eq_some hp),?_⟩
+  have obs := q.val.rows.realizes.2.2.1
+  rw [q.val.same_output same,q.val.resultRows,same.2.2.2,q.val.lines] at obs
+  cases force <;> simpa [q.val.input.original.observed,pathSelection,Selection.dependencies] using obs
 
 end ElfTheory.Addition

@@ -105,7 +105,7 @@ if __name__ == "__main__":
     parser.add_argument("--theory", type=Path, default=COMMAND)
     parser.add_argument("--upstream", type=Path, help="use a prebuilt pinned upstream patchelf")
     parser.add_argument("--require-retirement", action="store_true",
-                        help="fail if Nix still registers the unshared old RUNPATH provider on the theory output")
+                        help="require Nix to drop the unshared provider and, with --suffix-boundary, the 31-character case")
     parser.add_argument("--suffix-boundary", action="store_true",
                         help="also retain SONAME suffixes containing 32 or 31 of the provider hash characters")
     args = parser.parse_args()
@@ -116,3 +116,5 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2))
         if args.require_retirement:
             assert not result["cases"]["unshared"]["theory"]["references"], "Nix retained the unshared old RUNPATH provider"
+            if args.suffix_boundary:
+                assert not result["cases"]["hash31_suffix"]["theory"]["references"], "Nix retained the provider behind a 31-character SONAME suffix"

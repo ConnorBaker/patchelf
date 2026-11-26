@@ -1,17 +1,20 @@
 import ElfTheory.Addition
 
 open ElfTheory Editor.Header
+def qualifyFile (i : Addition.Input src ns which) (bound : binding) : Option (PLift (i.Qualified binding)) := do
+  let ⟨spans,original⟩ ← i.protection?.attach
+  let ws := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
+  let ⟨extra,support⟩ ← (i.bound.support? i.after i.raw).attach
+  if resources : ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans ws) ∧
+      Removal.licensed i.bound i.raw extra then
+    return ⟨spans,extra,bound,original,resources.1,support,resources.2⟩
+  else none
+
 /-- Build the original-file witness before publishing either table. -/
 def fromFile (src : ByteArray) (requests : List ByteArray) (which := Addition.Selection.needed) : Option (PLift (Addition.Source src requests which)) :=
   [false,true].findSome? fun moved => do
     let ⟨i,binding⟩ ← (Addition.input? src requests moved which).attach
-    let ⟨spans,original⟩ ← i.protection?.attach
-    let ws := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
-    let ⟨extra,support⟩ ← (i.bound.support? i.after i.raw).attach
-    if resources : ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans ws) ∧
-        Removal.licensed i.bound i.raw extra then
-      return ⟨moved,i,spans,extra,binding,original,resources.1,support,resources.2⟩
-    else none
+    return ⟨moved,i,(← qualifyFile i binding).down⟩
 
 /-- Decide the scalar resources from the original bounded readings, independently
     of the assignment, row writer and file planner. -/
@@ -41,6 +44,17 @@ def main : List String → IO UInt32
   | [mode@"--resident-set", name, file] | [mode@"--resident-add", name, file] => do
     return if (residentFile (← IO.FS.readBinFile file) name.toUTF8
       (if mode == "--resident-set" then .soname else .needed)).isSome then 0 else 1
+  | [mode@"--fitting-runpath",name,file] | [mode@"--fitting-rpath",name,file] => do
+    let src ← IO.FS.readBinFile file
+    let force := mode == "--fitting-rpath"
+    let s := Addition.pathSelection force
+    let some ⟨⟨slot,i⟩,read⟩ := (Addition.fittingInput? src name.toUTF8 s).attach | return 1
+    let some w := qualifyFile i.val read | return 2
+    if changed : Addition.changesPath? src name.toUTF8 force = some true then
+      have _ := Addition.path_fitting_from_source changed (show Addition.FittingSource s slot from ⟨i,w.down⟩)
+      IO.println s!"original offset {slot.pos}, old width {slot.old.size}, writable prefix {slot.free}"
+      return 0
+    return 1
   | [mode@"--resident-runpath",name,file] | [mode@"--resident-rpath",name,file] => do
     return if (residentFile (← IO.FS.readBinFile file) name.toUTF8
       (Addition.pathSelection (mode == "--resident-rpath"))).isSome then 0 else 1
