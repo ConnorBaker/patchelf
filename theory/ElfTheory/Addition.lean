@@ -189,8 +189,14 @@ structure Input (src : ByteArray) (requests : List ByteArray) (which := Selectio
   named : Removal.names bound.tables after = some (which.dependencies requests original.lines)
   pathFrame : which.pathFrame original bound.tables after
 
-def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which := Selection.needed) :
+/-- Ways to supply a requested spelling before assigning the DYNAMIC operands. -/
+inductive Binding where | inPlace | relocated | fitting
+  deriving DecidableEq
+
+def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
     Option (Input src requests which) := do
+  let opposite := match which with | .runpath => some 15 | .rpath => some 29 | _ => none
+  guard (how != .fitting || opposite.isSome)
   let orig ← Removal.original? src
   let tag := which.tag
   let ⟨before,known⟩ ← (which.read orig).attach
@@ -202,12 +208,19 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
   let binding : Writes → Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := fun ws => do
     let o ← Removal.original? (emit src ws)
     return ⟨ws,o,← solve o⟩
-  let ⟨stage,o,indices,answers⟩ ← (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns moved).bind binding)
+  let ⟨stage,o,indices,answers⟩ ← match how with
+    | .fitting => do
+      let [n] := ns | none
+      let slot ← PathFitting.acquire? src orig (← opposite) n
+      binding slot.writes
+    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
   let file := emit src stage
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
       LoadMapping.agrees orig.root.programs o.root.programs then
-    if prior : which.read o = some before then
+    let ⟨current,prior⟩ ← (which.read o).attach
+    let visible := fun xs : List (List ByteArray) => if how == .fitting then xs.map (which.replace ns) else xs
+    if agreement : visible current = visible before then
       let old := which.rows o.rows.dropLast
       let live := occupants tag old indices
       let f := o.root.f
@@ -232,8 +245,9 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
           have ix : NeededRead.values after tag = indices := by
             cases which <;> simpa [after,NeededRead.values,List.filterMap_append,live,tag,Selection.tag] using val
           unfold Removal.roleNames; rw [ix]
-          exact Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some before from prior) fun t m os found =>
+          have result := Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some current from prior) fun t m os found =>
             (answers t m).trans (congrArg some (wanted_names which t ns _ found))
+          cases how <;> simp_all [visible,ns]
         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
           cases which with
           | needed =>
@@ -258,14 +272,20 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
 
 private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
 
-/-- Original subscribers of the write footprint, including the old DYNAMIC when enrolled. -/
-def enrolled? (o : Removal.Original src) (after : List Removal.Row) (ws : Writes) (dynamic := false) := do
+/-- ELF elects named and mapped cache notes independently. Reinterpret both on the proposed writes. -/
+def cacheViews (src : ByteArray) (ws : Writes) :=
+  let v := View.schedule src ws
+  ((ResolutionNote.reading v.size).run.run v).toOption
+
+/-- Original subscribers of the writes; a changed search path also keeps both cache views absent. -/
+def enrolled? (o : Removal.Original src) (after : List Removal.Row) (ws : Writes) (dynamic := false) (path := dynamic) := do
+  if path then guard (cacheViews src ws = some (ResolutionNote.Views.mk none []))
   let targets := (ws.map fun (w : Nat × ByteArray) => Area.mk w.1 w.2.size) ++ (if dynamic then [o.root.named.file] else [])
   let seen ← Removal.subscribers? src o.root o.rows targets
   let _ ← Removal.licensesStartup? src o.root o.rows after seen
   return seen
 
-abbrev Input.protection? (i : Input src ns which) := enrolled? i.original i.after i.writes
+abbrev Input.protection? (i : Input src ns which) := enrolled? i.original i.after i.writes false (which == .runpath || which == .rpath)
 
 structure Plan (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) where
   input : Input src requests which
@@ -291,7 +311,7 @@ private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
   else none
 
 def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
-  [false,true].findSome? fun moved => (input? src requests moved which).bind qualify?
+  [.inPlace,.relocated,.fitting].findSome? fun how => (input? src requests how which).bind qualify?
 
 def add? (src : ByteArray) (requests : List ByteArray) :=
   (prepare? src requests).map (fun p => p.rows.output)
@@ -299,7 +319,7 @@ def add? (src : ByteArray) (requests : List ByteArray) :=
 /-- Original qualifying resources: one table binding and encoded row sequence, old
     subscribers through the complete writes, and a licensed fixed-size row publication. -/
 def Source (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) : Prop :=
-  ∃ (moved : Bool) (i : Input src requests which) (spans extra : List Area), input? src requests moved which = some i ∧
+  ∃ (how : Binding) (i : Input src requests which) (spans extra : List Area), input? src requests how which = some i ∧
     i.protection? = some spans ∧ ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans i.writes) ∧
     i.bound.support? i.after i.raw = some extra ∧ Removal.licensed i.bound i.raw extra
 
@@ -396,7 +416,18 @@ def PathReads (src out name : ByteArray) (force : Bool) : Prop :=
     (pathSelection force).pathFrame o f.tables f.rows ∧ f.lines = o.lines ∧
     f.root.named.file = o.root.named.file ∧ f.root.runtime.va = o.root.runtime.va ∧
     LoadMapping.agrees o.root.programs f.root.programs ∧ out.size = src.size ∧
-    out = emit src ws ∧ enrolled? o f.rows ws dynamic = some spans ∧ ∀ a ∈ spans, a.bytes out = a.bytes src
+    out = emit src ws ∧ enrolled? o f.rows ws dynamic true = some spans ∧ ∀ a ∈ spans, a.bytes out = a.bytes src
+
+theorem PathReads.cache (h : PathReads src out name force) : ResolutionNote.inspect out = .ok ⟨none,[]⟩ := by
+  obtain ⟨o,f,b,ws,d,sp,_,_,_,_,_,_,_,_,rfl,found,_⟩ := h
+  have eq : cacheViews src ws = some ⟨none,[]⟩ := by
+    by_cases ok : cacheViews src ws = some ⟨none,[]⟩
+    · exact ok
+    · simp [enrolled?,ok,guard] at found
+      cases found
+  simp only [cacheViews,View.schedule_eq,View.source_size] at eq
+  change (ResolutionNote.inspect (emit src ws)).toOption = _ at eq
+  cases h : ResolutionNote.inspect (emit src ws) <;> simp_all [Except.toOption]
 
 private theorem Plan.pathReads (p : Plan src [name] (pathSelection force)) : PathReads src p.rows.output name force := by
   obtain ⟨sz,⟨f,root,rows,tables,lines⟩,_⟩ := p.rows.capture
