@@ -22,28 +22,24 @@ theorem scan (a : ByteArray) (p : UInt8 → Bool) (i : Nat) :
   | case3 j hj =>
     simp [List.drop_eq_nil_of_le (by simpa using Nat.le_of_not_gt hj : a.data.toList.length ≤ j)]
 
-private def terminated (xs : List UInt8) := (xs.findIdx? (· == 0)).map xs.take
-private theorem cons_terminated (x : UInt8) (xs : List UInt8) :
-    terminated (x::xs) = if x=0 then some [] else (terminated xs).map (x::·) := by
-  by_cases h : x=0 <;> simp [terminated,List.findIdx?_cons,h,Option.map_map,Function.comp_def]
-
 private theorem read_iff (xs n : List UInt8) :
-    terminated xs = some n ↔ 0 ∉ n ∧ xs.take (n.length+1) = n ++ [0] := by
-  induction n generalizing xs with
-  | nil => cases xs with
-    | nil => simp [terminated]
-    | cons x xs => by_cases h : x=0 <;> simp [cons_terminated,h,Option.map_eq_some_iff]
-  | cons n ns ih =>
-    cases xs with
-    | nil => simp [terminated]
-    | cons x xs => by_cases h : x=0 <;>
-        simp_all [cons_terminated,List.take_succ_cons,Option.map_eq_some_iff] <;> grind
+    (xs.findIdx? (· == 0)).map xs.take = some n ↔ 0 ∉ n ∧ xs.take (n.length+1) = n ++ [0] := by
+  constructor
+  · rw [Option.map_eq_some_iff]
+    rintro ⟨i,found,rfl⟩
+    obtain ⟨fit,zero,_⟩ := List.findIdx?_eq_some_iff_getElem.mp found
+    obtain ⟨_,idx⟩ := List.findIdx?_eq_some_iff_findIdx_eq.mp found
+    have clean := List.false_of_mem_take_findIdx (xs := xs) (x := (0 : UInt8)) (p := (· == 0))
+    simp_all [List.take_succ_eq_append_getElem, Nat.min_eq_left (Nat.le_of_lt fit)]
+  · rintro ⟨clean,bytes⟩
+    have noZero : n.findIdx? (· == 0) = none := List.idxOf?_eq_none_iff.mpr clean
+    obtain ⟨rest,rfl⟩ : n ++ [0] <+: xs := List.prefix_iff_eq_take.mpr (by simpa using bytes.symm)
+    simp [List.findIdx?_append,List.findIdx?_cons,noZero,List.append_assoc]
 
 /-- Invert a successful read by comparing exactly the spelling and its terminator. -/
 theorem lookup_iff_wire {src name : ByteArray} {i : Nat} :
     lookup src i = .ok name ↔ 0 ∉ name.data ∧ src.extract i (i+(name.size+1)) = name.push 0 := by
   have eqv := read_iff (src.data.toList.drop i) name.data.toList
-  simp only [terminated] at eqv
   simp only [lookup,scan]
   cases h : (src.data.toList.drop i).findIdx? (· == 0) <;>
     simpa [h,ByteArray.ext_iff,← Array.toList_inj,ByteArray.data_extract,ByteArray.data_push,List.extract] using eqv
