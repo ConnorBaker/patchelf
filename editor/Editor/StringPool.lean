@@ -22,47 +22,48 @@ theorem scan (a : ByteArray) (p : UInt8 → Bool) (i : Nat) :
   | case3 j hj =>
     simp [List.drop_eq_nil_of_le (by simpa using Nat.le_of_not_gt hj : a.data.toList.length ≤ j)]
 
-/-- A successful lookup supplies the original encoded bytes through their first NUL. -/
+private def terminated (xs : List UInt8) := (xs.findIdx? (· == 0)).map xs.take
+private theorem cons_terminated (x : UInt8) (xs : List UInt8) :
+    terminated (x::xs) = if x=0 then some [] else (terminated xs).map (x::·) := by
+  by_cases h : x=0 <;> simp [terminated,List.findIdx?_cons,h,Option.map_map,Function.comp_def]
+
+private theorem read_iff (xs n : List UInt8) :
+    terminated xs = some n ↔ 0 ∉ n ∧ xs.take (n.length+1) = n ++ [0] := by
+  induction n generalizing xs with
+  | nil => cases xs with
+    | nil => simp [terminated]
+    | cons x xs => by_cases h : x=0 <;> simp [cons_terminated,h,Option.map_eq_some_iff]
+  | cons n ns ih =>
+    cases xs with
+    | nil => simp [terminated]
+    | cons x xs => by_cases h : x=0 <;>
+        simp_all [cons_terminated,List.take_succ_cons,Option.map_eq_some_iff] <;> grind
+
+/-- Invert a successful read by comparing exactly the spelling and its terminator. -/
+theorem lookup_iff_wire {src name : ByteArray} {i : Nat} :
+    lookup src i = .ok name ↔ 0 ∉ name.data ∧ src.extract i (i+(name.size+1)) = name.push 0 := by
+  have eqv := read_iff (src.data.toList.drop i) name.data.toList
+  simp only [terminated] at eqv
+  simp only [lookup,scan]
+  cases h : (src.data.toList.drop i).findIdx? (· == 0) <;>
+    simpa [h,ByteArray.ext_iff,← Array.toList_inj,ByteArray.data_extract,ByteArray.data_push,List.extract] using eqv
+
 theorem lookup_wire {src name : ByteArray} {i : Nat} (h : lookup src i = .ok name) :
     i + (name.size + 1) ≤ src.size ∧ src.extract i (i+(name.size+1)) = name.push 0 := by
-  simp only [lookup,scan] at h
-  cases c : (src.data.toList.drop i).findIdx? (· == 0) with
-  | none => simp [c] at h
-  | some k =>
-    obtain ⟨lt,z,_⟩ := List.findIdx?_eq_some_iff_getElem.mp c
-    simp only [List.length_drop,Array.length_toList,ByteArray.size_data] at lt
-    have stop : i+k < src.data.size := by simp; omega
-    simp [c] at h
-    subst name
-    have width : (src.extract i (i+k)).size = k := by simp [ByteArray.size_extract]; omega
-    rw [width]
-    refine ⟨by omega,?_⟩
-    have zero : src.data[i+k] = 0 := by simpa [List.getElem_drop] using z
-    simp only [ByteArray.ext_iff,ByteArray.data_extract,ByteArray.data_push,← Nat.add_assoc]
-    rw [Array.extract_succ_right (j := i+k) (by omega) stop,zero]
+  have eq := (lookup_iff_wire.mp h).2
+  have size := congrArg ByteArray.size eq
+  simp [ByteArray.size_extract] at size
+  exact ⟨by omega,eq⟩
 
 theorem retained (pool tail : ByteArray) {i name} (old : lookup pool i = .ok name) :
     lookup (pool ++ tail) i = .ok name := by
-  simp only [lookup,scan] at *
-  cases h : (pool.data.toList.drop i).findIdx? (· == 0) with
-  | none => simp [h] at old
-  | some k =>
-    have lt := (List.findIdx?_eq_some_iff_getElem.mp h).1
-    simp only [List.length_drop,Array.length_toList,ByteArray.size_data] at lt
-    have start : i ≤ pool.size := by omega
-    rw [ByteArray.data_append,Array.toList_append,List.drop_append_of_le_length (by simpa using start),
-      List.findIdx?_append,h]
-    simpa [ByteArray.extract_append,Nat.sub_eq_zero_of_le start,
-      Nat.sub_eq_zero_of_le (by omega : i+k ≤ pool.size),h] using old
+  obtain ⟨fits,bytes⟩ := lookup_wire old
+  exact lookup_iff_wire.mpr ⟨(lookup_iff_wire.mp old).1,by
+    simpa [ByteArray.extract_append, Nat.sub_eq_zero_of_le fits, Nat.sub_eq_zero_of_le (by omega : i ≤ pool.size)] using bytes⟩
 
 theorem allocated (pool name : ByteArray) (clean : 0 ∉ name.data) :
     lookup (pool ++ name.push 0) pool.size = .ok name := by
-  have absent : name.data.toList.findIdx? (· == 0) = none :=
-    List.idxOf?_eq_none_iff.mpr (by simpa using clean)
-  simp [lookup,scan,ByteArray.data_push,← ByteArray.size_data,absent]
-  change (pool ++ name.push 0).extract (pool.size + 0) (pool.size + name.size) = name
-  rw [ByteArray.extract_append_size_add]
-  ext1; simp [ByteArray.data_push]
+  exact lookup_iff_wire.mpr ⟨clean, ByteArray.extract_append_eq_right rfl (by simp)⟩
 
 /-- A chosen index reads the requested string; all previously assigned indices remain valid. -/
 structure Choice (base name : ByteArray) where

@@ -94,15 +94,15 @@ def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
 
 private abbrev cell (b : ByteArray) (i : Nat) := b[i]?.getD 0
 
-private def hasSpelling (t name : ByteArray) (i : Nat) :=
-  (Spelling.requirements 0 t.size i name).any fun q => q.all fun (p,b) => p.read (cell t) == b
+private def encoded (name : ByteArray) : Option ByteArray :=
+  if 0 ∈ name.data then none else some (name.push 0)
 
-private theorem matches_iff : hasSpelling t n i ↔ Indirect.spelling t i = some n := by
-  have same := Spelling.pool_file t 0 t.size (by omega)
-  simp at same
-  rw [← show Spelling.atIndex 0 t.size i (cell t) = Indirect.spelling t i by
-    rw [Spelling.atIndex]; exact congrArg (fun b => Indirect.spelling b i) same,Spelling.at_iff]
-  cases h : Spelling.requirements 0 t.size i n <;> simp [hasSpelling,h,Coordinates.Satisfies,Prod.forall]
+private def hasSpelling (t : ByteArray) (wire : Option ByteArray) (i : Nat) :=
+  wire.any fun bytes => t.extract i (i+bytes.size) == bytes
+
+private theorem matches_iff : hasSpelling t (encoded n) i ↔ Indirect.spelling t i = some n := by
+  rw [Spelling.table_iff]
+  by_cases h : 0 ∈ n.data <;> simp [hasSpelling,encoded,h]
 
 /-- Which representations of this resident operand respect its original subscribers? -/
 def wordFits (src : ByteArray) (held : List Area) (width pos i : Nat) :=
@@ -111,9 +111,9 @@ def wordFits (src : ByteArray) (held : List Area) (width pos i : Nat) :=
 
 def resident? (src : ByteArray) (held : List Area) (width pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
   let limit := (tables.headD .empty).size
-  let views := tables.map fun t => (t,want t)
+  let views := tables.map fun t => (t,encoded (want t))
   ((Word.readAt src pos width).toList ++ List.range limit).find? fun i =>
-    i < limit && views.all (fun (t,n) => hasSpelling t n i) && wordFits src held width pos i
+    i < limit && views.all (fun (t,wire) => hasSpelling t wire i) && wordFits src held width pos i
 
 theorem resident_iff : (resident? src held width pos tables want).isSome ↔
     ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held width pos i := by

@@ -22,47 +22,36 @@ private def bytesAndNul (p : Nat) (xs : List UInt8) : Request Nat UInt8 :=
 def requirements (pos len i : Nat) (name : ByteArray) : Option (Request Nat UInt8) :=
   if i+name.size < len ∧ 0 ∉ name.data then some (bytesAndNul (pos+i) name.data.toList) else none
 
-private def terminated (xs : List UInt8) : Option (List UInt8) :=
-  (xs.findIdx? (· == 0)).map xs.take
+private theorem requests_iff (xs : List UInt8) (pos : Nat) (file : Nat → UInt8) :
+    Satisfies ((xs.zipIdx pos).map fun (b,i) => (.inl i,b)) file ↔
+      (List.range' pos xs.length).map file = xs := by
+  induction xs generalizing pos with
+  | nil => simp [Satisfies]
+  | cons x xs ih =>
+    simp [List.range'_succ,Satisfies,Probe.read,List.mem_cons,forall_eq_or_imp] at ih ⊢
+    grind
 
-private theorem terminated_cons (x : UInt8) (xs : List UInt8) :
-    terminated (x::xs) = if x=0 then some [] else (terminated xs).map (x::·) := by
-  by_cases h : x=0 <;> simp [terminated, List.findIdx?_cons, h, Option.map_map, Function.comp_def]
-
-private theorem prefix_iff (file : Nat → UInt8) (pos n : Nat) (name : List UInt8) :
-    terminated ((List.range' pos n).map file) = some name ↔
-      name.length < n ∧ 0 ∉ name ∧ Satisfies (bytesAndNul pos name) file := by
-  induction n generalizing pos name with
-  | zero => simp [terminated]
-  | succ n ih =>
-    cases name with
-    | nil => by_cases z : file pos = 0 <;> simp [List.range'_succ,terminated_cons,z,bytesAndNul,Satisfies,Probe.read]
-    | cons x xs =>
-      have tail := ih (pos+1) xs
-      by_cases z : file pos = 0 <;>
-        simp_all [List.range'_succ,terminated_cons,bytesAndNul,Satisfies,Probe.read,List.mem_cons,
-          forall_eq_or_imp,Option.map_eq_some_iff] <;> grind
-
-private theorem spelling_list (xs : List UInt8) (i : Nat) :
-    (Indirect.spelling xs.toByteArray i).map (·.data.toList) = terminated (xs.drop i) := by
-  simp only [Indirect.spelling,Editor.StringPool.lookup,Editor.StringPool.scan,List.data_toByteArray,
-    List.toList_toArray,terminated]
-  cases h : (xs.drop i).findIdx? (· == 0) with
-  | none => simp [Except.toOption]
-  | some k => simp [Except.toOption,ByteArray.data_extract,List.extract]
+theorem table_iff (t name : ByteArray) (i : Nat) :
+    Indirect.spelling t i = some name ↔ 0 ∉ name.data ∧ t.extract i (i+(name.size+1)) = name.push 0 := by
+  rw [← Editor.StringPool.lookup_iff_wire]
+  unfold Indirect.spelling
+  cases Editor.StringPool.lookup t i <;> simp [Except.toOption]
 
 theorem at_iff (pos len i : Nat) (file : Nat → UInt8) (name : ByteArray) :
     atIndex pos len i file = some name ↔
       ∃ q, requirements pos len i name = some q ∧ Satisfies q file := by
-  have proj {x : Option ByteArray} :
-      x.map (·.data.toList) = some name.data.toList ↔ x = some name := by
-    cases x <;> simp [ByteArray.ext_iff]
-  rw [← proj,atIndex,pool,spelling_list,← List.map_drop,List.drop_range']
-  simp only [Nat.mul_one,prefix_iff,Array.length_toList,ByteArray.size_data,Array.mem_toList_iff]
-  have fits : name.size < len-i ↔ i+name.size < len := by omega
-  rw [fits]
-  unfold requirements
-  split <;> grind
+  rw [atIndex,table_iff]
+  by_cases fits : i+name.size < len
+  · have bound : name.size+1 ≤ len-i := by omega
+    by_cases clean : 0 ∉ name.data <;> simp [requirements,fits,clean,bytesAndNul,requests_iff,pool,ByteArray.ext_iff,← Array.toList_inj,
+      ByteArray.data_extract,ByteArray.data_push,List.extract,← List.map_take,← List.map_drop,
+      List.drop_range',List.take_range'_of_length_ge bound]
+  · have short : (pool pos len file).extract i (i+(name.size+1)) ≠ name.push 0 := by
+      intro eq
+      have h := congrArg ByteArray.size eq
+      simp [pool,ByteArray.size_extract] at h
+      omega
+    simp [requirements,fits,short]
 
 def atInverse (pos len i : Nat) : Inverse (atIndex pos len i) where
   compile name := (requirements pos len i name).toList
