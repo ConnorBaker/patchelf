@@ -1,6 +1,6 @@
 {
-  "theory_source": "438ccc0fe5619eee161982d468a30c92d8aa9271",
-  "theory_native_sha256": "a453f40c51f1f0ef802e12a500815b3e47c69562dbdd2dcd1ceec039358f1460",
+  "theory_source": "1ba0df1e4b4ae1c4b95977efa5455d093fa321db",
+  "theory_native_sha256": "f6cd2bfd6aac3a40c7f141ba0114cb08e0d88bb4563ff6355aa647819be6c73f",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "0282288c4ed55f03a5a0dd37e6ae1c1b087dc87d06939b7e2c214ed2e5e05c29",
   "host": "aarch64 Linux",
@@ -23,17 +23,17 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 6,
-    "FAIL": 60,
+    "PASS": 9,
+    "FAIL": 57,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 58,
+    "C++ PASS / Lean FAIL": 55,
     "C++ SKIP / Lean SKIP": 9,
-    "C++ PASS / Lean PASS": 6,
+    "C++ PASS / Lean PASS": 9,
     "C++ SKIP / Lean FAIL": 1
   },
   "scripts_by_result": {
@@ -83,8 +83,6 @@
       "print-execstack.sh",
       "property-rewrite.sh",
       "rename-dynamic-symbols.sh",
-      "repeated-updates.sh",
-      "replace-add-needed.sh",
       "set-empty-rpath.sh",
       "set-interpreter-long.sh",
       "set-interpreter-same.sh",
@@ -94,7 +92,6 @@
       "shared-rpath.sh",
       "shrink-rpath-with-allowed-prefixes.sh",
       "shrink-rpath.sh",
-      "soname.sh",
       "too-many-strtab.sh"
     ],
     "C++ SKIP / Lean SKIP": [
@@ -114,39 +111,74 @@
       "plain-fail.sh",
       "plain-needed.sh",
       "plain-run.sh",
-      "replace-needed.sh"
+      "repeated-updates.sh",
+      "replace-add-needed.sh",
+      "replace-needed.sh",
+      "soname.sh"
     ],
     "C++ SKIP / Lean FAIL": [
       "verdef-relocate.sh"
     ]
   },
-  "scope": "Three editing scripts pass. plain-needed.sh prints, adds, removes and prints again. pht-collision.sh adds a dependency and checks the 16 adjacent data bytes. replace-needed.sh exercises replacement. Two plain scripts run the unedited program, and the overlapping-segments-after-rounding body is architecture-gated on this host.",
+  "scope": "Six scripts exercised editing: replace-needed, plain-needed, pht-collision, soname, replace-add-needed and repeated-updates. The last script makes 100 pairs of updates and runs its program. The two plain execution scripts exercise originals; overlapping-segments-after-rounding gates its body by architecture on this host.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "06da2eb380e28c84320bb2e6d942dd0df24c4e03:theory/tests/upstream-suite.json",
-  "next_script": "replace-add-needed.sh fails at --set-soname libbar.so ./libbar.so. Supplying only this operation with pinned C++ and all following operations with the ordinary theory allowed the unmodified script and its final program to succeed. Hybrid excluded from the six passes.",
-  "source_controls": {
-    "row_end": "Original terminator payload 165; subscribed word at new end originally 0 or 77. Both survived. Upstream cleared both. See remove_needed.py.",
-    "size_word_ablation": {
-      "change": "At this source change only return seen to return [] in Addition.Input.protection?. Rebuild, run tests/add_size_subscriber.py with the same two packages.",
-      "sha256": "8f4b4efd3bc673bccf08fcc6b0c82f45e2cbcd3ecbcd759e68027affc1f1dae9",
-      "selected": "low DT_STRSZ refused without publication; next byte 0 -> 0 with requested addition",
-      "ablated": "low byte 156 -> 163 in running process; next byte 0 -> 0. Both printed name lists correct."
+  "previous_receipt": "65d32bccd3e39adf8d05d6014f742b8283a58b9a:theory/tests/upstream-suite.json",
+  "soname": {
+    "independent_replays": [
+      "soname.py",
+      "soname_phase.py"
+    ],
+    "source_witness": "lake env lean --run tests/AdditionSource.lean --set-soname libbar.so <official tests/libbar.so>",
+    "original_libbar_sha256": "2355567dac36f577042939713602a67255aa5f606c135cf90d4555ee6703c899",
+    "split_roots": "Two sources required the new name at index 55, preserving different earlier SONAME spellings across readers. On one C++ left the mapped alias stale; on the other the linked reader could not decode the new index.",
+    "remaining_cli_difference": "An argument file containing call, NUL and extra bytes is accepted by upstream, whose named printer returns call. Lean refuses and leaves an existing destination intact.",
+    "resident_discriminator": {
+      "replay": "soname_choice.py",
+      "original": 42,
+      "available": [
+        91,
+        298
+      ],
+      "enrolled": "One-byte STT_OBJECT reads original low operand byte. Both alternatives expose the new alias. 91 changes the object while 298 preserves it. Moving only the subscription to the next byte admits the first candidate. Selected native refuses the low-byte case."
     }
   },
-  "nix_xz": {
-    "package": "/nix/store/j9a98d3bs0wjwg0v4hrz8kfsmrxgdg7c-xz-5.8.4-bin/bin/xz",
-    "library": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libpthread.so.0",
-    "original_sha256": "4d4c073c58a14b874a578fdd4729343669a00d9d3c7d2c76db58793f2c8dd89d",
-    "prepared_sha256": "997d81e52015f1a37a3a92e27736d00453c090b7d9fc05f67f580bcc57959405",
-    "output_sha256": "3179a33e05c9424aca45636ddfa5cc14da47246a3f29d1c6cd6f4df3fd71e4d1",
-    "bytes": 153632,
-    "recipe": "Copy xz and provider (named pth) to a private directory. LD_LIBRARY_PATH there, LC_ALL=C. --replace-needed libpthread.so.0 pth xz; --print-needed --remove-needed pth --output edited xz; compare readelf -VW, then withdraw pth. Compress ASCII \"relocatable Nix ELF version-owner witness\" plus LF repeated 257 times with Python lzma FORMAT_XZ, CHECK_CRC64, preset=6.",
-    "observation": "Prepared xz then exits 127; edited xz -dc exits 0 with all 10794 original bytes, SHA256 b7fb3b3908f56a663ee11555cd174057e0afeee70e6062e5d9d40c58b684b7fb."
-  },
-  "x86_64": {
-    "environment": "Nix GCC 16.2, binutils 2.46, glibc 2.44 under qemu-user 11.1.2",
-    "original_sha256": "5eb43330221fe9517e6f1f2d3e175b9e9117f5e0954b5366ccdb8ac58de6cc3d",
-    "output_sha256": "a89e43cb739293b334c73b0bced8c1355d4b9652d9a014705289ad85992862d6",
-    "result": "Retained provider call 42 under both lazy and immediate binding. Withdrawing unused provider caused original exit 127; withdrawing retained provider caused edited exit 127. A separate RELR input ran and accepted upstream removal; theory refused. Temporary x86 fixture removed."
+  "nix_soname": {
+    "original_client": "/nix/store/j9a98d3bs0wjwg0v4hrz8kfsmrxgdg7c-xz-5.8.4-bin/bin/xz",
+    "original_provider": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib/liblzma.so.5",
+    "original_provider_sha256": "c400e2f6777102814a35e97938c07b7a0f09f81243cedf21368040d3f8837d10",
+    "world": "LD_PRELOAD the absolute private provider filename; no file named with the requested alias. XZ payload as in previous Nix REMOVE receipt. Uncompressed payload: ASCII \"relocatable Nix ELF version-owner witness\" plus LF repeated 257 times; Python lzma FORMAT_XZ, CHECK_CRC64, preset 6.",
+    "decoded_bytes": 10794,
+    "decoded_sha256": "b7fb3b3908f56a663ee11555cd174057e0afeee70e6062e5d9d40c58b684b7fb",
+    "cases": {
+      "lzma.so.5": {
+        "consumer_sha256": "2995dc676611a82d3cb56fe97131100bd1f571abd0e97e9c1fd533961ec73e1c",
+        "published_by": "theory",
+        "published_sha256": "8ca24f902f32215a204f972fac2ea3a62d44fea79915355a8b0c16c6aa61df99",
+        "size": 224360,
+        "preload_original_exit": 127,
+        "preload_published_exit": 0
+      },
+      "qz.so": {
+        "consumer_sha256": "99461c39b3c5280f6db2fe4f022c1e1fb1ddb50bdcca4f3ec7e7854fdb032bad",
+        "published_by": "pinned C++ (theory refused)",
+        "published_sha256": "04d91c609ba35ceae8f08bf58c4ac2a7bd9d942e03908f60dd6b2c8cb8cbf1b5",
+        "size": 268553,
+        "preload_original_exit": 127,
+        "preload_published_exit": 0
+      }
+    },
+    "replay": "nix_soname.py",
+    "fixed_size_alternative": {
+      "scope": "Independent source resource and constructed intermediate; ordinary original-file setter refuses.",
+      "probe": "SonameCapacity.lean",
+      "pool_file_offset": 6712,
+      "pool_length": 3336,
+      "old_soname_and_version_base_index": 3048,
+      "derived_qz_index": 3216,
+      "prepared_provider_size": 224360,
+      "prepared_and_set_sha256": "936daabd422428dce0bccd21a5aeddc77cb06d1ef564af9c193433c930d419a6",
+      "observed": "All projected source spellings survive staging. After setting the alias from the intermediate, readelf -VW and --dyn-syms -W outputs match the original; xz with the preloaded private provider decompresses the expected bytes.",
+      "object_control": "Set local STT_OBJECT crc32_func section, address, size to (4,6712+3216,6) on this source: witness selects 3222. Giving it extent 120 makes the witness refuse."
+    }
   }
 }

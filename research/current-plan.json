@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T05:49:11Z",
+  "updated_utc": "2026-11-26T06:03:25Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,18 +131,30 @@
     }
   },
   "current_gate": {
-    "status": "438ccc0fe derives ordinary dependency filtering, ordered insertion and substitution. Three actual editing scripts pass. Complete theory cost grew by 1167 lines to 4762. The small editor and full parity goals remain open.",
-    "next_action": "Generalize occurrence substitution to selecting the final SONAME. Compare the full maintained cost, source capability and independently loaded aliases on the official combined request.",
+    "status": "Nine upstream entries pass; six exercise edits. The SONAME equation shares its implementation with NEEDED insertion. Complete maintained product grew 141 lines to 4903. Whole-editor concision and remaining command coverage are open.",
+    "next_action": "Derive and compare one source-constrained spelling choice for an existing operand and the first occurrence of a tag. Price against current candidate generation and identify the code it can retire. Use the resident-word and fresh-pool controls before expanding file layout.",
     "active_derivation": {
-      "question": "Can an ordered list of occurrences serve both NEEDED and SONAME using the same binding, substitution and file theorem?",
-      "meaning": "The tool validates matching named SONAME offsets before selecting the last name. glibc elects the last mapped occurrence before decoding it. Updating a present alias retains earlier entries. Creating an alias requires one additional occurrence.",
-      "deliverable": "Replace NEEDED-specific occupancy and projection with a common derivation. Exercise the ordinary print and set commands, preserve the source guarantees for NEEDED, and measure total cost.",
-      "discriminators": [
-        "Load the library by a private filename, then resolve a client through its old or new alias. Include two unequal SONAMEs and an invalid earlier offset.",
-        "Vary which spelling the named, linked and mapped tables select. A named identity can still require a loader-visible change.",
-        "Run upstream soname.sh and replace-add-needed.sh. Supplying only pinned --set-soname for the previous binary made the remainder of replace-add-needed.sh pass."
+      "question": "Which (operand, spelling) assignments satisfy the requested occurrence and all retained readings together? Can existing inverse composition compute them for both present and newly created occurrences?",
+      "source_discriminators": [
+        "A one-byte subscriber of original index 42 permits resident index 298 and excludes 91. No new pool storage is required.",
+        "In Nix liblzma SONAME and the version base both name index 3048. A six-byte assignment at previously unreferenced index 3216 realizes qz.so on the same-size file. Enrolling the meaning at that original index excludes this choice. Holding all originally decodable pool indices forces the original prefix.",
+        "First insertion may use a spare row with an arbitrary original operand. A replacement inverse demanding a successful old spelling cannot model this case.",
+        "Subscribing a six-byte STT_OBJECT to the apparent space changes the first available site to 3222. A 120-byte object leaves no site in the source resource probe."
       ],
-      "status": "Isolated candidate under implementation; verified release remains the ordered dependency binary."
+      "evidence": [
+        "../theory/tests/soname_choice.py",
+        "../theory/tests/SonameCapacity.lean",
+        "../theory/tests/nix_soname.py",
+        "../theory/ElfTheory/Spelling.lean",
+        "../theory/ElfTheory/NeededPool.lean",
+        "../theory/ElfTheory/Addition.lean"
+      ],
+      "acceptance": "Derive eligibility from original consumers of index and spelling. Compare actual loader registration, named/linked/mapped readings, independently enrolled storage, original-source implication and whole-product costs. Searching more positions alone cannot select a different product.",
+      "additional_research_controls": {
+        "nix_soname.py": 94,
+        "soname_choice.py": 96,
+        "SonameCapacity.lean": 39
+      }
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1423,6 +1435,64 @@
           0,
           10
         ]
+      }
+    },
+    "completed_soname_occurrences": {
+      "question": "Can an ordered list of occurrences serve both NEEDED and SONAME using the same binding, substitution and file theorem?",
+      "source": "1ba0df1e4b4ae1c4b95977efa5455d093fa321db",
+      "native_sha256": "f6cd2bfd6aac3a40c7f141ba0114cb08e0d88bb4563ff6355aa647819be6c73f",
+      "suite": "../theory/tests/upstream-suite.json",
+      "derivation": "Selection.replace is interpreted at both index and spelling types. It computes new ++ old for NEEDED, or old.dropLast ++ [name] for SONAME. The same row writer and file transport implement both. Core List.dropLast, mapM, the last-element decomposition and Std.TreeSet handle order and collection.",
+      "established": "Addition.soname_from_source turns the change decision and input resource (qualified pool binding, row capacity, source subscribers and startup licensing) into setter success, same size, fresh SONAME occurrence readings in three views, unchanged ordered dependencies, and original enrolled span equality. The official libbar.so admits a source witness. This resource still computes a proposed layout. The unchanged case returns the exact input.",
+      "limits": [
+        "Changed files require the supported sectioned ELF64LE, cache-free and relocation domain. Glibc can register a last alias despite an invalid earlier occurrence, while the constructor reads all occurrences in all three views.",
+        "Embedded NUL in a SONAME @file: C++ accepts the full payload and prints the prefix. Lean refuses and preserves the destination.",
+        "The selected binary refuses a feasible fresh alias on Nix liblzma. An operand subscriber can also exclude its first resident choice."
+      ],
+      "validation": {
+        "theory": "15 Python replays, source probe on official libbar.so, Lean Indirect/Spelling/SharedSuffix/SplitOwners, fresh kernels for Addition and Removal.",
+        "historical_audit": "164 Lake jobs, registered roots hash 9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf. Broad native d53a2d3198fbf32ee31e0dca8d45dfb6b22caf383fa7214d4ee8c94407f980d9 passed dynamic_objects and debug_permissions.",
+        "upstream": "9 PASS, 57 FAIL, 9 SKIP vs 65/0/10 in pinned C++. Added soname, replace-add-needed and repeated-updates; six passing scripts exercise edits.",
+        "package": "Private preloaded Nix provider changes xz from 127 to 0; 10794 bytes match. Named-only identity and first-resident selection have counterexamples."
+      },
+      "source_cost": {
+        "local": {
+          "files": 22,
+          "lines": 2932,
+          "bytes": 152943
+        },
+        "shared": {
+          "files": 13,
+          "lines": 1441,
+          "bytes": 71869
+        },
+        "all_local": {
+          "files": 28,
+          "lines": 3342,
+          "bytes": 173615
+        },
+        "reachable": {
+          "files": 36,
+          "lines": 4493,
+          "bytes": 229778
+        },
+        "maintained": {
+          "files": 42,
+          "lines": 4903,
+          "bytes": 250450
+        },
+        "replays": {
+          "files": 26,
+          "lines": 2115,
+          "bytes": 104185
+        },
+        "both_products_and_proofs": {
+          "files": 97,
+          "lines": 10940,
+          "bytes": 605938
+        },
+        "basis": "Physical source at 1ba0df1e4. Reachable = 2932 local Lean + 1441 reused Lean + 120 C++ adapter. Complete includes all 3342 local Lean. Replays count theory/tests at this commit; new research controls are separately priced.",
+        "complete_delta": 141
       }
     }
   },

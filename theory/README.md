@@ -4,7 +4,7 @@ An ELF file can be a link-editing object, an input to a program loader, or stora
 
 ## Run dependency edits
 
-Build with the pinned Lean toolchain. The native command reads, removes, replaces and adds dependencies. It prints the original names first, then applies removal, simultaneous replacement and addition to the file returned by each preceding step. Option order has no effect on this sequence. Omitting `--output` publishes changes in place. Repeated replacement options apply a simultaneous substitution to original names. The last pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printer](../editor/Editor/NamedDynamic.lean) · [Command tests](tests/replacement_command.py)
+Build with the pinned Lean toolchain. The command prints the original SONAME, applies the SONAME setter, reads NEEDED from that result, then applies removal, simultaneous replacement and addition in that order. Omitting `--output` edits the input in place. The last replacement pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printers](../editor/Editor/NamedDynamic.lean) · [Combined flags and publication](tests/soname_phase.py)
 
 ```sh
 lake build
@@ -20,6 +20,14 @@ Each consumer reads the entries before the first DT_NULL and decodes the NEEDED 
 Addition prefixes the requested names in unsigned byte order, with repetitions in the request removed. An already declared name therefore occurs again. The relative order of NEEDED entries matters for binding imports. Their positions among ordinary unrelated tags allow several encodings. The constructor fills existing dependency slots in order and uses spare rows at the old end for the remaining names. The ordered-row codec also supplies the file bytes for removal. A declaration such as DT_POSFLAG_1, which gives the next row special meaning, requires a different admission decision. [ABI dependency order](https://gabi.xinuos.com/elf/08-dynamic.html#shared-object-dependencies) · [Pinned ADD](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2144-L2193) · [Constructor](ElfTheory/Addition.lean) · [Competing providers](tests/add_needed.py)
 
 The ADD source condition qualifies a proposed string-table binding and sufficient row capacity. It also requires agreement with the file bytes and startup effects read by the original subscribers. A changed pool binding must give the same file origins and permissions in each compatible page-size world. `Addition.from_source` follows the binding and the row assignment to the file that the command actually selects. Its source condition still examines a proposed intermediate layout. The startup rules cover a subset of ELF64 little-endian AArch64 and x86-64 relocations. They enroll a single referenced byte for a relative addend. Applications can read longer extents; those require their own observation. [Whole-file implication](ElfTheory/Addition.lean) · [Page-reading laws](ElfTheory/LoadMapping.lean) · [Relocation observations](ElfTheory/RelocationTargets.lean) · [Two-stage size-word control](tests/add_size_subscriber.py)
+
+### Which name identifies a shared object?
+
+For the ordered SONAME occurrences seen by each consumer, setting a name computes `old.dropLast ++ [name]`. This inserts the first alias and replaces the last of several aliases. It shares the row assignment, string binding and file publisher with adding dependencies. The public printer validates each named occurrence and prints the last. Glibc elects the last mapped occurrence before decoding it. An invalid earlier offset prevents upstream printing even when a client can still resolve the last alias. [Pinned SONAME command](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1630-L1695) · [glibc tag election](https://github.com/bminor/glibc/blob/glibc-2.39/elf/get-dynamic-info.h#L45-L68) · [Private-library execution](tests/soname.py)
+
+`Addition.soname_from_source` gives a successful edit given a changed request and sufficient original resources for a licensed binding and row assignment. Reading the result independently through the named, linked and mapped pools establishes the list equation in each view. The ordered dependencies, file size and original enrolled subscriber spans survive. When all three last names already match, the setter returns the original bytes. Earlier aliases must be readable in all three views on the changed-file domain. A probe constructs the source evidence from upstream’s original `libbar.so`. [Source theorem](ElfTheory/Addition.lean) · [Original-file probe](tests/AdditionSource.lean)
+
+Two linked libraries falsified a named-only setter. On one original the named alias already equaled the request and glibc still saw the old name. On the other, upstream's new index lay outside the section-linked pool. The shared constructor found a common index in both and the client called the new provider. On installed Nix xz, changing the provider’s alias to the resident suffix `lzma.so.5` let the private provider satisfy a client that otherwise exited 127. A fresh alias `qz.so` on the same provider worked upstream. Lean refused, although a source probe found room for six bytes in the original pool while retaining the registered uses. [Capacity probe](tests/SonameCapacity.lean) · [Installed xz replay](tests/nix_soname.py) [Split-root fixtures](tests/soname.py) · [Package inputs, binaries and results](tests/upstream-suite.json)
 
 ### Changing a dependency name
 
@@ -99,6 +107,8 @@ At commit `8ef37a422`, the earlier in-place extension increased the complete the
 
 The count-changing commands bring the comparison to **4,762** lines, including all theory modules, their reachable editor modules and the 120-line native adapter. The executable reaches **4,352** of those lines. Two more genuine upstream scripts pass. Across both local editors and all legacy proofs, deduplicating shared source, the count rose from 9,864 to 10,801. Moving a proof to a common module reduces duplication while increasing the amount of code linked or checked by the theory. The present construction improves functional coverage at a larger whole cost. It leaves the small-editor objective open. [Suite and package observations](tests/upstream-suite.json) · [Import-graph costs and comparable baseline](../research/current-plan.json)
 
+At `1ba0df1e4`, the SONAME generalization brings the complete theory, shared modules and adapter to **4,903 lines** (+141), with **4,493** reachable from the command. Nine upstream entries pass, of which six exercise edits. Three more scripts pass than at the previous dependency gate. Across both editors and their proofs, the deduplicated count is 10,940. These figures include proof source and exclude tests. [Current measurement and limits](../research/current-plan.json) · [Per-script comparison](tests/upstream-suite.json)
+
 ## Build and replay
 
 From this directory with the pinned Lean SDK on PATH, run the following commands. The Python replays build native Linux fixtures in temporary directories using the system C compiler and GNU binutils. The version comparison also compiles the pinned upstream C++ revision from the Git repository.
@@ -121,6 +131,8 @@ python3 -B tests/named_needed.py
 python3 -B tests/remove_needed.py
 python3 -B tests/add_needed.py
 python3 -B tests/add_size_subscriber.py
+python3 -B tests/soname.py
+python3 -B tests/soname_phase.py
 python3 -B tests/interpreter.py
 ```
 

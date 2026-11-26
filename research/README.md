@@ -4,7 +4,7 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 ## Current state
 
-The executable theory now implements dependency printing, removal, replacement and addition. Both count-changing operations use the same row writer, the same strict row-reading law and the same file publication proof. The pinned upstream suite gives 6 passes, 60 failures and 9 skips. Three passing scripts exercise genuine dependency edits. Removing a private dependency from Nix xz kept its decompressed output after withdrawing the provider. The theory and its reachable project dependencies and adapter cost 4,762 maintained lines, up from 3,595. [Source theorems and operating limits](../theory/README.md) · [Exact binaries and script results](../theory/tests/upstream-suite.json) · [Live plan](current-plan.json)
+The selected command reads and sets SONAME and reads, removes, replaces and adds dependencies. Its shared constructor computes both addition and last-occurrence replacement from ordered tag readings. Nine of 75 upstream entries pass, six of them exercising edits; 57 fail and nine skip. An edited Nix liblzma registered a resident suffix as its SONAME, allowing a relocated xz client to decompress 10,794 bytes. Upstream also admitted a fresh alias that Lean refused on that library. The complete product costs 4,903 physical lines, up from 4,762 at the dependency gate. [Theory and original-file implications](../theory/README.md) · [Suite, binaries and package evidence](../theory/tests/upstream-suite.json) · [Plan](current-plan.json)
 
 ### Previous replacement result
 
