@@ -1,8 +1,8 @@
 {
-  "theory_source": "0024dfa8af4a985d3117a7f60df6eb1daefcf0a0",
-  "theory_native_sha256": "518e369e02390525f9ccbf3eaa0965b7dc50651e6c644a1df3159d39e7bc9dba",
+  "theory_source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
+  "theory_native_sha256": "47214ce7866c7cf2b95689ab475de5727692a8a972981dfd80baf49ef9c805b7",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "c8a461c2547e3261230caeb83b5ae3eca152051b99b7f3933ed36f122383a779",
+  "upstream_native_sha256": "9bc4585c4b740a17c3ad7ca4edf3309e328dc68c5300383cc28e155f55604d3d",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -1765,5 +1765,35 @@
     "combined_flags": "Both one-carrier and two-carrier preparations select the final renamed provider in the descriptor, print the original path and dependencies, preserve identical bytes with and without printing, repeat byte-identically, and refuse stale publication. Withdrawing the provider changes 46 to 127, restoring it gives 46.",
     "combined_replay": "research/production-resolution-cache/public-phases.py",
     "proof_scope": "publish_same derives identity on an original matching descriptor. publish_first gives named cache and per-carrier mapped payloads on success. from_room proves installed packet and retained bytes from original physical resources. Original-only success for fresh registration and a proof connecting the two acquisitions of resolver names remain open."
+  },
+  "bounded_resident_selection": {
+    "source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
+    "native": "47214ce7866c7cf2b95689ab475de5727692a8a972981dfd80baf49ef9c805b7",
+    "prior_source": "0024dfa8af4a985d3117a7f60df6eb1daefcf0a0",
+    "prior_native": "518e369e02390525f9ccbf3eaa0965b7dc50651e6c644a1df3159d39e7bc9dba",
+    "suite": "All 74 distinct script classifications match the prior selected result for the 75 entries.",
+    "script_map_sha256": {
+      "format": "sorted compact JSON object from script name to uppercase status",
+      "upstream": "8c99a1b0500d675276d6e21e8ff59319a7d96f9c53b7f98a51095edebdecfc82",
+      "theory": "5e7fb63fd8fcb2b6ca31bf9a14af766650a6b1d156b114bd94c149bc85c3468f"
+    },
+    "same_fixture_comparison": {
+      "other_lean_native": "2808144763c771f712ed82622740b0c019395258032efe674f8b33a477b6b6a8",
+      "elf_files": 127,
+      "all_identical": true,
+      "relative_path_to_sha256_digest": "8e7e21bb7e5f7192fb97c2b562592206b65e79f1ef6cf8c472ae60fec0bac9b4"
+    },
+    "local_replay": "All 23 maintained replays listed in first_public_build plus tests/cache_build.py passed. The latter compares warning and argv effects with upstream.",
+    "package_replay": "research/compact-editor/bounded-spelling-roots/mode/descriptor-alias.py",
+    "package_stdout_sha256": "4eb2d4d4177125fc70edf2ebb0dea12bb01bfa7f45e19e56e90c99680d0a836c",
+    "checker": "The earlier coordinate recognizer and the selected resident? return the same Option Nat on all inputs. Recheck research/compact-editor/bounded-spelling-roots/ResidentChoice.lean against these imports.",
+    "cost": {
+      "maintained_lines": 5938,
+      "maintained_bytes": 309638,
+      "reachable_lines": 5528,
+      "reachable_bytes": 288965,
+      "both_editors_and_proofs_lines": 11831,
+      "both_editors_and_proofs_bytes": 657087
+    }
   }
 }

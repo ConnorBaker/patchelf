@@ -15,7 +15,7 @@ def _programs(data):
     return [(p, struct.unpack_from("<IIQQQQQQ", data, p)) for p in range(ph, ph+count*stride, stride)]
 
 
-def sources(directory, *, dependency_owner=False):
+def sources(directory, *, dependency_owner=False, descriptor_size=None):
     data = bytearray(SOURCE.read_bytes())
     assert hashlib.sha256(data).hexdigest() == "8bd245f9a97429ed37b754ed019e5335369893df60b76612bf4ee5833b2a81f1"
     sh, = struct.unpack_from("<Q", data, 40)
@@ -29,7 +29,15 @@ def sources(directory, *, dependency_owner=False):
     (note_at, _), = [(p,r) for p,r in ps if r[0] == 4]
     data += bytes(-len(data)%4)
     note = len(data)
-    data += struct.pack("<III", 6, 4, TYPE) + b"NopeX\0\0\0aa\0\0"
+    if descriptor_size is None:
+        spelling = note+12
+        extent = 24
+        data += struct.pack("<III", 6, 4, TYPE) + b"NopeX\0\0\0aa\0\0"
+    else:
+        assert dependency_owner and descriptor_size in (4, 6)
+        spelling = note+20
+        extent = 20 + (descriptor_size+3)//4*4
+        data += struct.pack("<III", 6, descriptor_size, TYPE) + b"Other\0\0\0NopeX\0\0\0"
     length = len(data)-pool
     struct.pack_into("<Q", data, strings+32, length)
     struct.pack_into("<QQ", data, load_at+32, len(data)-load[2], len(data)-load[2])
@@ -40,7 +48,7 @@ def sources(directory, *, dependency_owner=False):
         if k == 10:
             struct.pack_into("<Q",data,pos+8,length)
         if dependency_owner and k == 1:
-            struct.pack_into("<Q",data,pos+8,note+12-pool)
+            struct.pack_into("<Q",data,pos+8,spelling-pool)
         if not dependency_owner and k == 29:
             struct.pack_into("<QQ",data,pos,15,note+12-pool)
     if dependency_owner:
@@ -50,11 +58,11 @@ def sources(directory, *, dependency_owner=False):
         record, = struct.unpack_from("<Q",data,verneed+24)
         version, records, prior = struct.unpack_from("<HHI",data,record)
         assert (version,records) == (1,1) and data[pool+prior:pool+prior+10] == b"libdep.so\0"
-        struct.pack_into("<I",data,record+4,note+12-pool)
+        struct.pack_into("<I",data,record+4,spelling-pool)
     files = {key: directory/f"{key}.so" for key in ("nomap","overlap")}
     files["nomap"].write_bytes(data)
     va = load[3]+note-load[2]
-    struct.pack_into("<IIQQQQQQ",data,note_at,4,4,note,va,va,24,24,4)
+    struct.pack_into("<IIQQQQQQ",data,note_at,4,4,note,va,va,extent,extent,4)
     files["overlap"].write_bytes(data)
     return files
 

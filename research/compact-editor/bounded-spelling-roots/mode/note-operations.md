@@ -26,3 +26,22 @@ On the control, the note belongs to GNU and keeps its value on all three editors
 The earlier dependency choice still wins if its published file preserves these readings. Otherwise the original carrier areas constrain the existing spelling assignment. The selected file is read again under its own headers. The source theorem derives a successful ordered substitution and subscriber retention when the fixed pool admits a compatible assignment and all bytes the original note query uses are outside its writable set. That sufficient condition rejects the shared input above even though the public editor succeeds there. The positive source certificate uses an independently linked library. Search completeness for all note-preserving assignments remains open. [Source theorem and alternatives](../../../../theory/ElfTheory/CachedReplacement.lean) · [Computing the certificate](../../../../theory/tests/CachedReplacementSource.lean)
 
 Run `python3 -B research/compact-editor/bounded-spelling-roots/mode/note_operations.py` from the repository root with the pinned SDK on PATH. The optional `--theory FILE` selects an archived native. Use `--expect-prior-note` for the first row and `--expect-cache-only` for the second. The generated packages and probes use a temporary directory.
+
+## When can a dependency keep its index inside a descriptor?
+
+Two 70,412-byte GNU libraries give both DT_NEEDED and the GNU version owner index 324. Their pool starts at file offset 70,080. The six bytes at index 324 spell `NopeX` followed by NUL. The PT_NOTE owner is `Other` and its descriptor starts at that same index. On one original the carrier ends after `Nope`. On the other it also contains the `X`, NUL and two padding bytes. Only the descriptor and carrier length fields differ. Both original libraries return 65 through the versioned provider. [Source construction](mapped-note.py) · [Independent readers and runnable replay](descriptor-alias.py)
+
+At the original index, compare the requested spelling **including its NUL** with the retained descriptor wherever their byte ranges intersect. For every cell below the replay also writes just the new spelling at the original index and calls the provider. All eight such calls return the requested value. The original note fields survive exactly the two compatible assignments. On the ordinary command's output, the note fields survive in all eight cases. The process that calls the provider also reads the carrier via its own program headers. [Constructed candidates and public outputs](descriptor-alias.py)
+
+| Request | Original index compatible, 4 / 6 bytes | Published index, 4 / 6 bytes | Versioned call |
+| --- | --- | --- | --- |
+| `NopeY` | yes / no | 324 / 332 | 75 |
+| `NixOS` | no / no | 332 / 332 | 113 |
+| `Nop` | no / no | 328 / 332 | 87 |
+| `Nope` | yes / no | 324 / 332 | 95 |
+
+Both published index operands were read through the new file’s PT_DYNAMIC. Index 328 fits in the original pool after the shorter carrier. Index 332 equals the original pool bound. These are choices the two executables made on these inputs. The overlap equation alone establishes whether the original descriptor and requested spelling agree at index 324. [Operand and pool readings](descriptor-alias.py)
+
+The two references need the same name and may use different indices. Lean's existing word and spelling inverses compute their common requirements with the original descriptor. On the six-byte fixture, indices 320 and 316 satisfy those three readings inside the original pool. Installing both names by hand confirmed the versioned call returns 87 and the descriptor survives. The foreign note's owner changes and the running process reports different carrier bytes. Requiring the original owner rules out this assignment. This witnesses why failure in a restricted set of indices cannot establish a need to grow the file, and why preserving the descriptor alone can give the wrong result. [Finite-index theorem](DescriptorChoice.lean) · [Running control](descriptor-alias.py)
+
+From the repository root run `python3 -B research/compact-editor/bounded-spelling-roots/mode/descriptor-alias.py --theory FILE` for each native. Before (`518e369e0239`) and after (`47214ce7866c`), the complete stdout matched byte for byte, including each published file's SHA-256. Its SHA-256 was `4eb2d4d4177125fc70edf2ebb0dea12bb01bfa7f45e19e56e90c99680d0a836c`. [Replay](descriptor-alias.py)

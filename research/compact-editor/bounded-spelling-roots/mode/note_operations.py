@@ -57,16 +57,20 @@ def cross_operations(directory, files, tool):
         print(f"{key}: 4 changed files, original note fields retained, named and runtime cache absent")
 
 
-def dependency_alias(directory, tool, overlap_owner):
-    """The runtime NEEDED and GNU version owner name the same installed provider."""
+def install_providers(directory, definitions):
     providers = directory/"versions"
     providers.mkdir()
     script = directory/"versions.map"
     script.write_text("V1 { global: dep; local: *; };\n")
-    for name, value in [("NopeX",31),("NixOS",79)]:
+    for name, value in definitions:
         subprocess.run(["cc","-shared","-fPIC","-nostdlib",f"-Wl,-soname,{name}",
                         f"-Wl,--version-script={script}","-x","c","-","-o",providers/name],
                        input=f"int dep(void) {{ return {value}; }}".encode(),check=True)
+
+
+def dependency_alias(directory, tool, overlap_owner):
+    """The runtime NEEDED and GNU version owner name the same installed provider."""
+    install_providers(directory, [("NopeX",31),("NixOS",79)])
     def guest(path):
         code = "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).answer())"
         return int(subprocess.check_output([sys.executable,"-c",code,path],cwd="/",env={}))
