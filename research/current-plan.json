@@ -1626,7 +1626,11 @@
         "../editor/Editor/ResolutionErase.lean",
         "../theory/tests/CachedReplacementSource.lean",
         "../theory/tests/needed_cache.py"
-      ]
+      ],
+      "conda_replay": {
+        "receipt": "../theory/tests/upstream-suite.json",
+        "result": "The selected native reproduced the relocated Conda-forge zstd package under two private dependency names. Each round-tripped all 35256 bytes and failed at startup after provider withdrawal. Even a resident suffix SONAME on the provider is beyond the changed-file relocation profile: it has 51 ABS64 relocations."
+      }
     }
   },
   "research_plan": {

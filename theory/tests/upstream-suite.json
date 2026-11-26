@@ -251,5 +251,29 @@
     },
     "per_script": "All 74 distinct script outcomes matched the previous broader binary. invalid-elf.sh was the sole failure in both.",
     "other": "167-job historical audit passed with registered roots digest unchanged. Resolution note, DYNAMIC object and debugger controls passed."
+  },
+  "conda_zstd": {
+    "package": "https://conda.anaconda.org/conda-forge/linux-aarch64/zstd-1.5.7-h85ac4a6_6.conda",
+    "original_client_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+    "original_provider_sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "payload_bytes": 35256,
+    "compressed_bytes": 314,
+    "compressed_sha256": "2fc3ee115efe3481fdb8d5a935e4b08aaf5f262c1853a96db1947a1f0f651d87",
+    "cases": {
+      "qz.so": {
+        "client_sha256": "51d8b881efb318961276c8a7eac60e07f1ca5849b9762394b6c3a604bd3bb6be",
+        "provider_withdrawn_exit": 127,
+        "set_soname_exit": 1
+      },
+      "zstd.so.1": {
+        "client_sha256": "809787b3416c0296457d29f97b75e9f9ea3ff8ec003d23d4a143fcc14b0888ec",
+        "provider_withdrawn_exit": 127,
+        "set_soname_exit": 1
+      }
+    },
+    "recipe": "Create bin/zstd via --replace-needed libzstd.so.1 ALIAS from the installed executable. Copy provider to lib/ALIAS. Move prefix, verify -qc and -dqc in LC_ALL=C, PATH=/usr/bin:/bin. Withdraw provider. For a successful SONAME change preload the edited provider under private.bin after withdrawal.",
+    "native_sha256": "c29882e266aaa157e374811955748cbe7682644997cc29319f9aa68d6fc81bdf",
+    "payload": "ASCII patchelf relocatable Conda package plus LF repeated 1000 times, followed by byte values 0 through 255.",
+    "provider_limit": "The SONAME setter refused both qz.so and the resident suffix zstd.so.1. All three original string tables contain the suffix. RelocationTargets.protect? returns none on this provider; readelf counts 51 R_AARCH64_ABS64 entries beyond its admitted relocation profile."
   }
 }
