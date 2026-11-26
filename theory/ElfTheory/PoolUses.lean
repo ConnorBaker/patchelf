@@ -3,6 +3,7 @@ import Editor.SymbolHash
 
 namespace ElfTheory.PoolUses
 open Editor.Header Acquisition
+open NeededRead (mapped)
 
 /-- Acquire precisely the selected suffix, including its first NUL, so another
     live name may begin anywhere inside a string proposed for retirement. -/
@@ -15,15 +16,6 @@ where
       let b ← field f p 1
       if b == 0 then return name
       go n (p+1) (name.push b.toUInt8)
-
-/-- The elected runtime bytes must agree with the file origin on every admitted
-    page mapping. An overlapping rounded LOAD can shadow a disjoint nominal segment. -/
-private def mapped (ps : Array Entry) (va len : Nat) : Reading Area := do
-  let a ← NeededRead.backing ps.toList va len
-  let pages := pageSizes.filter (compatible ps)
-  unless !pages.isEmpty && pages.all (fun n => filePagesWith ps n (fun flags => flags &&& 4 != 0) a.pos va len) do
-    throw "runtime page mapping selects different bytes"
-  return a
 
 private def unique (xs : List α) : Reading α :=
   match xs with | [x] => pure x | _ => throw "ambiguous or absent ELF owner"
@@ -48,13 +40,13 @@ private def dynamic (f : Format) (area pool : Area) : Reading (List ByteArray ×
 
 /-- Check active ELF64 hash and relocation consumers against the declared symbol
     roster. A relocation can demand an ordinal omitted by both hash and section counts. -/
-private def symbolDomain (f : Format) (ps ss : Array Entry) (sym : Entry)
+private def symbolDomain (f : Format) (ps ss : Array Entry) (sym : Option Nat)
     (vals : Nat → List Nat) (names : Array ByteArray) : Reading Unit := do
   for (tag,kind) in [(4,5),(0x6ffffef5,0x6ffffff6)] do
     if (vals tag).isEmpty then continue
     let va ← unique (vals tag)
     let h ← unique (ss.toList.filter (fun s => s.kind == kind && s.va == va))
-    unless (ss[h.info]?.map (·.base)) == some sym.base &&
+    unless sym.isSome && (ss[h.info]?.map (·.base)) == sym &&
         (← mapped ps va h.file.len) == h.file do throw "symbol hash roots disagree"
     discard <| liftExcept (Editor.SymbolHash.observe f (tag != 4) (← fetch h.file) names)
   for (ptr,sizeTag,strideTag) in [(7,8,9),(17,18,19),(23,2,20)] do
@@ -67,8 +59,10 @@ private def symbolDomain (f : Format) (ps ss : Array Entry) (sym : Entry)
         len % width == 0 do throw "invalid relocation stride"
     if len == 0 then continue
     let a ← mapped ps va len
+    -- A relocation with symbol index zero can run without a symbol table.
+    let limit := if sym.isNone then 1 else names.size
     for i in [:len/width] do
-      unless (← field f (a.pos+i*width+12) 4) < names.size do throw "relocation escapes symbol roster"
+      unless (← field f (a.pos+i*width+12) 4) < limit do throw "relocation escapes symbol roster"
 
 /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
@@ -87,6 +81,42 @@ private def objectAt (f : Format) (ps ss : Array Entry) (targets : List Area) (r
     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
   return some (obj,← spans.mapM fun a => return (a,← fetch a))
 
+abbrev Object := Area × List (Area × ByteArray)
+
+private def symbolObjects (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+    Reading (Array Nat × Array Object) := do
+  unless s.file.len % 24 == 0 && (← field f (s.base+56) 8) == 24 do throw "invalid symbol table"
+  let rows := (Array.range (s.file.len/24)).map fun i => s.file.pos+24*i
+  return (rows,← rows.filterMapM (objectAt f ps ss targets))
+
+private def symbolNames (f : Format) (pool : Area) (rows : Array Nat) :=
+  rows.mapM fun p => do spelling f pool (← field f p 4)
+
+/-- Declared objects whose backing intersects a target. The loader's hash tables
+    and relocations must stay within the enrolled dynamic symbol table. Its names
+    use the runtime string pool, which can have a different section-linked origin. -/
+def objectsFor (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
+    (entries : List (Nat × Nat)) : Reading (List Object) := do
+  let vals := NeededRead.values entries
+  let runtime ← match vals 6, vals 11 with
+    | [], [] => pure none
+    | [va], [24] => do
+      let s ← unique (ss.toList.filter fun s => s.kind == 11 && s.va == va)
+      unless (← mapped ps va s.file.len) == s.file do throw "runtime symbol table selects different bytes"
+      pure (some s.base)
+    | _, _ => throw "invalid dynamic symbol root or stride"
+  if runtime.isNone then symbolDomain f ps ss none vals #[]
+  let mut objects := #[]
+  for s in ss do
+    if s.kind == 11 || s.kind == 2 then
+      unless s.file.stop ≤ size do throw "symbol table outside file"
+      let (rows,subscriptions) ← symbolObjects f ps ss targets s
+      if runtime == some s.base then
+        let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
+        symbolDomain f ps ss runtime vals (← symbolNames f pool rows)
+      objects := objects ++ subscriptions
+  return objects.toList
+
 /-- Compose a visible dynamic definition's address with the elected string-table
     reader. The terminator supplies the extent even for a zero-sized NOTYPE symbol. -/
 private def exportedSpelling (f : Format) (pool : Entry) (runtime : Area) (poolIndex row : Nat) : Reading (Option ByteArray) := do
@@ -102,7 +132,7 @@ private def exportedSpelling (f : Format) (pool : Entry) (runtime : Area) (poolI
   let index := va-pool.va
   return some (← spelling f (if index < runtime.len && runtime.len < pool.file.len then runtime else pool.file) index)
 
-abbrev Observation := List ByteArray × List (Area × List (Area × ByteArray))
+abbrev Observation := List ByteArray × List Object
 
 /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
     tables must match the nominal mapped roots. Symbol names are read for every
@@ -153,14 +183,13 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
     else unless (← field f (s.base+44) 4) == n do throw "version counts disagree"
   for s in ss do
     if s.kind == 11 || s.kind == 2 then
-      unless s.file.len % 24 == 0 && (← field f (s.base+56) 8) == 24 do throw "invalid symbol table"
-      let rows := (Array.range (s.file.len/24)).map fun i => s.file.pos+24*i
-      objects := objects ++ (← rows.filterMapM (objectAt f ps ss targets))
+      let (rows,subscriptions) ← symbolObjects f ps ss targets s
+      objects := objects ++ subscriptions
       if s.info == poolIndex then
         let bound := if s.kind == 11 then l.dynamicPool else pool.file
-        let names ← rows.mapM fun p => do spelling f bound (← field f p 4)
+        let names ← symbolNames f bound rows
         if s.kind == 11 then
-          symbolDomain f ps ss s vals names
+          symbolDomain f ps ss (some s.base) vals names
           result := result ++ (← rows.filterMapM (exportedSpelling f pool l.pool poolIndex))
         result := result ++ names
     else if s.kind == 0x6ffffffd || s.kind == 0x6ffffffe then

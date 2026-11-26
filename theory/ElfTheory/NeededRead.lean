@@ -1,4 +1,5 @@
 import Editor.AreaQuery
+import Editor.NamedDynamic
 import ElfTheory.Indirect
 import ElfTheory.Word
 
@@ -55,19 +56,22 @@ private structure Tags (size : Nat) where
   metadata : List (Nat × Nat × Nat) := []
   paths : List (Role × Position 8 size) := []
 
-/-- Only active tags and elected routing operands enter the dynamic frame. -/
-private def tags (wanted : Nat → Bool) (f : Format) (size : Nat) :
-    (count pos : Nat) → pos + 16 * count ≤ size → Reading (Tags size)
-  | 0, _, _ => throw "unterminated PT_DYNAMIC"
-  | n+1, pos, h => do
-    let k ← field f pos 8
-    if k == 0 then return {}
-    let rest ← tags wanted f size n (pos+16) (by omega)
-    if k == 1 then return {rest with needed := ⟨pos+8,by omega⟩ :: rest.needed}
+/-- Only active tags and elected routing operands enter the dynamic frame. The
+    same stopped fold also interprets the named table's complete rows. -/
+private def tags (wanted : Nat → Bool) (f : Format) (size count pos : Nat) (bound : pos+16*count ≤ size) :
+    Reading (Tags size) := do
+  let cursor := fun n : Nat => {p : Nat // p+16*n ≤ size}
+  let read : ∀ {n}, cursor (n+1) → Reading (Nat × Position 8 size) :=
+    fun ⟨p,h⟩ => do return (← field f p 8,⟨p+8,by omega⟩)
+  let next : ∀ {n}, cursor (n+1) → cursor n := fun ⟨p,h⟩ => ⟨p+16,by omega⟩
+  let rows ← Editor.ActiveRows.scanM read next (·.1 == 0) (fun _ => throw "unterminated PT_DYNAMIC")
+    count ⟨pos,bound⟩ []
+  rows.foldrM (init := {}) fun (k,i) rest => do
+    if k == 1 then return {rest with needed := i :: rest.needed}
     if k == 15 || k == 29 then
-      return {rest with paths := ((if k == 15 then .rpath else .runpath),⟨pos+8,by omega⟩) :: rest.paths}
-    if k == 5 || k == 10 || wanted k then
-      return {rest with metadata := (k,pos+8,← field f (pos+8) 8) :: rest.metadata}
+      return {rest with paths := ((if k == 15 then .rpath else .runpath),i) :: rest.paths}
+    if k != 0 && (k == 5 || k == 10 || wanted k) then
+      return {rest with metadata := (k,i.val,← field f i.val 8) :: rest.metadata}
     return rest
 
 private def only (xs : List α) : Reading α :=
@@ -82,6 +86,13 @@ def backing (ps : List Entry) (va len : Nat) : Reading Area := do
       (Area.mk owner.va owner.file.len).covers a do
     throw "unreadable or unbacked dynamic interval"
   return ⟨owner.file.pos+(va-owner.va),len⟩
+
+/-- File origin of a readable interval on every admitted rounded LOAD mapping. -/
+def mapped (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compatible ps)) : Reading Area := do
+  let a ← backing ps.toList va len
+  unless !pages.isEmpty && pages.all (fun n => filePagesWith ps n (fun flags => flags &&& 4 != 0) a.pos va len) do
+    throw "runtime page mapping selects different bytes"
+  return a
 
 private def bounded (kind : Role) (pool : {a : Area // a.stop ≤ size}) (word : Position width size) :
     {r : Ref // r.InBounds size} :=

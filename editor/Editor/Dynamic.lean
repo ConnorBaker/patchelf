@@ -3,6 +3,7 @@ import Editor.AreaQuery
 import Editor.Header
 import Editor.StringPool
 import Editor.NamedDynamic
+import Editor.DynamicStartup
 import Editor.Versions
 import Editor.ResolutionView
 
@@ -1455,39 +1456,11 @@ def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Pro
 def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
   added.foldl (fun b (tag,value) => b ++ f.encode tag f.width ++ f.encode value f.width) .empty ++ old
 
-private inductive StartupValue where
-  | raw
-  | debugger (selected : Bool)
-  | biased (operand : Nat)
-  deriving BEq
-
-/-- Last canonical tag determines glibc's adjusted operands. musl also publishes
-    the debugger pointer in earlier DEBUG rows of its main executable. -/
-private def startupValues (rows : List WordRow) (adjust : Bool) (machine : Nat) : Array StartupValue := Id.run do
-  let mut seen := []
-  let mut values := #[]
-  for (tag,operand) in rows.reverse do
-    let ptr := match tag with
-      | 3 | 4 | 5 | 6 | 36 | 23 | 0x6ffffff0 | 0x6ffffef5 => true
-      | 7 => [18,20,22,62,183].contains machine
-      | 0x70000000 => machine == 20 && rows.any (·.1 == 23)
-      | 17 => [3,40].contains machine
-      | _ => false
-    let mut effect := StartupValue.raw
-    if tag == 21 || (adjust && ptr) then
-      let last := !seen.contains tag
-      if last then seen := tag :: seen
-      if tag == 21 then effect := .debugger last
-      else if last && (!(tag == 7 || tag == 17) || operand != 0) then effect := .biased operand
-    values := values.push effect
-  return values.reverse
-
 private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
   require (!old.any (fun row => row.1 == 0x70000035))
     "position-relative DYNAMIC entry requires transport"
   let f := Header.format src
-  let stride := 2*f.width
   let a := dyn.file
   let worlds := worlds?.getD (sourcePages ps none)
   let some memory := protectedMemory src ps ss (some dyn) none (some worlds) | throw "uninspected DYNAMIC readers"
@@ -1499,21 +1472,9 @@ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   let privateSlot := fun off => spans.all (fun r => !r.overlaps ⟨a.pos+off,f.width⟩)
   let runtime ← programFor ps dyn
   let machine ← f.read src 18 2
-  let effects := fun rs => runtime.elim #[] fun p => startupValues rs (p.info &&& 2 != 0 && ![8,243].contains machine) machine
-  let before := effects old
-  let after := effects new
-  for i in [:max before.size after.size] do
-    let was := before[i]?.getD .raw
-    let now := after[i]?.getD .raw
-    if was != now then
-      let off := i*stride+f.width
-      require (privateSlot off) "retained reader observes changed startup value"
-      let needsWrite := match was, now with
-        | _, .raw | .biased _, .biased _ | .debugger true, .debugger _ => false
-        | _, _ => true
-      if needsWrite then
-        require (worlds.contains 4096 && worlds.all (fun page => Header.filePagesWith ps page (fun flags => flags &&& 2 != 0)
-          (a.pos+off) (dyn.va+off) f.width)) "read-only startup slot"
+  let writable := fun off => worlds.contains 4096 && worlds.all (fun page =>
+    Header.filePagesWith ps page (fun flags => flags &&& 2 != 0) (a.pos+off) (dyn.va+off) f.width)
+  DynamicStartup.permission old new runtime machine f.width privateSlot writable
   require (Header.preserves src spans writes) reason
 
 /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
@@ -1535,9 +1496,6 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     up to the original NULL. The old terminal itself is outside the write. -/
 def compactBytes (f : Header.Format) (kept : List WordRow) (terminal count : Nat) :=
   prefixBytes f (kept++[(0,terminal)]) ⟨Array.replicate ((count-kept.length-1)*(2*f.width)) 0⟩
-
-theorem encode_size (f : Header.Format) (x w : Nat) : (f.encode x w).size = w := by
-  simp [Header.Format.encode,Header.le]; split <;> simp [ByteArray.size]
 
 private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
     (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by

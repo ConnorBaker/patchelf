@@ -3,7 +3,7 @@ import Window
 /-! Compute each numeric field from source bytes and ordered writes. Version record links elect the four-byte fields. -/
 
 open Editor Header Versions Acquisition FileReading
-open private grows from Frame
+open private grows from Editor.Frame
 
 namespace Fit
 

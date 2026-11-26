@@ -1,6 +1,7 @@
 """Read one NEEDED operand through both the loader and upstream's named sections."""
 import argparse
 import struct
+import sys
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -72,6 +73,45 @@ def check(work, baseline, reference):
     resident.write_bytes(at(len(active),b"box"))
     different.write_bytes(at(old_index,b"red"))
     print_checks(root,control,different,reference)
+    # Reverse which tool sees the independent spelling. In this file only the
+    # section link selects red. Pinned patchelf and the running loader see OLD.
+    linked_only = root/"linked-only.so"
+    linked = bytearray(control.read_bytes())
+    linked[pos+old_index:pos+old_index+4] = b"red\0"
+    struct.pack_into("<I",linked,shadow+4,3)
+    struct.pack_into("<I",linked,byname[b".dynamic"][0]+40,
+                     next(i for i,(at,_) in enumerate(ss) if at == shadow))
+    linked_only.write_bytes(linked)
+    for source, named, by_link in [(different,b"red",OLD),(linked_only,OLD,b"red")]:
+        assert calls(source,"x",True) == (31,46,7)
+        for names, allowed, kept in [([b"absent"], True, True), ([OLD], False, True),
+                                     ([b"red"], False, True), ([b"red", OLD], True, False)]:
+            args = [arg for name in names for arg in ("--remove-needed", name)]
+            out.write_bytes(b"prior publication")
+            result = subprocess.run([COMMAND,"--print-needed",*args,"--output",out,source],env=ENV,capture_output=True)
+            assert result.stdout == named+b"\n" and (result.returncode == 0) == allowed, (source,names,result.stderr)
+            if not allowed:
+                assert out.read_bytes() == b"prior publication"
+                continue
+            assert run(reference,"--print-needed",out).stdout == (named+b"\n" if kept else b"")
+            raw_out = out.read_bytes()
+            ps_out,ss_out = READERS["rows"](raw_out)
+            fields, _, _, _, _, runtime_pool = READERS["roots"](raw_out,ps_out,ss_out)
+            dynamic, = [section for _,section in ss_out if section[1] == 6]
+            strings = ss_out[dynamic[6]][1]
+            linked_pool = raw_out[strings[4]:strings[4]+strings[5]]
+            for table, spelling in [(runtime_pool,OLD),(linked_pool,by_link)]:
+                assert [READERS["spelling"](table,i) for t,i,_ in fields if t == 1] == ([spelling] if kept else [])
+            if kept:
+                assert raw_out == source.read_bytes()
+            else:
+                probe = [sys.executable,"-c",
+                         "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).call())",out]
+                missing = subprocess.run(probe,env=ENV,capture_output=True)
+                assert missing.returncode and b"undefined symbol: answer" in missing.stderr
+                provided = subprocess.run(probe,env=ENV | {"LD_PRELOAD":str(root/OLD.decode())},
+                                          check=True,capture_output=True)
+                assert provided.stdout == b"31\n"
     def observe(file):
         _, strings, index, _, _ = views(file)
         return READERS["spelling"](strings,index), run(reference,"--print-needed",file).stdout.strip(), calls(file,"x",True)

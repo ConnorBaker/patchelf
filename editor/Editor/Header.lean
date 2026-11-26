@@ -103,21 +103,26 @@ def pageSizes := [4096,8192,16384,32768,65536]
 def compatible (ps : Array Entry) (page : Nat) : Bool :=
   ps.all (fun p => p.kind != 1 || (p.extent == 0 && p.file.len == 0) || p.va % page == p.file.pos % page)
 
-private def pageOwner (ps : Array Entry) (page addr : Nat) :=
+def pageOwner (ps : Array Entry) (page addr : Nat) :=
   ps.findRev? fun p => p.kind == 1 && p.extent > 0 &&
     p.va/page ≤ addr/page && addr/page ≤ (p.va+p.extent-1)/page
 
-private def fileOrigin (p : Entry) (page lo hi : Nat) : Option Nat := do
+def fileOrigin (p : Entry) (page lo hi : Nat) : Option Nat := do
   guard (p.file.len > 0 && p.file.len ≤ p.extent && (p.file.len == p.extent || hi ≤ p.va+p.file.len))
   return p.file.pos/page*page + (lo - p.va/page*page)
+
+/-- Permissions and file origin of a subrange within one selected page. -/
+def filePage? (ps : Array Entry) (page lo hi : Nat) : Option (Nat × Nat) := do
+  let p ← pageOwner ps page lo
+  return (p.info, ← fileOrigin p page lo hi)
 
 /-- The last LOAD mapping a page supplies its file bytes and permissions.
     A file-to-BSS transition can zero part of that final page. -/
 def filePagesWith (ps : Array Entry) (page : Nat) (acceptFlags : Nat → Bool) (pos va len : Nat) : Bool := Id.run do
   for i in [va/page:(va+len-1)/page+1] do
     let ⟨lo,hi⟩ := intersection (va...(va+len)) ((i*page)...((i+1)*page))
-    let some p := pageOwner ps page lo | return false
-    unless acceptFlags p.info && fileOrigin p page lo hi == some (pos+(lo-va)) do return false
+    let some (flags,off) := filePage? ps page lo hi | return false
+    unless acceptFlags flags && off == pos+(lo-va) do return false
   return true
 
 /-- Unite occupied byte intervals in ascending address order. -/

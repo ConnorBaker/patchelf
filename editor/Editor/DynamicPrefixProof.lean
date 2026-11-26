@@ -1,3 +1,4 @@
+import Editor.Dynamic
 import Editor.DynamicWire
 open Editor Header
 namespace Editor.Dynamic
@@ -7,12 +8,12 @@ private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc e
     (cells : ∀ k < n, cellAt f b (j+k) = cellAt f a (i+k)) :
     scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
   induction n generalizing m i j acc got with
-  | zero => simp [scanWords] at ok
+  | zero => simp [scanWords_zero] at ok
   | succ n ih =>
     obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
     have first := cells 0 (by omega)
     simp only [cellAt,Nat.add_zero] at first
-    rw [scanWords,first]; rw [scanWords] at ok
+    rw [scanWords_succ,first]; rw [scanWords_succ] at ok
     cases c : Named.cellAt f a i with
     | error e => simp [c,bind,Except.bind] at ok
     | ok r =>
@@ -25,18 +26,6 @@ private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc e
         simp only [h]
         apply ih _ _ _ (r::acc) _ ok (by omega)
         intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
-
-private theorem cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
-    cellAt f (a++b) i = cellAt f a i := by
-  simp only [cellAt, Named.cellAt]
-  rw [ByteArray.extract_append,Nat.sub_eq_zero_of_le h]
-  have empty : b.extract (i*(2*f.width)-a.size) 0 = ByteArray.empty := ByteArray.extract_eq_empty_iff.mpr (by simp)
-  rw [empty,ByteArray.append_empty]
-
-private theorem cell_right (f : Format) (a b : ByteArray) (n k : Nat) (h : a.size = n*(2*f.width)) :
-    cellAt f (a++b) (n+k) = cellAt f b k := by
-  simp only [cellAt, Named.cellAt]
-  rw [Nat.add_assoc n k 1, Nat.add_mul, Nat.add_mul, ←h,ByteArray.extract_append_size_add]
 
 theorem word_bound (f : Format) : 2^32 ≤ 256^f.width := by
   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> decide
@@ -55,23 +44,6 @@ theorem words_of_scan (f : Format) (b : ByteArray) (n : Nat) (size : b.size = n*
   rw [size,Nat.mul_mod_left,Nat.mul_div_left n (width_pos f)]
   rfl
 
-private theorem scan_skip (f : Format) (b : ByteArray) (xs : List WordRow) (n i : Nat) (acc : List WordRow)
-    (live : ∀ r ∈ xs, r.1 ≠ 0)
-    (cells : ∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) (strict : Bool := true) :
-    scanWords f b (xs.length+n) i acc strict = scanWords f b n (i+xs.length) (xs.reverse++acc) strict := by
-  induction xs generalizing i acc with
-  | nil => simp
-  | cons r xs ih =>
-    have first := cells 0 (by simp)
-    simp only [cellAt,Nat.add_zero,List.getElem_cons_zero] at first
-    rw [List.length_cons,Nat.succ_add,scanWords,first]
-    simp only [bind,Except.bind,beq_iff_eq, live r (by simp),ite_false]
-    rw [ih (i+1) (r::acc) (fun v hv => live v (by simp [hv]))]
-    · simp [Nat.add_assoc,Nat.add_comm 1]
-    · intro j hj
-      have h := cells (j+1) (by simpa using hj)
-      simpa [Nat.add_assoc,Nat.add_comm 1] using h
-
 /-- The original named rows determine the ordered line results up to the first NULL or
 the last complete row, even if the section ends in a partial row. -/
 theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List WordRow) (n : Nat)
@@ -83,23 +55,12 @@ theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List Wo
   rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
   simp only [Nat.zero_add,List.append_nil]
   cases n with
-  | zero => simp [scanWords,pure,Except.pure]
+  | zero => simp [scanWords_zero,pure,Except.pure]
   | succ n =>
     obtain ⟨v,h⟩ := stop.resolve_left (by omega)
     simp only [cellAt] at h
-    rw [scanWords,h]
+    rw [scanWords_succ,h]
     simp [bind,Except.bind,pure,Except.pure,neededNames,nameLines]
-
-private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) (terminal : Nat)
-    (n i : Nat) (acc : List WordRow) (room : entries.length < n)
-    (active : ∀ r ∈ entries, r.1 ≠ 0)
-    (cells : ∀ (j : Nat) (h : j < entries.length), cellAt f b (i+j) = .ok entries[j])
-    (stop : cellAt f b (i+entries.length) = .ok (0,terminal)) :
-    scanWords f b n i acc = .ok (acc.reverse ++ entries ++ [(0,terminal)]) := by
-  simp only [cellAt] at stop
-  obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le room
-  rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,scanWords,stop]
-  simp [bind,Except.bind,pure,Except.pure]
 
 /-- A nonzero prefix may be followed by any successfully stopped byte sequence. -/
 private theorem join_read (f : Format) (left suffix tail : ByteArray) (xs ys : List WordRow) (n : Nat)
@@ -112,8 +73,9 @@ private theorem join_read (f : Format) (left suffix tail : ByteArray) (xs ys : L
     simp only [Nat.zero_add,List.append_nil]
     apply (by simpa using scan_frame f suffix (left++suffix++tail) ys.length (n-xs.length) 0 xs.length [] xs.reverse ys stopped (by omega) : _)
     intro k hk
-    rw [ByteArray.append_assoc,cell_right _ _ _ _ _ start,cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
-  · intro j hj; rw [Nat.zero_add,ByteArray.append_assoc,cell_left _ _ _ _ (start ▸ Nat.mul_le_mul_right _ hj),cells]
+    simp only [cellAt]
+    rw [ByteArray.append_assoc,Named.cell_right _ _ _ _ _ start,Named.cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
+  · intro j hj; simp only [cellAt] at cells; rw [Nat.zero_add,ByteArray.append_assoc,Named.cell_left _ _ _ _ (start ▸ Nat.mul_le_mul_right _ hj),cells]
 
 private theorem middle (pre a end_ : ByteArray) :
     (pre++a++end_).extract pre.size (pre.size+a.size) = a := by
@@ -251,15 +213,16 @@ private theorem selected_cell (f : Format) (left slot tail : ByteArray) (n j : N
     (before : left.size = n*(2*f.width)) (size : slot.size = 2*f.width) :
     cellAt f (left++slot++tail) j = if j < n then cellAt f left j
       else if j = n then cellAt f slot 0 else cellAt f tail (j-(n+1)) := by
+  simp only [cellAt]
   by_cases lt : j < n
-  · rw [ite_eq_left lt,ByteArray.append_assoc,cell_left _ _ _ _ (before ▸ Nat.mul_le_mul_right _ lt)]
+  · rw [ite_eq_left lt,ByteArray.append_assoc,Named.cell_left _ _ _ _ (before ▸ Nat.mul_le_mul_right _ lt)]
   · rw [ite_eq_right lt]
     by_cases eq : j = n
     · subst j
-      rw [ite_eq_left rfl,ByteArray.append_assoc,←Nat.add_zero n,cell_right _ _ _ _ _ before,cell_left]
+      rw [ite_eq_left rfl,ByteArray.append_assoc,←Nat.add_zero n,Named.cell_right _ _ _ _ _ before,Named.cell_left]
       simpa only [Nat.zero_add,Nat.one_mul] using Nat.le_of_eq size.symm
     · have len : (left++slot).size = (n+1)*(2*f.width) := by simp [before,size,Nat.succ_mul]
-      rw [ite_eq_right eq,show j = (n+1)+(j-(n+1)) by omega,cell_right _ _ _ _ _ len]
+      rw [ite_eq_right eq,show j = (n+1)+(j-(n+1)) by omega,Named.cell_right _ _ _ _ _ len]
       congr 1; omega
 
 /-- Change a complete live row without changing the first stop or the other rows. -/
@@ -288,13 +251,15 @@ theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step :
     · rename_i h; subst j; exact live
     · exact active _ (List.getElem_mem ..)
   · intro j hj
+    change cellAt _ _ _ = _
     rw [Nat.zero_add,List.getElem_modify]
     split
     · rename_i h; subst j
       simpa only [selected_cell f left new tail i i start newSize,Nat.lt_irrefl,ite_false,ite_true] using wire
     · rw [neighbors j (by omega)]
       exact cells j (by simpa using hj)
-  · simp only [Nat.zero_add,List.length_modify]
+  · change cellAt _ _ _ = _
+    simp only [Nat.zero_add,List.length_modify]
     rw [neighbors _ (by omega),stop]
 
 /-- Original row bytes suffice for the whole stopped table after replacing one numeric operand. -/

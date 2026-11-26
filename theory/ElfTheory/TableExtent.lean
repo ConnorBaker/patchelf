@@ -22,7 +22,7 @@ def Bounds.sites (b : Bounds) : List Area :=
 
 private def fits (size : Nat) (ws : Writes) := ws.all fun (p,x) => p+x.size ≤ size
 
-private def Bounds.schedule (b : Bounds) (src : ByteArray) :=
+def Bounds.schedule (b : Bounds) (src : ByteArray) :=
   if fits src.size b.writes then b.writes else []
 
 def Bounds.view (b : Bounds) (src : ByteArray) (_n : Nat) := View.schedule src (b.schedule src)
