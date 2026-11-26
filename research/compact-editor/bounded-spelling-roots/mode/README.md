@@ -42,3 +42,5 @@ With the pinned Lean toolchain on PATH, this command builds the candidate in a t
 ```sh
 python3 -B research/compact-editor/bounded-spelling-roots/mode/build_shared.py /tmp/patchelf-mode-comparison
 ```
+
+The clean Lake build from the two archived Git revisions produced `bf6bba7dc84c162849c5072f8d9f00cfbd66ca183f3d44d9f04e4e300a239855`. Its full suite again gave 18/48/9 with identical per-script outcomes. Both builds produced the same Conda cases and shared-label files. Their private Nix stores assigned different provider hashes and agreed on registration in each case. The clean build also elaborated the migrated original-only fitting theorem. [Build from pinned sources](build_shared.py)

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T08:51:57Z",
+  "updated_utc": "2026-11-26T08:55:50Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -1815,7 +1815,9 @@
       "coverage": "Identical outcomes on all 74 distinct upstream scripts (18/48/9 across 75 entries).",
       "source": "Existential semantic success does not require a failed prior placement. Equality with the exact two-write file does. The conversion still assumes checks on projected rows, pools and retained values. The same-mode original-only proof migrates with one extra simplification.",
       "decision": "Retain as a measured research candidate. The new public package success is real; the larger implementation does not discharge the original-only conversion obligation.",
-      "evidence": "compact-editor/bounded-spelling-roots/mode/README.md"
+      "evidence": "compact-editor/bounded-spelling-roots/mode/README.md",
+      "clean_lake_native": "bf6bba7dc84c162849c5072f8d9f00cfbd66ca183f3d44d9f04e4e300a239855",
+      "clean_lake_comparison": "Clean build from archived source and proof revisions via lake build patchelf-theory. The two builds agree on all 74 distinct per-script results, Conda cases, and shared-label publications. Their private Nix stores had different provider hashes and the same inclusion or exclusion of the eligible provider in every case."
     }
   },
   "research_plan": {
