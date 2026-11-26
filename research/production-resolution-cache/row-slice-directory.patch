@@ -1,0 +1,257 @@
+Experimental comparison against 602a15c8d.
+
+An ELF entry reads fields through the enclosing format's schema. Each field
+has positive width. Slicing to that schema width preserves each old read's
+bounds check, including the precise error when the physical bytes end before
+a requested field. For ELF64 a section may supply all observed fields in 56
+bytes of its nominal 64. Header.entries itself also permits a declared stride
+smaller than a field offset. Keep that stride for row starts and use the
+format for field bounds. Compare.entries_eq proves full Except equality for
+arbitrary bytes, table counts, strides, positions, file sizes and formats.
+
+Run in a clean temporary directory from the repository root, with the pinned
+SDK on PATH. This checks both the caller's unchanged table_blank law and
+the migration proof against the frozen implementations.
+
+set -eu
+repo=$(pwd)
+work=$(mktemp -d)
+trap 'rm -r -- "$work"' EXIT
+mod=research/production-resolution-cache
+git archive 602a15c8d editor theory "$mod/DedicatedDirectory.lean" | tar -x -C "$work"
+(cd "$work" && git apply --check "$repo/$mod/row-slice-directory.patch" && git apply "$repo/$mod/row-slice-directory.patch")
+python3 - "$work/$mod/RowSliceAgreement.lean" <<'PYOLD'
+from pathlib import Path
+import subprocess, sys
+source = subprocess.check_output(["git", "show", "602a15c8d:editor/Editor/Header.lean"], text=True)
+probe = Path(sys.argv[1]).read_text()
+def extract(s, a, b):
+    return s[s.index(a):s.index(b, s.index(a))]
+assert extract(source, "def readEntry (", "def entries (") == extract(probe, "def oldRead (", "private theorem word_slice").replace("def oldRead (", "def readEntry (")
+assert extract(source, "def entries (", "def table (") == extract(probe, "def oldEntries (", "theorem entries_eq").replace("oldEntries", "entries").replace("oldRead ", "readEntry ")
+PYOLD
+(cd "$work/theory" && lake build)
+(cd "$work/theory" && lake env lean -DwarningAsError=true "../$mod/DedicatedDirectory.lean")
+(cd "$work/theory" && lake env lean -DwarningAsError=true "../$mod/RowSliceAgreement.lean")
+(cd "$work/editor/proofs" && lake build Audit)
+
+Header.lean changes from 400 lines / 20,793 bytes to 399 / 20,818. The
+matched research law changes from 203 / 11,189 to 168 / 9,440. Across those
+two files the reduction is 36 lines and 1,724 bytes. RowSliceAgreement is
+57 lines and 2,792 bytes, including 12 lines / 600 bytes of frozen decoder
+source with only its two local names changed. Charging just the new 45 lines
+and 2,192 bytes of migration evidence puts the full comparison 9 lines and
+468 bytes above the baseline. The selected product does not use this patch.
+
+diff --git a/editor/Editor/Header.lean b/editor/Editor/Header.lean
+index ca86cdb..b582a4a 100644
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -297,15 +297,14 @@ def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
+
+ def readEntry (f : Format) (fileSize : Nat) (program : Bool) (base : Nat) (bytes : ByteArray)
+     (rowStart : Nat := 0) : Except String Entry :=
+-  entryOf f fileSize program base fun off width _ => f.read bytes (rowStart+off) width
++  let row := bytes.extract rowStart (rowStart+f.stride program)
++  entryOf f fileSize program base fun off width _ => f.read row off width
+
+ def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
+     Except String (Area × Array Entry) := do
+-  let mut rows := #[]
+-  for i in [:spec.count] do
+-    let start := i*spec.stride
+-    rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
+-  return (⟨spec.pos,spec.stride*spec.count⟩,rows)
++  let rows ← (List.range spec.count).mapM fun i =>
++    readEntry f fileSize program (spec.pos+i*spec.stride) bytes (i*spec.stride)
++  return (⟨spec.pos,spec.stride*spec.count⟩,rows.toArray)
+
+ def table (b : View) (head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+   let f := format head
+diff --git a/research/production-resolution-cache/DedicatedDirectory.lean b/research/production-resolution-cache/DedicatedDirectory.lean
+index 81e44b4..9c58a61 100644
+--- a/research/production-resolution-cache/DedicatedDirectory.lean
++++ b/research/production-resolution-cache/DedicatedDirectory.lean
+@@ -10,34 +10,10 @@ def blankBytes (n : Nat) : ByteArray := ⟨Array.replicate n 0⟩
+ def erasedRows (base : Nat) (rs : Array Entry) :=
+   rs.map fun r => if r.base = base then blank r.base else r
+
+-private theorem word_slice (f : Format) (b : ByteArray) (p n i w : Nat)
+-    (full : p+n ≤ b.size) (fits : i+w ≤ n) :
+-    f.read b (p+i) w = f.read (b.extract p (p+n)) i w := by
+-  have size : (b.extract p (p+n)).size = n := by simp [ByteArray.size_extract,Nat.min_eq_left full]
+-  have bound : p+i+w ≤ b.size := by omega
+-  simp only [Format.read,word,size,Nat.not_lt_of_ge fits,Nat.not_lt_of_ge bound,ite_false,
+-    Std.Legacy.Range.forIn_eq_forIn_range']
+-  congr 1
+-  apply List.forIn'_congr rfl rfl
+-  intro j hj acc
+-  have inside : j < w := by simpa [Std.Legacy.Range.size] using hj
+-  let k := if f.big then j else w-1-j
+-  have small : k < w := by dsimp [k]; split <;> omega
+-  have a : p+i+k < b.size := by omega
+-  have c : i+k < (b.extract p (p+n)).size := by omega
+-  dsimp only
+-  rw [getElem!_pos b _ a,getElem!_pos (b.extract p (p+n)) _ c,ByteArray.getElem_extract]
+-  simp only [Nat.add_assoc]
+-
+ private theorem row_slice (f : Format) (size : Nat) (pg : Bool) (base : Nat) (b : ByteArray) (p : Nat)
+-    (fits : p+f.stride pg ≤ b.size) :
++    (_ : p+f.stride pg ≤ b.size) :
+     readEntry f size pg base b p = readEntry f size pg base (b.extract p (p+f.stride pg)) := by
+-  cases f with | mk wide big =>
+-    cases wide <;> cases pg <;>
+-      simp only [readEntry,entryOf,Nat.zero_add,Format.rowOffset,Format.rowAddress,Format.rowSize,
+-        Format.memorySize,Format.rowInfo,Format.rowAlignment,Format.width,Format.stride,Format.pick,
+-        Bool.false_eq_true,ite_false,ite_true] at fits ⊢ <;>
+-      simp (disch := decide) only [word_slice _ b p _ _ _ fits]
++  simp [readEntry, ByteArray.extract_extract]
+
+ @[simp] private theorem zero_size (n : Nat) : (blankBytes n).size = n := by
+   change (Array.replicate n (0 : UInt8)).size = n; simp
+@@ -63,9 +39,11 @@ private theorem zero_word (f : Format) (n i w : Nat) (fits : i+w ≤ n) :
+
+ private theorem zero_row (f : Format) (size : Nat) (pg : Bool) (base : Nat) :
+     readEntry f size pg base (blankBytes (f.stride pg)) = .ok (blank base) := by
++  have full (n : Nat) : (blankBytes n).extract 0 n = blankBytes n := by
++    simpa only [zero_size] using (ByteArray.extract_zero_size (b := blankBytes n))
+   cases f with | mk wide big =>
+     cases wide <;> cases pg <;>
+-      simp (disch := decide) [readEntry,entryOf,blank,Format.rowOffset,Format.rowAddress,Format.rowSize,
++      simp (disch := decide) [readEntry,entryOf,blank,full,Format.rowOffset,Format.rowAddress,Format.rowSize,
+         Format.memorySize,Format.rowInfo,Format.rowAlignment,Format.width,Format.stride,Format.pick,
+         zero_word,bind,pure,Except.bind,Except.pure]
+
+@@ -74,24 +52,17 @@ private theorem base_read {x : Entry} (h : readEntry f size pg base b i = .ok x)
+   repeat' first | split at h | contradiction
+   all_goals cases h; rfl
+
+-private def gather (idx : List Nat) (read : Nat → Except String Entry) (acc : Array Entry) : Except String (Array Entry) :=
+-  forIn idx acc fun i a => do return .yield (a.push (← read i))
+-
+-private theorem gather_map (idx : List Nat) (orig after : Nat → Except String Entry) (f : Entry → Entry)
+-    (agree : ∀ i ∈ idx, ∀ r, orig i = .ok r → after i = .ok (f r))
+-    (acc : Array Entry) (seen : gather idx orig acc = .ok rs) :
+-    gather idx after (acc.map f) = .ok (rs.map f) := by
+-  induction idx generalizing acc with
++private theorem map_rows (idx : List Nat) (orig after : Nat → Except String Entry) (f : Entry → Entry)
++    (agree : ∀ i ∈ idx, ∀ r, orig i = .ok r → after i = .ok (f r)) (seen : idx.mapM orig = .ok rs) :
++    idx.mapM after = .ok (rs.map f) := by
++  induction idx generalizing rs with
+   | nil => cases seen; rfl
+   | cons i is ih =>
+-    simp only [gather,List.forIn_cons] at seen ⊢
+-    cases h : orig i with
+-    | error e => simp [h,bind,Except.bind] at seen
+-    | ok r =>
+-      have first := agree i (by simp) r h
+-      simp only [h,first,bind,pure,Except.bind,Except.pure] at seen ⊢
+-      rw [← Array.map_push]
+-      exact ih (fun j hj => agree j (by simp [hj])) _ seen
++    cases hi : orig i <;> cases hs : is.mapM orig <;>
++      simp [List.mapM_cons,hi,hs,bind,pure,Except.bind,Except.pure] at seen
++    rename_i x xs
++    subst rs
++    simp [List.mapM_cons,agree i (by simp) _ hi,ih (fun j hj => agree j (by simp [hj])) hs,bind,pure,Except.bind,Except.pure]
+
+ def amended (raw : ByteArray) (stride k : Nat) := emit raw [(k*stride,blankBytes stride)]
+
+@@ -151,25 +122,19 @@ theorem entries_blank (raw : ByteArray) (f : Format) (size : Nat) (pg : Bool) (t
+     (stride : t.stride = f.stride pg) (len : raw.size = t.stride*t.count) (ki : k < t.count)
+     (old : entries f size pg t raw = .ok (area,rs)) :
+     entries f size pg t (amended raw t.stride k) = .ok (area,erasedRows (t.pos+k*t.stride) rs) := by
+-  let work := List.range' 0 [:t.count].size
+   let read := fun (b : ByteArray) i => readEntry f size pg (t.pos+i*t.stride) b (i*t.stride)
+-  have parse (b : ByteArray) : entries f size pg t b = (do
+-      let rows ← gather work (read b) #[]
+-      return (⟨t.pos,t.stride*t.count⟩,rows)) := by
+-    simp only [entries,Std.Legacy.Range.forIn_eq_forIn_range',gather,read,work]
+-  rw [parse] at old ⊢
+-  cases seen : gather work (read raw) #[] with
+-  | error e => simp [seen,bind,Except.bind] at old
++  cases seen : (List.range t.count).mapM (read raw) with
++  | error e =>
++    dsimp only [read] at seen
++    simp [entries,seen,bind,Except.bind] at old
+   | ok rows =>
+-    simp only [seen,bind,pure,Except.bind,Except.pure,Except.ok.injEq,Prod.mk.injEq] at old
+-    obtain ⟨rfl,rfl⟩ := old
+     let changeRow := fun (e : Entry) => if e.base = t.pos+k*t.stride then blank e.base else e
+-    have matched := gather_map work (read raw) (read (amended raw t.stride k)) changeRow
+-      (fun i hi r h => at_index raw f size pg t k i stride len ki (by simpa [work,Std.Legacy.Range.size] using hi) h)
+-      #[] seen
+-    have done : gather work (read (amended raw t.stride k)) #[] = .ok (erasedRows (t.pos+k*t.stride) rows) := by
+-      simpa only [Array.map_empty,erasedRows] using matched
+-    rw [done]; rfl
++    have matched := map_rows _ (read raw) (read (amended raw t.stride k)) changeRow
++      (fun i hi r h => at_index raw f size pg t k i stride len ki (List.mem_range.mp hi) h) seen
++    dsimp only [read] at seen matched
++    simp only [entries,seen,bind,pure,Except.bind,Except.pure,Except.ok.injEq,Prod.mk.injEq] at old
++    obtain ⟨rfl,rfl⟩ := old
++    simp [entries,matched,erasedRows,changeRow,bind,pure,Except.bind,Except.pure]
+
+ def view (size : Nat) (t : TableSpec) (raw : ByteArray) : View :=
+   ⟨size,fun i j => raw.extract (i-t.pos) (j-t.pos)⟩
+diff --git a/research/production-resolution-cache/RowSliceAgreement.lean b/research/production-resolution-cache/RowSliceAgreement.lean
+new file mode 100644
+index 0000000..8008707
+--- /dev/null
++++ b/research/production-resolution-cache/RowSliceAgreement.lean
+@@ -0,0 +1,57 @@
++import Editor.Header
++namespace Compare
++open Editor.Header
++def oldRead (f : Format) (fileSize : Nat) (program : Bool) (base : Nat) (bytes : ByteArray)
++    (rowStart : Nat := 0) : Except String Entry :=
++  entryOf f fileSize program base fun off width _ => f.read bytes (rowStart+off) width
++
++private theorem word_slice (f : Format) (b : ByteArray) (p n i w : Nat)
++    (fits : i+w ≤ n) (positive : 0 < w) :
++    f.read b (p+i) w = f.read (b.extract p (p+n)) i w := by
++  have size := ByteArray.size_extract (a := b) (b := p) (e := p+n)
++  by_cases bound : p+i+w ≤ b.size
++  · have localBound : i+w ≤ (b.extract p (p+n)).size := by omega
++    simp only [Format.read,word,Nat.not_lt_of_ge localBound,Nat.not_lt_of_ge bound,ite_false,
++      Std.Legacy.Range.forIn_eq_forIn_range']
++    congr 1
++    apply List.forIn'_congr rfl rfl
++    intro j hj acc
++    have inside : j < w := by simpa [Std.Legacy.Range.size] using hj
++    let k := if f.big then j else w-1-j
++    have small : k < w := by dsimp [k]; split <;> omega
++    have a : p+i+k < b.size := by omega
++    have c : i+k < (b.extract p (p+n)).size := by omega
++    dsimp only
++    rw [getElem!_pos b _ a,getElem!_pos (b.extract p (p+n)) _ c,ByteArray.getElem_extract]
++    simp only [Nat.add_assoc]
++
++  · have truncated : i+w > (b.extract p (p+n)).size := by omega
++    simp only [Format.read,word,Nat.lt_of_not_ge bound,truncated,ite_true]; rfl
++
++private theorem row_slice (f : Format) (size : Nat) (pg : Bool) (base : Nat) (b : ByteArray) (p : Nat)
++    : oldRead f size pg base b p = readEntry f size pg base b p := by
++  cases f with | mk wide big =>
++    cases wide <;> cases pg <;>
++      simp only [oldRead,readEntry,entryOf,Format.rowOffset,Format.rowAddress,Format.rowSize,
++        Format.memorySize,Format.rowInfo,Format.rowAlignment,Format.width,Format.stride,Format.pick,
++        Bool.false_eq_true,ite_false,ite_true]
++    · simp (disch := decide) only [word_slice _ b p 40]
++    · simp (disch := decide) only [word_slice _ b p 32]
++    · simp (disch := decide) only [word_slice _ b p 64]
++    · simp (disch := decide) only [word_slice _ b p 56]
++
++def oldEntries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
++    Except String (Area × Array Entry) := do
++  let mut rows := #[]
++  for i in [:spec.count] do
++    let start := i*spec.stride
++    rows := rows.push (← oldRead f fileSize program (spec.pos+start) bytes start)
++  return (⟨spec.pos,spec.stride*spec.count⟩,rows)
++
++theorem entries_eq (f : Format) (size : Nat) (pg : Bool) (t : TableSpec) (raw : ByteArray) :
++    oldEntries f size pg t raw = entries f size pg t raw := by
++  simp only [entries,oldEntries,row_slice,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size]
++  simp [List.range_eq_range']
++
++#print axioms entries_eq
++end Compare
