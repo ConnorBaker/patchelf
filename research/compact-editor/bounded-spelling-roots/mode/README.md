@@ -19,3 +19,5 @@ From the checkout root with the pinned Lean on PATH and the Conda prefix install
 (cd theory && lake build patchelf-theory)
 python3 -B research/compact-editor/bounded-spelling-roots/mode/replay.py
 ```
+
+In a three-level package, changing just the parent’s RPATH tag to RUNPATH kept its printed path and lost the indirect provider. Giving the middle library its own path restored the call after moving the package. Both the selected Lean command and upstream exhibited this loader behavior. [Independent loader-scope replay](loader-scope.md)
