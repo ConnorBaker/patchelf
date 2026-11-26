@@ -54,7 +54,7 @@ A shared four-byte `vn_file` adds a second discriminator. In the divergent file,
 
 This profile covers the listed name roles on existing records with fixed file size and routing. Standalone section owners, other dynamic-string consumers, ELF growth, full validity and command parity remain open. The interval is still a caller-supplied resource. On fixture A, requesting `libold.so → box` with the four bytes at pool offset 1 writable let the constructor overwrite the exported symbol name `call`. The output had the requested dependencies and original RUNPATH, yet lookup of `call` failed. Offering four unused bytes at 572 on the same input preserved the export and returned 79. [Linked fixture](tests/needed_wire.py) · [Enrolled readings](ElfTheory/VersionOwners.lean) · [Existing binding comparison](../research/denotation/package-binding/agreement.md) · [Live plan](../research/current-plan.json)
 
-The theory and proofs occupy 1,475 physical Lean lines, compared with 1,347 before this family of readings. The ordinary dependency entry reaches 1,146 theory lines, up from 1,018, and the same 679 lines from four existing editor modules. The five-role file theorem covers both tested operations. The tests and adapters occupy 713 lines under `theory/tests` plus the reused 198-line historical split-fixture generator and replay, which grew by 12 lines. The local Lake configuration, manifest and toolchain pin occupy 25 lines. The earlier 8,455-line CLI covers a wider set of commands. These measurements establish the cost at the new scope. A whole-editor size reduction at matched functionality remains unproved.
+The theory and proofs occupy 1,475 physical Lean lines, compared with 1,347 before this family of readings. The ordinary dependency entry reaches 1,146 theory lines, up from 1,018, and the same 679 lines from four existing editor modules. The five-role file theorem covers both tested operations. The single-pool specialization returns exactly the same bytes or refusal as revision `82e7830bd` for all inputs with the same elected layout. The general module occupies 343 lines, compared with 296 for its predecessor. The [comparison proof and replay](tests/single_pool_comparison.py) reconstructs the old source from Git. The tests and adapters occupy 769 lines under `theory/tests` plus the reused 198-line historical split-fixture generator and replay, which grew by 12 lines. The local Lake configuration, manifest and toolchain pin occupy 25 lines. The earlier 8,455-line CLI covers a wider set of commands. These measurements establish the cost at the new scope. A whole-editor size reduction at matched functionality remains unproved.
 
 ## Build and replay
 
@@ -70,6 +70,7 @@ python3 -B tests/needed_wire.py
 python3 -B tests/needed_pool_wire.py
 python3 -B tests/needed_version.py
 python3 -B tests/split_owners.py
+python3 -B tests/single_pool_comparison.py
 python3 -B tests/interpreter.py
 ```
 

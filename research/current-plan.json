@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T00:56:34Z",
+  "updated_utc": "2026-11-26T00:59:42Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -161,13 +161,15 @@
           "../theory/tests/split_owners.py"
         ],
         "second_operation": "The same transform_realizes covers setting an existing RUNPATH to $ORIGIN/private while retaining the ordered dependency names. Moving providers there distinguished the changed path in the live package.",
-        "boundary": "On the same linked requester and replacement libold.so to box, allowing the four bytes at 1 retained dependency/path readings and lost the exported call symbol. Four bytes at 572 preserved the export and the call returned 79."
+        "boundary": "On the same linked requester and replacement libold.so to box, allowing the four bytes at 1 retained dependency/path readings and lost the exported call symbol. Four bytes at 572 preserved the export and the call returned 79.",
+        "comparison": "An all-input Lean comparison proved exact equality of the single-pool specialization for a given elected layout. The same-role mechanism now serves the reverse path edit too. The whole theory nevertheless grew by 128 lines."
       },
       "open": "The caller still supplies writable resources. This derived file operation has no claim about unregistered dynamic-string consumers. A safe ordinary new-name request and the very small whole-editor objective remain open.",
       "prior_resource_evidence": [
         "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/README.md",
         "../theory/tests/SharedSuffix.lean"
-      ]
+      ],
+      "prior_resource_check": "Inspected Git revision 2a29ff5c1. PrivateNeededSpelling.offers expects one changed operand, tests for the runtime spelling already present and licenses a write to the linked pool. Flags.flagFile dispatches through registeredReplacementFile when objects were enrolled. That construction cannot directly discharge a general runtime-pool new-name request without enrollment."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1083,7 +1085,7 @@
       ],
       "new_lean_including_proofs": 1475,
       "reused_project_lean": 679,
-      "replay_lines": 713,
+      "replay_lines": 769,
       "lake_and_toolchain_lines": 25,
       "scope": "ELF identification, framed PT_INTERP, and a whole-file transformation on existing NEEDED, runtime GNU owner, associated section-linked GNU owner, RPATH and RUNPATH declarations. The construction is complete on its bounded licensed same-size domain. It keeps routing fixed and does not establish general process equivalence.",
       "dependency_entry_project_lean": {
@@ -1091,7 +1093,18 @@
         "existing_editor": 679,
         "entry": "../theory/ElfTheory/VersionEdit.lean"
       },
-      "reused_split_fixture_and_replay_lines": 198
+      "reused_split_fixture_and_replay_lines": 198,
+      "single_pool_comparison": {
+        "baseline": "82e7830bd9a868529518fbbf7e17d330a49ce3f5",
+        "selected": "a2174b585",
+        "replay": "../theory/tests/single_pool_comparison.py",
+        "scope": "Kernel equality of constructor outputs at every shared already-elected layout, source, substitution, slot list, window and retained-offset list. Current imports are held fixed. Ordinary file routing changed and lies outside this comparison.",
+        "module_lines": [
+          296,
+          343
+        ],
+        "comparison_lines": 56
+      }
     },
     "completed_dependency_derivation": {
       "question": "Can replacement of a dependency spelling be computed from the meaning of the ordered dependency declarations in a whole ELF, when the file selects its own DYNAMIC table and string pool?",
