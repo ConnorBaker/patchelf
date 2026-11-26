@@ -96,16 +96,6 @@ private theorem installedEntries {src : ByteArray} {p : ResidualFile.Plan} (room
   · rw [size,put]
     exact seen
 
-private def gone (ss : Array Entry) (base : Nat) (pool target : ByteArray) :=
-  DedicatedLabels.misses pool target 0 && (ss.toList.drop 1).all fun r =>
-    r.base != base || DedicatedLabels.misses pool target r.nameIndex
-
-private theorem sameName (h : gone ss base pool label) :
-    Section.Scope.lookup? (erasedRows base ss,pool) label = Section.Scope.lookup? (ss,pool) label := by
-  obtain ⟨zero,rest⟩ := Bool.and_eq_true_iff.mp h
-  exact DedicatedLabels.lookup_preserved ss base _ _ zero fun r m equal => by
-    simpa [equal] using List.all_eq_true.mp rest r m
-
 private def keptPrograms (ps : Array Entry) (base : Nat) :=
   ps.toList.all fun p => p.base != base || (p.kind != 1 && p.kind != 2)
 
@@ -122,7 +112,8 @@ abbrev Facts (o : Removal.Original src) (s : OriginalTable src false) (t : Origi
   (format h).read h 18 2 = .ok g.machine ∧ format h = g.f ∧ LoadRoster.loads t.rows = LoadRoster.loads g.programs ∧
   pageSizes.filter (compatible t.rows) = g.pages ∧
   (Section.Scope.lookup? (s.rows,names) ".dynamic".toUTF8 = .ok (some g.named)) ∧
-  gone s.rows s.base names ".dynamic".toUTF8 ∧ gone s.rows s.base names ".dynstr".toUTF8 ∧
+  DedicatedLabels.safePrefix (s.rows.toList.drop 1) s.base names ".dynamic".toUTF8 ∧
+  DedicatedLabels.safePrefix (s.rows.toList.drop 1) s.base names ".dynstr".toUTF8 ∧
   labels.base ≠ s.base ∧ link.base ≠ s.base ∧ strings.file = g.strings ∧ link.file = g.linked ∧
   keptPrograms t.rows t.base ∧ t.rows.toList.filter (·.kind == 2) = [g.runtime] ∧
   eval src (NeededRead.mapped t.rows g.runtime.va g.runtime.file.len) = .ok g.runtime.file ∧
@@ -158,8 +149,8 @@ theorem derived {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.P
     rw [kept _ hPool]
     simp only [List.mem_cons,List.not_mem_nil,or_false]
     rintro v (rfl|rfl)
-    · exact (sameName dynOld).trans dynamic
-    · exact (sameName strOld).trans found
+    · exact (DedicatedLabels.prefix_preserved _ _ _ _ dynOld).trans dynamic
+    · exact (DedicatedLabels.prefix_preserved _ _ _ _ strOld).trans found
   have seen := root (b := out) (kept _ hHead) e (installedEntries room t tw pg) (installedEntries room s sw sg)
     (DedicatedViews.stringTable_erased ls labelBase) selection linked (dynamics.trans runtime) maps valid machine
   change format ((Area.mk 0 64).bytes src) = o.root.f at fmt
