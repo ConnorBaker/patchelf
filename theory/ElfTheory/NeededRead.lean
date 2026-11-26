@@ -145,8 +145,11 @@ abbrev routeWith (extra : OwnerReader) (src : ByteArray) := routeWithView extra 
 
 abbrev route := routeWith dependencies
 
-def Ref.name (r : Ref) (src : ByteArray) :=
-  (Word.readAt src r.word.pos r.word.len).bind (Indirect.spelling (r.pool.bytes src))
+/-- Interpret an elected word in its own consumer's bounded pool. -/
+@[simp, inline] abbrev indexedName (pool : Unit → ByteArray) (word : Area) (read : Nat → Nat → Option Nat) :=
+  (read word.pos word.len).bind fun i => Indirect.spelling (pool ()) i
+
+abbrev Ref.name (r : Ref) (src : ByteArray) := indexedName (fun _ => r.pool.bytes src) r.word (Word.readAt src)
 
 def viewByte (v : View) (i : Nat) := (v.read i (i+1))[0]?.getD 0
 
@@ -159,21 +162,21 @@ def viewByte (v : View) (i : Nat) := (v.read i (i+1))[0]?.getD 0
   · have h : (src.extract i (i+1)).size = 0 := by simp [ByteArray.size_extract]; omega
     simp [viewByte,h,inside]
 
-def Ref.nameView (r : Ref) (v : View) : Option ByteArray := do
-  guard (r.word.stop ≤ v.size)
-  Indirect.spelling (v.area r.pool) (Word.valueAt (viewByte v) r.word.pos r.word.len)
+def viewWord (v : View) (pos n : Nat) : Option Nat :=
+  if pos+n ≤ v.size then some (Word.valueAt (viewByte v) pos n) else none
+
+abbrev Ref.nameView (r : Ref) (v : View) := indexedName (fun _ => v.area r.pool) r.word (viewWord v)
 
 @[simp] theorem Ref.nameView_source (r : Ref) (src : ByteArray) :
     r.nameView (View.source src) = r.name src := by
-  have bytes := funext (viewByte_source src)
-  simp only [Ref.nameView,Ref.name,Word.readAt,bytes,View.area_source,Area.stop]
-  by_cases h : r.word.pos+r.word.len ≤ src.size <;> simp [View.source,h,guard]
+  apply congrArg (indexedName (fun _ => r.pool.bytes src) r.word); funext pos n
+  unfold viewWord Word.readAt; rw [funext (viewByte_source src)]; rfl
 
 def indices (src : ByteArray) (l : Layout) := l.slots.mapM (Word.read src)
 
 def namesAt (src : ByteArray) (l : Layout) :=
-  let spell := Indirect.spelling (l.pool.bytes src)
-  l.slots.mapM fun pos => (Word.read src pos).bind spell
+  let pool := l.pool.bytes src
+  l.slots.mapM fun pos => indexedName (fun _ => pool) ⟨pos,8⟩ (Word.readAt src)
 
 def names (src : ByteArray) := (route src).bind (namesAt src)
 

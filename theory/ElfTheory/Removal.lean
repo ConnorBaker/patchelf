@@ -32,10 +32,9 @@ def roots (size : Nat) : Reading Roots := do
   let f := format head
   let ps ← LinkedOwners.entriesAt head size true
   let ss ← LinkedOwners.entriesAt head size false
-  let labels ← liftExcept (Section.stringTable head ss)
-  let scope : Section.Scope := (ss,← fetch labels.file)
-  let named ← liftExcept (Dynamic.namedIn scope ".dynamic")
-  let strings ← liftExcept (Dynamic.namedIn scope ".dynstr")
+  let namedAt := fun n => LinkedOwners.label head ss n s!"cannot find section '{n}'. The input file is most likely statically linked"
+  let named ← namedAt ".dynamic"
+  let strings ← namedAt ".dynstr"
   let some linked := ss[named.info]? | throw "unavailable sh_link"
   let rt ← single (ps.toList.filter (·.kind == 2))
   let pages := pageSizes.filter (compatible ps)

@@ -37,22 +37,19 @@ abbrev route (src : ByteArray) := routeView src
 
 abbrev Observation := Role × ByteArray
 
-def observeRef (src : ByteArray) (r : Ref) : Option Observation :=
-  (r.name src).map (r.role,·)
+@[inline] abbrev observeRefWith (name : Ref → Option ByteArray) (r : Ref) : Option Observation :=
+  (name r).map (r.role,·)
 
 /-- Role tags and multiplicity remain visible, including every RPATH and RUNPATH. -/
-def observe (src : ByteArray) : Option (List Observation) := do
-  (← route src).refs.mapM (observeRef src)
+def observeWith (layout : Option Layout) (name : Ref → Option ByteArray) : Option (List Observation) := do
+  (← layout).refs.mapM (observeRefWith name)
 
-def observeRefView (src : View) (r : Ref) : Option Observation :=
-  (r.nameView src).map (r.role,·)
+abbrev observeRef (src : ByteArray) := observeRefWith (·.name src)
+abbrev observeRefView (v : View) := observeRefWith (·.nameView v)
+abbrev observe (src : ByteArray) := observeWith (route src) (·.name src)
+abbrev observeView (v : View) := observeWith (routeView v) (·.nameView v)
 
-def observeView (src : View) : Option (List Observation) := do
-  (← routeView src).refs.mapM (observeRefView src)
-
-@[simp] theorem observeView_source (src : ByteArray) : observeView (View.source src) = observe src := by
-  have eq : observeRefView (View.source src) = observeRef src := by
-    funext r; simp [observeRefView,observeRef]
-  simp only [observeView,observe,route,eq]
+@[simp] theorem observeView_source (src : ByteArray) : observeView (View.source src) = observe src :=
+  congrArg (observeWith (route src)) (funext fun r => Ref.nameView_source r src)
 
 end ElfTheory.VersionOwners

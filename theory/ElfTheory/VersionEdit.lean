@@ -33,10 +33,10 @@ theorem from_layout (src : ByteArray) (elected : VersionOwners.route src = some 
     obtain ⟨x,hx,hy⟩ := mapped r hr
     change r.name src = some x at hx
     change r.name out = some (op r.role x) at hy
-    exact ⟨(r.role,x),by simp [observeRef,hx],by simp [observeRef,hy]⟩)
+    exact ⟨(r.role,x),congrArg (Option.map (r.role,·)) hx,congrArg (Option.map (r.role,·)) hy⟩)
   have fresh : VersionOwners.route out = some l := routeWith_stable elected size fun a ha => frame a (List.mem_append_right _ ha)
   exact ⟨out,xs,built,size,fun a ha => frame a (List.mem_append_left _ ha),retained,fresh,
-    by simpa [observe,elected] using before,by simpa [observe,fresh] using after⟩
+    by simpa [observe,observeWith,elected] using before,by simpa [observe,observeWith,fresh] using after⟩
 
 /-- Source feasibility suffices for the same role-indexed reader on both complete files.
     An unchanged spelling may occupy different storage in the result. -/

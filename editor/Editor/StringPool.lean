@@ -22,6 +22,25 @@ theorem scan (a : ByteArray) (p : UInt8 → Bool) (i : Nat) :
   | case3 j hj =>
     simp [List.drop_eq_nil_of_le (by simpa using Nat.le_of_not_gt hj : a.data.toList.length ≤ j)]
 
+/-- A successful lookup supplies the original encoded bytes through their first NUL. -/
+theorem lookup_wire {src name : ByteArray} {i : Nat} (h : lookup src i = .ok name) :
+    i + (name.size + 1) ≤ src.size ∧ src.extract i (i+(name.size+1)) = name.push 0 := by
+  simp only [lookup,scan] at h
+  cases c : (src.data.toList.drop i).findIdx? (· == 0) with
+  | none => simp [c] at h
+  | some k =>
+    obtain ⟨lt,z,_⟩ := List.findIdx?_eq_some_iff_getElem.mp c
+    simp only [List.length_drop,Array.length_toList,ByteArray.size_data] at lt
+    have stop : i+k < src.data.size := by simp; omega
+    simp [c] at h
+    subst name
+    have width : (src.extract i (i+k)).size = k := by simp [ByteArray.size_extract]; omega
+    rw [width]
+    refine ⟨by omega,?_⟩
+    have zero : src.data[i+k] = 0 := by simpa [List.getElem_drop] using z
+    simp only [ByteArray.ext_iff,ByteArray.data_extract,ByteArray.data_push,← Nat.add_assoc]
+    rw [Array.extract_succ_right (j := i+k) (by omega) stop,zero]
+
 theorem retained (pool tail : ByteArray) {i name} (old : lookup pool i = .ok name) :
     lookup (pool ++ tail) i = .ok name := by
   simp only [lookup,scan] at *

@@ -100,7 +100,7 @@ def writableBy (l : Layout) (sites : List α) (word : α → Slot) (w : Area) (k
 abbrev writable (l : Layout) (slots : List Slot) := writableBy l slots id
 
 def readName (src : ByteArray) (pool : Area) (s : Slot) :=
-  (Word.readAt src s.1 s.2).bind (Indirect.spelling (pool.bytes src))
+  NeededRead.indexedName (fun _ => pool.bytes src) ⟨s.1,s.2⟩ (Word.readAt src)
 
 def license (size : Nat) (cell : Nat → UInt8) (write : Nat → Bool) : Probe Nat UInt8 × UInt8 → Bool
   | (.inl i,b) => i < size && (write i || cell i == b)

@@ -12,6 +12,24 @@ def entriesAt (head : ByteArray) (size : Nat) (program : Bool) : Reading (Array 
   let rows ← fetch ⟨t.pos,t.count*t.stride⟩
   return (← liftExcept (entries f size program t rows)).2
 
+/-- A terminal NUL witnesses that every in-bounds section-name index has a spelling.
+    Election compares each possible start with the requested label through its NUL. -/
+def label (head : ByteArray) (ss : Array Entry) (name : String) (missing := s!"cannot find section '{name}'") :
+    Reading Entry := do
+  let a := (← liftExcept (Editor.Section.stringTable head ss)).file
+  let want := name.toUTF8
+  let last ← if a.len == 0 then pure none else (·[0]?) <$> fetch ⟨a.stop-1,1⟩
+  if last != some 0 || want.data.contains 0 then
+    let scope : Editor.Section.Scope := (ss,← fetch a)
+    return ← liftExcept (scope.lookup want (fun _ => missing))
+  let bytes := want.push 0
+  for s in ss[1:] do
+    let i := s.nameIndex
+    unless i < a.len do throw "invalid string-table reference"
+    if i+bytes.size ≤ a.len then
+      if (← fetch ⟨a.pos+i,bytes.size⟩) == bytes then return s
+  throw missing
+
 /-- The named tool reader and the linked section reader use the same active words.
     Their independently elected string tables contribute separate demands at different origins. -/
 def nameTables (size : Nat) (head : ByteArray) (dynamicFile runtime : Area) (versioned : Bool) :
@@ -19,9 +37,7 @@ def nameTables (size : Nat) (head : ByteArray) (dynamicFile runtime : Area) (ver
   let t ← liftExcept (tableSpec head false)
   if t.pos == 0 && t.count == 0 then return (runtime.len,[])
   let ss ← entriesAt head size false
-  let labels := (← liftExcept (Editor.Section.stringTable head ss)).file
-  let scope : Editor.Section.Scope := (ss,← fetch labels)
-  let named := fun (n : String) => liftExcept (scope.lookup n.toUTF8)
+  let named := fun n => label head ss n
   let d ← named ".dynamic"
   unless d.kind == 6 && d.file == dynamicFile && d.file.pos % (format head).width == 0 do
     throw "named and active dynamic tables differ or lack natural alignment"

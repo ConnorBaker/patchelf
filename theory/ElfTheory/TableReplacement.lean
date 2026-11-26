@@ -31,9 +31,9 @@ structure Input (src : ByteArray) where
 
 def acquire? (src : ByteArray) (op : Operation) : Option (Input src) := do
   let ⟨original,selected⟩ ← (VersionOwners.route src).attach
-  let ⟨roles,rolesBefore⟩ ← (VersionOwners.observe src).attach
+  let ⟨roles,rolesBefore⟩ ← (VersionOwners.observeWith (some original) (·.name src)).attach
   let fresh := roles.filterMap fun (role,x) => let y := op role x; if x == y then none else some y
-  return ⟨original,selected,roles,rolesBefore,(TableExtent.original original).len + Indirect.suffixBytes fresh⟩
+  return ⟨original,selected,roles,by simpa only [VersionOwners.observe,selected] using rolesBefore,(TableExtent.original original).len + Indirect.suffixBytes fresh⟩
 
 structure Plan (src : ByteArray) extends Input src where
   moved : Bool
@@ -54,8 +54,9 @@ def Input.prepare? (i : Input src) (moved : Bool) : Option (Plan src) := do
   let ⟨layout,elected⟩ ← (VersionOwners.routeView v).attach
   let sites := targets fields i.original
   let ⟨aux,auxBefore⟩ ← (readings sites src i.original).attach
-  if h : layout.pool = fields.target ∧ VersionOwners.observeView v = some i.roles ∧ readings sites v layout = some aux then
-    return ⟨i,moved,fields,found,layout,elected,h.1,h.2.1,aux,auxBefore,h.2.2⟩
+  if h : layout.pool = fields.target ∧ VersionOwners.observeWith (some layout) (·.nameView v) = some i.roles ∧ readings sites v layout = some aux then
+    have roles : VersionOwners.observeView v = some i.roles := by simpa only [VersionOwners.observeView,elected] using h.2.1
+    return ⟨i,moved,fields,found,layout,elected,h.1,roles,aux,auxBefore,h.2.2⟩
   else none
 
 private abbrev Plan.view (p : Plan src) := p.fields.view src p.length
