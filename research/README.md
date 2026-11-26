@@ -4,7 +4,7 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 ## Current state
 
-The selected command reads and sets SONAME and reads, removes, replaces and adds dependencies. Its shared constructor computes both addition and last-occurrence replacement from ordered tag readings. Nine of 75 upstream entries pass, six of them exercising edits; 57 fail and nine skip. An edited Nix liblzma registered a resident suffix as its SONAME, allowing a relocated xz client to decompress 10,794 bytes. Upstream also admitted a fresh alias that Lean refused on that library. At `191022e23`, original operand subscribers and spellings jointly select offsets for newly requested and shifted original names. At `4ba1facb5`, replacing a cached dependency clears both the named and live mapped notes while retaining the enrolled original byte readings. The selected product costs 5,196 physical lines, up from 4,964 at the resident occurrence gate. [Theory and original-file implications](../theory/README.md) · [Suite, binaries and package evidence](../theory/tests/upstream-suite.json) · [Plan](current-plan.json)
+At `1e1c45d7f` the selected command reads and sets SONAME, reads and edits dependencies, and prints, sets and appends search paths in RPATH or RUNPATH mode. Eighteen of 75 upstream entries pass, 48 fail and nine skip. The full product costs 5,317 lines. A resident path and dependency substitution compose on an installed Conda client. A fresh private path still refuses, and Nix registers an obsolete dependency after an unshared path changes. [Theory and source conditions](../theory/README.md) · [Upstream and package receipts](../theory/tests/upstream-suite.json) · [Active design question](current-plan.json)
 
 ### Previous replacement result
 

@@ -14,6 +14,8 @@ At each integration, record which assumption or caller-supplied choice the deriv
 
 ## Current review correction
 
+For package references, run the Nix scanner with the former provider admitted, then vary its admission on an identical binary. Path SET can preserve every active path reading and still keep an unwanted store input. A SONAME sharing the old string requires that same input to survive. Test both actual registrations. After moving a shared reader, run the full proof-root audit. Individually successful proofs missed a change of private return-type alias in two registered types. [Isolated store](theory/tests/nix_rpath_refs.py) · [Registered types](editor/proofs/Audit.lean)
+
 Measure the proof of each promised projection when replacing two computations with one traversal. On ADD and SONAME both single-sequence formulations increased total source at the same guarantees and still refused ordinary path edits. [Comparison and reproducible patch](research/denotation/ordered-row-template/README.md)
 
 Check derived metadata in the published program. At `191022e23` the call reached the new provider (79) and preserved the watched byte (42) while the named and mapped resolution notes both advertised the old dependency. After erasure a relocated pointer can still read an original spelling byte. Include that read in the subsequent choice of spelling and reread both cache views on the final file. On the same source pinned upstream invalidates for a full substitution and leaves a stale note on a suffix-only substitution. [Public package controls](theory/tests/needed_cache.py) · [Source and file theorem](theory/ElfTheory/CachedReplacement.lean)

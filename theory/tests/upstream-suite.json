@@ -1,6 +1,6 @@
 {
-  "theory_source": "4ba1facb5b407c787fe69a763ec29dc3d6c16d6e",
-  "theory_native_sha256": "c29882e266aaa157e374811955748cbe7682644997cc29319f9aa68d6fc81bdf",
+  "theory_source": "1e1c45d7f86174917809950f018f321f09da1425",
+  "theory_native_sha256": "ed73e13af9cf0855df654595984168bc712bf181df99360bbc710802816f22bd",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "0282288c4ed55f03a5a0dd37e6ae1c1b087dc87d06939b7e2c214ed2e5e05c29",
   "host": "aarch64 Linux",
@@ -23,27 +23,24 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 9,
-    "FAIL": 57,
+    "PASS": 18,
+    "FAIL": 48,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 55,
+    "C++ PASS / Lean FAIL": 46,
+    "C++ PASS / Lean PASS": 18,
     "C++ SKIP / Lean SKIP": 9,
-    "C++ PASS / Lean PASS": 9,
     "C++ SKIP / Lean FAIL": 1
   },
   "scripts_by_result": {
     "C++ PASS / Lean FAIL": [
       "add-debug-tag.sh",
-      "add-rpath.sh",
       "args-from-file.sh",
       "basic-flags.sh",
-      "big-dynstr.sh",
-      "build-id.sh",
       "build-resolution-cache-edits.sh",
       "build-resolution-cache-no-pie.sh",
       "build-resolution-cache-search-hint.sh",
@@ -58,7 +55,6 @@
       "grow-file.sh",
       "invalid-elf.sh",
       "modify-execstack.sh",
-      "no-dynamic-section.sh",
       "no-gnu-hash.sh",
       "no-rpath-alpha.sh",
       "no-rpath-amd64.sh",
@@ -77,21 +73,36 @@
       "no-rpath-sh4.sh",
       "no-rpath-sparc.sh",
       "no-rpath.sh",
-      "output-flag.sh",
       "phdr-corruption.sh",
-      "preserve-init.sh",
       "print-execstack.sh",
       "property-rewrite.sh",
       "rename-dynamic-symbols.sh",
-      "set-empty-rpath.sh",
       "set-interpreter-long.sh",
       "set-interpreter-same.sh",
       "set-interpreter-short.sh",
       "set-rpath-library.sh",
-      "set-rpath.sh",
       "shared-rpath.sh",
       "shrink-rpath-with-allowed-prefixes.sh",
-      "shrink-rpath.sh",
+      "shrink-rpath.sh"
+    ],
+    "C++ PASS / Lean PASS": [
+      "add-rpath.sh",
+      "big-dynstr.sh",
+      "build-id.sh",
+      "no-dynamic-section.sh",
+      "output-flag.sh",
+      "overlapping-segments-after-rounding.sh",
+      "pht-collision.sh",
+      "plain-fail.sh",
+      "plain-needed.sh",
+      "plain-run.sh",
+      "preserve-init.sh",
+      "repeated-updates.sh",
+      "replace-add-needed.sh",
+      "replace-needed.sh",
+      "set-empty-rpath.sh",
+      "set-rpath.sh",
+      "soname.sh",
       "too-many-strtab.sh"
     ],
     "C++ SKIP / Lean SKIP": [
@@ -105,24 +116,13 @@
       "strip-gap-rewrite.sh",
       "zsh-completion.sh"
     ],
-    "C++ PASS / Lean PASS": [
-      "overlapping-segments-after-rounding.sh",
-      "pht-collision.sh",
-      "plain-fail.sh",
-      "plain-needed.sh",
-      "plain-run.sh",
-      "repeated-updates.sh",
-      "replace-add-needed.sh",
-      "replace-needed.sh",
-      "soname.sh"
-    ],
     "C++ SKIP / Lean FAIL": [
       "verdef-relocate.sh"
     ]
   },
-  "scope": "Six scripts exercised editing: replace-needed, plain-needed, pht-collision, soname, replace-add-needed and repeated-updates. The last script makes 100 pairs of updates and runs its program. The two plain execution scripts exercise originals; overlapping-segments-after-rounding gates its body by architecture on this host.",
+  "scope": "Nine additional scripts pass. no-dynamic-section.sh prints only. set-empty-rpath.sh exercises the empty request.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "32c322f3f:theory/tests/upstream-suite.json",
+  "previous_receipt": "6a0729277:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -275,5 +275,131 @@
     "native_sha256": "c29882e266aaa157e374811955748cbe7682644997cc29319f9aa68d6fc81bdf",
     "payload": "ASCII patchelf relocatable Conda package plus LF repeated 1000 times, followed by byte values 0 through 255.",
     "provider_limit": "The SONAME setter refused both qz.so and the resident suffix zstd.so.1. All three original string tables contain the suffix. RelocationTargets.protect? returns none on this provider; readelf counts 51 R_AARCH64_ABS64 entries beyond its admitted relocation profile."
+  },
+  "search_paths": {
+    "source": "1e1c45d7f86174917809950f018f321f09da1425",
+    "native": "ed73e13af9cf0855df654595984168bc712bf181df99360bbc710802816f22bd",
+    "gained": [
+      "add-rpath.sh",
+      "big-dynstr.sh",
+      "build-id.sh",
+      "no-dynamic-section.sh",
+      "output-flag.sh",
+      "preserve-init.sh",
+      "set-empty-rpath.sh",
+      "set-rpath.sh",
+      "too-many-strtab.sh"
+    ],
+    "lost": [],
+    "print_only": {
+      "native": "477cd2d8645d9ba19eef90a35757d69e571a63e7683ff18c01e823d84693c142",
+      "suite": "10/56/9, adding no-dynamic-section.sh"
+    },
+    "binding": {
+      "clean": [
+        31,
+        127
+      ],
+      "environment_B": [
+        31,
+        80
+      ],
+      "environment_leaf_only": [
+        31,
+        31
+      ],
+      "order": [
+        "RPATH",
+        "RUNPATH"
+      ]
+    },
+    "source_control": "First SET, single conversion, unchanged spelling and absent+empty succeed. Duplicate opposite-mode and mixed rows have scalar capacity while source and public edit refuse. Cached already-equal SET preserves all 199033 bytes.",
+    "nix_scanner": {
+      "nix": "nix-store (Nix) 2.37.0pre20261123_6bc0ca8",
+      "admitted_provider": "aw64b5i6w3ij8j5zjbqi52k05515xa7k-provider",
+      "cases": {
+        "unshared": {
+          "original": {
+            "sha256": "5e891ddabd4e27ebb57e4000a63b2d585a51419a85f2b535aa582c3d310698a1",
+            "references": [
+              "aw64b5i6w3ij8j5zjbqi52k05515xa7k-provider"
+            ]
+          },
+          "same_bytes_without_input": {
+            "sha256": "5e891ddabd4e27ebb57e4000a63b2d585a51419a85f2b535aa582c3d310698a1",
+            "references": []
+          },
+          "upstream": {
+            "sha256": "569dfd34ec9e28892bb0c7c2576e282e24d6461d81fda5e79e61570f12a28a24",
+            "references": []
+          },
+          "theory": {
+            "sha256": "c74f07519e53486d7b5cc518d926ab980cab33e76cfb59e3f827ed58bf89c72e",
+            "references": [
+              "aw64b5i6w3ij8j5zjbqi52k05515xa7k-provider"
+            ]
+          }
+        },
+        "shared": {
+          "original": {
+            "sha256": "59910951b129004461cd7afbd3af9dd1fe76732f39529ce3bc35e9a03b3443db",
+            "references": [
+              "aw64b5i6w3ij8j5zjbqi52k05515xa7k-provider"
+            ]
+          },
+          "upstream": {
+            "sha256": "a2acf5d1c52c6f7d100aae0e9f79db656c34d09a0335abc4b51681ebd9edf905",
+            "references": [
+              "aw64b5i6w3ij8j5zjbqi52k05515xa7k-provider"
+            ]
+          },
+          "theory": {
+            "sha256": "56184b41d43187179beaa6d227f759c1bb876fca15a3482753b42e3814f4fbb8",
+            "references": [
+              "aw64b5i6w3ij8j5zjbqi52k05515xa7k-provider"
+            ]
+          }
+        }
+      }
+    },
+    "conda_composition": {
+      "patchelf-cpp": {
+        "rc": 0,
+        "stdout": "$ORIGIN/../lib\n",
+        "stderr": "",
+        "sha256": "8e0df5b7d10912a17d638c68292358e0a6f1c9affc42b28fabc4ed709d509297",
+        "new_path": "$ORIGIN/../private\n",
+        "withdrawn_exit": 127,
+        "round_trip": 35256,
+        "compressed_sha256": "2fc3ee115efe3481fdb8d5a935e4b08aaf5f262c1853a96db1947a1f0f651d87",
+        "resident_relative_path": {
+          "exit": 0,
+          "stdout": "$ORIGIN/../lib\n",
+          "bytes": 35256,
+          "sha256": "0f2ac1135775c64fb65183b33553823a5c7fd74eb7bf12d705d8adca3fdfdf01",
+          "wrong_cwd_exit": 127,
+          "withdrawn_exit": 127
+        }
+      },
+      "public-path-final": {
+        "rc": 1,
+        "stdout": "$ORIGIN/../lib\n",
+        "stderr": "patchelf-theory: search path has no representation in the supported ELF domain\n",
+        "resident_relative_path": {
+          "exit": 0,
+          "stdout": "$ORIGIN/../lib\n",
+          "bytes": 35256,
+          "sha256": "9eebbac5af34869f7ed582c3893c49111b6f5ba5e1a67441565fd795f20d73a3",
+          "wrong_cwd_exit": 127,
+          "withdrawn_exit": 127
+        }
+      }
+    },
+    "legacy_rebuild": {
+      "native": "052d8aa8a63d64dd65d860098e67a44fde4677a648020e3aa7d5f31e3bee3d70",
+      "suite": "64/1/10, invalid-elf.sh failed",
+      "registered_type_sha256": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+      "registered_type_bytes": 559855
+    }
   }
 }

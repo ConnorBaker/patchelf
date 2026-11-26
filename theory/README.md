@@ -10,14 +10,23 @@ There is also a test for the meaning itself. A concrete operation descends to ob
 
 ## Run dependency edits
 
-Build with the pinned Lean toolchain. The command prints the original SONAME, applies the SONAME setter, reads NEEDED from that result, then applies removal, simultaneous replacement and addition in that order. Omitting `--output` edits the input in place. The last replacement pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printers](../editor/Editor/NamedDynamic.lean) · [Combined flags and publication](tests/soname_phase.py)
+Build with the pinned Lean toolchain. The command prints and sets SONAME, prints the resulting search path, edits that path, prints NEEDED, then removes, replaces and adds dependencies in that order. Omitting `--output` edits the input in place. The last replacement pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printers](../editor/Editor/NamedDynamic.lean) · [Combined flags and publication](tests/soname_phase.py)
 
 ```sh
 lake build
+.lake/build/bin/patchelf-theory --print-rpath --set-rpath '$ORIGIN/../lib' --output relocated.so original.so
 .lake/build/bin/patchelf-theory --print-needed original.so
 .lake/build/bin/patchelf-theory --remove-needed libunused.so --add-needed libprovider.so --output edited.so original.so
 .lake/build/bin/patchelf-theory --print-needed --replace-needed libold.so libnew.so --output edited.so original.so
 ```
+
+### What does changing a search path mean?
+
+A path occurrence has a mode, an owner and a spelling. On the three-library guest, changing only the main program's tag changes the result from 31 to 127 in a clean environment and from 31 to 80 with directory B in the environment. Two composed Lean searches on the same finite installation yield these results. Ancestors with distinct `$ORIGIN` directories lie outside this finite example. [Kernel-checked model](../research/denotation/denotational-redesign/dependency-search/FiniteNeedControls.lean) · [Running guest](tests/path_policy.py) · [glibc lookup](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L2029-L2105)
+
+SET specifies the new mode and the last occurrence's spelling for the named, linked and mapped readers. ADD appends to their agreed original effective path. The same bounded spelling inverse and stopped-row writer serve NEEDED and SONAME. An absent path plus an empty request stays absent. Conversion can change the tag with identical spelling. Mixed modes, multiple opposite-mode rows and changed cached paths can refuse. The file theorem carries the fresh readings, retained dependencies and SONAMEs, and each enrolled original byte range. Its premise includes successful intermediate construction. The resident-index theorem establishes scalar feasibility independently. [Setter and implications](ElfTheory/Addition.lean) · [Original-file probes](tests/AdditionSource.lean) · [Public arguments and stdout](tests/print_rpath.py)
+
+At `1e1c45d7f` the complete product is 5,317 lines (+121), with 4,907 reachable. The upstream suite gives 18 passes, 48 failures and 9 skips. A combined path and provider edit on a moved Conda zstd prefix round-tripped 35,256 bytes with a resident relative path. A fresh private path worked upstream and was refused here. An isolated Nix store recorded an obsolete dependency after Lean changed an unshared RUNPATH. When SONAME still referred to that provider, both editors retained it. [Package and suite receipts](tests/upstream-suite.json) · [Actual Nix reference queries](tests/nix_rpath_refs.py)
 
 ### What an ordered dependency list determines
 

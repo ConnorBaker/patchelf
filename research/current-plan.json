@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T06:44:24Z",
+  "updated_utc": "2026-11-26T06:58:45Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,22 +131,17 @@
     }
   },
   "current_gate": {
-    "status": "Selected source 4ba1facb5 safely replaces dependencies on the tested cache-bearing originals. 5196 physical product lines (4786 reachable); 9 upstream passes, 57 failures and 9 skips. The build-cache command and production path commands remain absent. The compactness goal has not been met.",
-    "next_action": "Derive ordinary path operations from observations of ordered tags and names, verify combined stdout and the running package, and compare with the existing path-only research substitute. Count only actual public coverage.",
+    "status": "Selected 1e1c45d7f supports ordinary path print, SET and ADD. 5317 maintained lines (4907 reachable), 18/48/9. Nix still retains an obsolete unshared dependency. Whole-product concision and parity remain open.",
+    "next_action": "Test a constructor that can release the unshared former spelling. Reuse bounded spelling requirements, account for independent words and suffixes, and carry the result through the public entry and real Nix scanner.",
     "active_derivation": {
-      "question": "What operation on ordered search-path tags and per-consumer spellings determines printing, first SET, and mode changes at the public file entry? Can the existing finite spelling inverse and stopped row writer realize it on original-file resources while preserving other consumers?",
-      "motivation": "The selected writer reconstructs row payload in occupants and reconstructs operand sites in Selection.word. SET can create a previously absent occurrence. Changing the tag can change package lookup even when its spelled bytes are unchanged.",
+      "question": "Which original-file spelling and storage obligations let one assignment implement SET, rename and retirement while preserving the intended package-store references?",
+      "motivation": "The three ELF readers and a running guest can agree while the registered Nix closure differs. Keeping the entire original pool retains the obsolete hash. A surviving SONAME can require those same bytes.",
       "real_controls": [
-        "Pinned set-rpath.sh and set-rpath-library.sh first fail at --print-rpath. The subjects start without either tag. build-resolution-cache.sh first fails at its setup --set-rpath.",
-        "Retagging an independently computed ADD on the original package gives a feasible same-size SET. RPATH on the executable runs its transitive call (46); RUNPATH on the executable alone fails (127); adding RUNPATH on the requesting library restores 46. Research controls do not establish support for any path flag.",
-        "Hold static tag/word layout fixed across a read-only/mutable overlap; rerun both resident-index, cache, Nix and duplicate-root cases. A path-only research setter already exists and does not create a missing tag."
+        "Use an isolated Nix store. Vary unshared path versus shared SONAME and provider admission while holding ELF bytes fixed.",
+        "The Conda client accepts resident ../lib; upstream admits the fresh private path too.",
+        "Vary independent suffix and object observations at and one byte inside the hash boundary."
       ],
-      "acceptance": "Exercise the real print, absent-tag, same-spelling conversion and transitive provider interactions. State the admitted original domain for each choice, check competitors on mixed tags, and measure the complete selected product. SHRINK and cache BUILD have additional filesystem meanings.",
-      "sources": [
-        "../theory/ElfTheory/Addition.lean",
-        "../editor/Editor/ResolutionSearch.lean",
-        "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/set-rpath-library.sh"
-      ]
+      "acceptance": "Derive permitted assignments from original readings and package-store references. Compare the complete shared constructor against existing replacement and retirement paths at matched guarantees. Measure the whole product and actual Nix registrations."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1637,6 +1632,80 @@
       "record": "denotation/ordered-row-template/README.md",
       "candidate_cost": "+5 lines/+534 bytes in production; second formulation +3/+540",
       "result": "The same sequence computed both projections, with the existing source and file guarantees. All 74 distinct script outcomes matched (75 entries). Neither alternative provided path operations. Selected product unchanged."
+    },
+    "completed_search_path_derivation": {
+      "source": "1e1c45d7f86174917809950f018f321f09da1425",
+      "native": "ed73e13af9cf0855df654595984168bc712bf181df99360bbc710802816f22bd",
+      "question": "What operation on ordered search-path tags and per-consumer spellings determines printing, first SET, and mode changes at the public file entry? Can the existing finite spelling inverse and stopped row writer realize it on original-file resources while preserving other consumers?",
+      "meaning": "Last occurrence in the elected mode, with owner-specific lookup. A requested component appends to the agreed effective original. Two successive searches reproduce the finite native package in three environments.",
+      "theorems": "Addition.path_from_source and path_unchanged. assign_of_resident proves scalar feasibility from original readings. Full Source still includes successful input?, intermediate routing and row encoding.",
+      "measurements": {
+        "local": {
+          "files": 23,
+          "lines": 3232,
+          "bytes": 170246
+        },
+        "shared": {
+          "files": 14,
+          "lines": 1555,
+          "bytes": 77645
+        },
+        "all_local": {
+          "files": 29,
+          "lines": 3642,
+          "bytes": 190919
+        },
+        "reachable": {
+          "files": 38,
+          "lines": 4907,
+          "bytes": 252857
+        },
+        "maintained": {
+          "files": 44,
+          "lines": 5317,
+          "bytes": 273530
+        },
+        "replays": {
+          "files": 34,
+          "lines": 3001,
+          "bytes": 147517
+        },
+        "both_products_and_proofs": {
+          "files": 99,
+          "lines": 11284,
+          "bytes": 625126
+        }
+      },
+      "delta_maintained": 121,
+      "coverage": {
+        "suite": {
+          "TOTAL": 75,
+          "PASS": 18,
+          "FAIL": 48,
+          "SKIP": 9,
+          "ERROR": 0
+        },
+        "gained": [
+          "add-rpath.sh",
+          "big-dynstr.sh",
+          "build-id.sh",
+          "no-dynamic-section.sh",
+          "output-flag.sh",
+          "preserve-init.sh",
+          "set-empty-rpath.sh",
+          "set-rpath.sh",
+          "too-many-strtab.sh"
+        ],
+        "legacy": "64/1/10",
+        "replays": "20 maintained Python replays plus isolated-store Nix reference replay"
+      },
+      "limits": [
+        "Changes on cached paths and mixed or duplicate opposite modes can refuse.",
+        "Conda zstd accepts resident ../lib. A fresh $ORIGIN/../private works upstream and refuses here.",
+        "Nix registers the unshared former provider after SET. The identical ELF without that provider enrolled produces no registered dependency.",
+        "SHRINK and BUILD are absent. The scoped upstream package now reaches SHRINK."
+      ],
+      "receipt": "../theory/tests/upstream-suite.json"
     }
   },
   "research_plan": {
