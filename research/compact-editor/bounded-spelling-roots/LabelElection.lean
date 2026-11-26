@@ -10,24 +10,8 @@ open Editor Editor.Header Acquisition
 theorem match_iff {src want : ByteArray} {a : Area} {i : Nat} (clean : 0 ∉ want.data) :
     Indirect.spelling (a.bytes src) i = some want ↔ i+(want.push 0).size ≤ a.len ∧
       (Area.mk (a.pos+i) (want.push 0).size).bytes src = want.push 0 := by
-  simp only [Area.bytes,Area.stop,Indirect.spelling_extract_iff]
-  simp only [ByteArray.size_push]
-  constructor
-  · rintro ⟨read,fits⟩
-    exact ⟨by omega,(StringPool.lookup_wire read).2⟩
-  · rintro ⟨fits,wire⟩
-    refine ⟨?_,by omega⟩
-    let p := a.pos+i
-    let pre := src.extract 0 p
-    let post := src.extract (p+(want.size+1)) src.size
-    have len := congrArg ByteArray.size wire
-    simp only [ByteArray.size_extract,ByteArray.size_push] at len
-    have room : p+(want.size+1) ≤ src.size := by dsimp [p]; omega
-    have start : pre.size = p := by simp [pre,ByteArray.size_extract]; omega
-    have split : pre ++ want.push 0 ++ post = src := by
-      rw [← wire]; simp [pre,post,p,Nat.max_eq_right room]
-    simpa only [split,start] using StringPool.retained _ post (StringPool.allocated pre want clean)
-
+  simp [Area.bytes,Area.stop,Indirect.spelling_extract_iff,StringPool.lookup_iff_wire,
+    clean,← Nat.add_assoc,Nat.add_one_le_iff,and_comm]
 
 /-- A checked NUL at the physical end makes decoding total on every admitted index. -/
 theorem total {pool : ByteArray} {i : Nat} (inside : i < pool.size)
