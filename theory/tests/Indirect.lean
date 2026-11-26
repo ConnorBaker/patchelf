@@ -1,4 +1,4 @@
-import ElfTheory.Indirect
+import ElfTheory.PoolExtension
 
 open ElfTheory.Indirect
 
@@ -25,3 +25,14 @@ private def shifted := "\x00r\x00".toUTF8 ++ pool
 #guard spelling "unterminated".toUTF8 0 == none
 #guard choose? pool "ab\x00le".toUTF8 == none
 #guard choose? ⟨#[0,255,0]⟩ ⟨#[255]⟩ == some 1
+
+private def short := "\x00a".toUTF8.push 0
+private def long := short.push 0
+#guard appendCommon? short long able == some (long ++ able.push 0, long.size)
+#guard appendCommon? long short able == appendCommon? short long able
+#guard (commonPrefix? short ("\x00b".toUTF8.push 0)).isNone
+-- Extension preserves successful old indices. An out-of-range index can become valid.
+#guard spelling short short.size == none && spelling long short.size == some .empty
+-- The necessity direction needs a terminal NUL: neither suffix here supplies a reading.
+#guard (commonPrefix? (short.push 98) (short.push 99)).isNone
+#guard (List.range (short.size+1)).all (fun i => spelling (short.push 98) i == spelling (short.push 99) i)

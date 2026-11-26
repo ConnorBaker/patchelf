@@ -1,13 +1,16 @@
 """A fixed-size witness on the compact GNU AArch64 old.so suffix-alias fixture."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import os
+import runpy
+import subprocess
 import shutil
 import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "theory/tests"))
 from replacement_command import alias_case, call_alias, path
-from needed_wire import fixture, run, tags
+from needed_wire import THEORY, fixture, run, tags
 
 
 def fixed_reads(file, call_value):
@@ -19,9 +22,7 @@ print(ctypes.string_at(base+0x260, 24).hex(), ctypes.c_ubyte.from_address(base+8
     return run(sys.executable, "-c", code, file, str(call_value)).stdout.split()
 
 
-def check(work):
-    root, *_ = fixture(work, "A")
-    src = alias_case(root, "old.so")
+def displace(src, dest):
     old = src.read_bytes()
     phoff, shoff = struct.unpack_from("<QQ", old, 32)
     phent, phnum, shent, shnum, shstr = struct.unpack_from("<HHHHH", old, 54)
@@ -47,8 +48,15 @@ def check(work):
         struct.pack_into("<Q", data, at, value)
     assert data[phoff:phoff+phent*phnum] == old[phoff:phoff+phent*phnum]
     assert data[0x240:0x25f] == old[0x240:0x25f] and len(data) == len(old)
-    dest = root / "within-original-file"
     dest.write_bytes(data)
+
+
+def check(work):
+    root, *_ = fixture(work, "A")
+    src = alias_case(root, "old.so")
+    dest = root / "within-original-file"
+    displace(src, dest)
+    old, data = src.read_bytes(), dest.read_bytes()
     assert tags(dest) == ([b"box"], 0x240) and path(dest) == path(src) == [b"$ORIGIN"]
     assert b"35 (bytes)" in run("readelf", "-dW", dest).stdout
     out = root / "new-pool"
@@ -65,6 +73,20 @@ def check(work):
     assert before != after and before817 == after817 == b"0"
     assert bytes.fromhex(before.decode()) == old[0x260:0x278]
     assert bytes.fromhex(after.decode()) == data[0x260:0x278]
+    if "--compare" in sys.argv:
+        folder = Path(__file__).resolve().parent
+        pathless = root / "pathless.so"
+        runpy.run_path(str(folder/"needed-prefix.py"))["without_runpath"](src, pathless)
+        for source in (src, pathless):
+            displace(source, dest)
+            run("lake", "env", "lean", "--run", folder/"EnrolledPool.lean", "--compare",
+                source, dest, "libold.so", "box", cwd=THEORY)
+            program = "import ctypes,sys; d=ctypes.CDLL(sys.argv[1]); print(d.call(),getattr(d,'old.so')())"
+            for image, answer in [(source,b"31 46"),(dest,b"79 46")]:
+                assert subprocess.check_output([sys.executable,"-c",program,image],
+                    env={"PATH":os.environ["PATH"],"LD_LIBRARY_PATH":str(root)}).strip() == answer
+            print("Complete ordinary replacement observations agree:", source.name, path(dest))
+        displace(src, dest)
     root.rename(work / "relocated")
     assert call_alias(work / "relocated" / dest.name, "old.so") == (79, 46)
     print("File 67496; pool 31 -> 35; call 31 -> 79; old.so 46; VA 817 0.")

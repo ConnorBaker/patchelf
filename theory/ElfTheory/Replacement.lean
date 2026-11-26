@@ -28,45 +28,54 @@ def observe (read : Reader α) (src : ByteArray) := do
   let l ← VersionOwners.route src
   ((read src.size l).run src).toOption
 
+abbrev Retention := ByteArray → Layout → (ByteArray → ByteArray) → List Nat
+
 /-- The actual consumer supplies the additional original spans through its reads. -/
-def apply? (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Option ByteArray := do
+def applyWith? (keep : Retention) (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Option ByteArray := do
   let l ← VersionOwners.route src
   let q := read src.size l
   let _ ← (q.run src).toOption
   NeededPool.Family.realize? src {l with frame := q.spans src ++ l.frame}
-    l.refs (VersionEdit.demand (VersionEdit.change sub)) ⟨0,l.pool.len⟩ (retained src l sub)
+    l.refs (VersionEdit.demand (VersionEdit.change sub)) ⟨0,l.pool.len⟩ (keep src l sub)
 
 /-- Source feasibility concerns the input alone, including the observation that the
     ordinary command interprets in addition to the mutable declarations. -/
-def Source (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Prop :=
+def SourceWith (keep : Retention) (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Prop :=
   ∃ l ns, VersionOwners.route src = some l ∧ (read src.size l).run src = .ok ns ∧
     NeededPool.Family.Source src {l with frame := (read src.size l).spans src ++ l.frame}
-      l.refs (VersionEdit.demand (VersionEdit.change sub)) ⟨0,l.pool.len⟩ (retained src l sub)
+      l.refs (VersionEdit.demand (VersionEdit.change sub)) ⟨0,l.pool.len⟩ (keep src l sub)
 
-theorem apply_iff {read : Reader α} : (apply? read src sub).isSome ↔ Source read src sub := by
+theorem applyWith_iff {keep : Retention} {read : Reader α} : (applyWith? keep read src sub).isSome ↔ SourceWith keep read src sub := by
   cases r : VersionOwners.route src with
-  | none => simp [apply?,Source,r]
+  | none => simp [applyWith?,SourceWith,r]
   | some l =>
     cases h : (read src.size l).run src <;>
-      simp [apply?,Source,r,h,Except.toOption,NeededPool.Family.realizes_iff]
+      simp [applyWith?,SourceWith,r,h,Except.toOption,NeededPool.Family.realizes_iff]
 
-theorem realizes {read : Reader α} (h : Source read src sub) :
-    ∃ out xs ns, apply? read src sub = some out ∧ out.size = src.size ∧
+theorem realizesWith {keep : Retention} {read : Reader α} (h : SourceWith keep read src sub) :
+    ∃ out xs ns, applyWith? keep read src sub = some out ∧ out.size = src.size ∧
       VersionOwners.observe src = some xs ∧
       VersionOwners.observe out = some (xs.map fun (role,x) => (role,VersionEdit.change sub role x)) ∧
       observe read src = some ns ∧ observe read out = some ns ∧
-      ∀ l, VersionOwners.route src = some l → ∀ i ∈ retained src l sub, out[i]? = src[i]? := by
+      ∀ l, VersionOwners.route src = some l → ∀ i ∈ keep src l sub, out[i]? = src[i]? := by
   obtain ⟨l,ns,r,seen,feasible⟩ := h
   let q := read src.size l
   obtain ⟨out,xs,built,size,frame,held,fresh,before,after⟩ :=
     VersionEdit.from_layout src r (q.spans src) feasible
   have same : q.run out = q.run src := q.locality src out frame
   refine ⟨out,xs,ns,?_,size,before,after,?_,?_,?_⟩
-  · simpa [apply?,r,seen,Except.toOption,q] using built
+  · simpa [applyWith?,r,seen,Except.toOption,q] using built
   · simp [observe,r,seen,Except.toOption]
   · change (read src.size l).run out = (read src.size l).run src at same
     simp [observe,fresh,size,same,seen,Except.toOption]
   · simpa only [r,Option.some.injEq,forall_eq'] using held
+
+abbrev apply? (read : Reader α) := applyWith? retained read
+abbrev Source (read : Reader α) := SourceWith retained read
+
+theorem apply_iff {read : Reader α} : (apply? read src sub).isSome ↔ Source read src sub := applyWith_iff
+
+theorem realizes {read : Reader α} (h : Source read src sub) : type_of% (realizesWith h) := realizesWith h
 
 /-- Ordinary relocation needs only the file and name substitution. -/
 def edit? (src : ByteArray) (sub : ByteArray → ByteArray) := apply? PoolUses.query src sub

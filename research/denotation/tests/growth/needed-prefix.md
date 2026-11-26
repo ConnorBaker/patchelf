@@ -9,7 +9,7 @@ different from a consumer that resolves the index to a name.
 [Bounded string transport](../../GrowthEditLaws.lean#L169) ·
 [String-table indices in the ELF specification](https://gabi.xinuos.com/elf/04-strtab.html)
 
-The [22-line Lean comparison](NeededFromGrowth.lean) computes the complete
+The [Lean comparison](NeededFromGrowth.lean), originally 22 lines at `7e3de91ee`, computes the complete
 replacement from source bytes and the two names. It uses the archived RUNPATH
 operation to introduce the new name. On those intermediate bytes, the current
 version-owner inverse restores the original path and makes the requested
@@ -23,8 +23,7 @@ The resulting LOAD can map previously unmapped file trailer bytes.
 
 The archived execution import graph has 13 local modules and 2,157 physical
 Lean lines. Its original-source proof graph has 23 modules and 4,095 lines,
-including the execution modules and excluding Mathlib. The current version
-reader and role inverse are additional dependencies of the comparison. The
+including the execution modules and excluding Mathlib. Across the complete current joined driver, the 53-line entry, archive, shared theory and existing editor readers total 4,172 project Lean lines in 30 modules. Including the emitted-pool and resident-role proof clients gives 6,462 lines in 43 modules, counting each import once and excluding Lean and Mathlib. Several of these lines run comparative controls. The ordinary executable uses a smaller graph. The
 archived theorem derives the new pool address, size, LOAD and section readings
 from the original plan. The current inverse requires feasible assignments on
 the staged bytes. There is no theorem that derives that second premise from the
@@ -83,3 +82,62 @@ provider installation, both accepted outputs changed the provider call from
 31 to 79 and still resolved `old.so` to the function returning 46. Here the
 original geometry admits a working replacement after fixed-size refusal. The
 source theorem for the complete composition remains open. [Three-command replay](needed-prefix.py)
+
+## Why the staged role substitution can succeed
+
+For each role elected from the staged file, choose an index into that reader’s
+own resident pool. The executable `accepts` checks that the index fits the word,
+that the spelling at that index equals the requested value, and that overlapping
+word assignments agree at each shared byte. It also checks that those writes
+retain the source bytes in the route’s frame, the supplied trace and all of the
+elected pools. Keeping the entire pools is sufficient and can rule out a valid
+change to an unused pool byte. From these input checks Lean derives success of
+`VersionEdit.transform?` with an empty writable pool window, same file length,
+preserved trace bytes, and the requested role-tagged names on a fresh election.
+The general feasibility theorem supplies the inverse construction. Transporting
+original readers through the first growth stage is a separate obligation.
+[Resident condition and proof](ResidentRoles.lean#L16) · [General inverse](../../../../theory/ElfTheory/NeededPool.lean) · [Fresh role readings](../../../../theory/ElfTheory/VersionEdit.lean#L34)
+
+On the actual intermediate compact DSO, the RUNPATH operand at 65,240 reads
+index 31 and the dependency operand at 65,224 reads index 13. Choosing 23 and
+31 respectively restores `$ORIGIN` and selects `box`. Holding the second byte
+of both operands still admits the change. Choosing the old dependency index
+or the staged path index fails the spelling check. Holding either low byte
+makes both the certificate and the actual empty-window operation fail on this
+file. The replay compares the certified path’s output byte-for-byte with the
+archived composition and runs both the provider call and the `old.so` export.
+[Numeric and held-byte controls](ResidentRoles.lean#L99) · [Package replay](needed-prefix.py#L206)
+
+## Which bytes does a shared string table require?
+
+Two nonempty, NUL-terminated tables can share one output at the same numeric indices exactly when one is a byte prefix of the other. Every original offset has a successful reading, even inside a spelling. The first byte of each answer determines the old byte there, including the terminator of an empty spelling. Both tables must therefore be prefixes of any common answer. Lean's prefix-order law makes these two prefixes comparable. The longer one supplies the shortest retained base. Appending a NUL-free name gives an offset for that name. A resident name might already have a usable offset. Old failures may become successful lookups. ELF also permits an empty section and gives symbol index zero its own meaning. Those cases lie outside the necessity theorem for nonempty terminated tables. [Executable choice and proof](../../../../theory/ElfTheory/PoolExtension.lean) · [Lean prefix law](https://github.com/leanprover/lean4/blob/v4.36.0-rc2/src/Init/Data/List/Sublist.lean) · [gABI string tables](https://gabi.xinuos.com/elf/04-strtab.html)
+
+The joined experiment applies this operation to the loader's table and the table selected via the dynamic symbol section's link. It currently requires the same file origin and virtual address. For bounded slices starting there, choosing the larger extent gives the same bytes as the general prefix comparison. On the compact library, bounds of (31,31), (31,32), and (32,31) produced files of 69,667, 69,668, and 69,668 bytes. Every originally readable index in each view retained its spelling. All three results loaded the new provider and retained the overlapping export. On two other libraries, the previously changed empty lookups at 901 and 953 survived. Redirecting only the symbol section's link made the experiment refuse before publication while the original still ran. [Two readers and joined constructor](NeededFromGrowth.lean) · [Package controls](needed-prefix.py)
+
+The file proof starts with the archived grower's admission on its own input. It reopens the pool on the emitted ELF using the archive's selector and the editor's bounded string lookup. It derives the copied prefix, the new name and every successful lookup in any original extent covered by the copy. The guarded two-word normalization preserves the chosen original pool bytes. Applying the result to both original readers still requires the normalized archive reader to elect the same start and the joined length, and its growth admission must hold. The resident-role proof separately derives successful substitution on a given stage from the proposed index encodings, their resident spellings and agreement on protected bytes. On the compact stage, the changed dependency selects index 31 and the retained RUNPATH selects 23. A complete command theorem still needs to transport the original selectors, subscribers and operands across both stages. [Emitted-pool law](GrowthPoolMeaning.lean) · [Resident-role certificate](ResidentRoles.lean)
+
+## Which file can realize the readings?
+
+All four alternatives below used the same 67,496-byte compact source, preserved the callable `old.so` returning 46 and changed the provider from 31 to 79.
+
+| Construction | Output bytes | What the live readers established |
+| --- | ---: | --- |
+| Copy the pool to the end of the first LOAD's original contents | 67,496 | Every old string index survives. A mapped byte at VA 817 changes from 0 to 99. |
+| Move the single active RELA record eight bytes and extend the pool in place | 67,496 | Every old string index and every program header survives. VA 817 stays 0. The first byte at the old relocation address changes from 0 to 111 while the loader follows the moved record. |
+| Archived 4 KiB placement with the joined extents | 69,667 | All old index readings in both 31-byte input views survive. |
+| Pinned upstream | 132,281 | The updated dependency and overlapping export both resolve after the edit. |
+
+The same-size outputs are constructive witnesses on this input. Section extents remain disjoint on disk. ELF permits inactive space between sections, but a loaded program can still read the corresponding mapped bytes. The larger string table requires zero additional file bytes for this example. With and without RUNPATH, the moved-RELA output also met every output condition in the ordinary replacement theorem on these concrete files: equal size, equal bytes at all originally retained coordinates, correctly transformed roles and an equal complete auxiliary observation. The ordinary constructor refused both sources. This locates the gap in finding a representation at changed coordinates. [Same-file pool copy](retained-address.py) · [Same-file RELA move](within-original-file.py) · [Growth and upstream runs](needed-prefix.py) · [gABI section layout](https://gabi.xinuos.com/elf/03-sheader.html)
+
+A separate DSO exports a ten-byte object at relative VA 692 in its original string table. The archived growth and upstream outputs give equal complete values for the auxiliary query that elects objects again on each output. Both drop this original object. Selecting its address and extent on the source and interpreting that same pair through each output's own readable 4 KiB mapping distinguishes them. The archived output still reads `libold.so\0`. Upstream reads ten `Z` bytes. The running program's first-byte read returns 108 and 90, respectively. This extra retained-address contract is independent of dependency-name substitution. [Lean observation at original addresses](RetainedAddress.lean) · [Exported-pointer and fixed-address reads](retained-address.py)
+
+Removing the unique RUNPATH from the compact file while supplying its providers through `LD_LIBRARY_PATH` preserves the original calls. The archived construction refuses. Upstream still changes the provider and keeps the independent export. Using RUNPATH as temporary storage imposes a prerequisite unrelated to dependency substitution. This working input sets a concrete requirement for a replacement-specific realization. [Pathless replay](needed-prefix.py) · [Archived layout requirement](../../GrowthElf.lean#L128)
+
+The pathless input also separates two retention promises without changing any table extent or placement. With its search-path declaration removed, the bytes spelling `$ORIGIN` are still present at index 23. Keeping the principal role readings, the original auxiliary query and the pool boundary bytes admits writing `box` into that storage. The native calls move from (31,46) to (79,46) in the same 67,496-byte file with the same 31-byte pool. A consumer of old index 23, and a running reader at VA 599, now see `box` where they previously saw `$ORIGIN`. Restoring the RUNPATH tag on the otherwise identical source makes this projection refuse. The ordinary command's additional permission rule protects unrelated original nonzero bytes. This result gives a reason to keep the contract explicit: it changes which edits are possible, even before choosing a file layout. [Actual projection](EnrolledPool.lean) · [Both inputs and running readers](needed-prefix.py)
+
+Run the two extra AArch64 comparisons from the repository root with the SDK and built Mathlib described above.
+
+```sh
+python3 -B research/denotation/tests/growth/retained-address.py --mathlib ~/Packages/mathlib4
+python3 -B research/denotation/tests/growth/within-original-file.py --compare
+```

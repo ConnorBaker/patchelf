@@ -33,7 +33,7 @@ def spelling(pool, i):
     return pool[i:pool.index(0, i)]
 
 
-def roots(raw, ps, ss):
+def roots(raw, ps, ss, equal_extents=True):
     dynamic, = [p for _,p in ps if p[0] == 2]
     fields = []
     for i in range(dynamic[2], dynamic[2]+dynamic[5], 16):
@@ -46,7 +46,8 @@ def roots(raw, ps, ss):
     owner, = [p for _,p in ps if p[0] == 1 and p[3] <= address[0] and address[0]+size[0] <= p[3]+p[5]]
     start = owner[2]+address[0]-owner[3]
     pool = bytes(raw[start:start+size[0]])
-    section, = [i for i,s in ss if s[1] == 3 and (s[3], s[4], s[5]) == (address[0], start, size[0])]
+    section, = [i for i,s in ss if s[1] == 3 and (s[3], s[4]) == (address[0], start)
+                and (not equal_extents or s[5] == size[0])]
     return fields, address[1], size[1], section, start, pool
 
 
@@ -114,10 +115,67 @@ def symbol_strings(raw):
     return offset, raw[s[4]:s[4]+s[5]]
 
 
+def joined_case(src, out, driver, env):
+    def views(raw):
+        return roots(raw,*rows(raw),equal_extents=False)[-1], bytes(symbol_strings(raw)[1])
+    old = views(src.read_bytes())
+    subprocess.run(["lean","--run",driver,"--joined",src,out,OLD,"box"],env=env,check=True)
+    new = views(out.read_bytes())
+    expected = max(old,key=len) + b"box\0"
+    assert new == (expected, expected) and tags(out)[0] == [b"box" if s == OLD else s for s in tags(src)[0]]
+    for before, after in zip(old,new):
+        assert all(spelling(after,i) == spelling(before,i) for i in range(len(before)))
+    return tuple(map(len,old)), len(expected)
+
+
+def without_runpath(src, sample):
+    original = src.read_bytes()
+    dynamic, = [p for _,p in rows(original)[0] if p[0] == 2]
+    at, = [operand-8 for tag,_,operand in roots(original,*rows(original))[0] if tag == 29]
+    end = dynamic[2]+dynamic[5]
+    sample.write_bytes(original[:at]+original[at+16:end]+bytes(16)+original[end:])
+
+
+def enrolled_case(src, pathless, out, env):
+    driver = Path(__file__).with_name("EnrolledPool.lean")
+    def invoke(file):
+        return subprocess.run(["lean","--run",driver,file,out,OLD,"box"],env=env).returncode
+    out.write_bytes(b"previous publication")
+    for file in (src,pathless):
+        fixed = subprocess.run([COMMAND,"--replace-needed",OLD,"box","--output",out,file],env=env,capture_output=True)
+        assert fixed.returncode == 1 and out.read_bytes() == b"previous publication"
+    assert invoke(src) == 1 and out.read_bytes() == b"previous publication"
+    assert invoke(pathless) == 0
+    original = src.read_bytes()
+    fields, *_, start, pool = roots(original,*rows(original))
+    idx, = [v for t,v,_ in fields if t == 29]
+    addr = tags(src)[1]+idx
+    call_value, = [int(r.split()[0],16) for r in subprocess.check_output(["nm","-D",src]).splitlines() if r.endswith(b" T call")]
+    program = """import ctypes,sys
+d = ctypes.CDLL(sys.argv[1]); base = ctypes.cast(d.call,ctypes.c_void_p).value - int(sys.argv[2])
+print(d.call(), getattr(d,'old.so')(), ctypes.string_at(base + int(sys.argv[3])).hex())"""
+    changes = []
+    for file, dependency, result in [(pathless,OLD,b"31"),(out,b"box",b"79")]:
+        raw = file.read_bytes()
+        fs, *_, pos, strings = roots(raw,*rows(raw))
+        assert (len(raw),pos,len(strings)) == (len(original),start,len(pool))
+        assert tags(file) == ([dependency],addr-idx) and not any(t in (15,29) for t,_,_ in fs)
+        assert symbol_strings(raw)[1] == strings
+        value = spelling(strings,idx)
+        assert subprocess.check_output([sys.executable,"-c",program,file,str(call_value),str(addr)],
+            env={"PATH":os.environ["PATH"],"LD_LIBRARY_PATH":str(src.parent)}).split() == [result,b"46",value.hex().encode()]
+        changes.append(value)
+    assert changes == [b"$ORIGIN",b"box"]
+    print("Retaining enrolled reads on the pathless source:", len(pool), "bytes; old index", idx,
+          "and VA", addr, changes, "while RUNPATH-present refused.")
+
+
 def archive_environment(work, mathlib):
     denotation = Path(__file__).resolve().parents[2]
     directories = [denotation, denotation.parent/"new-design-probes", denotation/"comparison/growth"]
     sources = {p.stem:p for d in directories for p in d.glob("*.lean")}
+    sources["Frame"] = THEORY.parent/"editor/proofs/Frame.lean"
+    sources["NeededFromGrowth"] = Path(__file__).with_name("NeededFromGrowth.lean").resolve()
     imports = work/"imports"
     imports.mkdir()
     search = [str(imports)]
@@ -139,6 +197,10 @@ def archive_environment(work, mathlib):
         subprocess.run(["lean","-R",source.parent,"-o",target,source],env=env,check=True)
 
     compile_module("GrowthAllocationClosure")
+    compile_module("Frame")
+    compile_module("NeededFromGrowth")
+    proof = Path(__file__).with_name("GrowthPoolMeaning.lean").resolve()
+    subprocess.run(["lean","-DwarningAsError=true","-R",proof.parent,proof],env=env,check=True)
     return env
 
 
@@ -179,16 +241,25 @@ def check(work, mathlib):
             assert live(out) == live(output)
             assert spelling(symbol_strings(out.read_bytes())[1],index) == b"box"
             print("Original symbol-linked pool index",index,"changed from empty to box")
+            joined_case(other,out,driver,env)
+            assert live(out) == (79,(index+1) % 256) and spelling(symbol_strings(out.read_bytes())[1],index) == b""
     if env:
         src = alias_case(work/"A","old.so")
         out = src.with_name("overlap-result.so")
         original = src.read_bytes()
         *_, pool = roots(original,*rows(original))
         assert call_alias(src,"old.so") == (31,46)
+        staged = src.with_name("resident-staged.so")
+        subprocess.run(["lean", "--run", driver, "--stage", src, staged, OLD, "box"], env=env, check=True)
+        witness = driver.with_name("ResidentRoles.lean")
+        subprocess.run(["lean", "--run", witness, staged, out], env=env, check=True)
+        assert tags(out)[0] == [b"box"] and call_alias(out, "old.so") == (79,46)
+        witnessed = out.read_bytes()
+        reference = upstream(work)
         for name, command, accepted in [
             ("fixed", [COMMAND,"--replace-needed",OLD,"box","--output",out,src], False),
             ("archive", ["lean","--run",driver,src,out,OLD,"box"], True),
-            ("upstream", [upstream(work),"--replace-needed",OLD,"box","--output",out,src], True)]:
+            ("upstream", [reference,"--replace-needed",OLD,"box","--output",out,src], True)]:
             out.write_bytes(b"previous publication")
             result = subprocess.run(command,env=env,capture_output=True)
             assert (result.returncode == 0) == accepted and src.read_bytes() == original, (name,result.stderr)
@@ -196,10 +267,42 @@ def check(work, mathlib):
                 raw = out.read_bytes()
                 assert tags(out)[0] == [b"box"] and call_alias(out,"old.so") == (79,46)
                 if name == "archive":
-                    assert roots(raw,*rows(raw))[-1] == pool+b"box\0"
+                    assert raw == witnessed and roots(raw,*rows(raw))[-1] == pool+b"box\0"
                 print("Compact old.so",name,len(original),len(raw),call_alias(out,"old.so"),flush=True)
             else:
                 assert out.read_bytes() == b"previous publication"
+        _, _, size_word, section, _, pool = roots(original,*rows(original))
+        for view, field in [("equal",None),("section longer",section+32),("runtime longer",size_word)]:
+            data = bytearray(original)
+            if field is not None:
+                pack_into("<Q",data,field,len(pool)+1)
+            sample = src.with_name("compact-extents.so")
+            sample.write_bytes(data)
+            assert call_alias(sample,"old.so") == (31,46)
+            sizes, size = joined_case(sample,out,driver,env)
+            assert call_alias(out,"old.so") == (79,46)
+            print("Joined bounds",view,sizes,size,out.stat().st_size,call_alias(out,"old.so"),flush=True)
+        other_origin = bytearray(original)
+        sym, = [i for i,s in rows(original)[1] if s[1] == 11]
+        shstr, = unpack_from("<H",original,62)
+        pack_into("<I",other_origin,sym+40,shstr)
+        sample.write_bytes(other_origin)
+        assert call_alias(sample,"old.so") == (31,46)
+        out.write_bytes(b"previous publication")
+        failure = subprocess.run(["lean","--run",driver,"--joined",sample,out,OLD,"box"],env=env)
+        assert failure.returncode == 1 and out.read_bytes() == b"previous publication"
+        without_runpath(src,sample)
+        def calls(file):
+            program = "import ctypes,sys; f=ctypes.CDLL(sys.argv[1]); print(f.call(),getattr(f,'old.so')())"
+            return subprocess.check_output([sys.executable,"-c",program,file],
+                env={"PATH":os.environ["PATH"],"LD_LIBRARY_PATH":str(src.parent)}).strip()
+        assert calls(sample) == b"31 46"
+        failure = subprocess.run(["lean","--run",driver,"--joined",sample,out,OLD,"box"],env=env)
+        assert failure.returncode == 1 and out.read_bytes() == b"previous publication"
+        subprocess.run([reference,"--replace-needed",OLD,"box","--output",out,sample],check=True)
+        assert tags(out)[0] == [b"box"] and calls(out) == b"79 46"
+        print("Without RUNPATH, archive refused and upstream preserved the export:",len(original),out.stat().st_size)
+        enrolled_case(src,sample,out,env)
 
 
 if __name__ == "__main__":

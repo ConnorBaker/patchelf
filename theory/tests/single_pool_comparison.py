@@ -1,4 +1,4 @@
-"""Check exact single-pool constructor equality for a shared, already elected layout."""
+"""Check the historical fixed-layout constructor and the whole-file replacement policy."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import hashlib
@@ -48,6 +48,14 @@ def check():
     with TemporaryDirectory(prefix="elf-single-pool-comparison-") as tmp:
         replay = Path(tmp) / "Comparison.lean"
         replay.write_text(imports + current + "\n" + baseline + "\n" + PROOF)
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", replay], cwd=THEORY, check=True)
+        ordinary = subprocess.check_output(
+            ["git", "-C", THEORY, "show", "7e3de91ee:theory/ElfTheory/Replacement.lean"], text=True
+        ).replace("ElfTheory.Replacement", "ElfTheory.OriginalReplacement")
+        replay.write_text("import ElfTheory.Replacement\n" + ordinary + """
+example (src : ByteArray) (sub : ByteArray → ByteArray) :
+    ElfTheory.OriginalReplacement.edit? src sub = ElfTheory.Replacement.edit? src sub := rfl
+""")
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", replay], cwd=THEORY, check=True)
     print(f"Single-pool equality at fixed layout: {BASELINE} and {hashlib.sha256(current.encode()).hexdigest()}")
 

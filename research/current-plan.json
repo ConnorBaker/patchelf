@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T01:35:30Z",
+  "updated_utc": "2026-11-26T02:02:03Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,24 +131,26 @@
     }
   },
   "current_gate": {
-    "status": "The native replacement entry derives a fixed-size edit from the request and original ELF. Its input-only feasibility and fresh-read laws cover declared name roles and the selected auxiliary observations. Full ELF and CLI coverage and a smaller complete program are open.",
-    "next_action": "Derive a source-to-final law for the same replacement equation when the fixed-size resources are insufficient. The archived construction already succeeds on the compact shared-suffix input. Establish what extension each independently bounded table needs, and measure the complete construction against that working comparison.",
+    "status": "The derived replacement command handles its original fixed-size domain. A separate two-view construction now extends pool meanings under equal and unequal bounds. The whole-command source law and concise growth implementation remain open.",
+    "next_action": "Use the source-selected reader product to derive a representative for the ordinary --replace-needed on the compact source with and without RUNPATH, at the existing retained-storage guarantee. Compare to the demonstrated alternatives. Neither a new layout alone nor another conditional law on a staged file closes this gate.",
     "active_derivation": {
-      "question": "When the fixed-size inverse has no solution, what original-file conditions suffice to extend the domain of the same role substitution while retaining each enrolled consumer through its elected extent?",
-      "meaning": "The old index-to-string function for each elected table restricts the result on its own domain. The requested roles select new spellings and the original retained consumers are reread on the final file. File and loader mappings can give equal starts with different extents.",
-      "available": "Indirect.eq_of_all_spellings and Editor.StringPool.retained give the equal-size converse and the append law. The archived RUNPATH growth implementation has a source theorem for its own reader. Its 22-line replacement composition still requires successful role assignment on an intermediate file.",
-      "deliverable": "A compositional construction and original-source implication on a useful growth-required package, with measured whole-command cost. Reject unneeded representation requirements and document an unsupported domain if a real reader distinguishes it.",
+      "question": "Can the same dependency substitution satisfy the original package readers and the ordinary storage promise on the compact source with or without a RUNPATH, using a witness computed from those readings?",
+      "meaning": "Change ordered dependency and provider names. Retain selected original paths, exported readers and separately promised storage. Identify the source-selected addresses before interpreting any alternative layout. Keep the stronger all-old-index mapping an explicit optional contract.",
+      "available": "The fixed-size inverse and source theorem accept a retention policy. A three-line research instance solves the pathless case if it may reuse old unreferenced bytes. Two equal-file-size layouts preserve every original index on the tagged compact case. The archived alternative transports the joined pool and needs an unrelated RUNPATH. The moved-RELA output satisfies all four ordinary output conditions on both tagged and pathless inputs, checked through the Lean readers.",
+      "deliverable": "Derive a whole-file representative on an independently useful source/resource domain for the ordinary command. Keep the existing all-file specialization. Supply the source implication before adoption, fresh original-subscriber readings on the final file, and total code at matched behavior.",
       "discriminators": [
-        "On the identical compact shared-suffix input fixed-size refuses, archived growth emits 69,667 bytes and upstream emits 132,281. Preserve this observation when deriving the composed source implication.",
-        "Let only the section size extend beyond DT_STRSZ. Check both index interpretations independently. Include a BSS byte whose initial value distinguishes two mappings."
+        "Same compact source with and without tag 29. Original index 23 and original VA 599 may or may not be explicitly retained. The expected dependency and native provider call are the same.",
+        "Two admissible index-preserving layouts give different old-address observations at VA 817 and at the old relocation record. On a different package freshly reselecting the output roster erased its original observer at VA 692.",
+        "Whole-source cost versus the existing inverse, including the proof of publication on originally qualified inputs."
       ],
       "evidence": [
-        "../theory/ElfTheory/Indirect.lean",
-        "../editor/Editor/StringPool.lean",
+        "../theory/ElfTheory/Replacement.lean",
         "denotation/tests/growth/needed-prefix.md",
-        "../theory/tests/replacement_command.py"
+        "denotation/tests/growth/RetainedAddress.lean",
+        "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
+        "denotation/tests/growth/within-original-file.py"
       ],
-      "status": "Open. The compact package demonstrates growth is useful. The section-only extra index falsifies a single-bound retention claim, and the source implication for the composed command remains open."
+      "status": "Open; coverage of the ordinary executable has not increased in this pass."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1063,11 +1065,11 @@
         "../theory/tests/split_owners.py",
         "../theory/tests/replacement_command.py"
       ],
-      "new_lean_including_proofs": 1836,
+      "new_lean_including_proofs": 1925,
       "reused_project_lean": 806,
-      "replay_lines": 922,
+      "replay_lines": 941,
       "lake_and_toolchain_lines": 30,
-      "scope": "ELF identification, framed PT_INTERP, and a whole-file transformation on existing NEEDED, runtime GNU owner, associated section-linked GNU owner, RPATH and RUNPATH declarations. The construction is complete on its bounded licensed same-size domain. It keeps routing fixed and does not establish general process equivalence.",
+      "scope": "ELF identification, framed PT_INTERP and existing dependency, version-owner and search-path roles, source-selected auxiliary reads, an exact fixed-size inverse for a chosen retention policy, and the two-table common-extension law. Full file/loader validity and arbitrary process behavior remain open.",
       "dependency_entry_project_lean": {
         "theory": 1204,
         "existing_editor": 679,
@@ -1083,25 +1085,27 @@
           296,
           343
         ],
-        "comparison_lines": 56
+        "comparison_lines": 64,
+        "ordinary_specialization": "The same script also elaborates the whole previous edit? from 7e3de91ee against the current ordinary specialization. They are definitionally equal on all source bytes and all substitutions with the same imports."
       },
       "native_replacement": {
         "entry": "../theory/ReplacementCmd.lean",
         "source_law": "../theory/ElfTheory/Replacement.lean",
         "prior_local_lean": 1475,
-        "local_lean_including_command_and_proofs": 1836,
-        "umbrella_local_lean": 1789,
+        "local_lean_including_command_and_proofs": 1925,
+        "umbrella_local_lean": 1878,
         "umbrella_existing_editor_lean": 806,
-        "command_reachable_local_lean": 1507,
+        "command_reachable_local_lean": 1516,
         "command_reachable_existing_lean": 901,
         "command_reachable_native_adapter": 120,
-        "command_total_reachable_project_lines": 2528,
-        "workspace_binary_sha256": "ba02fdfd6111276404d61c958314a3fc2c543945bc79304e220d880de1f5fb68",
+        "command_total_reachable_project_lines": 2537,
+        "workspace_binary_sha256": "308f0f65497950dc47afe5fa06b38ebb17897455353a08a7f899fb2e572ba5a4",
         "upstream_comparison": "2b4b49d36b62690860414dd127f567be4f1f3208",
         "distribution_input": {
           "path": "/usr/bin/ls",
           "sha256": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
-          "edit": "libselinux.so.1 to box.so; readelf confirms NEEDED and GNU version owner, relocated ls -Z agrees with original, withdrawing alias prevents startup (127)."
+          "edit": "libselinux.so.1 to box.so; readelf confirms NEEDED and GNU version owner, relocated ls -Z agrees with original, withdrawing alias prevents startup (127).",
+          "tested_binary_sha256": "308f0f65497950dc47afe5fa06b38ebb17897455353a08a7f899fb2e572ba5a4"
         },
         "command_scope": "Replacement on previously elected little-endian ELF64 tables; fixed file size. Other patchelf operations and general preservation of machine-code observations remain open.",
         "matched_growth_input": {
@@ -1113,7 +1117,31 @@
           "native_observations": "Both growth results call the new provider (79) and preserve the old.so export (46).",
           "evidence": "denotation/tests/growth/needed-prefix.md"
         },
-        "verification": "An empty Lake build reproduced the workspace native SHA-256. Fresh kernel checks of ElfTheory and the documented Lean and native theory replays passed. The earlier executable with no visible-address C-string reading failed the zero-size export control."
+        "verification": "Fresh build, strict two-view controls, ordinary public package replay, and host ls -Z/withdrawal control. All-input definitional equality to the previous edit? at 7e3de91ee independently checked from its Git source; argv and publication code untouched.",
+        "first_verified_revision": "7e3de91ee"
+      },
+      "two_view_theory": {
+        "module": "../theory/ElfTheory/PoolExtension.lean",
+        "local_lean_lines": 79,
+        "additional_umbrella_import_lines": 1,
+        "whole_theory_command_and_reused_project_sources": 2946,
+        "in_shipping_dependency_graph": false,
+        "scope": "Single shared numeric index origin; necessary/sufficient for nonempty terminated sources and positive lookups. The least base may be realized at more than one location; fresh append need not be minimal when the requested spelling is already resident.",
+        "comparison": "denotation/tests/growth/needed-prefix.md",
+        "retention_policy_refactor_net_lean": 9,
+        "joined_comparison_execution_lean": 4172,
+        "joined_comparison_execution_module_count": 30,
+        "joined_comparison_with_pool_and_resident_proofs_lean": 6462,
+        "joined_comparison_with_pool_and_resident_proofs_module_count": 43,
+        "verification": {
+          "lean": "4.36.0-rc2",
+          "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21",
+          "native_sha256": "308f0f65497950dc47afe5fa06b38ebb17897455353a08a7f899fb2e572ba5a4",
+          "new_theory_source_sha256": "8bcebf819af8530d89146dc96aebc38021165ae6c1a0393931efc229a5f198fb",
+          "emitted_pool_proof_sha256": "062eea633863f5b3246813f7fed4bd04993867a6244f071ccd926ce2f7c70229",
+          "resident_roles_proof_sha256": "02c6a4f08ea836bea7c853479efa125e12c331035e15908b4dedb14684e18584",
+          "cold_build": "Empty theory and editor caches, tracked archived sources, 77 build jobs; strict abstract controls, fresh kernel check, public replacement, joined-extent, original-address and same-file placement package replays passed. Independent prior-source equality script passed."
+        }
       }
     },
     "completed_dependency_derivation": {
@@ -1200,6 +1228,39 @@
       "status": "Completed on the source-elected fixed-size domain. The native command, proof, positive and refusal controls, competing growth construction and measured costs are recorded.",
       "source_domain": "Sectioned little-endian ELF64 with admitted program and section mappings, recognized consumers and compatible finite index/byte assignments. Auxiliary reads freeze their original trace. This is completeness for those permissions and fixed routing, not all ELF changes.",
       "observed": "A moved package returns 79 in place of 31. On the exported-old.so fixture the command refuses while upstream grows the file and preserves the export. The zero-size symbol fixture preserves a NUL-terminated content observation independently of its name."
+    },
+    "completed_two_view_derivation": {
+      "question": "When the fixed-size inverse has no solution, what original-file conditions suffice to extend the domain of the same role substitution while retaining each enrolled consumer through its elected extent?",
+      "meaning": "The old index-to-string function for each elected table restricts the result on its own domain. The requested roles select new spellings and the original retained consumers are reread on the final file. File and loader mappings can give equal starts with different extents.",
+      "available": "Indirect.eq_of_all_spellings and Editor.StringPool.retained give the equal-size converse and the append law. The archived RUNPATH growth implementation has a source theorem for its own reader. Its 22-line replacement composition still requires successful role assignment on an intermediate file.",
+      "deliverable": "A compositional construction and original-source implication on a useful growth-required package, with measured whole-command cost. Reject unneeded representation requirements and document an unsupported domain if a real reader distinguishes it.",
+      "discriminators": [
+        "On the identical compact shared-suffix input fixed-size refuses, archived growth emits 69,667 bytes and upstream emits 132,281. Preserve this observation when deriving the composed source implication.",
+        "Let only the section size extend beyond DT_STRSZ. Check both index interpretations independently. Include a BSS byte whose initial value distinguishes two mappings."
+      ],
+      "evidence": [
+        "../theory/ElfTheory/Indirect.lean",
+        "../editor/Editor/StringPool.lean",
+        "denotation/tests/growth/needed-prefix.md",
+        "../theory/tests/replacement_command.py",
+        "../theory/ElfTheory/PoolExtension.lean",
+        "denotation/tests/growth/GrowthPoolMeaning.lean",
+        "denotation/tests/growth/ResidentRoles.lean",
+        "denotation/tests/growth/RetainedAddress.lean",
+        "denotation/tests/growth/within-original-file.py",
+        "denotation/tests/growth/EnrolledPool.lean",
+        "denotation/tests/growth/retained-address.py"
+      ],
+      "status": "The two-view pool question and prerequisite discrimination are resolved on their stated domains. The ordinary conservative replacement still needs a whole-file realization across resource relocation. Bounds normalization and resident substitution have separate source theorems.",
+      "findings": {
+        "source_equation": "Each original successful string lookup must survive at the same index. On terminated tables this factors through the prefix order. A common extension exists exactly when one input prefixes the other. The longer input is the least retained base. Preserving undefined lookups is a stronger condition.",
+        "two_views": "On the compact shared-suffix package the old bounds (31,31), (31,32), (32,31) yield 35-, 36-, 36-byte pools; each new provider returns 79 and the original export returns 46.",
+        "contrary_evidence": "Two 67,496-byte layouts satisfy the larger pool and all old indices. One changes VA 817 from 0 to 99; another changes a byte at the original relocation address from 0 to 111. A separate pair of files compares equal under freshly reselected PoolUses while an original exported object reads 108 versus 90.",
+        "source_proofs": "From archive admission, the re-elected pool is original prefix plus the requested bytes and NUL. Bounds normalization frames its original protected pool. The separate resident-role certificate implies successful construction at stage two; its admission refers to that stage. Original selector and address transport for the whole replacement remain open.",
+        "unrelated_prerequisite": "Removing RUNPATH leaves a working compact package under LD_LIBRARY_PATH. Archive refuses the replacement, upstream succeeds. Its unique RUNPATH is specific to the archived grower.",
+        "pathless_resource": "On the exact pathless compact file, three lines selecting only the enrolled reads and pool boundaries in the same fixed-size constructor suffice to replace the dependency. The file stays 67,496 bytes and the pool stays 31 bytes. Original index 23 and VA 599 change from $ORIGIN to box. Restoring RUNPATH makes that projection refuse. The ordinary policy refuses both. Both clients use one original-source theorem.",
+        "conservative_output_witness": "The moved-RELA witness on both compact inputs, with and without RUNPATH, satisfies all four observable output conditions in Replacement.realizes (size, original retained bytes, fresh role transform and fresh full auxiliary query). Both ordinary invocations refuse. This is an empirical existence result; the checked finite inverse is complete only for fixed routing and permissions."
+      }
     }
   },
   "research_plan": {
@@ -1281,7 +1342,7 @@
       "evidence": "compact-editor/resolution-note/first-build/kept/wp/README.md",
       "result": "The same two optional original-window theorems take 62 lines using Std.WP and vcgen, versus 106 by direct bind and guard inversion. Dropping either physical write guard independently removes the needed premise. The short wheel client costs 14 more lines with WP. Shipping proof costs are separate."
     },
-    "upstream_refs_verified": "2026-11-25 UTC via git ls-remote --heads upstream: master 2b4b49d36b62690860414dd127f567be4f1f3208, staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c (ancestor verified with git merge-base --is-ancestor), no refs/heads/unstable."
+    "upstream_refs_verified": "2026-11-26 UTC via git ls-remote --heads upstream: master 2b4b49d36b62690860414dd127f567be4f1f3208, staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c (ancestor verified with git merge-base --is-ancestor), no refs/heads/unstable."
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "continuation": {
