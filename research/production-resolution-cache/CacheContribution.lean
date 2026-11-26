@@ -86,6 +86,10 @@ def checkContribution (dir : System.FilePath) : IO Unit := do
       CachedPath.withoutCache split == some residual && residual != old &&
       damaged.1 == built.1 && !accepts damaged && state (← read "object.so") == built do
     throw (IO.userError "cache contribution, backing or independent subscriber disagrees")
+  let ambiguous := state (← read "front.so")
+  for erased in ["front-erased.so","back-erased.so"] do
+    unless CacheContribution.installs (state (← read erased)) ambiguous descriptor (encode (Editor.Header.format src) descriptor) do
+      throw (IO.userError "both erased note states should realize the same cached answer")
   IO.println s!"note contribution holds; split residual retains program payloads {builtSegments.map (ByteArray.size ·.1)}"
 
 #eval (do
