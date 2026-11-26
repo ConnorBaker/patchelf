@@ -59,3 +59,31 @@ From the repository root with the pinned SDK and built theory imports:
   done
 )
 ```
+
+## Selecting the stream scanner in the complete command
+
+On the AArch64 package command at `8e3300bd3`, replace the definition beginning with the “Framed cache identities” comment and ending before `structure Views` in `Editor.ResolutionView` with the text from `structure Shape` through the end of `def scan` in `FrameStream.lean` at `15bfae64c`. Placing the definitions inside the original namespace preserves the existing import graph and every caller's entry. The replacement text has SHA-256 `c2ee01b8429160a8fdda600c73070637575f5770035cf555ff3d898cebe96407`. The calculation was performed on a temporary export of the selected editor and theory. The experimental definitions and binary were removed after the replay. [Selected reader](../../editor/Editor/ResolutionView.lean) · [Candidate definitions](FrameStream.lean)
+
+The old scanner appends a descriptor only when a frame qualifies. The new scanner builds a list of records with their raw bytes, filters that list, then projects descriptor bytes. That extra representation also supports deriving erasure. Substituting only this projection leaves the public editor's existing eraser and its proof obligations in place. The equality of the descriptor sequence and cursor holds for all inputs by `FrameAgreement.scan_eq`. Both the entire theory build (140 jobs) and the existing public proof audit (148 jobs, including the registered axiom and type checks) passed without altering a downstream proof or importing the scanner comparison. The audit checks the public contracts against the chosen definitions. The separate all-input equality compares the two definitions themselves. [Universal comparison](FrameAgreement.lean) · [Registered proof audit](../../editor/proofs/Audit.lean)
+
+| Counted scope | Selected lines / bytes | Stream projection lines / bytes |
+| --- | ---: | ---: |
+| Replaced scanner source | 18 / 817 | 48 / 1,758 |
+| Command graph, 42 source files including native adapter | 5,543 / 289,879 | 5,573 / 290,820 |
+| Maintained theory and its imports, 48 files | 5,953 / 310,552 | 5,983 / 311,493 |
+| Both local products and registered proof sources, 102 files | 11,846 / 658,001 | 11,876 / 658,942 |
+| Native executable bytes | 8,150,000 | 8,150,648 |
+
+The comparison adds 30 maintained lines and 941 source bytes at the same public guarantees. The universal comparison proof remains a separate research cost. The larger carrier-level saving above includes a new erasure contract whose public integration this substitution does not establish. [Source-graph counter](../measure-theory.py) · [Carrier-level comparison](#legacy-comparison-and-cost)
+
+Using the same freshly built fixtures and scratch path, each binary ran all six pinned upstream cache scripts. `no-pie` and `search-hint` passed on both; `edits`, `stale`, `symtab` and the base script reached the same failures. Exit status, stdout, stderr and all 29 resulting ELF files across the six scripts agreed byte for byte. Both ordinary preparation paths passed the combined SET, REPLACE and BUILD replay, including provider withdrawal (guest 46, 127, 46). The linked zlib contribution, cached replacement, descriptor-alias and BUILD warning/refusal controls passed. The compared native digests start with `3aff5d75a1a7` and `6fd36b610adf`, respectively. [Pinned cache scripts](https://github.com/NixOS/patchelf/tree/2b4b49d36b62690860414dd127f567be4f1f3208/tests) · [Compound command](public-phases.py) · [Running package](package-observation.py) · [Descriptor alias](../compact-editor/bounded-spelling-roots/mode/descriptor-alias.py) · [Warnings and refusals](../../theory/tests/cache_build.py)
+
+The timing fixture uses the six-byte foreign descriptor from `mapped-note.py` with the original dependency `NopeX`. The two stress fixtures append 127 or 1,023 copies of a 20-byte little-endian foreign record (name size 4, data size 4, type 3, name `ABC\0`, payload `data`). Only the containing PT_NOTE and LOAD file and memory sizes are extended. Each ordinary `--replace-needed NopeX Nop --output …` invocation starts from the same linked input. Both binaries emitted byte-identical outputs at each width. Independent live calls changed from 65 to 87 and the mapped carrier remained byte-exact. Each tool took three separate invocations per batch, alternating the two tools' order for 19 paired batches and discarding the first two. Times are median milliseconds per invocation on this host. The paired ratios and their interquartile ranges show the observed variation. [Original fixture](../compact-editor/bounded-spelling-roots/mode/mapped-note.py) · [Versioned guest and live carrier](../compact-editor/bounded-spelling-roots/mode/descriptor-alias.py)
+
+| Records / file bytes | Selected ms | Stream ms | Median paired ratio (Q1–Q3) |
+| --- | ---: | ---: | ---: |
+| 1 / 70,412 | 53.292 | 53.120 | 0.998 (0.949–1.054) |
+| 128 / 72,952 | 52.260 | 53.365 | 1.034 (0.960–1.064) |
+| 1,024 / 90,872 | 55.477 | 56.103 | 1.019 (0.983–1.073) |
+
+All three paired interquartile ranges include 1. Whole-command latency on this package provides no clear performance reason to select the larger scanner. The independent design question is whether the shared record sequence can retire an actual public erasure path and its proof while preserving the full file and package contracts.
