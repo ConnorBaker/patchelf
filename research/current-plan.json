@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T19:37:47Z",
+  "updated_utc": "2026-11-26T19:41:06Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -132,18 +132,22 @@
   },
   "current_gate": {
     "status": "At 0024dfa8a the selected command passes 21, fails 45 and skips 9 upstream entries. Pinned upstream passes 65 and skips 10. The maintained product occupies 5,952 lines, 5,542 reachable. Four resolution-cache scripts next require a changing cached path SET.",
-    "next_action": "Derive invalidation for an actual path change on an originally cached ELF through the ordinary path and note meanings. Test the reverse of the existing BUILD equation against the independently read original note and its foreign neighbors. Seek a sufficient original condition and a common construction that can retire duplicated path/dependency/erasure checks.",
+    "next_action": "Give extension of an existing note and addition of a separate note one operation on ordered ELF observations; derive invalidation on both selected- and upstream-built files. Carry the original subscriber through the actual erased file and chosen path assignment. Price this against retiring the current specialized checks before adding the research implementation to the CLI.",
     "active_derivation": {
       "question": "Can a changed search path on an originally cached file be derived by removing precisely the derived record, retaining every foreign note and original enrolled subscriber, then composing the established setter on the actual cleared file?",
       "priority": "Four real upstream scripts stop at that operation. Equal spellings with changed tag can retain the original cache upstream.",
-      "evidence": "A separate research dispatcher tests changed SET/ADD and original byte subscribers. The frozen selected CLI still fails those four scripts.",
+      "evidence": "At 1dc85347c the research path composition with the frozen selected BUILD passed three of the four scripts. The fourth passed cached SET and ADD and next needs SHRINK. This used an external dispatcher. The selected binary itself still has 21 upstream passes.",
       "comparison": [
         "Reverse the existing BUILD requested-note relation against independent erasure on cache-only and shared program-note segments",
         "One source observer over the first cache-header byte and a neighboring byte",
         "Same-spelling mode changes, genuinely changed paths, and cached ADD via the existing append meaning",
         "Measure the complete public graph against the selected implementation at matched guaranteed retention"
       ],
-      "source_obligation": "Derive success and final requested/retained readings from original inputs and available resources. The current research proof assumes retained observations on the later file. Keep this separate from the open original source proof for fresh BUILD."
+      "source_obligation": "The final note equation now follows from the erasure-phase note reading plus the existing path result theorem. The source condition still assumes erasure success and original-to-final subscriber, mapping and role retention. Derive those from original resources and the composed assignments, alongside the open source theorem for first BUILD.",
+      "tested_inverse": "The inverse of the selected BUILD relation held for all five selected-built cached path changes (one program-note segment before and after). It failed on all five analogous C++-built files despite correct erasure of the derived note: three original program-note segments became two. C++ can add a separate carrier.",
+      "research_source": "1dc85347c",
+      "research_path": "production-resolution-cache/cached-path.md",
+      "research_cost": "116 Lean lines including the candidate interpretations, theorem and test entry. No production lines retired."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
