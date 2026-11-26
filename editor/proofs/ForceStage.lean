@@ -1,7 +1,7 @@
 import FileReading
 open Editor Header Dynamic FileReading
 open private Image Image.ps Image.strtab Image.pool Image.dynamic Image.references Image.editReads
-  image hasProgram pathRetirement assign place require Reference Reference.name Reference.toOperand
+  image hasProgram pathRetirement assign place Reference Reference.name Reference.toOperand
   Operand Operand.role Operand.offset Operand.index Operand.width Role.isPath readings windows keepDynamicObjects from Editor.Dynamic
 
 namespace FitPath

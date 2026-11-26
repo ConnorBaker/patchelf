@@ -7,7 +7,7 @@ theorem wire_pair (f : Format) (a b : Nat) :
     cellAt f (f.encode a f.width ++ f.encode b f.width) 0 =
       .ok (a%256^f.width,b%256^f.width) := by
   have size : (f.encode a f.width ++ f.encode b f.width).size = 2*f.width := by simp [encode_size]; omega
-  simp only [cellAt,Nat.zero_mul,Nat.zero_add,Nat.one_mul,←size,ByteArray.extract_zero_size]
+  simp only [cellAt, Named.cellAt,Nat.zero_mul,Nat.zero_add,Nat.one_mul,←size,ByteArray.extract_zero_size]
   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;>
     simp [Format.width,Format.pick,Format.read,word,encode_size,Std.Legacy.Range.forIn_eq_forIn_range']
   all_goals simp (disch := decide) [List.range'_succ,List.foldl,pure,Except.pure]

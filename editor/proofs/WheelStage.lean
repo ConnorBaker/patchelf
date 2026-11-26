@@ -5,7 +5,7 @@ open Editor Header Dynamic Acquisition FileReading
 open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
   Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows expected held
-  require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+  Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
 open private role idx spelling from Resident
 open private Image.operandQuery from Editor.Dynamic
 namespace Wheel

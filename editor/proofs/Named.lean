@@ -1,7 +1,7 @@
 import Public
 import WheelDirectory
 open Editor Editor.Header Editor.Dynamic FileReading Wheel
-open private readPath withPath withNamedInput require queryName Image Image.names Image.dynamic Image.strtab image from Editor.Dynamic
+open private readPath withPath Image Image.names Image.dynamic Image.strtab image from Editor.Dynamic
 namespace Fit.Named
 theorem both (allow : Bool) (src : ByteArray) (v : Image) (path : ByteArray) (names : Names)
     (geometry : image src = .ok v) (rows : Dynamic.read src = .ok names)

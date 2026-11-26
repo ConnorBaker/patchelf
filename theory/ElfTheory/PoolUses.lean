@@ -131,6 +131,9 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
   let vals := NeededRead.values roots
   unless vals 5 == [pool.va] do throw "string table roots disagree"
   let mut result := names.toArray
+  let named := l.extra.filterMap fun r =>
+    if [.needed,.runpath,.rpath].contains r.role && r.pool.pos != l.pool.pos then some r.pool else none
+  for a in named.eraseDups do result := result ++ (← dynamic f d.file a).1.toArray
   let mut objects := #[]
   let targets := l.pool :: l.refs.map (·.word) ++ additionalTargets
   if (← liftExcept (f.read head 62 2)) == poolIndex then
@@ -167,6 +170,8 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
       let pools := if !active then [linked.file] else if l.pool.pos == linked.file.pos then
         [⟨l.pool.pos,min l.pool.len linked.file.len⟩] else [l.pool,linked.file]
       let n ← field f (s.base+44) 4
+      if active && s.kind == 0x6ffffffe && n > 0 then
+        unless linked.file.len > 0 && (← field f (linked.file.stop-1) 1) == 0 do throw "unterminated named version string table"
       for (owner,word,_) in ← Editor.Versions.sites f size s.file.pos s.file.len n (s.kind == 0x6ffffffd) do
         if owner && l.extra.any (fun r => r.role == .owner && r.word.pos == word) then continue
         let idx ← field f word 4

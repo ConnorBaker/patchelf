@@ -2,7 +2,7 @@ import SourceFile
 import Named
 open Editor Editor.Header Editor.Dynamic CommandLaw FileReading
 open private Command Word Word.text options argument line fileEdit from Main
-open private Image Image.ps Image.dynamic Image.active Image.strtab Image.pool Row Row.value Row.tag hasProgram effectiveRead sourcePages image withNamedInput require from Editor.Dynamic
+open private Image Image.ps Image.dynamic Image.active Image.strtab Image.pool Row Row.value Row.tag hasProgram effectiveRead sourcePages image from Editor.Dynamic
 
 namespace OrderedNames
 

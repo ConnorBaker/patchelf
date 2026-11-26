@@ -1,6 +1,7 @@
-"""Exercise dependency replacement where the shared string table can grow in place."""
+"""Exercise dependency replacement across original and moved string-table storage."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import argparse
 import os
 import runpy
 import struct
@@ -8,7 +9,7 @@ import subprocess
 import sys
 
 from needed_wire import ENV, OLD, THEORY, fixture, run, tags
-from replacement_command import COMMAND, path
+from replacement_command import COMMAND, alias_case, path
 
 READERS = runpy.run_path(str(THEORY.parent / "research/denotation/tests/growth/needed-prefix.py"))
 FRESH = b"box"
@@ -41,6 +42,38 @@ def calls(file, extra, search, alias="old.so"):
     program = "import ctypes,sys; d=ctypes.CDLL(sys.argv[1]); print(d.call(),getattr(d,sys.argv[3])(),getattr(d,sys.argv[2])())"
     env = ENV if search else dict(ENV, LD_LIBRARY_PATH=os.fsdecode(file.parent))
     return tuple(map(int,subprocess.check_output([sys.executable,"-c",program,file,extra,alias],env=env).split()))
+
+
+def compact_checks(root):
+    """Keep the suffix export and the original mapped pool, with and without RUNPATH."""
+    tagged = alias_case(root, "old.so")
+    pathless = root/"no-tag.so"
+    READERS["without_runpath"](tagged, pathless)
+    # Use the original ELF address independently of the current DT_STRTAB.
+    reader = """import ctypes as c, sys
+d = c.CDLL(sys.argv[1]); info = (c.c_void_p * 4)()
+assert c.CDLL(None).dladdr(c.cast(d.call, c.c_void_p), c.byref(info))
+print(d.call(), getattr(d, "old.so")(), c.string_at(info[1]+int(sys.argv[2]), int(sys.argv[3])).hex())
+"""
+    for source in [tagged,pathless]:
+        original = source.read_bytes()
+        _, pool, index, alias, spare = views(source)
+        assert index + 3 == alias and 0 <= spare < len(FRESH)+1
+        _, va = tags(source)
+        env = ENV if source == tagged else dict(ENV,LD_LIBRARY_PATH=os.fsdecode(root))
+        out = root/"compact-out.so"
+        run("lake","env","lean","--run","tests/ExtentSource.lean","--moved",source,OLD,FRESH,cwd=THEORY)
+        run(COMMAND,"--replace-needed",OLD,FRESH,"--output",out,source)
+        assert source.read_bytes() == original and out.stat().st_size == len(original)
+        comparison = THEORY.parent/"research/denotation/tests/growth/EnrolledPool.lean"
+        run("lake","env","lean","--run",comparison,"--compare",source,out,OLD,FRESH,cwd=THEORY)
+        _, fresh, chosen, _, _ = views(out)
+        assert fresh.startswith(pool) and READERS["spelling"](fresh,chosen) == FRESH
+        assert tags(out)[0] == [FRESH] and path(out) == path(source)
+        for f,expected in [(source,31),(out,79)]:
+            got = subprocess.check_output([sys.executable,"-c",reader,f,str(va),str(len(pool))],env=env).split()
+            assert got == [str(expected).encode(),b"46",pool.hex().encode()]
+        print("Compact package", source.name, "DT_STRTAB", va, "->", tags(out)[1])
 
 
 def split(root, section_longer, invalid):
@@ -82,10 +115,21 @@ def split_checks(root):
         for name in ([b"x"] if invalid else [b"x",FRESH]):
             out.write_bytes(b"previous publication")
             proc = subprocess.run([COMMAND,"--replace-needed",OLD,name,"--output",out,src],env=ENV,capture_output=True)
-            if invalid or name == FRESH:
+            if invalid:
                 assert proc.returncode == 1 and out.read_bytes() == b"previous publication"
             else:
                 assert proc.returncode == 0 and calls(out,"x",True) == (79,46,7) and tags(out)[0] == [name]
+                if name == FRESH:
+                    changed = out.read_bytes()
+                    runtime = READERS["roots"](changed,*READERS["rows"](changed),equal_extents=False)[-1]
+                    linked = READERS["symbol_strings"](changed)[1]
+                    prefix = max((run_pool,section),key=len)
+                    assert runtime.startswith(prefix) and linked.startswith(prefix)
+                fresh = out.read_bytes()
+                observed = READERS["roots"](fresh,*READERS["rows"](fresh),equal_extents=False)
+                assert observed[-1].startswith(run_pool) and READERS["symbol_strings"](fresh)[1].startswith(section)
+                index, = [value for tag,value,_ in observed[0] if tag == 1]
+                assert READERS["spelling"](observed[-1],index) == name
                 # Interpret the static table through its *own* original link and bound.
                 for file in (src,out):
                     listing = run("readelf","-sW",file).stdout.split(b"Symbol table '.symtab'")[1]
@@ -156,16 +200,13 @@ def check(work, baseline=None):
         assert all(READERS["spelling"](new,i) == READERS["spelling"](pool,i) for i in range(len(pool)))
         assert path(out) == path(source) == ([b"$ORIGIN"] if search else []) and tags(out)[0] == [FRESH]
         assert calls(out,export,search) == (79,46,7)
-        excessive = b"carton"
+        longer = b"carton"
         (root/"carton").write_bytes((root/"libnew.so").read_bytes())
-        out.write_bytes(b"previous publication")
-        p = subprocess.run([COMMAND,"--replace-needed",OLD,excessive,"--output",out,source],env=ENV,capture_output=True)
-        if len(excessive)+1 <= spare:
-            assert p.returncode == 0 and calls(out,export,search) == (79,46,7) and tags(out)[0] == [excessive]
-        else:
-            assert p.returncode == 1 and out.read_bytes() == b"previous publication"
+        run(COMMAND,"--replace-needed",OLD,longer,"--output",out,source)
+        assert calls(out,export,search) == (79,46,7) and tags(out)[0] == [longer]
         print(f"{export}: pool at {start}, {len(pool)}->{len(new)}, file {len(original)}, slack {spare}")
 
+    compact_checks(root)
     split_checks(root)
     suffix_checks(root,baseline)
     source = link(root,True,"x")
@@ -183,5 +224,11 @@ def check(work, baseline=None):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", type=Path, help="fixed-routing command predating table growth")
+    parser.add_argument("old_binary", nargs="?", type=Path, help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.baseline and args.old_binary:
+        parser.error("supply one baseline executable")
     with TemporaryDirectory() as tmp:
-        check(Path(tmp),sys.argv[1] if len(sys.argv)>1 else None)
+        check(Path(tmp),args.baseline or args.old_binary)

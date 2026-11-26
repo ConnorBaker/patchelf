@@ -2,7 +2,7 @@ import Editor.Dynamic
 import Batteries.Tactic.OpenPrivate
 set_option linter.unusedSimpArgs false
 open Editor Editor.Dynamic
-open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
+open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex from Editor.Dynamic
 open private atIndex from Editor.StringPool
 namespace Resident
 deriving instance ReflBEq for Role

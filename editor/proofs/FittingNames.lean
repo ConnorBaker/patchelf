@@ -2,7 +2,7 @@ import Named
 import Window
 open Editor Header Dynamic FileReading
 open private Image Image.names Image.dynamic Image.strtab Image.active Image.pool image stringTag Row.tag Row.value
-  withPath withNamedInput readPath require from Editor.Dynamic
+  withPath readPath from Editor.Dynamic
 deriving instance DecidableEq for Area, Entry
 namespace FitPath
 def namesAfter (ns : Names) (path : ByteArray) : Names := ns.map fun (t,s) => (t,if t == 29 then path else s)

@@ -1,6 +1,6 @@
 import Named
 open Editor Header Dynamic FileReading
-open private withPath withNamedInput readPath queryName require from Editor.Dynamic
+open private withPath readPath from Editor.Dynamic
 open private equalSize from WheelDirectory
 namespace Wheel
 /-- NEEDED lookups can fail before the path is returned. Their relative position around the unique RPATH is immaterial. -/

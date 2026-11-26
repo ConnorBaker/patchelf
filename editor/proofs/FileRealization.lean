@@ -1,7 +1,7 @@
 import FileReading
 open Editor Header Dynamic
 open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
-  image keepDynamicObjects windows require hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
+  image keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
 namespace Fit
 /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/

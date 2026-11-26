@@ -11,9 +11,9 @@ private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc e
   | succ n ih =>
     obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
     have first := cells 0 (by omega)
-    simp only [Nat.add_zero] at first
+    simp only [cellAt,Nat.add_zero] at first
     rw [scanWords,first]; rw [scanWords] at ok
-    cases c : cellAt f a i with
+    cases c : Named.cellAt f a i with
     | error e => simp [c,bind,Except.bind] at ok
     | ok r =>
       simp only [c,bind,Except.bind] at ok ⊢
@@ -28,14 +28,14 @@ private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc e
 
 private theorem cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
     cellAt f (a++b) i = cellAt f a i := by
-  simp only [cellAt]
+  simp only [cellAt, Named.cellAt]
   rw [ByteArray.extract_append,Nat.sub_eq_zero_of_le h]
   have empty : b.extract (i*(2*f.width)-a.size) 0 = ByteArray.empty := ByteArray.extract_eq_empty_iff.mpr (by simp)
   rw [empty,ByteArray.append_empty]
 
 private theorem cell_right (f : Format) (a b : ByteArray) (n k : Nat) (h : a.size = n*(2*f.width)) :
     cellAt f (a++b) (n+k) = cellAt f b k := by
-  simp only [cellAt]
+  simp only [cellAt, Named.cellAt]
   rw [Nat.add_assoc n k 1, Nat.add_mul, Nat.add_mul, ←h,ByteArray.extract_append_size_add]
 
 theorem word_bound (f : Format) : 2^32 ≤ 256^f.width := by
@@ -63,7 +63,7 @@ private theorem scan_skip (f : Format) (b : ByteArray) (xs : List WordRow) (n i 
   | nil => simp
   | cons r xs ih =>
     have first := cells 0 (by simp)
-    simp only [Nat.add_zero,List.getElem_cons_zero] at first
+    simp only [cellAt,Nat.add_zero,List.getElem_cons_zero] at first
     rw [List.length_cons,Nat.succ_add,scanWords,first]
     simp only [bind,Except.bind,beq_iff_eq, live r (by simp),ite_false]
     rw [ih (i+1) (r::acc) (fun v hv => live v (by simp [hv]))]
@@ -79,13 +79,14 @@ theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List Wo
     (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), cellAt f dyn j = .ok xs[j])
     (stop : n = 0 ∨ ∃ value, cellAt f dyn xs.length = .ok (0,value)) :
     neededLines src = .ok (neededNames pool xs) := by
-  simp only [neededLines,queryWords,input,bind,Except.bind,extent]
+  simp only [neededLines, Named.neededLines,queryWords,input,bind,Except.bind,extent]
   rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
   simp only [Nat.zero_add,List.append_nil]
   cases n with
   | zero => simp [scanWords,pure,Except.pure]
   | succ n =>
     obtain ⟨v,h⟩ := stop.resolve_left (by omega)
+    simp only [cellAt] at h
     rw [scanWords,h]
     simp [bind,Except.bind,pure,Except.pure,neededNames,nameLines]
 
@@ -95,6 +96,7 @@ private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) 
     (cells : ∀ (j : Nat) (h : j < entries.length), cellAt f b (i+j) = .ok entries[j])
     (stop : cellAt f b (i+entries.length) = .ok (0,terminal)) :
     scanWords f b n i acc = .ok (acc.reverse ++ entries ++ [(0,terminal)]) := by
+  simp only [cellAt] at stop
   obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le room
   rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,scanWords,stop]
   simp [bind,Except.bind,pure,Except.pure]

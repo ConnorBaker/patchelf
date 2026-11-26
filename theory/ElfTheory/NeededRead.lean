@@ -26,6 +26,7 @@ structure Layout where
   poolVA : Nat := 0
   poolSizeWord : Nat := 0
   linkedNamesLen : Nat := pool.len
+  poolPointerWord : Nat := 0
 
 /-- A shared index must terminate inside both elected extents at this origin. -/
 def Layout.dynamicPool (l : Layout) : Area := ⟨l.pool.pos,min l.pool.len l.linkedNamesLen⟩
@@ -39,7 +40,8 @@ abbrev Position (width size : Nat) := {pos : Nat // pos + width ≤ size}
 structure OwnerReader where
   wanted : Nat → Bool
   sites : (size : Nat) → Format → List Entry → List (Nat × Nat) → Reading (List (Position 4 size))
-  nameBound : Nat → ByteArray → Area → Area → Reading Nat := fun _ _ _ pool => pure pool.len
+  nameTables : (size : Nat) → ByteArray → Area → Area → Bool → Reading (Nat × List {a : Area // a.stop ≤ size}) :=
+    fun _ _ _ pool _ => pure (pool.len,[])
   linked : (size : Nat) → ByteArray → List (Position 4 size) → Reading (List ({a : Area // a.stop ≤ size} × Position 4 size)) :=
     fun _ _ _ => pure []
 
@@ -86,7 +88,7 @@ private def bounded (kind : Role) (pool : {a : Area // a.stop ≤ size}) (word :
   ⟨⟨kind,pool.val,⟨word.val,width⟩⟩,word.property,pool.property⟩
 
 private def routing (extra : OwnerReader) (size : Nat) :
-    Reading ({a : Area // a.stop ≤ size} × List (Position 8 size) × List {r : Ref // r.InBounds size} × Nat × Nat × Nat) := do
+    Reading ({a : Area // a.stop ≤ size} × List (Position 8 size) × List {r : Ref // r.InBounds size} × Nat × Nat × Nat × Nat) := do
   let head ← fetch ⟨0,64⟩
   unless editFormat head do throw "requires ELF64 little endian"
   let (f,bases) ← liftExcept (programRows head size)
@@ -99,26 +101,28 @@ private def routing (extra : OwnerReader) (size : Nat) :
     throw "PT_DYNAMIC disagrees with its LOAD"
   if bound : d.file.pos + 16*(d.file.len/16) ≤ size then
     let roots ← tags extra.wanted f size (d.file.len/16) d.file.pos bound
-    let (_,va) ← only (values roots.metadata 5)
+    let (pointerWord,va) ← only (values roots.metadata 5)
     let (sizeWord,len) ← only (values roots.metadata 10)
     let pool ← backing ps va len
     if inside : pool.stop ≤ size then
       let table := (⟨pool,inside⟩ : {a : Area // a.stop ≤ size})
-      let limit ← extra.nameBound size head d.file pool
+      let owners ← extra.sites size f ps (roots.metadata.map fun (k,_,v) => (k,v))
+      let (limit,other) ← extra.nameTables size head d.file pool (!owners.isEmpty)
       let names : {a : Area // a.stop ≤ size} := ⟨⟨pool.pos,min pool.len limit⟩,by
         simp only [Area.stop] at inside ⊢; omega⟩
-      let owners ← extra.sites size f ps (roots.metadata.map fun (k,_,v) => (k,v))
+      let paths := fun p => roots.paths.map (fun (kind,i) => bounded kind p i)
+      let named := other.flatMap fun p => roots.needed.map (bounded .needed p) ++ paths p
       -- Another reader of a runtime vn_file can select a different string table.
       let shared ← if owners.isEmpty then pure [] else extra.linked size head owners
-      return (table,roots.needed,roots.paths.map (fun (kind,i) => bounded kind names i) ++
-        owners.map (bounded .owner table) ++ shared.map (fun (p,i) => bounded .linkedOwner p i),va,sizeWord,limit)
+      return (table,roots.needed,paths names ++ named ++
+        owners.map (bounded .owner table) ++ shared.map (fun (p,i) => bounded .linkedOwner p i),va,sizeWord,limit,pointerWord)
     else throw "truncated string pool"
   else throw "truncated PT_DYNAMIC"
 
 private def routeAt (extra : OwnerReader) (size : Nat) (src : View) : Option Layout := do
   let q := (routing extra size).run
-  let (pool,slots,owners,va,sizeWord,limit) ← (q.run src).toOption
-  return ⟨pool.val,slots.map Subtype.val,q.spans src,owners.map Subtype.val,va,sizeWord,limit⟩
+  let (pool,slots,owners,va,sizeWord,limit,pointerWord) ← (q.run src).toOption
+  return ⟨pool.val,slots.map Subtype.val,q.spans src,owners.map Subtype.val,va,sizeWord,limit,pointerWord⟩
 
 /-- Elect a nonempty pool and an ordered list of operand locations in an ELF64 LE
     ET_EXEC or ET_DYN file. The header and PHT must fit. Ambiguous origins, missing
@@ -175,7 +179,7 @@ theorem routeWith_stable {extra : OwnerReader} {src out : ByteArray} {l : Layout
     (size : out.size = src.size) (keep : ∀ a ∈ l.frame, a.bytes out = a.bytes src) :
     routeWith extra out = some l := by
   let q := (routing extra src.size).run
-  obtain ⟨⟨p,slots,owners,va,sizeWord,limit⟩,_,hl⟩ := Option.bind_eq_some_iff.mp hs
+  obtain ⟨⟨p,slots,owners,va,sizeWord,limit,pointerWord⟩,_,hl⟩ := Option.bind_eq_some_iff.mp hs
   change some _ = some l at hl
   cases Option.some.inj hl
   change ∀ a ∈ q.spans src, _ at keep
@@ -191,7 +195,7 @@ theorem route_stable {src out : ByteArray} {l : Layout} (hs : route src = some l
 
 theorem routeWith_bounds {extra : OwnerReader} {src : ByteArray} {l : Layout} (h : routeWith extra src = some l) :
     l.pool.stop ≤ src.size ∧ (∀ p ∈ l.slots, p+8 ≤ src.size) ∧ (∀ r ∈ l.refs, r.InBounds src.size) := by
-  obtain ⟨⟨pool,ss,os,va,sizeWord,limit⟩,_,hl⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨pool,ss,os,va,sizeWord,limit,pointerWord⟩,_,hl⟩ := Option.bind_eq_some_iff.mp h
   change some _ = some l at hl
   cases Option.some.inj hl
   have hb : ∀ p ∈ ss.map Subtype.val, p+8 ≤ src.size := by

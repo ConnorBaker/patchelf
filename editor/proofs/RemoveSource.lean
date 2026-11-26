@@ -3,7 +3,7 @@ import Roster
 open Editor Header Dynamic FileReading Wheel
 open private Image Image.ps Image.ss Image.dynamic Image.load Image.strtab Image.pool Image.active Image.values Image.names
   Image.references Image.operandQuery Image.dynamicObjects Image.objectValues Image.operands Row.tag Row.value Row
-  image readings compactFiltered keepDynamicObjects rowPermission sourcePages hasProgram readPath require from Editor.Dynamic
+  image readings compactFiltered keepDynamicObjects rowPermission sourcePages hasProgram readPath from Editor.Dynamic
 open private equalSize from WheelDirectory
 set_option maxHeartbeats 700000
 set_option linter.unusedSimpArgs false

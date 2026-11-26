@@ -2,7 +2,8 @@ import OneInput
 
 open Editor CommandLaw
 open private Command Command.printInterpreter change withHeader fileEdit options argument Word Word.text afterInterpreterPrint from Main
-open private Image image Image.has withPath withNamedInput require from Editor.Dynamic
+open private Image image Image.has withPath from Editor.Dynamic
+open Editor.Dynamic (withNamedInput require)
 
 /-- The source may have distinct named and linked string pools. When neither path tag occurs,
     ADD and SET elect the same original readers, including the same possible errors. -/

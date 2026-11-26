@@ -1,6 +1,7 @@
 """Run the native coordinate-free command and the pinned upstream on linked packages."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import argparse
 import os
 import re
 import shutil
@@ -92,7 +93,7 @@ def object_readers(root):
             assert out.read_bytes() == b"previous publication"
 
 
-def check(work):
+def check(work, baseline=None):
     reference = upstream(work)
     root, source, _, pool, _, _, _ = fixture(work, "A")
     assert b"box" not in pool and live(source)[0] == 31
@@ -123,12 +124,18 @@ def check(work):
 
     overlaps, neighbor = (alias_case(root, name) for name in ["old.so", "so"])
     assert call_alias(overlaps, "old.so") == call_alias(neighbor, "so") == (31, 46)
-    rejected = root / "existing-output"
-    rejected.write_bytes(b"previous publication")
-    refusal = subprocess.run([COMMAND, "--replace-needed", OLD, "box", "--output", rejected, overlaps],
-                             env=ENV, capture_output=True)
-    assert refusal.returncode and not refusal.stdout and rejected.read_bytes() == b"previous publication"
-    assert call_alias(overlaps, "old.so") == (31, 46)
+    before = overlaps.read_bytes()
+    result = root / "existing-output"
+    result.write_bytes(b"previous publication")
+    request = ["--replace-needed", OLD, "box", "--output", result, overlaps]
+    if baseline:
+        prior = subprocess.run([baseline, *request], env=ENV, capture_output=True)
+        assert prior.returncode == 1 and not prior.stdout and result.read_bytes() == b"previous publication"
+    run(COMMAND, *request)
+    assert overlaps.read_bytes() == before and len(before) == result.stat().st_size
+    assert path(result) == path(overlaps) == [b"$ORIGIN"] and tags(result)[0] == [b"box"]
+    assert run(reference, "--print-needed", result).stdout == b"box\n"
+    assert call_alias(result, "old.so") == (79, 46) and call_alias(overlaps, "old.so") == (31, 46)
     grown = root / "upstream-grown"
     run(reference, "--replace-needed", OLD, "box", "--output", grown, overlaps)
     assert grown.stat().st_size > overlaps.stat().st_size and call_alias(grown, "old.so") == (79, 46)
@@ -145,9 +152,11 @@ def check(work):
     moved = root.rename(root.with_name("relocated"))
     assert live(moved / hardlink.name)[0] == 79
     print("No-coordinate outputs (call, watched operand byte):", results,
-          "Overlapping old.so refused for box, neighboring so and resident call preserved.")
+          "Fresh box and resident call preserved old.so; the neighboring so export also survived.")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", type=Path, help="fixed-routing command predating table growth")
     with TemporaryDirectory(prefix="elf-replacement-command-") as tmp:
-        check(Path(tmp))
+        check(Path(tmp), parser.parse_args().baseline)

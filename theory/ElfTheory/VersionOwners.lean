@@ -31,7 +31,7 @@ def names (src : ByteArray) : Option (List ByteArray × List ByteArray) := do
   let os := l.extra.filter (fun r => r.role == .owner)
   return (← NeededRead.namesAt src l, ← os.mapM (·.name src))
 
-def routeView := NeededRead.routeWithView { reader with linked := LinkedOwners.sites, nameBound := LinkedOwners.nameBound }
+def routeView := NeededRead.routeWithView { reader with linked := LinkedOwners.sites, nameTables := LinkedOwners.nameTables }
 
 abbrev route (src : ByteArray) := routeView src
 
