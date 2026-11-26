@@ -49,3 +49,32 @@ On those same originals, Lean obtains every NEEDED, runtime version-owner and se
 For the four-byte descriptor, the derived files for both `NopeY` at 324 and `Nop` at 328 equal the ordinary `CachedReplacement.edit?` result over all 70,412 bytes. With six bytes, the original suffix supplies neither assignment. The solver reports absence before emitting a file or rereading its names. Offering two positions inside the foreign owner admits `Nop` under descriptor retention and refuses it under complete carrier retention. Choosing the suffix as available storage and limiting this comparison to co-located nominal and mapped carriers delimit these results. The general inverse theorem quantifies over the offered indices and enrolled bytes. [Exact domain and source check](DescriptorChoice.lean) · [Ordinary editor](../../../../theory/ElfTheory/CachedReplacement.lean)
 
 With the pinned Lean on PATH, from the repository root run `python3 -B research/compact-editor/bounded-spelling-roots/mode/descriptor-alias.py --theory FILE` for each native. Before (`518e369e0239`) and after (`47214ce7866c`), the complete stdout matched byte for byte, including each published file's SHA-256. Its SHA-256 was `4eb2d4d4177125fc70edf2ebb0dea12bb01bfa7f45e19e56e90c99680d0a836c`. [Replay](descriptor-alias.py)
+
+### When does the original four-byte carrier guarantee publication?
+
+On the four-byte original, `OriginalNoteFrame.from_original` proves that the public replacement publishes a file, gives each enrolled role its requested name, preserves the enrolled subscribers, and reproduces the complete original note state. The sole capacity premise is one mutually consistent assignment of index words and bounded spellings licensed while retaining all original note carriers. Dropping those carrier constraints admits the same assignment to the earlier fixed writer. If that writer's file passes the public note check, its role and subscriber laws apply. Otherwise the carrier-retaining writer wins. The proof transports the actual section election across the writes, then uses locality for the remaining named, runtime and opaque-carrier reads. The executable certificate returns a proof of these public properties from the original alone. [Public theorem and certificate](OriginalNoteFrame.lean) · [Underlying finite resource](../../../../theory/ElfTheory/NeededPool.lean) · [Public writer](../../../../theory/ElfTheory/CachedReplacement.lean)
+
+Both the section-name and dynamic-name tables occupy [70080, 70412). Retaining the carriers still leaves eight writable bytes in this 332-byte table. Its whole-table read therefore fails the earlier locality test. The alternative election reader compares 20 bytes for each possible start of `.note.nixos.ldcache` including its NUL. Its windows for `.strtab` and `.shstrtab` include writable offsets 70382 and 70383. The actual original strings including their terminators occupy [70364, 70372) and [70372, 70382). There are 21 section rows. The public lookup skips row zero, and all 20 remaining original spellings through NUL lie outside the writable set. Their unchanged decoded values give the same optional section choice. The four-byte original certifies both `NopeY` and `Nop`. On the six-byte original the same section condition holds, but neither role can place either new spelling at or beyond its old index inside this pool while retaining the carrier. This checker only offers that suffix for changed roles. The earlier public replay obtains both changes at 332. [Source and independent byte reader](descriptor-alias.py) · [Fixed-width election](../LabelElection.lean) · [Bounded string equation](../../../../editor/Editor/StringPool.lean)
+
+The general research derivation occupies 195 lines and 10,886 bytes including imports and commentary. The original-file witness and its runner add 67 lines and 3,368 bytes. The earlier maintained `frozen` predicate and `unmarked_from_source` occupy 31 lines and 2,488 bytes including their comments. The research proof requires a readable original directory, every non-null row's label, and the maintained note query's first three fetches. An early successful public lookup may visit fewer labels. Factoring section election out of the maintained note reader would remove that positional dependency. These findings establish a sufficient source domain and leave completeness and the editor's source size open. [Research derivation](OriginalNoteFrame.lean) · [Maintained source law](../../../../theory/ElfTheory/CachedReplacement.lean) · [Actual query](../../../../editor/Editor/ResolutionView.lean)
+
+From the repository root, this original-only replay prints true for each four-byte request and false for each six-byte request.
+
+```sh
+python3 -B - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import runpy, subprocess
+
+mode = Path("research/compact-editor/bounded-spelling-roots/mode").resolve()
+sources = runpy.run_path(str(mode / "mapped-note.py"))["sources"]
+with TemporaryDirectory() as work:
+    files = []
+    for size in (4, 6):
+        folder = Path(work) / str(size)
+        folder.mkdir()
+        files.append(sources(folder, dependency_owner=True, descriptor_size=size)["overlap"])
+    subprocess.run(["lake", "env", "lean", "--run", mode / "OriginalNoteFrame.lean", *files],
+                   cwd="theory", check=True)
+PY
+```
