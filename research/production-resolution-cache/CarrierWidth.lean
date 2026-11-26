@@ -87,21 +87,21 @@ private theorem second (x : Query (Except String α)) (y : Query (Except String 
 private theorem ok_of {x : Except String α} (h : x.toOption = some y) : x = .ok y := by
   cases x <;> simp_all [Except.toOption]
 
-/-- One program header supplies the width of every present page payload. The
-    nominal read can be shorter at EOF. Pages with no backing impose no equality. -/
-theorem state_width {src : ByteArray} {ss ps nominal pages}
+/-- Each nominal payload is a single file slice. Every present page is as wide
+    as the area selected by the same program header. -/
+theorem state_origin {src : ByteArray} {ss ps nominal pages}
     (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps) :
-    ∃ width, nominal.size ≤ width ∧ ∀ b, some b ∈ pages → b.size = width := by
+    ∃ a : Area, nominal = a.bytes src ∧ ∀ b, some b ∈ pages → b.size = a.len := by
   have h := ok_of ((second (reading src.size).run (carriers src.size fetch).run src).symm.trans observed)
   change eval src (carriers src.size fetch) = .ok _ at h
   simp only [carriers,eval_bind,bind_ok,eval_pure,eval_fetch,eval_mapM,Except.ok.injEq] at h
   obtain ⟨_,_,_,_,programs,_,_,_,segments,hm,e⟩ := h
   cases e
-  apply allM hm (fun z => ∃ width, z.1.size ≤ width ∧ ∀ y, some y ∈ z.2 → y.size = width) ?_ _ carrier
+  apply allM hm (fun z => ∃ a : Area, z.1 = a.bytes src ∧ ∀ y, some y ∈ z.2 → y.size = a.len) ?_ _ carrier
   rintro p ⟨n,w⟩ step
   simp only [bind_ok,Except.ok.injEq,Prod.mk.injEq] at step
   obtain ⟨ys,hys,_,rfl,rfl,rfl⟩ := step
-  refine ⟨p.file.len,by simp [Area.bytes,Area.stop,ByteArray.size_extract]; omega,?_⟩
+  refine ⟨p.file,rfl,?_⟩
   intro y hy
   apply allM hys (fun item => ∀ z, item = some z → z.size = p.file.len) ?_ _ hy y rfl
   intro page item hp z he
@@ -116,6 +116,22 @@ theorem state_width {src : ByteArray} {ss ps nominal pages}
   split at selected <;> simp_all
   simp [Area.bytes,Area.stop,ByteArray.size_extract]
   omega
+
+theorem state_width {src : ByteArray} {ss ps nominal pages}
+    (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps) :
+    ∃ width, nominal.size ≤ width ∧ ∀ b, some b ∈ pages → b.size = width := by
+  obtain ⟨a,rfl,all⟩ := state_origin observed carrier
+  exact ⟨a.len,by simp [Area.bytes,Area.stop,ByteArray.size_extract]; omega,all⟩
+
+/-- A marker retained by a nominal PT_NOTE still occurs contiguously in the
+    complete file, at whichever location supplies the observed carrier. -/
+theorem retained_infix {src : ByteArray} {ss ps nominal pages} {marker : List UInt8}
+    (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps)
+    (inside : marker <:+: nominal.data.toList) : marker <:+: src.data.toList := by
+  obtain ⟨a,rfl,_⟩ := state_origin observed carrier
+  apply inside.trans
+  simp only [Area.bytes,ByteArray.data_extract,Array.toList_extract,List.extract_eq_take_drop]
+  exact (List.take_prefix ..).isInfix.trans (List.drop_suffix ..).isInfix
 
 theorem state_bounds {src : ByteArray} {ss ps nominal pages b}
     (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps) (hit : some b ∈ pages) :
