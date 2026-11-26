@@ -17,12 +17,12 @@ def modules(scratch):
     base = run("lake","--dir",ROOT/"theory","env","printenv","LEAN_PATH").decode().strip()
     batteries = ROOT/"editor/proofs/.lake/packages/batteries/.lake/build/lib/lean"
     env = dict(os.environ,LEAN_PATH=os.pathsep.join([str(scratch),str(batteries),base]))
-    inputs = [HERE/(m+".lean") for m in ["NoteProjection","OccurrenceErase","ResidualFile","ResidualPath"]]
+    inputs = [HERE/(m+".lean") for m in ["NoteProjection","OccurrenceErase","ResidualFile","ResidualPath","LoadRoster","PathTransport"]]
     inputs += [ROOT/"research/denotation/tests/StableRoles.lean",
                ROOT/"research/compact-editor/bounded-spelling-roots/OriginalFitting.lean"]
     for f in inputs:
         subprocess.run(["lean","--root="+str(f.parent),"-o",scratch/(f.stem+".olean"),f],env=env,check=True)
-    subprocess.run(["leanchecker","--fresh","ResidualPath"],env=env,check=True)
+    subprocess.run(["leanchecker","--fresh","PathTransport"],env=env,check=True)
     return env
 
 
@@ -61,6 +61,11 @@ def exercise(d,tool,lib,env,selected):
     positive=evaluate(start+len(path))
     assert positive.returncode==0 and out.read_bytes()==saved,positive
 
+    relocate(d,out,tool,lib,provider,bytes.fromhex(receipt["build_id"]))
+    print(tool.name,"original certificate, residual notes, moved",provider.decode(),"second-stage byte veto",start,"NUL admitted",flush=True)
+
+
+def relocate(d,out,tool,lib,provider,build_id):
     place=d/"prefix"
     (place/"z").mkdir(parents=True)
     shutil.copy2(lib,place/"z/libz.so.1")
@@ -71,11 +76,17 @@ def exercise(d,tool,lib,env,selected):
     place.rename(moved)
     relocated=moved/"relocated.so"
     assert run(tool,"--print-rpath",relocated)==b"$ORIGIN/z\n"
-    assert PACKAGE["observe"](relocated,moved/"z/libz.so.1",provider) == (None,[],bytes.fromhex(receipt["build_id"]))
+    if build_id is None:
+        assert PACKAGE["named"](relocated,PACKAGE["CACHE"]) is None
+        assert PACKAGE["named"](relocated,PACKAGE["BUILD_ID"]) is None
+        assert not any(line.startswith(b"segment 4 ") for line in run(d/"observe",relocated).splitlines())
+        assert run(d/"call",relocated,"declared").strip() == b"42"
+    else:
+        assert PACKAGE["observe"](relocated,moved/"z/libz.so.1",provider) == (None,[],build_id)
+    assert subprocess.check_output([d/"call",relocated],cwd="/",env={}).split() == [provider,os.fsencode(moved/"z/libz.so.1")]
     (moved/"z").rename(moved/"withdrawn")
     fallback=subprocess.run([d/"call",relocated],env={},cwd="/",capture_output=True)
     assert fallback.returncode!=0 or fallback.stdout.split()[1] != os.fsencode(moved/"z/libz.so.1")
-    print(tool.name,"original certificate, residual notes, moved",provider.decode(),"second-stage byte veto",start,"NUL admitted",flush=True)
 
 
 if __name__=="__main__":
