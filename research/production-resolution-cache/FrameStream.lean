@@ -184,14 +184,14 @@ theorem erase_at_end (power : a &&& (a-1) = 0) (lo : 4 ≤ a)
   rw [← decoded,endpos] at valid tail
   exact erase_complete rfl (valid (by omega)) (by simpa using tail) power lo unique
 
-private theorem raw_of_one (h : one f b a p = some r) : r.raw = b.extract p (p+r.shape.width) := by
+theorem raw_of_one (h : one f b a p = some r) : r.raw = b.extract p (p+r.shape.width) := by
   simp only [one,guard,bind,Option.bind,pure] at h
   split at h <;> try contradiction
   split at h <;> try contradiction
   cases Option.some.inj h
   rfl
 
-private theorem parse_rebuild (f : Format) (b : ByteArray) (a p n : Nat) (named : Bool) :
+theorem parse_rebuild (f : Format) (b : ByteArray) (a p n : Nat) (named : Bool) :
     let s := parse f b a named n p
     join s.rows s.tail = b.extract p b.size := by
   induction n generalizing p with

@@ -16,7 +16,7 @@ The differential replay compares the maintained scanner's descriptor sequence **
 
 The equality for the reader holds on **every** byte array, format, alignment and named-stop choice. Starting at zero, sum the nominal widths of the entire frame sequence. This recovers the aligned interval and the descriptor interval in carrier coordinates for each elected record. Projecting any function of those intervals and the descriptor bytes from the stream returns exactly the original ordered answers and cursor. The proof uses Lean's byte-array slice laws and its reduction of range iteration to list iteration. It compares the two readers' four-byte reads under both endiannesses. [Executable projection](FrameAgreement.lean#L19) · [General projection equality](FrameAgreement.lean#L108) · [Maintained reader equality](FrameAgreement.lean#L136)
 
-The previous occurrence eraser accepts exactly the same single frame or reports exactly the same absence or refusal when it receives the stream projection. This covers duplicate hits, a wrong descriptor and a final aligned frame extending beyond the physical bytes. The file-level interpretation uses this election for the named bytes and separately for each declared or mapped carrier. It then subtracts the elected interval from that reader's original bytes. Full equality of that subtraction with the candidate's concatenation of retained frames and its unread tail remains open. [Election equality](FrameAgreement.lean#L143) · [Subtraction and file interpretation](OccurrenceErase.lean#L53) · [Candidate concatenation](FrameStream.lean#L55)
+The previous occurrence eraser accepts exactly the same single frame or reports exactly the same absence or refusal when it receives the stream projection. This covers duplicate hits, a wrong descriptor and a final aligned frame extending beyond the physical bytes. The file-level interpretation uses this election for the named bytes and separately for each declared or mapped carrier. It then subtracts the elected interval from that reader's original bytes. Lean proves equality of the entire returned value for every input. For a single hit, the bytes of every preceding foreign frame join into the original prefix, and the following untouched frames plus tail reconstruct the original suffix. The selected frame fits its raw bytes exactly when its aligned end fits the carrier. This accounts for both refusal and success at a truncated padding boundary. [Election equality](FrameAgreement.lean#L143) · [Subtraction and file interpretation](OccurrenceErase.lean#L53) · [Reconstruction around the hit](EraseAgreement.lean#L34) · [All-input equality of both erasers](EraseAgreement.lean#L85)
 
 The split below measures physical source with newlines. Shared imports and the higher whole-file product are outside both slices.
 
@@ -28,12 +28,13 @@ The split below measures physical source with newlines. Shared imports and the h
 | Legacy complete-source derivation through its theorem, lines 1–285 | 285 | 15,248 |
 | **Legacy total for these slices** | **396** | **20,557** |
 | Candidate data and executable scan/erase, lines 1–65 | 65 | 2,438 |
-| Candidate source, reconstruction and erasure laws, remaining lines | 158 | 7,363 |
-| **Standalone candidate** | **223** | **9,801** |
+| Candidate source, reconstruction and erasure laws, remaining lines | 158 | 7,347 |
+| **Standalone candidate** | **223** | **9,785** |
 | Coordinate projection and compatibility proof against previous definitions | 154 | 8,445 |
-| **Candidate and comparison** | **377** | **18,246** |
+| Compatibility proof for the complete result of erasure | 116 | 5,192 |
+| **Candidate and both comparisons** | **493** | **23,422** |
 
-The old module also contains 29 lines of in-file controls and has a separate 33-line linked-package probe. The new differential replay and benchmark add 58 lines and 2,682 bytes. Its tests invoke the old implementations as oracles. The 154-line comparison includes the 15 physical lines defining the located projection, plus imports, proofs, documentation and spacing. It imports the previous definitions as comparison targets. The candidate eliminates the separate source partition for its own eraser. The 19-line difference between the two measured slices includes the compatibility proof, and leaves the complete file-level realization and its cost open. [Legacy source and controls](RecordErasure.lean#L261) · [Existing linked-package probe](RecordErasureCheck.lean) · [Candidate source](FrameStream.lean#L177)
+The old module also contains 29 lines of in-file controls and has a separate 33-line linked-package probe. The new differential replay and benchmark add 58 lines and 2,682 bytes. Its tests invoke the old implementations as oracles. The 154-line comparison includes the 15 physical lines defining the located projection, plus imports, proofs, documentation and spacing. It imports the previous definitions as comparison targets. The candidate eliminates the separate source partition for its own eraser. Archiving both compatibility proofs costs another 270 lines. The combined total is 97 lines and 2,865 bytes above the 396-line legacy comparison. Both compatibility modules import those earlier implementations to state their equalities. This is a research comparison cost. The cost of a public eraser and its file-level guarantees depends on which implementation the file writer can retire. [Legacy source and controls](RecordErasure.lean#L261) · [Existing linked-package probe](RecordErasureCheck.lean) · [Candidate source](FrameStream.lean#L177)
 
 In a single same-machine Lean 4.36.0-rc2 interpreted run, 25 scan-and-erase pairs on a unique leading hit followed by 64, 1,024 and 4,096 foreign frames took 40/365/1,412 ms with the legacy definitions and 44/400/1,565 ms with the candidate. Each input had a varying extra byte and all checksums agreed. The candidate materializes the raw bytes of every visited record and uses a right fold for concatenation. These timings cover this synthetic carrier only; neither native package latency nor peak memory was measured. This experiment supports deriving erasure from the shared frame sequence. It provides no basis to replace the maintained public editor at matched behavior and cost. [Timing loop](FrameStreamCheck.lean#L40)
 
@@ -47,10 +48,10 @@ From the repository root with the pinned SDK and built theory imports:
   work=$(mktemp -d)
   trap 'rm -rf -- "$work"' EXIT
   export LEAN_PATH="$work:$(lake env printenv LEAN_PATH)"
-  for mod in FrameStream NoteProjection OccurrenceErase FrameAgreement; do
+  for mod in FrameStream NoteProjection OccurrenceErase FrameAgreement EraseAgreement; do
     lean -DwarningAsError=true --root="$notes" -o "$work/$mod.olean" "$notes/$mod.lean"
   done
-  leanchecker --fresh FrameAgreement
+  leanchecker --fresh EraseAgreement
   lean --run "$notes/FrameStreamCheck.lean"
   for n in 64 1024 4096; do
     for variant in old new; do
@@ -74,7 +75,7 @@ The old scanner appends a descriptor only when a frame qualifies. The new scanne
 | Both local products and registered proof sources, 102 files | 11,846 / 658,001 | 11,876 / 658,942 |
 | Native executable bytes | 8,150,000 | 8,150,648 |
 
-The comparison adds 30 maintained lines and 941 source bytes at the same public guarantees. The universal comparison proof remains a separate research cost. The larger carrier-level saving above includes a new erasure contract whose public integration this substitution does not establish. [Source-graph counter](../measure-theory.py) · [Carrier-level comparison](#legacy-comparison-and-cost)
+The comparison adds 30 maintained lines and 941 source bytes at the same public guarantees. The universal comparison proof remains a separate research cost. At carrier scope Lean proves equal erasure results on all inputs. This native substitution changes the scanner alone, so it retains the original file-level erasure path. [Source-graph counter](../measure-theory.py) · [Carrier-level comparison](#legacy-comparison-and-cost)
 
 Using the same freshly built fixtures and scratch path, each binary ran all six pinned upstream cache scripts. `no-pie` and `search-hint` passed on both; `edits`, `stale`, `symtab` and the base script reached the same failures. Exit status, stdout, stderr and all 29 resulting ELF files across the six scripts agreed byte for byte. Both ordinary preparation paths passed the combined SET, REPLACE and BUILD replay, including provider withdrawal (guest 46, 127, 46). The linked zlib contribution, cached replacement, descriptor-alias and BUILD warning/refusal controls passed. The compared native digests start with `3aff5d75a1a7` and `6fd36b610adf`, respectively. [Pinned cache scripts](https://github.com/NixOS/patchelf/tree/2b4b49d36b62690860414dd127f567be4f1f3208/tests) · [Compound command](public-phases.py) · [Running package](package-observation.py) · [Descriptor alias](../compact-editor/bounded-spelling-roots/mode/descriptor-alias.py) · [Warnings and refusals](../../theory/tests/cache_build.py)
 
