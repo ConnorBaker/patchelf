@@ -162,7 +162,7 @@ private instance [DecidableEq α] (v : Except ε α) (x : α) : Decidable (v = .
   | error e => exact isFalse (fun h => nomatch h)
   | ok y => exact decidable_of_iff (y = x) (by simp)
 
-local instance (o : Removal.Original src) (s : OriginalTable src false) (t : OriginalTable src true)
+scoped instance (o : Removal.Original src) (s : OriginalTable src false) (t : OriginalTable src true)
     (labels strings link : Entry) : Decidable (Facts o s t labels strings link) := by
   unfold Facts
   infer_instance
