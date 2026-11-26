@@ -69,16 +69,18 @@ def dependency(file):
     version, count, owner = struct.unpack_from("<HHI", data, verneed)
     assert version == count == 1
     indices = (operand(1), owner)
-    names = tuple(data[pool+i:data.index(0, pool+i, pool+operand(10))] for i in indices)
-    return pool, indices, names, (entry(1)[1], verneed+4)
+    pool_size = operand(10)
+    names = tuple(data[pool+i:data.index(0, pool+i, pool+pool_size)] for i in indices)
+    return pool, indices, names, (entry(1)[1], verneed+4), pool_size
 
 
 def compare(directory, tool, size, guest):
     src = FIXTURE["sources"](directory, dependency_owner=True, descriptor_size=size)["overlap"]
-    subprocess.run(["lake", "env", "lean", "--run", Path(__file__).with_name("DescriptorChoice.lean").resolve(),
-                    src], cwd=THEORY, check=True)
     before = src.read_bytes()
-    pool, indices, original, sites = dependency(src)
+    pool, indices, original, sites, pool_size = dependency(src)
+    derived = subprocess.check_output(["lake", "env", "lean", "--run",
+        Path(__file__).with_name("DescriptorChoice.lean").resolve(), src], cwd=THEORY)
+    assert tuple(map(int, derived.split())) == (*sites, pool_size, size)
     assert indices[0] == indices[1] and original == (b"NopeX", b"NopeX")
     (carrier,) = [r for _, r in FIXTURE["_programs"](before) if r[0] == 4]
     origin = pool+indices[0]
@@ -116,7 +118,7 @@ def compare(directory, tool, size, guest):
         assert (FIXTURE["read_note"](trial) == note) == compatible
         out = directory/"edited.so"
         subprocess.run([tool,"--replace-needed","NopeX",name,"--output",out,src],check=True)
-        _, chosen, names, _ = dependency(out)
+        _, chosen, names, _, _ = dependency(out)
         assert names == (wanted,wanted) and guest(out) == (answer, original_payload)
         assert subprocess.check_output([tool,"--print-needed",out]) == wanted+b"\n"
         assert f"File: {name} " in subprocess.check_output(["readelf","-VW",out],text=True)

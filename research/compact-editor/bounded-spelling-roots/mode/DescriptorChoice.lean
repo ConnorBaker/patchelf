@@ -1,6 +1,4 @@
-import ElfTheory.NeededPool
-import ElfTheory.VersionOwners
-import Editor.ResolutionView
+import ElfTheory.CachedReplacement
 
 /-! The companion `descriptor-alias.py` follows the linked package's roots. At those
 coordinates, this comparison asks for two new names and the original descriptor.
@@ -114,6 +112,8 @@ def sourceCheck (src : ByteArray) : Option (Nat × Nat × Nat × Nat) := do
   if desc.len == 4 then
     for (name,expected) in [("NopeY",oldIndex),("Nop",oldIndex+desc.len)] do
       let out ← full name
+      let published ← CachedReplacement.edit? src fun n => if n == "NopeX".toUTF8 then name.toUTF8 else n
+      guard (out == published)
       guard (rereads out name && refs.all (fun r => Word.readAt out r.word.pos r.word.len == some expected) &&
         held.all (fun a => a.bytes out == a.bytes src))
   else
@@ -130,4 +130,4 @@ def main (files : List String) : IO Unit := do
   for path in files do
     let some (needed,version,poolSize,descriptorSize) := DescriptorChoice.sourceCheck (← IO.FS.readBinFile path)
       | throw (IO.userError "original indexed names or NOTE observations disagreed")
-    IO.println s!"Original DT_NEEDED word {needed}, vn_file word {version}, pool {poolSize}, descriptor {descriptorSize}"
+    IO.println s!"{needed} {version} {poolSize} {descriptorSize}"
