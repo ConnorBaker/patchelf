@@ -85,12 +85,12 @@ theorem Plan.from_room (p : Plan) (license : p.room src) :
   exact ⟨sz,written,fun a m => OldStorage.emit_keeps src p.writes p.held a read m (held a m)⟩
 
 theorem Plan.from_capacity (p : Plan) (ok : p.capacity src want) :
-    ∃ out, p.realize src want = some out ∧ state out = want ∧
+    let out := emit src p.writes; p.realize src want = some out ∧ state out = want ∧
       out.size = src.size ∧ (∀ w ∈ p.writes, (site w).bytes out = w.2) ∧
       ∀ a ∈ p.held, a.bytes out = a.bytes src := by
   obtain ⟨license,model⟩ := ok
   obtain ⟨sz,installed,kept⟩ := p.from_room license
-  refine ⟨_,by simp [Plan.realize,license,model],?_,sz,installed,kept⟩
+  refine ⟨by simp [Plan.realize,license,model],?_,sz,installed,kept⟩
   change ((noteState (emit src p.writes).size).run (emit src p.writes)) = _
   rw [sz]
   apply answer_sound _ _ _ _ model
@@ -162,10 +162,9 @@ def erase? (src : ByteArray) (extra : List Area := []) (clearNamed := true) := d
     named and mapped readers can be satisfied uses only the planned directories,
     prescribed payloads, and finite retained input regions. -/
 theorem from_source (read : OccurrenceErase.interpret src = some m) (bound : bind? src m extra clearNamed = some p)
-    (available : p.capacity src (OccurrenceErase.residual m)) : ∃ out, erase? src extra clearNamed = some out ∧
+    (available : p.capacity src (OccurrenceErase.residual m)) : let out := emit src p.writes; erase? src extra clearNamed = some out ∧
       state out = OccurrenceErase.residual m ∧ out.size = src.size ∧
       (∀ w ∈ p.writes, (site w).bytes out = w.2) ∧ ∀ a ∈ p.held, a.bytes out = a.bytes src := by
-  obtain ⟨out,done,ret⟩ := p.from_capacity available
-  exact ⟨out,by simp [erase?,read,bound,done],ret⟩
+  simpa [erase?,read,bound] using p.from_capacity available
 
 end ResidualFile
