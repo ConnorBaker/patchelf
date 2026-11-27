@@ -96,7 +96,7 @@ private def privatePrefix (old : Area) (claimed : List Area) : Nat :=
 /-- Resize at the elected file/VA pair. Metadata describing the same bytes is
     assigned together. Only changing fields consume permissions. -/
 private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
-    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
+    (pos va free : Nat) (storage claimed symbolHeld : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
   let raw := path.push 0
   let q := s.entry
   let old := q.file
@@ -120,7 +120,12 @@ private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
   let start := if pos == old.pos then pos+raw.size else old.pos
   let body : Header.Writes := [(start,⟨Array.replicate clear 0⟩),(pos,raw)]
   unless Header.preserves src storage body do throw "interpreter storage has another reader"
-  let out := Header.emit src (writes ++ body)
+  let some index := s.table.2.findIdx? (·.base == q.base) | throw "missing elected section"
+  let syms ← Dynamic.sectionSymbolFields src s.table.2 q index va raw.size symbolHeld (some raw)
+  let staged := Header.emit src syms
+  let values := syms.map fun (i,b) => Area.mk i b.size
+  unless Header.preserves staged values (writes ++ body) do throw "symbol disagrees with interpreter assignment"
+  let out := Header.emit staged (writes ++ body)
   validate out path
 
 def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) (keepOld := false) : E { b // Reads b path } := do
@@ -138,12 +143,13 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
   let storage := metadata ++ owners s ps p spans false
   let free := privatePrefix old storage
   let claimed := owners s ps p spans true
+  let symbolHeld := spans ++ metadata ++ (ps.2.toList.filter (·.kind != 1)).map (·.file)
   let load := ps.2.find? fun l => l.kind == 1 && l.info &&& 4 != 0 && l.va ≤ q.va &&
     q.va+len ≤ l.va+l.file.len && l.file.pos+(q.va-l.va) == old.pos
   if let some l := load then
     -- Existing LOAD backing can include unused bytes after the old section.
     if (src.extract old.stop (old.pos+len)).data.all (· == 0) then
-      if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed [] then return b
+      if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed symbolHeld [] then return b
   for stay in [true,false] do
     for l in ps.2 do
       let minimum := if stay then 0 else
@@ -152,7 +158,7 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
       let added := if stay then tail.memory else ⟨tail.va,len⟩
       unless memory.all (!added.overlaps ·) do continue
       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
-      if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
+      if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed symbolHeld tail.writes then return b
   try
     let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
     unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
@@ -162,7 +168,7 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
     let some l := after.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
       l.va+(pos-l.file.pos) == va) | throw "unbacked allocated interpreter"
     unless va % (max 1 p.alignment) == pos % (max 1 p.alignment) do throw "unsupported interpreter alignment"
-    resizedAt staged path s ph l pos va free storage claimed []
+    resizedAt staged path s ph l pos va free storage claimed (after.1 :: symbolHeld ++ (after.2.toList.filter (·.kind != 1)).map (·.file)) []
   catch _ => throw "no private LOAD-backed interpreter range"
 
 /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
