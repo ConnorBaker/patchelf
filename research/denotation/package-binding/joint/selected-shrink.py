@@ -1,9 +1,9 @@
 """Test whether an original SHRINK meaning is attainable by the ordinary SET command."""
+import argparse
 from pathlib import Path
 import re
 import runpy
 import shutil
-import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
@@ -12,7 +12,7 @@ cmd, env = P["cmd"], P["ENV"]
 OBSOLETE = "/nix/store/0000000000000000000000000000000a-unused"
 
 
-def compare(ref, tool, src, wanted, prefixes=None, refuses=False):
+def compare(ref, tool, src, wanted, public, prefixes=None, refuses=False):
     """Independently specified target, upstream operation and two equivalent SET invocations."""
     oracle, out, printed = (src.parent / (src.name + s) for s in (".oracle", ".set", ".printed"))
     opts = [] if prefixes is None else ["--allowed-rpath-prefixes", prefixes]
@@ -20,20 +20,28 @@ def compare(ref, tool, src, wanted, prefixes=None, refuses=False):
     assert cmd(ref, "--print-rpath", oracle).stdout == wanted + "\n"
     old = cmd(ref, "--print-rpath", src).stdout
     assert cmd(tool, "--print-rpath", src).stdout == old
-    for file, flags in [(out, []), (printed, ["--print-rpath"])]:
-        file.write_bytes(b"previous destination")
-        result = cmd(tool, *flags, "--set-rpath", wanted, "--output", file, src, check=False)
-        assert result.stdout == (old if flags else ""), result
-        if refuses:
-            assert result.returncode == 1 and file.read_bytes() == b"previous destination", result
-        else:
-            assert result.returncode == 0 and cmd(ref, "--print-rpath", file).stdout == wanted + "\n", result
-            assert cmd(tool, "--print-rpath", file).stdout == wanted + "\n"
-    assert out.read_bytes() == printed.read_bytes()
+    actions = [["--set-rpath", wanted]]
+    if public:
+        actions.append(["--shrink-rpath", *opts])
+    previous = None
+    for action in actions:
+        for file, flags in [(out, []), (printed, ["--print-rpath"])]:
+            file.write_bytes(b"previous destination")
+            result = cmd(tool, *flags, *action, "--output", file, src, check=False)
+            assert result.stdout == (old if flags else ""), result
+            if refuses:
+                assert result.returncode == 1 and file.read_bytes() == b"previous destination", result
+            else:
+                assert result.returncode == 0 and cmd(ref, "--print-rpath", file).stdout == wanted + "\n", result
+                assert cmd(tool, "--print-rpath", file).stdout == wanted + "\n"
+        assert out.read_bytes() == printed.read_bytes()
+        if previous is not None:
+            assert out.read_bytes() == previous
+        previous = out.read_bytes()
     return oracle, None if refuses else out
 
 
-def official(work, suite, ref, tool):
+def official(work, suite, ref, tool, public):
     tests = suite / "tests"
     plain = work / "plain"
     plain.mkdir()
@@ -41,7 +49,7 @@ def official(work, suite, ref, tool):
         shutil.copyfile(tests / name, plain / name)
     src = plain / "libbar.so"
     assert "/no-such-path" in cmd(ref, "--print-rpath", src).stdout
-    for output in compare(ref, tool, src, ""):
+    for output in compare(ref, tool, src, "", public):
         shutil.copyfile(output, src)
         result = cmd(tests / "main", cwd=plain, env=env | {"LD_LIBRARY_PATH":"."}, check=False)
         assert result.returncode == 46, result
@@ -59,7 +67,7 @@ def official(work, suite, ref, tool):
         base.chmod(0o755)
         assert cmd(base, cwd=work, check=False).returncode == 46
         for allow, direct in [(None, a), (a, a), (b, b)]:
-            for result in compare(ref, tool, base, str(direct), f"{old}:{allow}" if allow else None):
+            for result in compare(ref, tool, base, str(direct), public, f"{old}:{allow}" if allow else None):
                 result.chmod(0o755)
                 missing = cmd(result, cwd=work, check=False)
                 assert missing.returncode == 127 and "libbar.so" in missing.stderr, missing
@@ -70,7 +78,7 @@ def official(work, suite, ref, tool):
     print("Official libbar returns 46. Prefix cases choose A, A and B. Conversion loses the indirect libbar.")
 
 
-def png(work, ref, tool):
+def png(work, ref, tool, public):
     (work / "notes.h").write_text(runpy.run_path(str(P["ROOT"] / "editor/tests/resolution_note.py"))["NOTES"])
     cmd("cc","-O2","-I", work, P["KIT"]/"png-reader.c","-ldl","-o",work/"reader")
     (work / "pixel").write_bytes(bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
@@ -105,10 +113,22 @@ def png(work, ref, tool):
                 P["observe"](work,file,provider)
             assert P["fields"](file)["cache_section"] == notes
         observe(src,cached)
-        oracle, out = compare(ref,tool,src,wanted,refuses=(case == "cached-obsolete"))
+        oracle, out = compare(ref,tool,src,wanted,public,refuses=(case == "cached-obsolete"))
         for file in [oracle] + ([out] if out else []):
             observe(file,case == "cached")
             assert OBSOLETE.split("/")[-1][:32].encode() not in file.read_bytes()
+        if public and case == "obsolete":
+            rebuilt, repeated = d / "rebuilt.so", d / "repeated.so"
+            for f in (src, out):
+                rebuilt.write_bytes(b"previous destination")
+                attempt = cmd(tool,"--build-resolution-cache","--output",rebuilt,f,check=False)
+                assert attempt.returncode == 1 and "no original NOTE carrier" in attempt.stderr
+                assert rebuilt.read_bytes() == b"previous destination"
+            cmd(ref,"--build-resolution-cache","--output",rebuilt,out)
+            observe(rebuilt,True)
+            cmd(tool,"--shrink-rpath","--output",repeated,rebuilt)
+            assert repeated.read_bytes() == rebuilt.read_bytes()
+            observe(repeated,True)
         if case == "private":
             moved = d.rename(work/"moved")
             provider = moved/"lib"/P["OLD"]
@@ -117,8 +137,13 @@ def png(work, ref, tool):
 
 
 if __name__ == "__main__":
-    suite, tool = (Path(p).resolve() for p in sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", type=Path)
+    parser.add_argument("tool", type=Path)
+    parser.add_argument("--public", action="store_true", help="also run the ordinary SHRINK request")
+    args = parser.parse_args()
+    suite, tool = args.suite.resolve(), args.tool.resolve()
     with TemporaryDirectory(prefix="patchelf-shrink-set-") as tmp:
         work = Path(tmp)
-        official(work,suite,suite/"src/patchelf",tool)
-        png(work,suite/"src/patchelf",tool)
+        official(work,suite,suite/"src/patchelf",tool,args.public)
+        png(work,suite/"src/patchelf",tool,args.public)
