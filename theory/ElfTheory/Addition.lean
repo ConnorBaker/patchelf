@@ -19,12 +19,12 @@ private def intern (name : ByteArray) : StateT ByteArray Option Nat := fun pool 
 /-- Project the requested spellings onto the existing table binding. The new tail
     may be written only where all originally enlisted object and name reads agree. -/
 private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : Option Writes := do
-  let ⟨l,el⟩ ← (VersionOwners.route src).attach
+  let ⟨l,el⟩ ← (VersionOwners.Runtime.route src).attach
   let ⟨roles,er⟩ ← (VersionOwners.observeWith (some l) (·.name src)).attach
   let base := TableExtent.original l
   let (_,packed) ← (names.mapM intern).run (base.bytes src)
   if packed.size == base.len then return []
-  let i : TableReplacement.Input src := ⟨l,el,roles,by simpa only [VersionOwners.observe,el] using er,packed.size⟩
+  let i : TableReplacement.Input src := ⟨l,el,roles,by simpa only [VersionOwners.Runtime.observe, VersionOwners.observeAt,el] using er,packed.size⟩
   let p ← i.prepare? moved
   let file := p.fields.materialize src i.length
   let ws := [(p.fields.target.pos+base.len,packed.extract base.len packed.size)]

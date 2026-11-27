@@ -17,14 +17,14 @@ theorem transform_iff : (transform? src op w keep).isSome ↔ ∃ l, VersionOwne
 
 /-- Additional original queries may contribute their read spans to the frame.
     The same inverse solves all role demands on the resulting permissions. -/
-theorem from_layout (src : ByteArray) (elected : VersionOwners.route src = some l)
+theorem from_layout {address : Address} (src : ByteArray) (elected : VersionOwners.routeAt address src = some l)
     (extra : List Area) (source : NeededPool.Family.Source src {l with frame := extra ++ l.frame}
       l.refs (demand op) w keep) :
     ∃ out xs, NeededPool.Family.realize? src {l with frame := extra ++ l.frame}
         l.refs (demand op) w keep = some out ∧ out.size = src.size ∧
       (∀ a ∈ extra, a.bytes out = a.bytes src) ∧ (∀ i ∈ keep, out[i]? = src[i]?) ∧
-      VersionOwners.route out = some l ∧ observe src = some xs ∧
-      observe out = some (xs.map fun (role,x) => (role,op role x)) := by
+      VersionOwners.routeAt address out = some l ∧ observeAt address src = some xs ∧
+      observeAt address out = some (xs.map fun (role,x) => (role,op role x)) := by
   obtain ⟨out,built,size,frame,retained,mapped⟩ :=
     NeededPool.Family.from_layout src source (routeWith_bounds elected).2.2
   obtain ⟨xs,before,after⟩ := NeededPool.mappedNames (ps := l.refs) (old := observeRef src) (new := observeRef out)
@@ -34,9 +34,9 @@ theorem from_layout (src : ByteArray) (elected : VersionOwners.route src = some 
     change r.name src = some x at hx
     change r.name out = some (op r.role x) at hy
     exact ⟨(r.role,x),congrArg (Option.map (r.role,·)) hx,congrArg (Option.map (r.role,·)) hy⟩)
-  have fresh : VersionOwners.route out = some l := routeWith_stable elected size fun a ha => frame a (List.mem_append_right _ ha)
+  have fresh : VersionOwners.routeAt address out = some l := routeWith_stable elected size fun a ha => frame a (List.mem_append_right _ ha)
   exact ⟨out,xs,built,size,fun a ha => frame a (List.mem_append_left _ ha),retained,fresh,
-    by simpa [observe,observeWith,elected] using before,by simpa [observe,observeWith,fresh] using after⟩
+    by simpa [observeAt,observeWith,elected] using before,by simpa [observeAt,observeWith,fresh] using after⟩
 
 /-- Source feasibility suffices for the same role-indexed reader on both complete files.
     An unchanged spelling may occupy different storage in the result. -/

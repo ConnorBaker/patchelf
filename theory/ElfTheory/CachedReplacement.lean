@@ -7,7 +7,7 @@ namespace ElfTheory.CachedReplacement
 open Editor Editor.Header Editor.ResolutionNote Acquisition
 
 abbrev substitution := ByteArray → ByteArray
-abbrev roles := VersionOwners.observe
+abbrev roles := VersionOwners.Runtime.observe
 abbrev subscribers := Replacement.observe PoolUses.query
 
 def storage (src : ByteArray) (_ _ : Array Entry) (targets : List Area) : E (List Area) := do
@@ -127,7 +127,7 @@ def frozen (src : ByteArray) (sub : substitution) (l : NeededRead.Layout) : Bool
 /-- An independently protected original NOTE reading and an ordinary fixed-pool
     resource entail the winning public file, including the requested role change. -/
 theorem unmarked_from_source (free : ResolutionNote.marked src = false)
-    (original : (ResolutionNote.inspect src).toOption = some v) (route : VersionOwners.route src = some l)
+    (original : (ResolutionNote.inspect src).toOption = some v) (route : VersionOwners.Runtime.route src = some l)
     (stable : frozen src sub l) (capacity : Replacement.Source PoolUses.query src sub) :
     ∃ out names aux, edit? src sub = some out ∧ state out = state src ∧ roles src = some names ∧
       roles out = some (names.map fun (r,n) => (r,VersionEdit.change sub r n)) ∧
@@ -210,7 +210,7 @@ theorem from_source (s : Source src sub) : ∃ out, edit? src sub = some out ∧
   have base : (PoolUses.query mid.size l).run mid = .ok s.aux := by
     cases k : (PoolUses.query mid.size l).run mid <;> simp_all [Except.toOption,mid]
   rw [zero,base] at loc
-  have finalRoot : VersionOwners.route out = some l := by
+  have finalRoot : VersionOwners.Runtime.route out = some l := by
     apply NeededRead.routeWith_stable hL size
     exact fun a m => frame a (List.mem_append_right _ m)
   have split : ResolutionNote.inspect out = .ok ⟨none,[]⟩ ∧ subscribers out = some s.aux := by

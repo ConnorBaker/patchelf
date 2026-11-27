@@ -18,7 +18,7 @@ structure Ref where
 
 def Ref.InBounds (r : Ref) (size : Nat) := r.word.stop ≤ size ∧ r.pool.stop ≤ size
 
-/-- The nominal file-backed program-header view, before runtime relocation. -/
+/-- The selected file regions and operands before runtime relocation. -/
 structure Layout where
   pool : Area
   slots : List Nat
@@ -36,17 +36,6 @@ def Layout.refs (l : Layout) : List Ref :=
   l.extra ++ l.slots.map (fun pos => ⟨.needed,l.dynamicPool,⟨pos,8⟩⟩)
 
 abbrev Position (width size : Nat) := {pos : Nat // pos + width ≤ size}
-
-/-- Extra tag values enter the original read frame only when this consumer elects them. -/
-structure OwnerReader where
-  wanted : Nat → Bool
-  sites : (size : Nat) → Format → List Entry → List (Nat × Nat) → Reading (List (Position 4 size))
-  nameTables : (size : Nat) → ByteArray → Area → Area → Bool → Reading (Nat × List {a : Area // a.stop ≤ size}) :=
-    fun _ _ _ pool _ => pure (pool.len,[])
-  linked : (size : Nat) → ByteArray → List (Position 4 size) → Reading (List ({a : Area // a.stop ≤ size} × Position 4 size)) :=
-    fun _ _ _ => pure []
-
-private def dependencies : OwnerReader := { wanted := fun _ => false, sites := fun _ _ _ _ => pure [] }
 
 def values (tags : List (Nat × α)) (kind : Nat) : List α :=
   tags.filterMap fun (k,v) => if k == kind then some v else none
@@ -117,6 +106,22 @@ theorem mapped_of_backing (selected : (backing ps.toList va len).run.run src = .
   simp only [mapped,rows,List.findSome?_cons,hit,Option.filter_some,visible]
   rfl
 
+abbrev Address := List Entry → Nat → Nat → Reading Area
+
+/-- A consumer elects its address interpretation and optional routing operands. -/
+structure OwnerReader where
+  wanted : Nat → Bool
+  sites : (size : Nat) → Format → List Entry → List (Nat × Nat) → Reading (List (Position 4 size))
+  nameTables : (size : Nat) → ByteArray → Area → Area → Bool → Reading (Nat × List {a : Area // a.stop ≤ size}) :=
+    fun _ _ _ pool _ => pure (pool.len,[])
+  linked : (size : Nat) → ByteArray → List (Position 4 size) → Reading (List ({a : Area // a.stop ≤ size} × Position 4 size)) :=
+    fun _ _ _ => pure []
+  address : Address := backing
+
+private def dependencies : OwnerReader := { wanted := fun _ => false, sites := fun _ _ _ _ => pure [] }
+
+abbrev loaded (ps : List Entry) (va len : Nat) : Reading Area := mapped ps.toArray va len
+
 private def bounded (kind : Role) (pool : {a : Area // a.stop ≤ size}) (word : Position width size) :
     {r : Ref // r.InBounds size} :=
   ⟨⟨kind,pool.val,⟨word.val,width⟩⟩,word.property,pool.property⟩
@@ -130,14 +135,14 @@ private def routing (extra : OwnerReader) (size : Nat) :
     let bs ← fetch ⟨row,f.stride true⟩
     liftExcept (readEntry f size true row bs)
   let d ← only (ps.filter (·.kind == 2))
-  let physical ← mapped ps.toArray d.va d.file.len
+  let physical ← extra.address ps d.va d.file.len
   unless physical == d.file && d.file.len ≤ d.extent && d.file.len % 16 == 0 do
     throw "PT_DYNAMIC disagrees with its LOAD"
   if bound : d.file.pos + 16*(d.file.len/16) ≤ size then
     let roots ← tags extra.wanted f size (d.file.len/16) d.file.pos bound
     let (pointerWord,va) ← only (values roots.metadata 5)
     let (sizeWord,len) ← only (values roots.metadata 10)
-    let pool ← mapped ps.toArray va len
+    let pool ← extra.address ps va len
     if inside : pool.stop ≤ size then
       let table := (⟨pool,inside⟩ : {a : Area // a.stop ≤ size})
       let owners ← extra.sites size f ps (roots.metadata.map fun (k,_,v) => (k,v))

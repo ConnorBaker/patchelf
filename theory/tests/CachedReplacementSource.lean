@@ -17,7 +17,7 @@ private theorem ok {x : Except String α} (h : x.toOption = some y) : x = .ok y 
 /-- Original selector and spelling equations, including the chosen reader's footprint. -/
 private def fixedCapacity? (read : Replacement.Reader α) (src : ByteArray)
     (sub : ByteArray → ByteArray) (anyResident : Bool) : Option (PLift (Replacement.Source read src sub)) := do
-  let ⟨l,hl⟩ ← (VersionOwners.route src).attach
+  let ⟨l,hl⟩ ← (VersionOwners.Runtime.route src).attach
   let reader := read src.size l
   let ⟨seen,hq⟩ ← (reader.run src).toOption.attach
   let layout := {l with frame := reader.spans src ++ l.frame}
@@ -64,7 +64,7 @@ def main : List String → IO UInt32
     let sub := fun x => if x == old.toUTF8 then target.toUTF8 else x
     let some ⟨capacity⟩ := fixedCapacity? PoolUses.query src sub false <|> fixedCapacity? PoolUses.query src sub true | return 1
     let some v := (inspect src).toOption | return 1
-    let some ⟨l,route⟩ := (VersionOwners.route src).attach | return 1
+    let some ⟨l,route⟩ := (VersionOwners.Runtime.route src).attach | return 1
     if stable : frozen src sub l then
       if ready : marked src = false ∧ (inspect src).toOption = some v then
         let _ := unmarked_from_source ready.1 ready.2 route stable capacity

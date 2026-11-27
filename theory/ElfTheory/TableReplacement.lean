@@ -24,25 +24,25 @@ private def targets (p : TableExtent.Bounds) (old : NeededRead.Layout) :=
 /-- Compute the role demand and its suffix-sharing storage once on the original. -/
 structure Input (src : ByteArray) where
   original : NeededRead.Layout
-  selected : VersionOwners.route src = some original
+  selected : VersionOwners.Runtime.route src = some original
   roles : List VersionOwners.Observation
-  rolesBefore : VersionOwners.observe src = some roles
+  rolesBefore : VersionOwners.Runtime.observe src = some roles
   length : Nat
 
 def acquire? (src : ByteArray) (op : Operation) : Option (Input src) := do
-  let ⟨original,selected⟩ ← (VersionOwners.route src).attach
+  let ⟨original,selected⟩ ← (VersionOwners.Runtime.route src).attach
   let ⟨roles,rolesBefore⟩ ← (VersionOwners.observeWith (some original) (·.name src)).attach
   let fresh := roles.filterMap fun (role,x) => let y := op role x; if x == y then none else some y
-  return ⟨original,selected,roles,by simpa only [VersionOwners.observe,selected] using rolesBefore,(TableExtent.original original).len + Indirect.suffixBytes fresh⟩
+  return ⟨original,selected,roles,by simpa only [VersionOwners.Runtime.observe, VersionOwners.observeAt,selected] using rolesBefore,(TableExtent.original original).len + Indirect.suffixBytes fresh⟩
 
 structure Plan (src : ByteArray) extends Input src where
   moved : Bool
   fields : TableExtent.Bounds
   acquired : TableExtent.acquire? src original length moved = some fields
   layout : NeededRead.Layout
-  elected : VersionOwners.routeView (fields.view src length) = some layout
+  elected : VersionOwners.Runtime.routeView (fields.view src length) = some layout
   target : layout.pool = fields.target
-  rolesOnExtent : VersionOwners.observeView (fields.view src length) = some roles
+  rolesOnExtent : VersionOwners.Runtime.observeView (fields.view src length) = some roles
   aux : Readings
   auxBefore : readings (targets fields original) src original = some aux
   auxOnExtent : readings (targets fields original) (fields.view src length) layout = some aux
@@ -51,11 +51,11 @@ structure Plan (src : ByteArray) extends Input src where
 def Input.prepare? (i : Input src) (moved : Bool) : Option (Plan src) := do
   let ⟨fields,found⟩ ← (TableExtent.acquire? src i.original i.length moved).attach
   let v := fields.view src i.length
-  let ⟨layout,elected⟩ ← (VersionOwners.routeView v).attach
+  let ⟨layout,elected⟩ ← (VersionOwners.Runtime.routeView v).attach
   let sites := targets fields i.original
   let ⟨aux,auxBefore⟩ ← (readings sites src i.original).attach
   if h : layout.pool = fields.target ∧ VersionOwners.observeWith (some layout) (·.nameView v) = some i.roles ∧ readings sites v layout = some aux then
-    have roles : VersionOwners.observeView v = some i.roles := by simpa only [VersionOwners.observeView,elected] using h.2.1
+    have roles : VersionOwners.Runtime.observeView v = some i.roles := by simpa only [VersionOwners.Runtime.observeView, VersionOwners.observeViewAt,elected] using h.2.1
     return ⟨i,moved,fields,found,layout,elected,h.1,roles,aux,auxBefore,h.2.2⟩
   else none
 
@@ -115,31 +115,31 @@ private theorem readings_stable (prefixes : List Area) (sites : List Area) (l : 
     show (View.source a).size = a.size from rfl,basic,full]
 
 def observe (sites : List Area) (src : ByteArray) :=
-  (VersionOwners.route src).bind (readings sites src)
+  (VersionOwners.Runtime.route src).bind (readings sites src)
 
 /-- Whichever binding is selected, both original and destination prefixes retain all old indices. -/
 def Preserves (p : Plan src) (op : Operation) (out : ByteArray) :=
-  out.size = src.size ∧ VersionOwners.observe src = some p.roles ∧
-  VersionOwners.observe out = some (p.roles.map fun (r,x) => (r,op r x)) ∧
+  out.size = src.size ∧ VersionOwners.Runtime.observe src = some p.roles ∧
+  VersionOwners.Runtime.observe out = some (p.roles.map fun (r,x) => (r,op r x)) ∧
   observe p.sites src = some p.aux ∧ observe p.sites out = some p.aux ∧
-  VersionOwners.route out = some p.layout ∧ ∀ a ∈ p.prefixes, a.bytes out = (TableExtent.original p.original).bytes src
+  VersionOwners.Runtime.route out = some p.layout ∧ ∀ a ∈ p.prefixes, a.bytes out = (TableExtent.original p.original).bytes src
 
 set_option maxHeartbeats 800000 in
 private theorem solve_preserves (p : Plan src) (output : p.solve op = some out) : Preserves p op out := by
   let file := p.fields.materialize src p.length
   have projection : p.view = View.source file := p.fields.view_eq ..
-  have route : VersionOwners.route file = some p.layout := (congrArg VersionOwners.routeView projection).symm.trans p.elected
+  have route : VersionOwners.Runtime.route file = some p.layout := (congrArg VersionOwners.Runtime.routeView projection).symm.trans p.elected
   obtain ⟨out,xs,done,size,frame,_,final,roles,changed⟩ :=
     VersionEdit.from_layout file route p.frame (Family.realizes_iff.mp (Option.isSome_of_eq_some output))
-  have oldRoles : VersionOwners.observe file = some p.roles := by
-    exact (VersionOwners.observeView_source file).symm.trans ((congrArg VersionOwners.observeView projection).symm.trans p.rolesOnExtent)
+  have oldRoles : VersionOwners.Runtime.observe file = some p.roles := by
+    exact (VersionOwners.Runtime.observeView_source file).symm.trans ((congrArg VersionOwners.Runtime.observeView projection).symm.trans p.rolesOnExtent)
   have eq := Option.some.inj (roles.symm.trans oldRoles)
   have same := readings_stable p.prefixes p.sites p.layout file out size (by simpa only [Plan.frame,projection] using frame)
   cases Option.some.inj (output.symm.trans done)
   refine ⟨size.trans (p.fields.size_materialize ..),p.rolesBefore,?_,?_,?_,final,?_⟩
   · simpa [eq] using changed
   · rw [observe,p.selected]; exact p.auxBefore
-  · rw [observe,final]; change readings p.sites out p.layout = some p.aux
+  · rw [observe,VersionOwners.Runtime.route,final]; change readings p.sites out p.layout = some p.aux
     rw [same]; exact (congrArg (fun v => readings p.sites v p.layout) projection).symm.trans p.auxOnExtent
   · intro a mem
     have old : p.view.area a = (TableExtent.original p.original).bytes src := by
@@ -169,8 +169,8 @@ theorem fixed_success (h : Replacement.edit? src sub = some out) : edit? src sub
 
 /-- The prioritized public operation succeeds from either original-file resource. -/
 theorem edit_realizes (h : Replacement.Source PoolUses.query src sub ∨ Source src (VersionEdit.change sub)) :
-    ∃ out roles aux, edit? src sub = some out ∧ out.size = src.size ∧ VersionOwners.observe src = some roles ∧
-      VersionOwners.observe out = some (roles.map fun (r,x) => (r,VersionEdit.change sub r x)) ∧
+    ∃ out roles aux, edit? src sub = some out ∧ out.size = src.size ∧ VersionOwners.Runtime.observe src = some roles ∧
+      VersionOwners.Runtime.observe out = some (roles.map fun (r,x) => (r,VersionEdit.change sub r x)) ∧
       Replacement.observe PoolUses.query src = some aux ∧ Replacement.observe PoolUses.query out = some aux := by
   cases hfixed : Replacement.edit? src sub with
   | some file =>

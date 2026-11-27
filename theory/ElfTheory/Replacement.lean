@@ -25,14 +25,14 @@ def retained (src : ByteArray) (l : Layout) (sub : ByteArray → ByteArray) : Li
 abbrev Reader (α : Type) := Nat → Layout → Query (Except String α)
 
 def observe (read : Reader α) (src : ByteArray) := do
-  let l ← VersionOwners.route src
+  let l ← VersionOwners.Runtime.route src
   ((read src.size l).run src).toOption
 
 abbrev Retention := ByteArray → Layout → (ByteArray → ByteArray) → List Nat
 
 /-- The actual consumer supplies the additional original spans through its reads. -/
 def applyWith? (keep : Retention) (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Option ByteArray := do
-  let l ← VersionOwners.route src
+  let l ← VersionOwners.Runtime.route src
   let q := read src.size l
   let _ ← (q.run src).toOption
   NeededPool.Family.realize? src {l with frame := q.spans src ++ l.frame}
@@ -41,12 +41,12 @@ def applyWith? (keep : Retention) (read : Reader α) (src : ByteArray) (sub : By
 /-- Source feasibility concerns the input alone, including the observation that the
     ordinary command interprets in addition to the mutable declarations. -/
 def SourceWith (keep : Retention) (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Prop :=
-  ∃ l ns, VersionOwners.route src = some l ∧ (read src.size l).run src = .ok ns ∧
+  ∃ l ns, VersionOwners.Runtime.route src = some l ∧ (read src.size l).run src = .ok ns ∧
     NeededPool.Family.Source src {l with frame := (read src.size l).spans src ++ l.frame}
       l.refs (VersionEdit.demand (VersionEdit.change sub)) ⟨0,l.pool.len⟩ (keep src l sub)
 
 theorem applyWith_iff {keep : Retention} {read : Reader α} : (applyWith? keep read src sub).isSome ↔ SourceWith keep read src sub := by
-  cases r : VersionOwners.route src with
+  cases r : VersionOwners.Runtime.route src with
   | none => simp [applyWith?,SourceWith,r]
   | some l =>
     cases h : (read src.size l).run src <;>
@@ -54,10 +54,10 @@ theorem applyWith_iff {keep : Retention} {read : Reader α} : (applyWith? keep r
 
 theorem realizesWith {keep : Retention} {read : Reader α} (h : SourceWith keep read src sub) :
     ∃ out xs ns, applyWith? keep read src sub = some out ∧ out.size = src.size ∧
-      VersionOwners.observe src = some xs ∧
-      VersionOwners.observe out = some (xs.map fun (role,x) => (role,VersionEdit.change sub role x)) ∧
+      VersionOwners.Runtime.observe src = some xs ∧
+      VersionOwners.Runtime.observe out = some (xs.map fun (role,x) => (role,VersionEdit.change sub role x)) ∧
       observe read src = some ns ∧ observe read out = some ns ∧
-      ∀ l, VersionOwners.route src = some l → ∀ i ∈ keep src l sub, out[i]? = src[i]? := by
+      ∀ l, VersionOwners.Runtime.route src = some l → ∀ i ∈ keep src l sub, out[i]? = src[i]? := by
   obtain ⟨l,ns,r,seen,feasible⟩ := h
   let q := read src.size l
   obtain ⟨out,xs,built,size,frame,held,fresh,before,after⟩ :=
