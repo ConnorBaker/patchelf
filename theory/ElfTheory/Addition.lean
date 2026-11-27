@@ -1,4 +1,5 @@
 import ElfTheory.PathFitting
+import ElfTheory.PathOperation
 import ElfTheory.LoadMapping
 import ElfTheory.TableReplacement
 import Std.Data.TreeSet.Basic
@@ -379,12 +380,7 @@ def pathSelection : Bool → Selection | true => .rpath | false => .runpath
 /-- Source-side effective path for ADD. Each of the three original readers must agree. -/
 def agreedPath? (src : ByteArray) : Option ByteArray := do
   let o ← Removal.original? src
-  let tag := if (NeededRead.values o.rows 29).isEmpty then 15 else 29
-  let paths ← Removal.roleNames tag o.tables o.rows
-  let names := paths.map (fun xs => xs.getLast?.getD .empty)
-  let name ← names.head?
-  guard (names.all (· == name))
-  return name
+  return (← PathOperation.effective? o).2
 
 /-- Conversion precedes spelling equality. Empty on an originally pathless file
     preserves absence. Mixed modes and multiple opposite tags need a different election. -/
