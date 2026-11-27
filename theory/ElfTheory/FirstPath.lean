@@ -9,6 +9,19 @@ open Editor Editor.Header
 
 deriving instance DecidableEq for Area, Entry
 
+/-- The last retained section by original file offset, with directory order
+    breaking ties exactly as in a stable sort. -/
+def terminal (ss : Array Entry) (pool : Entry) : Option Entry :=
+  ((ss.toList.drop 1).filter (·.base != pool.base)).reverse.maxOn? (·.file.pos)
+
+def decoded (indices : List Nat) (bytes : ByteArray) := indices.mapM (StringPool.lookup bytes)
+
+/-- Decode each section name at its original directory ordinal. -/
+def labelDirectory (size : Nat) : Acquisition.Reading (List ByteArray) := do
+  let (_,ss,a) ← ResolutionNote.sectionDirectory size
+  let bytes ← Acquisition.fetch a
+  liftExcept (decoded (ss.toList.map (·.nameIndex)) bytes)
+
 /-- A new spelling and one new occurrence in the original DYNAMIC table. The chosen
     LOAD supplies the virtual address of the retained pool and its appended name. -/
 structure Plan (src name : ByteArray) where
@@ -16,6 +29,10 @@ structure Plan (src name : ByteArray) where
   pool : Entry
   labels : Entry
   labelRoot : (Section.stringTable src original.root.sections).toOption = some labels
+  names : List ByteArray
+  nameRoot : ((labelDirectory src.size).run.run src).toOption = some names
+  tail : Entry
+  tailRoot : terminal original.root.sections pool = some tail
   ordinal : Nat
   pos : Nat
   loc : ExtendedLoad.Offer src original.root.programs ordinal pos (pool.file.len+name.size+1)
@@ -23,20 +40,31 @@ structure Plan (src name : ByteArray) where
   metadata : Writes
   held : List Area
 
+theorem Plan.last_offset (p : Plan src name) (row : Entry)
+    (inside : row ∈ p.original.root.sections.toList.drop 1) (kept : row.base ≠ p.pool.base) :
+    row.file.pos ≤ p.tail.file.pos := by
+  let xs := ((p.original.root.sections.toList.drop 1).filter (·.base != p.pool.base)).reverse
+  have mem : row ∈ xs := List.mem_reverse.mpr (List.mem_filter.mpr ⟨inside,by simpa using kept⟩)
+  have elected : xs.maxOn? (·.file.pos) = some p.tail := p.tailRoot
+  have h := List.le_apply_get_maxOn?_of_mem (f := fun r : Entry => r.file.pos) mem
+  simpa only [elected,Option.get_some] using h
+
 abbrev Plan.va (p : Plan src name) := p.loc.va
 abbrev Plan.programs (p : Plan src name) := p.loc.programs
 
 def Plan.payload (p : Plan src name) := p.pool.file.bytes src ++ name.push 0
 
-def Plan.labelArea (p : Plan src name) : Area := ⟨p.pos+p.payload.size,p.labels.file.len⟩
+def Plan.tailArea (p : Plan src name) : Area := ⟨p.pos+p.payload.size,p.tail.file.len⟩
+
+def Plan.labelArea (p : Plan src name) :=
+  if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file
+
+def Plan.sections (p : Plan src name) := p.original.root.sections.map fun s =>
+  if s.base == p.pool.base then {s with file := ⟨p.pos,p.payload.size⟩, va := p.va, extent := p.payload.size}
+  else if s.base == p.tail.base then {s with file := p.tailArea} else s
 
 def Plan.appended (p : Plan src name) :=
-  (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.labels.file.bytes src
-
-/-- Section ordinals keep their original sh_name indices and bounded spellings. -/
-def labelDirectory (size : Nat) : Acquisition.Reading (Area × List Nat × ByteArray) := do
-  let (_,ss,a) ← ResolutionNote.sectionDirectory size
-  return (a,ss.toList.map (·.nameIndex),← Acquisition.fetch a)
+  (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tail.file.bytes src
 
 def Plan.after (p : Plan src name) :=
   FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)]
@@ -82,9 +110,11 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   -- Budget padding for two rounded page edges before materializing any new storage.
   guard (pos-src.size ≤ 2 * g.pages.foldl max 0)
   let ⟨labels,elected⟩ ← (Section.stringTable src g.sections).toOption.attach
-  let flags ← (f.read src (labels.base+8) f.width).toOption
-  guard (flags &&& 2 == 0 && labels.va == 0 && labels.base != pool.base && labels.file.len > 0 &&
-    labels.file.stop ≤ src.size && (pos+width) % max 1 labels.alignment == 0 && pos+width+labels.file.len ≤ f.limit)
+  let ⟨names,named⟩ ← ((labelDirectory src.size).run.run src).toOption.attach
+  let ⟨tail,last⟩ ← (terminal g.sections pool).attach
+  let flags ← (f.read src (tail.base+8) f.width).toOption
+  guard (flags &&& 2 == 0 && tail.va == 0 && tail.kind != 8 && tail.kind != 0 && tail.file.len > 0 &&
+    tail.file.stop ≤ src.size && (pos+width) % max 1 tail.alignment == 0 && pos+width+tail.file.len ≤ f.limit)
   let (0,term) ← (Dynamic.Named.cellAt f table o.rows.length).toOption | none
   guard (o.rows.length < table.size/(2*f.width) && va % (max 1 pool.alignment) == 0 &&
     src.size ≤ pos && pos % (max 1 pool.alignment) == 0 && width < f.limit)
@@ -97,11 +127,11 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
   let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
     f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
-    f.putWord labels.base (f.rowOffset false) (pos+width)]
+    f.putWord tail.base (f.rowOffset false) (pos+width)]
   let writes := head ++ syms
-  let p : Plan src name := ⟨o,pool,labels,elected,idx,pos,loc,term,writes,[]⟩
+  let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
-  let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width+labels.file.len⟩]
+  let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width+tail.file.len⟩]
   let mips := g.machine == 8
   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
     else Removal.subscribers? src g o.rows targets
@@ -129,8 +159,8 @@ def original? (src name : ByteArray) := do
     RUNPATH and NOTE payloads are observations of the newly interpreted file. -/
 def Plan.Matches (p : Plan src name) (f : Removal.Original p.output true) : Prop :=
   f.root.programs = p.programs ∧
-  ((labelDirectory p.output.size).run.run p.output).toOption =
-    some (p.labelArea,p.original.root.sections.toList.map (·.nameIndex),p.labels.file.bytes src) ∧
+  ((labelDirectory p.output.size).run.run p.output).toOption = some p.names ∧
+  f.root.sections = p.sections ∧ p.tailArea.bytes p.output = p.tail.file.bytes src ∧
   f.root.named.file.pos = p.original.root.named.file.pos ∧
   f.root.named.file.len = p.original.root.named.file.len ∧
   f.root.runtime.va = p.original.root.runtime.va ∧ f.rows = p.after ∧

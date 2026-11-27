@@ -24,14 +24,17 @@ def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
   let a := table p
   let f := o.root.f
   let old := p.pool.file.bytes src
-  0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧ p.labels.file.stop ≤ src.size ∧
+  0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧ p.tail.file.stop ≤ src.size ∧
+    (p.labels = p.pool ∨ p.tail = p.labels ∨ (p.labels.file.stop ≤ src.size ∧ preserves src [p.labels.file] p.writes)) ∧
+    (decoded (o.root.sections.toList.map (·.nameIndex)) (p.labels.file.bytes src)).toOption = some p.names ∧
     src.size ≤ p.pos ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
     o.rows.length < (a.bytes src).size/(2*f.width) ∧
     (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
     p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ p.pool.file.len < 256^f.width ∧
     o.tables = [old,old,old] ∧ NeededRead.values o.rows 29 = [] ∧
     NeededRead.values o.rows 5 = [p.pool.va] ∧ NeededRead.values o.rows 10 = [p.pool.file.len] ∧
-    g.programs = p.programs ∧ g.f.wide = f.wide ∧ g.f.big = f.big ∧ g.named.file = a ∧
+    g.programs = p.programs ∧ g.sections = p.sections ∧
+    g.f.wide = f.wide ∧ g.f.big = f.big ∧ g.named.file = a ∧
     g.runtime.va = o.root.runtime.va ∧ g.strings = poolAt p ∧ g.linked = poolAt p ∧
     ((mapping p g).run (stage p)).toOption = some (poolAt p) ∧
     ((sectionDir p).run (stage p)).toOption.map labelRoots = some (p.labelArea,o.root.sections.toList.map (·.nameIndex)) ∧
@@ -51,11 +54,11 @@ private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.bi
   cases a; cases b; simp_all
 
 private theorem appended_parts (p : Plan src name) (forward : src.size ≤ p.pos)
-    (full : (p.labels.file.bytes src).size = p.labels.file.len)
+    (full : (p.tail.file.bytes src).size = p.tail.file.len)
     (installed : (Area.mk src.size p.appended.size).bytes out = p.appended) :
-    (poolAt p).bytes out = p.payload ∧ p.labelArea.bytes out = p.labels.file.bytes src := by
+    (poolAt p).bytes out = p.payload ∧ p.tailArea.bytes out = p.tail.file.bytes src := by
   let pad := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)))
-  let old := p.labels.file.bytes src
+  let old := p.tail.file.bytes src
   have start : src.size+pad.size = p.pos := by
     have : pad.size = p.pos-src.size := Array.size_replicate
     omega
@@ -75,25 +78,46 @@ private theorem appended_parts (p : Plan src name) (forward : src.size ≤ p.pos
     simpa [poolAt,start] using part pad.size p.payload (by omega) eq
   · have eq : p.appended.extract (pad.size+p.payload.size) (pad.size+p.payload.size+old.size) = old :=
       ByteArray.extract_append_eq_right ByteArray.size_append.symm (by rw [ByteArray.size_append])
-    simpa only [← Nat.add_assoc,start,Plan.labelArea,← full,old] using part _ old (by omega) eq
+    simpa only [← Nat.add_assoc,start,Plan.tailArea,← full,old] using part _ old (by omega) eq
+
+private theorem decoded_retained {indices : List Nat} {pool : ByteArray}
+    (old : decoded indices pool = .ok xs) (tail : ByteArray) : decoded indices (pool ++ tail) = .ok xs := by
+  induction indices generalizing xs with
+  | nil => exact old
+  | cons i is ih =>
+    simp only [decoded,List.mapM_cons] at old ⊢
+    cases h : StringPool.lookup pool i with
+    | error e => rw [h] at old; contradiction
+    | ok b =>
+      rw [h] at old
+      rw [StringPool.retained _ tail h]
+      cases rest : is.mapM (StringPool.lookup pool) with
+      | error e => rw [rest] at old; contradiction
+      | ok bs =>
+        rw [rest] at old
+        rw [show is.mapM (StringPool.lookup (pool ++ tail)) = .ok bs from ih rest]
+        exact old
 
 private theorem labelDirectory_read {file : ByteArray} {size : Nat}
     (roots : ((ResolutionNote.sectionDirectory size).run.run file).toOption.map labelRoots = some (a,indices)) :
-    ((labelDirectory size).run.run file).toOption = some (a,indices,a.bytes file) := by
+    (labelDirectory size).run.run file = decoded indices (a.bytes file) := by
   unfold labelDirectory
   rw [FirstPathSource.reading_bind]
   obtain ⟨⟨_,ss,r⟩,hr,eq⟩ := Option.map_eq_some_iff.mp roots
   rw [ok_of_some hr]
   cases eq
-  rfl
+  change ((fetch r >>= fun b => (liftExcept (decoded (ss.toList.map (·.nameIndex)) b) : Reading _)).run.run file) = _
+  rw [FirstPathSource.reading_bind]
+  change ((liftExcept (decoded (ss.toList.map (·.nameIndex)) (r.bytes file)) : Reading _).run.run file) = _
+  cases decoded (ss.toList.map (·.nameIndex)) (r.bytes file) <;> rfl
 
 /-- Read the physical scalar serialization, appended spelling, section-linked
-    pools and mapped pool from the actual output. The directory and NOTE frame
-    is acquired on the original with metadata writes only. -/
+    pools and mapped pool from the actual output. The directory and NOTE reads
+    are acquired after installing the transported sections and before replacing DYNAMIC. -/
 theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
-  obtain ⟨clean,dynRoom,poolRoom,labelRoom,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
-    oldTables,absent,oneVa,oneLen,programs,wide,big,tableSame,runtime,strings,linked,
+  obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
+    oldTables,absent,oneVa,oneLen,programs,tailRoot,wide,big,tableSame,runtime,strings,linked,
     mapped,labelRootsRead,state,inFile,retained⟩ := available
   obtain ⟨xs,term,shape,_⟩ := Dynamic.scanned p.original.scan
   have eqFmt := format_eq wide big
@@ -113,14 +137,28 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     simp only [Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil,stage,lastWrites]
   have keeps (a : Area) (h : a ∈ frame p g) : a.bytes p.output = a.bytes (stage p) := by
     rw [output]; exact OldStorage.emit_keeps _ _ _ _ retained h (of_decide_eq_true (List.all_eq_true.mp inFile a h))
-  have ⟨pay,labels⟩ := appended_parts p forward (srcSize _ labelRoom) suffix
-  have labelRead : ((labelDirectory p.output.size).run.run p.output).toOption =
-      some (p.labelArea,p.original.root.sections.toList.map (·.nameIndex),p.labels.file.bytes src) := by
-    rw [show p.output.size = extent p from outSize,← labels]
-    apply labelDirectory_read
-    rw [show (ResolutionNote.sectionDirectory (extent p)).run.run p.output = (sectionDir p).run (stage p) from
-      (sectionDir p).locality (stage p) p.output fun a h => keeps a (by simp [frame,h])]
-    exact labelRootsRead
+  have ⟨pay,tailBytes⟩ := appended_parts p forward (srcSize _ tailRoom) suffix
+  change p.tailArea.bytes p.output = p.tail.file.bytes src at tailBytes
+  have labelRead : ((labelDirectory p.output.size).run.run p.output).toOption = some p.names := by
+    rw [show p.output.size = extent p from outSize]
+    have dirRoots := ((sectionDir p).locality (stage p) p.output fun a h => keeps a (by simp [frame,h]))
+    have roots : ((sectionDir p).run p.output).toOption.map labelRoots = _ := dirRoots ▸ labelRootsRead
+    rw [labelDirectory_read roots]
+    by_cases shared : p.labels = p.pool
+    · rw [Plan.labelArea,ite_eq_left shared]
+      change (decoded _ ((poolAt p).bytes p.output)).toOption = _
+      change (poolAt p).bytes p.output = p.payload at pay
+      rw [pay]
+      rw [shared] at oldNames
+      exact congrArg Except.toOption (decoded_retained (ok_of_some oldNames) (name.push 0))
+    · rw [Plan.labelArea,ite_eq_right shared]
+      by_cases moved : p.tail = p.labels
+      · rw [ite_eq_left moved,tailBytes,moved]
+        exact oldNames
+      · obtain ⟨room,licensed⟩ := (holdLabels.resolve_left shared).resolve_left moved
+        rw [ite_eq_right moved,show p.labels.file.bytes p.output = p.labels.file.bytes src from
+          OldStorage.emit_keeps _ _ _ _ licensed (by simp) room]
+        exact oldNames
   have routes := FirstPathSource.pools (g:=g) p.original.rows shape p.pool.file.len p.term oneVa oneLen
     strings linked (a:=poolAt p)
     (((mapping p g).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans (ok_of_some mapped)) rfl pay
@@ -135,7 +173,7 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     rw [show p.output.size = extent p from outSize]
     exact ((notes p).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans state
   exact ⟨⟨g,p.after,[p.payload,p.payload,p.payload],p.original.lines,root,rows,routes,lines⟩,
-    programs,labelRead,congrArg Area.pos tableSame,congrArg Area.len tableSame,runtime,rfl,rfl,rfl,newPath,note⟩
+    programs,labelRead,tailRoot,tailBytes,congrArg Area.pos tableSame,congrArg Area.len tableSame,runtime,rfl,rfl,rfl,newPath,note⟩
 
 /-- Executable original-source qualification. Reading the final file is a consequence. -/
 def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} := do
