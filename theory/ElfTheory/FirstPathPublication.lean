@@ -3,8 +3,8 @@ import ElfTheory.FirstPath
 namespace ElfTheory.FirstPath
 open Editor Editor.Header Acquisition
 
-private abbrev stage (p : Plan src name) := emit src (p.metadata ++ p.storage)
-private abbrev extent (p : Plan src name) := p.extent
+private abbrev stage (p : Plan src name) := emit src (p.metadata ++ [(src.size,p.appended)])
+private abbrev extent (p : Plan src name) := src.size+p.appended.size
 private abbrev table (p : Plan src name) := p.original.root.named.file
 private abbrev poolAt (p : Plan src name) : Area := ⟨p.pos,p.payload.size⟩
 private abbrev lastWrites (p : Plan src name) : Writes := [(table p |>.pos,p.raw)]
@@ -27,8 +27,7 @@ def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
   0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧ p.tail.file.stop ≤ src.size ∧
     (p.labels = p.pool ∨ p.tail = p.labels ∨ (p.labels.file.stop ≤ src.size ∧ preserves src [p.labels.file] p.writes)) ∧
     (decoded (o.root.sections.toList.map (·.nameIndex)) (p.labels.file.bytes src)).toOption = some p.names ∧
-    (p.loc.grows = true ∨ preserves src [p.tail.file] p.writes) ∧
-    FirstPathSource.layout (emit src p.metadata).size (p.storage ++ lastWrites p) = some p.extent ∧
+    src.size ≤ p.pos ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
     o.rows.length < (a.bytes src).size/(2*f.width) ∧
     (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
     p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ p.pool.file.len < 256^f.width ∧
@@ -53,6 +52,33 @@ private theorem ok_of_some {r : Except String α} (h : r.toOption = some x) : r 
 
 private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.big) : a = b := by
   cases a; cases b; simp_all
+
+private theorem appended_parts (p : Plan src name) (forward : src.size ≤ p.pos)
+    (full : (p.tail.file.bytes src).size = p.tail.file.len)
+    (installed : (Area.mk src.size p.appended.size).bytes out = p.appended) :
+    (poolAt p).bytes out = p.payload ∧ p.tailArea.bytes out = p.tail.file.bytes src := by
+  let pad := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)))
+  let old := p.tail.file.bytes src
+  have start : src.size+pad.size = p.pos := by
+    have : pad.size = p.pos-src.size := Array.size_replicate
+    omega
+  have len : p.appended.size = pad.size+p.payload.size+old.size := by
+    simp only [Plan.appended,ByteArray.size_append,pad,old]
+  have part (i : Nat) (b : ByteArray) (fits : i+b.size ≤ p.appended.size)
+      (read : p.appended.extract i (i+b.size) = b) : (Area.mk (src.size+i) b.size).bytes out = b := by
+    have h := congrArg (fun a : ByteArray => a.extract i (i+b.size)) installed
+    simp only [Area.bytes,Area.stop,ByteArray.extract_extract,Nat.min_eq_left (show src.size+i+b.size ≤ src.size+p.appended.size by omega),
+      ← Nat.add_assoc,read] at h
+    exact h
+  constructor
+  · have eq : p.appended.extract pad.size (pad.size+p.payload.size) = p.payload := by
+      change ((pad ++ p.payload) ++ old).extract _ _ = _
+      rw [← ByteArray.size_append,ByteArray.extract_append_size_left]
+      exact ByteArray.extract_append_eq_right rfl ByteArray.size_append
+    simpa [poolAt,start] using part pad.size p.payload (by omega) eq
+  · have eq : p.appended.extract (pad.size+p.payload.size) (pad.size+p.payload.size+old.size) = old :=
+      ByteArray.extract_append_eq_right ByteArray.size_append.symm (by rw [ByteArray.size_append])
+    simpa only [← Nat.add_assoc,start,Plan.tailArea,← full,old] using part _ old (by omega) eq
 
 private theorem decoded_retained {indices : List Nat} {pool : ByteArray}
     (old : decoded indices pool = .ok xs) (tail : ByteArray) : decoded indices (pool ++ tail) = .ok xs := by
@@ -90,7 +116,7 @@ private theorem labelDirectory_read {file : ByteArray} {size : Nat}
     are acquired after installing the transported sections and before replacing DYNAMIC. -/
 theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
-  obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdLabels,oldNames,holdTail,layout,spare,next,vaBound,sizeBound,indexBound,
+  obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
     oldTables,absent,oneVa,oneLen,programs,tailRoot,wide,big,tableSame,runtime,strings,linked,
     mapped,labelRootsRead,state,inFile,retained⟩ := available
   obtain ⟨xs,term,shape,_⟩ := Dynamic.scanned p.original.scan
@@ -101,11 +127,9 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
   change p.raw.size = ((table p).bytes src).size at width
   change DynamicRows.scan p.original.root.f p.raw = .ok p.after at scan
   rw [srcSize _ dynRoom] at width
-  have built : p.output = emit (emit src p.metadata) (p.storage ++ lastWrites p) := by
-    simp only [Plan.output,Plan.writes,emit,List.foldl_append,lastWrites,List.foldl_cons,List.foldl_nil]
-  obtain ⟨outSize,fields⟩ := FirstPathSource.installed (emit src p.metadata) (p.storage ++ lastWrites p) layout
-  rw [← built] at outSize fields
-  have tableBytes := fields ((table p).pos,p.raw) (by simp [lastWrites])
+  obtain ⟨tableBytes,suffix,outSize⟩ := FirstPathSource.installed src p.raw p.appended (table p).pos p.metadata
+    (by simpa only [width,Area.stop] using dynRoom) (by simpa [List.all_eq_true] using metabound)
+  change (Area.mk (table p).pos p.raw.size).bytes p.output = p.raw at tableBytes
   rw [width] at tableBytes
   have rows : DynamicRows.scan g.f (g.named.file.bytes p.output) = .ok p.after := by
     rw [eqFmt,tableSame,show (table p).bytes p.output = p.raw from tableBytes,scan]
@@ -113,15 +137,8 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     simp only [Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil,stage,lastWrites]
   have keeps (a : Area) (h : a ∈ frame p g) : a.bytes p.output = a.bytes (stage p) := by
     rw [output]; exact OldStorage.emit_keeps _ _ _ _ retained h (of_decide_eq_true (List.all_eq_true.mp inFile a h))
-  have pay : (poolAt p).bytes p.output = p.payload := fields (p.pos,p.payload) (by
-    simp [Plan.storage]; split <;> simp_all)
-  have tailBytes : p.tailArea.bytes p.output = p.tail.file.bytes src := by
-    by_cases grown : p.loc.grows = true
-    · have copied := fields (p.tailArea.pos,p.tail.file.bytes src) (by simp [Plan.storage,grown])
-      simpa [Plan.tailArea,grown,srcSize _ tailRoom] using copied
-    · have paid := holdTail.resolve_left grown
-      rw [Plan.tailArea,ite_eq_right grown]
-      exact OldStorage.emit_keeps src _ [p.tail.file] p.tail.file paid (by simp) tailRoom
+  have ⟨pay,tailBytes⟩ := appended_parts p forward (srcSize _ tailRoom) suffix
+  change p.tailArea.bytes p.output = p.tail.file.bytes src at tailBytes
   have labelRead : ((labelDirectory p.output.size).run.run p.output).toOption = some p.names := by
     rw [show p.output.size = extent p from outSize]
     have dirRoots := ((sectionDir p).locality (stage p) p.output fun a h => keeps a (by simp [frame,h]))
@@ -163,9 +180,6 @@ def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} :=
   let ⟨g,dir⟩ ← ((directory p).run (stage p)).toOption.attach
   if available : p.capacity g then return ⟨(),p.from_original g (ok_of_some dir) available⟩ else none
 
-private theorem certified {p : Plan src name} (h : p.certificate?.isSome) : p.Published :=
-  (p.certificate?.get h).property
-
 /-- A source-certified LOAD guarantees the ordinary setter publishes. An earlier
     admissible LOAD may supply another representation of the same readings. -/
 theorem set_from_original {o : Removal.Original src true} {pool : Entry}
@@ -173,28 +187,12 @@ theorem set_from_original {o : Removal.Original src true} {pool : Entry}
     (original : original? src name = some (o,pool)) (inside : idx < o.root.programs.size)
     (start : ExtendedLoad.start? src o.root.programs idx pool.alignment (pool.file.len+name.size+1) = some pos)
     (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
-    (bound : bind? src name o pool (.extended loc) [] = some p)
+    (bound : bind? src name o pool loc [] = some p)
     (paid : p.permitted) (source : p.certificate?.isSome)
     (priorMiss : Addition.setPath? src name false = none) :
     ∃ q : Plan src name, set? src name false = some q.output ∧ q.permitted ∧ q.Published := by
-  exact set_from original inside (candidate_extended_from start geometry bound paid (certified source)) priorMiss
-
-/-- An aligned interval already backed by the original LOAD suffices for ordinary
-    SET when its occupied areas and enrolled byte readings allow the placement. -/
-theorem set_from_existing_original {o : Removal.Original src true} {pool : Entry} {bytes : ByteArray}
-    {loc : Location src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name} {r : Room}
-    (original : original? src name = some (o,pool)) (member : idx < o.root.programs.size)
-    (payload : pool.file.bytes src ++ name.push 0 = bytes) (room : room? o pool [] idx = some r)
-    (inside : r.window.pos ≤ pos ∧ pos+bytes.size ≤ min r.window.stop src.size)
-    (aligned : pos % max pool.alignment 1 = 0) (clear : ∀ a ∈ r.occupied, a.overlaps ⟨pos,bytes.size⟩ = false)
-    (held : preserves src r.held [(pos,bytes)])
-    (mapped : existingAt? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
-    (bound : bind? src name o pool loc [] = some p) (paid : p.permitted) (source : p.certificate?.isSome)
-    (priorMiss : Addition.setPath? src name false = none) :
-    ∃ q : Plan src name, set? src name false = some q.output ∧ q.permitted ∧ q.Published := by
-  have positive : 0 < bytes.size := by simp [← payload]; omega
-  exact set_from original member
-    (candidate_existing_from payload room positive inside aligned clear held mapped bound paid (certified source)) priorMiss
+  obtain ⟨s,_⟩ := Option.isSome_iff_exists.mp source
+  exact set_from original inside (candidate_from start geometry bound paid s.property) priorMiss
 
 /-- The selected extension preserves each originally backed virtual subread,
     including the flags. A placement never needs to project that page again. -/
