@@ -44,12 +44,12 @@ def protect? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps
   let got ← (mipsGOT src g.programs g.sections g.runtime sym g.pages (rows.map Prod.fst) value relative).toOption
   let jumps ← jumps? src g rows (sym.file.len/16)
   let objects ← ((PoolUses.objectsFor targets src.size g.programs g.sections g.f rows).run.run src).toOption
-  let files := LoadMapping.originalFiles? src g.programs ps g.pages
-  let reads ← files (jumps ++ got.ranges ++ objects.map Prod.fst)
-  let writes ← LoadMapping.originalFiles? src g.programs ps g.pages got.destinations 6
-  let inputs := g.named.file :: (g.sections.toList.filter (fun s => s.kind != 1 && s.kind != 8)).map (·.file)
+  let files := LoadMapping.originalFiles? src g.programs g.pages
   let jumpBytes ← files jumps
+  let reads ← files (got.ranges ++ objects.map Prod.fst)
+  let writes ← LoadMapping.originalFiles? src g.programs g.pages got.destinations 6
+  let inputs := g.named.file :: (g.sections.toList.filter (fun s => s.kind != 1 && s.kind != 8)).map (·.file)
   guard (writes.all fun w => (jumpBytes ++ inputs).all (!w.overlaps ·))
-  return (symFile :: reads ++ writes).eraseDups
+  return (symFile :: jumpBytes ++ reads ++ writes).eraseDups
 
 end ElfTheory.FirstPathO32

@@ -78,18 +78,17 @@ def pieces (pages : List Nat) (areas : List Area) :=
       (List.range' (a.pos/q) ((a.stop+q-1)/q-a.pos/q)).map fun n =>
         (q,max a.pos (n*q),min a.stop ((n+1)*q))
 
-private def sourceFile? (size : Nat) (before after : Array Entry) (mask : Nat) (piece : Nat × Nat × Nat) := do
+private def sourceFile? (size : Nat) (before : Array Entry) (mask : Nat) (piece : Nat × Nat × Nat) := do
   let (q,lo,hi) := piece
   let (flags,pos) ← filePage? before q lo hi
-  if flags &&& mask == mask && filePage? after q lo hi == some (flags,pos) && pos+(hi-lo) ≤ size then
+  if flags &&& mask == mask && pos+(hi-lo) ≤ size then
     return Area.mk pos (hi-lo)
   else none
 
-/-- Project original virtual subscriptions through each original and prospective
-    page map. Both maps must provide the same file bytes and effective flags. -/
-def originalFiles? (src : ByteArray) (before after : Array Entry) (pages : List Nat) (areas : List Area)
+/-- Project original virtual subscriptions onto the permitted file-backed pages. -/
+def originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
     (flagsMask := 4) : Option (List Area) :=
-  (pieces pages areas).mapM (sourceFile? src.size before after flagsMask)
+  (pieces pages areas).mapM (sourceFile? src.size before flagsMask)
 
 private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = some ys) (m : x ∈ xs) :
     ∃ y ∈ ys, f x = some y := by
@@ -103,12 +102,12 @@ private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = so
     · obtain ⟨y,hy,eq⟩ := ih tail m
       exact ⟨y,.tail _ hy,eq⟩
 
-/-- Every enrolled virtual piece retains its original effective page permission,
-    file origin and bytes after any writes that keep the derived file ranges. -/
-theorem original_read (ok : originalFiles? src before after pages areas mask = some fs)
+/-- The original reader supplies each piece’s effective permission and bounded
+    file origin. Keeping the corresponding physical span retains its bytes. -/
+theorem original_read (ok : originalFiles? src before pages areas mask = some fs)
     (atPage : (q,lo,hi) ∈ pieces pages areas) (kept : ∀ a ∈ fs, a.bytes out = a.bytes src) :
     ∃ flags pos, (flags &&& mask) = mask ∧ filePage? before q lo hi = some (flags,pos) ∧
-      filePage? after q lo hi = some (flags,pos) ∧ pos+(hi-lo) ≤ src.size ∧
+      pos+(hi-lo) ≤ src.size ∧
       (Area.mk pos (hi-lo)).bytes out = (Area.mk pos (hi-lo)).bytes src := by
   obtain ⟨a,mem,h⟩ := member ok atPage
   cases e : filePage? before q lo hi with
@@ -116,7 +115,7 @@ theorem original_read (ok : originalFiles? src before after pages areas mask = s
   | some v =>
     obtain ⟨flags,pos⟩ := v
     simp [sourceFile?,e] at h
-    obtain ⟨⟨⟨perm,map⟩,bound⟩,rfl⟩ := h
-    exact ⟨flags,pos,perm,rfl,map,bound,kept _ mem⟩
+    obtain ⟨⟨perm,bound⟩,rfl⟩ := h
+    exact ⟨flags,pos,perm,rfl,bound,kept _ mem⟩
 
 end ElfTheory.LoadMapping

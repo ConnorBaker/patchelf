@@ -85,7 +85,7 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
     f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width]
   let writes := head ++ syms
   let p : Plan src name := ⟨o,pool,idx,pos,loc,term,writes,[]⟩
-  let explicit ← LoadMapping.originalFiles? src g.programs loc.programs g.pages extra
+  let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
   let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width⟩]
   let mips := g.machine == 8
   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
@@ -148,7 +148,7 @@ theorem candidate_from {src name : ByteArray} {o : Removal.Original src true} {p
     (paid : p.permitted) (published : p.Published) :
     (candidate? o pool name extra idx).isSome := by
   obtain ⟨f, fresh⟩ := published
-  simp [candidate?,start,geometry,bound,paid,f.selected,fresh,guard]
+  simp [candidate?,start,geometry,bound,paid,f.selected,fresh]
 
 /-- Try EOF at each original LOAD after the existing path choices have refused. -/
 def choose? (src name : ByteArray) (extra : List Area := []) : Option (Plan src name) := do

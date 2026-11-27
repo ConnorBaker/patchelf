@@ -120,4 +120,30 @@ theorem set_from_original {o : Removal.Original src true} {pool : Entry}
   obtain ⟨s,_⟩ := Option.isSome_iff_exists.mp source
   exact set_from original inside (candidate_from start geometry bound paid s.property) priorMiss
 
+/-- The selected extension preserves each originally backed virtual subread,
+    including the flags. A placement never needs to project that page again. -/
+theorem Plan.page_read (p : Plan src name) {q lo hi flags pos : Nat}
+    (read : filePage? p.original.root.programs q lo hi = some (flags,pos)) :
+    filePage? p.programs q lo hi = some (flags,pos) := by
+  cases owner : pageOwner p.original.root.programs q lo with
+  | none => simp [filePage?,owner] at read
+  | some r =>
+    obtain ⟨s,picked,perm,origin⟩ := p.loc.retains_owner owner
+    simpa [filePage?,picked,perm,origin,Plan.programs] using
+      (show (do return (r.info,← fileOrigin r q lo hi)) = some (flags,pos) by
+        simpa [filePage?,owner] using read)
+
+/-- The ordinary reader of the published file sees the same backing, permissions
+    and bytes for every original piece covered by an enrolled receipt. -/
+theorem Plan.published_read (p : Plan src name) (paid : p.permitted) (pub : p.Published)
+    (enroll : LoadMapping.originalFiles? src p.original.root.programs pages areas mask = some fs)
+    (mem : (q,lo,hi) ∈ LoadMapping.pieces pages areas) (held : fs ⊆ p.held) :
+    ∃ f : Removal.Original p.output true, Removal.original? p.output true = some f ∧
+      ∃ flags pos, flags &&& mask = mask ∧ filePage? p.original.root.programs q lo hi = some (flags,pos) ∧
+        filePage? f.root.programs q lo hi = some (flags,pos) ∧
+        (Area.mk pos (hi-lo)).bytes p.output = (Area.mk pos (hi-lo)).bytes src := by
+  obtain ⟨f,h⟩ := pub
+  obtain ⟨flags,pos,perm,srcRead,_,bytes⟩ := LoadMapping.original_read enroll mem (fun _ m => p.retains paid (held m))
+  exact ⟨f,f.selected,flags,pos,perm,srcRead,h.1 ▸ p.page_read srcRead,bytes⟩
+
 end ElfTheory.FirstPath
