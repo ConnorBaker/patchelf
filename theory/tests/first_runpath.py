@@ -17,7 +17,7 @@ RUNPATH = ":".join(["$ORIGIN/p", *(f"$ORIGIN/library-dir-{i:03}" for i in range(
 ZLIB = Path("/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1")
 
 
-def build(work, zlib, page=65536, relro=False):
+def build(work, zlib, page=65536, relro=False, observer=False):
     provider, main = work / "provider.c", work / "main.c"
     provider.write_text("""#define _GNU_SOURCE
 #include <dlfcn.h>
@@ -30,12 +30,17 @@ const char *package_version(void) {
     return zlibVersion();
 }
 """)
-    main.write_text("""#define _GNU_SOURCE
+    main_source = """#define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdio.h>
 extern const char *package_version(void);
 int main(void) { Dl_info i; if (!dladdr((void*)package_version, &i)) return 1; printf("%s %s\\n", package_version(), i.dli_fname); return 0; }
-""")
+"""
+    if observer:
+        main_source = main_source.replace("return 0;", "return *(volatile unsigned char *)0x500041;")
+        main_source += 'static const char extra[528] __attribute__((used)) = {42};\n'
+        main_source += r'asm(".pushsection .observer,\"a\",@progbits\n.byte 0x39\n.popsection");' + "\n"
+    main.write_text(main_source)
     for name in [OLD, NEW]:
         run("cc", "-shared", "-fPIC", "-Wl,-soname," + name, "-Wl,-rpath," + str(zlib.parent),
             provider, zlib, "-o", work / name)
@@ -54,24 +59,26 @@ def unavailable(binary, name):
     assert p.returncode == 127 and name.encode() in p.stderr, (p.returncode, p.stdout, p.stderr)
 
 
-def execute(binary, provider, zlib, version):
-    library, result = run(binary, cwd="/").stdout.decode().splitlines()
+def execute(binary, provider, zlib, version, *, status=0, env=ENV):
+    call = subprocess.run([binary], cwd="/", env=env, capture_output=True)
+    assert call.returncode == status, (binary, call.returncode, call.stderr)
+    library, result = call.stdout.decode().splitlines()
     reported, file = result.split(" ", 1)
     assert Path(library).samefile(zlib) and Path(file).samefile(provider) and reported == version
 
 
-def check(tool, work, original, zlib, version, label, successors=None):
+def check(tool, work, original, zlib, version, label, successors=None, request=RUNPATH):
     root = work / ("package-" + label)
     (root / "p").mkdir(parents=True)
     needed = tags(original)[0]
     out = root / "program"
     shutil.copy2(original, out)
-    assert run(tool, "--set-rpath", RUNPATH, out).stdout == b""
-    reply = run(tool, "--print-rpath", "--print-needed", "--set-rpath", RUNPATH,
+    assert run(tool, "--set-rpath", request, out).stdout == b""
+    reply = run(tool, "--print-rpath", "--print-needed", "--set-rpath", request,
                 "--output", root / "printed", original)
     assert reply.stdout == b"\n" + b"".join(n + b"\n" for n in needed)
     assert out.read_bytes() == (root / "printed").read_bytes()
-    assert run(tool, "--print-rpath", out).stdout == RUNPATH.encode() + b"\n" and path(out) == [RUNPATH.encode()]
+    assert run(tool, "--print-rpath", out).stdout == request.encode() + b"\n" and path(out) == [request.encode()]
     assert b"(RUNPATH)" in run("readelf", "-dW", out).stdout
     shutil.copy2(work / OLD, root / "p" / OLD)
     root = root.rename(work / ("moved-" + label))
@@ -80,7 +87,7 @@ def check(tool, work, original, zlib, version, label, successors=None):
         following = root / ("following" if successor == tool else "following-" + other)
         run(successor, "--replace-needed", OLD, NEW, "--output", following, root / "program")
         assert tags(following)[0] == [NEW.encode() if n == OLD.encode() else n for n in needed]
-        assert run(successor, "--print-rpath", following).stdout == RUNPATH.encode() + b"\n"
+        assert run(successor, "--print-rpath", following).stdout == request.encode() + b"\n"
         unavailable(following, NEW)
         shutil.copy2(work / NEW, root / "p" / NEW)
         execute(following, root / "p" / NEW, zlib, version)
@@ -89,6 +96,7 @@ def check(tool, work, original, zlib, version, label, successors=None):
         execute(root / "program", root / "p" / OLD, zlib, version)
     size = (root / "program").stat().st_size
     print(f"{label}: {original.stat().st_size} -> {size} bytes, zlib {version}")
+    return root / "program"
 
 
 if __name__ == "__main__":
