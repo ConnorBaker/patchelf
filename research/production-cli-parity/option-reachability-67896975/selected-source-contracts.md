@@ -19,6 +19,10 @@ The theory command runs these families in the order below. The process-level rep
 
 Counts for the older editors below belong to their named revisions. The paths above run through the ordinary argv entry. Files with unsupported mixed modes or incompatible retained observations can refuse. [Theory capabilities and costs](../../../theory/README.md)
 
+## Broader editor working checkout
+
+At `31d8cbadc` the interpreter SET and string-pool expansion call the same section-symbol address function. Its Lean equivalence covers representable relative positions within allocated EXEC/DYN sections. A fresh GNU readelf check on the 16 official first-RUNPATH/interpreter outputs establishes the defining-section observation there. The existing four-way path theorem still checks the interpreter’s named, printed, kernel and mapped readings on admitted resizes. The selected theory’s first-path entry and source obligations are listed above. [Address law and source bounds](../../../editor/Editor/Dynamic.lean) · [Public interpreter laws](../../../editor/Editor/Interpreter.lean) · [Ordinary suite and running packages](../../compact-editor/armhf-interpreter-prefix/joint-placement/section-symbol-release.json)
+
 ## Broader editor preview
 
 The broader local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](../../denotation/first-insertion-shared/retirement/placement-meaning/release/README.md) · [Package and upstream results](../../denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)

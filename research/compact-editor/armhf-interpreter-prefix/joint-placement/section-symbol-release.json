@@ -1,0 +1,569 @@
+{
+  "source": "31d8cbadcb0c76c0b4cb49b525ebff6ebfd6f3ec",
+  "branch": "audit/lean-rebased-upstream",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "suite_profile": "AArch64 Linux, 75 Automake entries, 74 distinct names; empty-note.sh occurs twice",
+  "official": {
+    "binaries": {
+      "upstream": {
+        "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 65,
+          "SKIP": 10,
+          "FAIL": 0,
+          "ERROR": 0
+        }
+      },
+      "baseline": {
+        "sha256": "26193da13b6f9f7e2a9ab505ab9415280e498e6afc6fbcc17553e650a9538ffd",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        }
+      },
+      "final-live": {
+        "sha256": "95218bf4d14dfdf354f9232d6b67c95829277ac4409dc92c89563e1b23ae818b",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        }
+      },
+      "historical": {
+        "sha256": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        }
+      },
+      "first": {
+        "sha256": "8320bbb67eeb6f1afe5c74cdf99a5202dde2baf2eb2f806b41d3a443bbd3ce9e",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        }
+      },
+      "second": {
+        "sha256": "80837aa8070a4d2c27c84495ca777f3da068e53b6551886c6dc57c33efaf104f",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        }
+      },
+      "final-historical": {
+        "sha256": "ab8c1925c60fe55186a7559fea37dd6a7a65b2e3f9078bf1bcd3106845a3aecb",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        }
+      }
+    },
+    "fixtures": {
+      "main": "8e418ddae1c0fc34979644f7e64a926be5f7933610147014ace31c93538d8a2c",
+      "main-no-pie-rpath": "1482e50719929ecccd70e6ee958fcfb13668ccfbab738e1029805358d48c0536",
+      "libfoo.so": "231dd314511339c6630cde06f4a835598e1d89711d3b5ae2ad53e93a2144e782",
+      "libbar.so": "c45ac81e8fe66c7d787bf0658ff0442f5e3502202d5ae9767148736ec777e0f7"
+    },
+    "per_distinct_script": {
+      "add-debug-tag.sh": "PASS",
+      "add-rpath.sh": "PASS",
+      "args-from-file.sh": "PASS",
+      "basic-flags.sh": "PASS",
+      "big-dynstr.sh": "PASS",
+      "build-id.sh": "PASS",
+      "build-resolution-cache-edits.sh": "PASS",
+      "build-resolution-cache-no-pie.sh": "PASS",
+      "build-resolution-cache-search-hint.sh": "PASS",
+      "build-resolution-cache-stale.sh": "PASS",
+      "build-resolution-cache-symtab.sh": "PASS",
+      "build-resolution-cache.sh": "PASS",
+      "change-abi.sh": "PASS",
+      "contiguous-note-sections.sh": "PASS",
+      "empty-note.sh": "PASS",
+      "endianness.sh": "PASS",
+      "executable-header-rewrite.sh": "SKIP",
+      "executable-page-growth.sh": "SKIP",
+      "force-rpath.sh": "PASS",
+      "grow-file.sh": "PASS",
+      "header-load-pht-growth.sh": "SKIP",
+      "invalid-elf.sh": "FAIL",
+      "large-page-dynamic.sh": "SKIP",
+      "modify-execstack.sh": "PASS",
+      "no-dynamic-section.sh": "PASS",
+      "no-gnu-hash.sh": "PASS",
+      "no-rpath-alpha.sh": "PASS",
+      "no-rpath-amd64.sh": "PASS",
+      "no-rpath-armel.sh": "PASS",
+      "no-rpath-armhf.sh": "PASS",
+      "no-rpath-hurd-i386.sh": "PASS",
+      "no-rpath-i386.sh": "PASS",
+      "no-rpath-ia64.sh": "PASS",
+      "no-rpath-kfreebsd-amd64.sh": "PASS",
+      "no-rpath-kfreebsd-i386.sh": "PASS",
+      "no-rpath-mips.sh": "PASS",
+      "no-rpath-mipsel.sh": "PASS",
+      "no-rpath-pie-powerpc.sh": "PASS",
+      "no-rpath-powerpc.sh": "PASS",
+      "no-rpath-s390.sh": "PASS",
+      "no-rpath-sh4.sh": "PASS",
+      "no-rpath-sparc.sh": "PASS",
+      "no-rpath.sh": "PASS",
+      "output-flag.sh": "PASS",
+      "overlapping-segments-after-rounding.sh": "PASS",
+      "phdr-corruption.sh": "PASS",
+      "pht-collision.sh": "PASS",
+      "plain-fail.sh": "PASS",
+      "plain-needed.sh": "PASS",
+      "plain-run.sh": "PASS",
+      "preserve-init.sh": "PASS",
+      "print-execstack.sh": "PASS",
+      "property-rewrite.sh": "PASS",
+      "remove-rld-map-rel.sh": "SKIP",
+      "rename-dynamic-symbols.sh": "PASS",
+      "repeated-updates.sh": "PASS",
+      "replace-add-needed.sh": "PASS",
+      "replace-needed.sh": "PASS",
+      "set-empty-rpath.sh": "PASS",
+      "set-interpreter-long.sh": "PASS",
+      "set-interpreter-same.sh": "PASS",
+      "set-interpreter-short.sh": "PASS",
+      "set-rpath-library.sh": "PASS",
+      "set-rpath-rel-map.sh": "SKIP",
+      "set-rpath.sh": "PASS",
+      "shared-rpath.sh": "PASS",
+      "short-first-segment.sh": "SKIP",
+      "shrink-rpath-with-allowed-prefixes.sh": "PASS",
+      "shrink-rpath.sh": "PASS",
+      "soname.sh": "PASS",
+      "strip-gap-rewrite.sh": "SKIP",
+      "too-many-strtab.sh": "PASS",
+      "verdef-relocate.sh": "SKIP",
+      "zsh-completion.sh": "SKIP"
+    },
+    "upstream_difference": {
+      "invalid-elf.sh": "PASS"
+    }
+  },
+  "symbols": {
+    "no-rpath-alpha": {
+      "source": 4831838776,
+      "previous": [
+        4831838776
+      ],
+      "published": [
+        4831839836
+      ],
+      "published_section": 4831839836
+    },
+    "no-rpath-amd64": {
+      "source": 4194816,
+      "previous": [
+        4194816
+      ],
+      "published": [
+        4194816
+      ],
+      "published_section": 4194816
+    },
+    "no-rpath-armel": {
+      "source": 33076,
+      "previous": [
+        33076
+      ],
+      "published": [
+        98592
+      ],
+      "published_section": 98592
+    },
+    "no-rpath-armhf": {
+      "source": 33076,
+      "previous": [
+        33076
+      ],
+      "published": [
+        33076
+      ],
+      "published_section": 33076
+    },
+    "no-rpath-hurd-i386": {
+      "source": 134512948,
+      "previous": [
+        134512948
+      ],
+      "published": [
+        134521120
+      ],
+      "published_section": 134521120
+    },
+    "no-rpath-i386": {
+      "source": 134512948,
+      "previous": [
+        134512948
+      ],
+      "published": [
+        134521120
+      ],
+      "published_section": 134521120
+    },
+    "no-rpath-ia64": {
+      "source": 4611686018427388416,
+      "previous": [
+        4611686018427388416
+      ],
+      "published": [
+        4611686018427453944
+      ],
+      "published_section": 4611686018427453944
+    },
+    "no-rpath-kfreebsd-amd64": {
+      "source": 4194816,
+      "previous": [
+        4194816
+      ],
+      "published": [
+        4194816
+      ],
+      "published_section": 4194816
+    },
+    "no-rpath-kfreebsd-i386": {
+      "source": 134512948,
+      "previous": [
+        134512948
+      ],
+      "published": [
+        134521120
+      ],
+      "published_section": 134521120
+    },
+    "no-rpath-mips": {
+      "source": 4194644,
+      "previous": [
+        4194644
+      ],
+      "published": [
+        4325696
+      ],
+      "published_section": 4325696
+    },
+    "no-rpath-mipsel": {
+      "source": 4194644,
+      "previous": [
+        4194644
+      ],
+      "published": [
+        4325696
+      ],
+      "published_section": 4325696
+    },
+    "no-rpath-pie-powerpc": {
+      "source": 308,
+      "previous": [
+        308
+      ],
+      "published": [
+        2476
+      ],
+      "published_section": 2476
+    },
+    "no-rpath-powerpc": {
+      "source": 268435764,
+      "previous": [
+        268435764
+      ],
+      "published": [
+        268566816
+      ],
+      "published_section": 268566816
+    },
+    "no-rpath-s390": {
+      "source": 4194612,
+      "previous": [
+        4194612
+      ],
+      "published": [
+        4202784
+      ],
+      "published_section": 4202784
+    },
+    "no-rpath-sh4": {
+      "source": 4194612,
+      "previous": [
+        4194612
+      ],
+      "published": [
+        4325664
+      ],
+      "published_section": 4325664
+    },
+    "no-rpath-sparc": {
+      "source": 65812,
+      "previous": [
+        65812
+      ],
+      "published": [
+        196864
+      ],
+      "published_section": 196864
+    }
+  },
+  "physical_cost": {
+    "e9bfd5088": {
+      "ordinary": {
+        "files": 22,
+        "lines": 4452,
+        "bytes": 243781,
+        "path_hashes_sha256": "506555858df73336fea2bb6a501a6e762ec4e765dddea2518a4590460cf56073"
+      },
+      "command_and_audit_imports": {
+        "files": 70,
+        "lines": 7615,
+        "bytes": 433830,
+        "path_hashes_sha256": "d97dd89ba8d1bc08abf854b5f4c7a03452d3aef06212668c9ccfd01dac9752ec"
+      },
+      "all_registered_package_roots": {
+        "files": 70,
+        "lines": 7615,
+        "bytes": 433830,
+        "path_hashes_sha256": "d97dd89ba8d1bc08abf854b5f4c7a03452d3aef06212668c9ccfd01dac9752ec"
+      },
+      "adapters_and_build": {
+        "files": 5,
+        "lines": 188,
+        "bytes": 7162,
+        "path_hashes_sha256": "42c1a06d536ab45f1b31ed0b2a9e33b1dc55ea4749223a1812277143198b6540"
+      },
+      "registered_with_adapters": {
+        "files": 75,
+        "lines": 7803,
+        "bytes": 440992,
+        "path_hashes_sha256": "83a6f0e8a7bd8cce182497bcf18b2b1f34c076f7322563870047cf83d0c3651b"
+      }
+    },
+    "31d8cbadc": {
+      "ordinary": {
+        "files": 22,
+        "lines": 4507,
+        "bytes": 246753,
+        "path_hashes_sha256": "65cfdc978fdbfcc25b7e235198b38f19f120ccdaeaaa8427479748ecafd3c3c6"
+      },
+      "command_and_audit_imports": {
+        "files": 70,
+        "lines": 7670,
+        "bytes": 436802,
+        "path_hashes_sha256": "c4f2d8894fa8246274346239a573f99d4c24429f7394d30e7ad618247bc2ced1"
+      },
+      "all_registered_package_roots": {
+        "files": 70,
+        "lines": 7670,
+        "bytes": 436802,
+        "path_hashes_sha256": "c4f2d8894fa8246274346239a573f99d4c24429f7394d30e7ad618247bc2ced1"
+      },
+      "adapters_and_build": {
+        "files": 5,
+        "lines": 188,
+        "bytes": 7162,
+        "path_hashes_sha256": "42c1a06d536ab45f1b31ed0b2a9e33b1dc55ea4749223a1812277143198b6540"
+      },
+      "registered_with_adapters": {
+        "files": 75,
+        "lines": 7858,
+        "bytes": 443964,
+        "path_hashes_sha256": "337a6ef552f95d2e5e316c9bcc1887b58e0d7de8cb92c6c8a0885134d45ae9bc"
+      }
+    }
+  },
+  "cost_scope": "Distinct project Lean sources imported from Main and from all Lake registered proof roots. Adapters and build = Editor/output.cpp, lakefile.lean, proofs/lakefile.toml, proofs/check, proofs/lake-manifest.json. Each path hash covers sorted relative filenames and SHA-256 of their complete contents. Excludes tests, research, upstream and the Lean toolchain.",
+  "verification": {
+    "registered_proofs": "148 Lake jobs and fresh leanchecker Audit, exit 0",
+    "section_symbols": "GNU readelf on 16 freshly published files; strict regression rejects the preceding native on Alpha.",
+    "static_relocations": [
+      "i386 none 08048134  00000000 R_386_NONE exit 0",
+      "i386 prefix 08048134  00000001 R_386_32 exit 0",
+      "i386 changed 08048134  00000001 R_386_32 exit 1",
+      "i386 clipped 08048138  00000001 R_386_32 exit 1",
+      "amd64 none 0000000000400200  0000000000000000 R_X86_64_NONE                             7 exit 0",
+      "amd64 prefix 0000000000400200  000000000000000a R_X86_64_32                               7 exit 0",
+      "amd64 changed 0000000000400200  000000000000000a R_X86_64_32                               7 exit 0",
+      "amd64 clipped 0000000000400204  000000000000000a R_X86_64_32                               7 exit 1",
+      "i386 user 00000000  00000101 R_386_32               08048134   .interp exit 1",
+      "i386 same-base 00000000  00000101 R_386_32               08048134   .interp exit 0",
+      "i386 neighbor 00000000  00000201 R_386_32               08048148   .note.ABI-tag exit 0",
+      "i386 targets-moving 08048134  00000201 R_386_32               08048148   .note.ABI-tag exit 1",
+      "i386 section-relative offset 1 /ld admitted True",
+      "i386 section-relative offset 10 /ld admitted False",
+      "i386 section-relative offset 10 /lib/ld-linux-aarch64.so.1 admitted True",
+      "i386 former interpreter bytes retained"
+    ],
+    "i386": "QEMU glibc guest, original and disjoint/overlapping R_386_RELATIVE sources, independent raw-word high/low observers, and active PHT GLOB_DAT controls in foreign_readers.py. BE32 execution omitted by that compiler.",
+    "nix_zlib": {
+      "baseline": {
+        "sha256": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
+        "version": "1.3.2",
+        "withdrawn": 2
+      },
+      "live": {
+        "sha256": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
+        "version": "1.3.2",
+        "withdrawn": 2
+      },
+      "upstream": {
+        "sha256": "162db85933348696ca68f3766532861933f4f2db7fb064edf9888013aa760706",
+        "version": "1.3.2",
+        "withdrawn": 2
+      }
+    },
+    "conda_zstd": {
+      "original_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+      "provider_sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "payload_sha256": "16d7dcc05040db3eefb5f14d1cdc5207f574cc238c197fa6d61f1eb0fd3a8012",
+      "compressed_sha256": "2fc3ee115efe3481fdb8d5a935e4b08aaf5f262c1853a96db1947a1f0f651d87",
+      "cases": {
+        "upstream ../lib": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "0f2ac1135775c64fb65183b33553823a5c7fd74eb7bf12d705d8adca3fdfdf01",
+          "other_cwd_exit": 127,
+          "withdrawn_exit": 127
+        },
+        "upstream $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "5d6d7862b09d0adafd2a37779d3f7ea31f2e2117715c8a408301e57960a01c30",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        },
+        "upstream --force-rpath $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RPATH",
+          "edited_sha256": "c7924f80672886ca98d0c056bdff7c0e5817943b081235cb59b107645dc38002",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        },
+        "broader Lean ../lib": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "110ff992b03f0b98ca99f68961a83eb5b864142635293f066d9be8092d8f8b3a",
+          "other_cwd_exit": 127,
+          "withdrawn_exit": 127
+        },
+        "broader Lean $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "8b7b1c4e112e50d45e5a186782fe6976c46188918cb3a05193cee41ce08de54b",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        },
+        "broader Lean --force-rpath $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RPATH",
+          "edited_sha256": "68f588e5e5dd82abe92b4d4d8f475a5bca963b7947c9ff9d55bf219f80b2bb81",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        }
+      }
+    }
+  },
+  "next_format_controls": {
+    "no-rpath-mips": {
+      "original": {
+        "needed": [
+          {
+            "operand": "00000042",
+            "index": 66,
+            "names": [
+              "libc.so.6",
+              "libc.so.6",
+              "libc.so.6"
+            ]
+          }
+        ],
+        "runpath": []
+      },
+      "published": {
+        "needed": [
+          {
+            "operand": "00000042",
+            "index": 66,
+            "names": [
+              "libc.so.6",
+              "libc.so.6",
+              "libc.so.6"
+            ]
+          }
+        ],
+        "runpath": [
+          {
+            "operand": "00000085",
+            "index": 133,
+            "names": [
+              "/foo:/bar:/xxxxxxxxxxxxxxx",
+              "/foo:/bar:/xxxxxxxxxxxxxxx",
+              "/foo:/bar:/xxxxxxxxxxxxxxx"
+            ]
+          }
+        ]
+      },
+      "selected_set_exit": 1
+    },
+    "no-rpath-mipsel": {
+      "original": {
+        "needed": [
+          {
+            "operand": "42000000",
+            "index": 66,
+            "names": [
+              "libc.so.6",
+              "libc.so.6",
+              "libc.so.6"
+            ]
+          }
+        ],
+        "runpath": []
+      },
+      "published": {
+        "needed": [
+          {
+            "operand": "42000000",
+            "index": 66,
+            "names": [
+              "libc.so.6",
+              "libc.so.6",
+              "libc.so.6"
+            ]
+          }
+        ],
+        "runpath": [
+          {
+            "operand": "85000000",
+            "index": 133,
+            "names": [
+              "/foo:/bar:/xxxxxxxxxxxxxxx",
+              "/foo:/bar:/xxxxxxxxxxxxxxx",
+              "/foo:/bar:/xxxxxxxxxxxxxxx"
+            ]
+          }
+        ]
+      },
+      "selected_set_exit": 1
+    }
+  }
+}

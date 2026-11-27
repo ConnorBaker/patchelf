@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T19:36:29Z",
+  "updated_utc": "2026-11-27T19:53:18Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -136,11 +136,24 @@
       "equivalence": "compact-editor/raw-provider/nix-fixup/recorded/library/Compare.lean",
       "scope": "The directory fold has the old result for all lawful monads, callers, directories, pending imports, prefixes and tracing actions. Final native also exercised changing providers, the versioned package, 32,768 directories and a 2 MiB path. Resolution cache construction retains its separate later-provider observation.",
       "optional_historical_equivalence_lines": 90
+    },
+    "broader_working_checkout": {
+      "source": "31d8cbadcb0c76c0b4cb49b525ebff6ebfd6f3ec",
+      "entry": "../editor/Main.lean",
+      "binary": "95218bf4d14dfdf354f9232d6b67c95829277ac4409dc92c89563e1b23ae818b",
+      "receipt": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbol-release.json",
+      "cost_with_registered_proofs_and_adapters": 7858,
+      "suite": [
+        64,
+        1,
+        10
+      ],
+      "scope": "Current broader checkout. The source and profiles at the top of production_current describe the earlier pinned release."
     }
   },
   "current_gate": {
-    "status": "The selected product has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The independent cached SET product has 9,491 maintained lines and 23/43/9. The historical editor has 64/1/10 under its different proof guarantees. A shared fixed-size interval inverse models indexed names and row writes. Adding the two direct callers to the ordinary Lean command costs 508 reachable lines and leaves proof obligations open. Keep it as research.",
-    "next_action": "Use the moved allocated section's observable address as the next common binding. A local section symbol initially naming the base of .interp or .dynstr must still name that base after a move. Compare a single consumer interpretation in the existing pool and interpreter callers. Test the ordinary standalone and combined commands, including the same-source conflict when an enrolled reader requires the original value at the same symbol slot, a same-address control, and a displacement excluded by the shortened extent. Measure the complete executable and registered proofs and test the original guest with a runtime relocation before adoption. Avoid extending the fixed-size name solver.",
+    "status": "The selected theory command has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The independently qualified cached SET candidate has 9,491 lines and 23/43/9. In the broader editor 31d8cbadc fixes a stale section-symbol reading on 13 previously passing official outputs at +55 lines, 7,858 including registered proofs and adapters. It still scores 64/1/10. Both whole-editor concision and full upstream coverage remain open.",
+    "next_action": "Derive the selected command’s first RUNPATH from the three name readers, the requested terminated spelling, the eligible storage and the retained mapped observations. Use the opposite-byte-order MIPS pair and the existing named-versus-loaded pool disagreement. The name is absent from all 16 official pools. A shared row parser or operand writer alone supplies zero of these edits. Compare a complete original-resource-to-file construction against both branches of Addition.setPath? (direct? and prepare?) and their imported table-growth/relocation proofs. Preserve source permissions and process behavior, price the whole command and retire superseded paths if the construction wins. Reassess against the command inventory if neither a smaller editor at matched guarantees nor a missing public behavior results.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2155,10 +2168,13 @@
       "operation": "Interpreter SET followed by the first RUNPATH on the 16 registered prebuilt originals. The interpreter stamp produced by the fixture machine is /lib/ld-linux-aarch64.so.1.",
       "source_capacity": "All 16 lack the requested terminated RUNPATH in .dynstr and have four or five spare complete DYNAMIC rows. The fixed kernel field fits on three. On those three it gives the requested display, kernel and mapped reads while the public counted .interp still includes extra bytes. The broader setter satisfies all four readings on 16. The selected first-path setter admits none, alone or after the broader setter. Twelve fail the ELF64 little-endian admission, and the other four lack accepted protection or geometry.",
       "counterexample": "GNU readelf, original file digests and both native pathname prints establish that every original has a local .interp STT_SECTION symbol exactly at its defining section base. On 13 of the historical compound outputs its value remained at the old virtual address. The observed files match all 16 archived compound digests. Pinned upstream keeps that symbol at the new base on all 16. It separately produced an uncovered PHDR diagnostic on four outputs.",
-      "decision": "Test whether the existing pool mover's section-symbol interpretation can also compute the interpreter mover's update. Retaining a projection such as the printed pathname cannot establish this observation. Preserve independent reads of the original symbol word and the defined linked relocation semantics. Upstream equality here is grounded only for an original displacement of zero.",
+      "decision": "Adopted bounded section-relative address transport at 31d8cbadc in the broader editor. The scalar inverse has a necessary-and-sufficient original displacement law. The fresh whole-file symbol results were independently reread on the 16 compound outputs. A general source-success theorem for both allocations remains open.",
       "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbols.py",
       "evidence": "compact-editor/armhf-interpreter-prefix/joint-placement/README.md#what-a-section-symbol-consumer-reads-after-both-edits",
-      "existing_source_proof": "compact-editor/armhf-interpreter-prefix/joint-placement/combined/README.md"
+      "existing_source_proof": "compact-editor/armhf-interpreter-prefix/joint-placement/combined/README.md",
+      "broader_release": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbol-release.json",
+      "countertests": "A changed implicit addend excludes a short i386 edit; the same destination bytes can change with an explicit AMD64 addend. Both clipped destinations refuse. A byte observer at the symbol value and a guest reading the former dynstr address distinguish alternate otherwise working placements. No single tested alternative preserves every such observer.",
+      "selected_format_boundary": "Both endian MIPS fixtures have original dependency index 66 and edited search-path index 133. The project already shares DynamicRows.scan, Named.cellAt and Header.Format.read. Addition.wordFits licenses little-endian bytes, TableExtent.room? assigns eight-byte LE fields, and RelocationTargets.protect? admits only two ELF64LE machine types. The former guard in Removal.roots cannot be relaxed in isolation. Keep the named, linked and mapped lookup domains even when this pair has coextensive storage."
     },
     "shared_fixed_size_interval_inverse": {
       "decision": "Keep the direct interval inverse as a reference semantics for fixed-size edits. End the parallel implementation at its measured scope.",

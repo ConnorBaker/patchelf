@@ -37,7 +37,7 @@ def reading(file):
     return va, values, payload, diagnostics
 
 
-def compare(editor, alias=None):
+def compare(editor, alias=None, require_section_symbols=False):
     cases = json.loads((ROOT / "editor/tests/upstream-suite.json").read_text())["official_prebuilt_sources"]["cases"]
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -50,6 +50,8 @@ def compare(editor, alias=None):
             src = ROOT / "tests/no-rpath-prebuild" / name
             assert digest(src) == receipt["source_sha256"]
             original_va, original_symbols, _, original_diagnostics = reading(src)
+            if require_section_symbols:
+                assert original_symbols, name
             if not original_symbols:
                 print(name, "no local .interp section symbol")
                 continue
@@ -65,8 +67,8 @@ def compare(editor, alias=None):
                 assert output(tool, "--print-rpath", dest).rstrip("\n") == RUNPATH
                 addr, values, data, diagnostics = reading(dest)
                 assert len(values) == len(original_symbols) and data == REQUEST.encode() + b"\x00"
-                if tool == upstream:
-                    assert all(v == addr for v in values)
+                if tool == upstream or require_section_symbols:
+                    assert all(v == addr for v in values), (name, label, addr, values)
                 report.append(f"{label} section {addr:#x}, symbols " + ",".join(hex(v) for v in values))
                 if diagnostics:
                     report.append(label + " " + " / ".join(diagnostics))
@@ -83,6 +85,8 @@ if __name__ == "__main__":
     cli.add_argument("editor", type=Path)
     cli.add_argument("--symbol-alias", nargs="?", const="", metavar="CANDIDATE",
                      help="also run the i386 subscribers and optionally a new editor")
+    cli.add_argument("--require-section-symbols", action="store_true",
+                     help="require each Lean output symbol to follow the elected section")
     opts = cli.parse_args()
-    compare(opts.editor.resolve(), opts.symbol_alias)
+    compare(opts.editor.resolve(), opts.symbol_alias, opts.require_section_symbols)
 
