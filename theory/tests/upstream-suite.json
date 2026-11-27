@@ -2129,5 +2129,55 @@
     },
     "scope": "Same selected native as the preceding full-suite receipt. The shared kernel interpreter now exposes the exact constructed vector under original source and consistency conditions. The six additional lines are proof-only. The ordinary interpreter candidate and its four-reader proof remain in research.",
     "replay": "../../research/compact-editor/strict-shorter/program-extent/source.md"
+  },
+  "relocation_symbol_review": {
+    "source": "48dccbc7aebfe8a206b0bf4b3be69151b6f0bda4",
+    "runtime_source": "94e13179a5dc201c6e46515617d496cfe3a0f8cd",
+    "native": "5d514c3b4dcaf319033e20515289324a35f7d45cac04476261f6937ddde48a0b",
+    "binary_bytes": 8467104,
+    "predecessor": "a4a335e808c87839fb3e292d129182a3d101ce79",
+    "sources": {
+      "theory/ElfTheory/PoolUses.lean": "fe521b7831299ad980d3089f08b3ac0e1a28ab5cf1de384072377e326d48cc62",
+      "theory/ElfTheory/RelocationTargets.lean": "a9a038fe3cee80cd979bff6ca5ced8b38974f1ee2942eda3d528402cdf882e7c",
+      "theory/ElfTheory/FirstPathPublication.lean": "4697e2b966137246d449fd0b3dc325f1b58b95228f317a764291e13dc9317644"
+    },
+    "cost": {
+      "reachable": {
+        "files": 48,
+        "lines": 6499,
+        "bytes": 341576
+      },
+      "maintained": {
+        "files": 55,
+        "lines": 7144,
+        "bytes": 377535
+      }
+    },
+    "upstream_master": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "remote_check": "2026-11-27T22:19:40Z; refs/heads/master, no separate unstable branch",
+    "cpp_native_this_build": "367fb85352c0691b0961c1b87463eb54453cbb80f4186f8032204a0d7a74b00b",
+    "suite": {
+      "TOTAL": 75,
+      "PASS": 21,
+      "SKIP": 9,
+      "FAIL": 45,
+      "ERROR": 0
+    },
+    "upstream_suite": {
+      "TOTAL": 75,
+      "PASS": 65,
+      "SKIP": 10,
+      "FAIL": 0,
+      "ERROR": 0
+    },
+    "comparisons": "Pristine archived upstream trees, native C++ and selected, each built with bootstrap.sh, configure and make. All 74 distinct .trs outcomes agree with scripts_by_result for each native, including the duplicated empty-note.sh inventory entry.",
+    "ordinary_controls": [
+      "--set-rpath B: low original GLOB_DAT byte qualified earlier but changed 9 to 11. Final refuses conflict without overwriting a prior destination, adjacent byte succeeds returning provider 79 and byte 0.",
+      "--replace-needed libchoice.so B: old implementation returned (79,11). Final returns (79,33) or (79,0) at the neighboring byte. Both print variants agree on the whole output.",
+      "needed_cache.py --require-success and conda_zstd.py --require-fit --require-same-mode-fit passed, including provider withdrawal.",
+      "object_roster_legacy.py checked the original all-input acquisition equality; relocation-symbol.py exercises the supported original qualification and its limits."
+    ],
+    "scope": "ELF64 little-endian AArch64 and x86-64 ordinary local GLOB_DAT definitions. Uses section-relative address and max(1, st_size); the actual downstream extent, symbol interposition, indirect resolvers and memory beyond the original file-backed bytes delimit this observation. FirstPath.set_from_relocation proves an original sufficient condition for ordinary path success, its fresh path observations and retained file intervals. This does not establish general runtime noninterference.",
+    "cold_build": "An independent git archive at 48dccbc7a with pristine theory/editor source built under Lean 4.36.0-rc2 produced the same 8,467,104-byte SHA-256. Both public operand regressions passed on that cold binary. leanchecker --fresh on the selected graph and separately on the final FirstPathPublication module succeeded."
   }
 }

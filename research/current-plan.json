@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T22:12:14Z",
+  "updated_utc": "2026-11-27T22:22:54Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/interpreter_source_review",
+    "measurements": "../theory/tests/upstream-suite.json#/relocation_symbol_review",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,7 +152,7 @@
     }
   },
   "current_gate": {
-    "status": "Selected theory a4a335e80 reaches 6,455 lines and takes 7,083 with proofs and adapter. Its ordinary binary remains byte-identical to 270e66fca, with 21 pass, 45 fail and 9 skip. The standalone kernel interpreter now exposes the exact output for original demands. A separate research setter proves all four fresh interpreter names on a source-qualified changed file. Its ordinary integration costs 9,350 local lines at these guarantees and still misses equal-width changed and growing interpreters. The selected command has not adopted that integration. Pinned upstream master scores 65/0/10; the broader independent Lean editor 64/1/10. A very small editor with complete parity remains open.",
+    "status": "Selected theory 48dccbc7a reaches 6,499 physical lines, 7,144 with proofs and adapter (61 more maintained lines than a4a335e80). Native 5d514c3b4d scored 21 pass, 45 fail, 9 skip; every script outcome matched the preceding selected inventory. Pinned upstream 65/0/10; broader Lean 64/1/10 at its recorded revision. The shared original relocation reader fixes an observable dependency replacement and prevents a corrupting RUNPATH edit. The conflicting RUNPATH input has a feasible joint symbol assignment. The general public source guarantee and the very small full-parity editor remain open.",
     "next_action": "Derive the shared original relocation-selected symbol and file-backed referent observed by BOTH ordinary SET and unmarked REPLACE. Treat each name as lookup(pool, its own elected operand). Use the existing Family solver on the source, keeping independently subscribed bytes fixed, to find a retained index with a new spelling and compatible symbol-name operands. The RUNPATH and NEEDED probes demand publication at matched guarantees; a conflicting raw symbol-name byte can exclude a proposed solution. Verify each public caller, all fresh reads, source implication, real providers, repeat edit, cost including proofs and the pinned suite for the actual binary. Price the complete replacement against the selected branches. Return to the command inventory once this cross-family representation is decided.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -2385,7 +2385,27 @@
       "result": "Original provider 31 and GOT byte 9. Selected public --set-rpath B published 79 and 11. Upstream gave 79 and 46. Neighboring operand byte stayed 0 on both. Broader refused conflict, admitted neighbor. An independent four-byte swap retained the low byte at 9, both GNU exports, and the requested provider. A separate process reading an original export name-index byte distinguishes that encoding (9 to 11).",
       "scope": "The program uses its own GLOB_DAT definition and reads one byte after startup. The independently constructed output demonstrates feasibility on these inputs. General reuse of the solver at the selected public entry is under review.",
       "intermediate": "Selected-source candidate 37f86371971fa801a4f942e50a6246bc2190d96f0ad50133c97d15b597191791 protected the SET operand but unmarked REPLACE still changed 33 to 11. A two-byte rewrite at the original NEEDED index retained 33 and called provider B. Native suite 21/45/9 and pinned C++ 65/0/10, with all 74 distinct script outcomes unchanged on the 75-entry inventory. This is an intermediate, not a completed correction.",
-      "interpreter_substitution": "Frozen commands fe26f7776: smaller original reader plus four-reader source certificate took 7,373 versus 9,350 maintained lines; accepted 4 versus 16 prebuilt files; accepted a guest changing 111 to 100. Both native hashes, O32 byte orders and source certificates cold-replayed. Joint simplification rejected."
+      "interpreter_substitution": "Frozen commands fe26f7776: smaller original reader plus four-reader source certificate took 7,373 versus 9,350 maintained lines; accepted 4 versus 16 prebuilt files; accepted a guest changing 111 to 100. Both native hashes, O32 byte orders and source certificates cold-replayed. Joint simplification rejected.",
+      "selected": {
+        "source": "48dccbc7aebfe8a206b0bf4b3be69151b6f0bda4",
+        "runtime": "94e13179a",
+        "native": "5d514c3b4dcaf319033e20515289324a35f7d45cac04476261f6937ddde48a0b",
+        "cost": {
+          "reachable": {
+            "files": 48,
+            "lines": 6499,
+            "bytes": 341576
+          },
+          "maintained": {
+            "files": 55,
+            "lines": 7144,
+            "bytes": 377535
+          }
+        },
+        "proof": "theory/ElfTheory/FirstPathPublication.lean, FirstPath.set_from_relocation",
+        "scope": "Original path capacity and elected relocation intervals imply actual SET success, PathReads and retained file slices. A local zero-size label enrolls one byte. Unmodeled binding and application read extents remain outside that proof. Original-only neighbor source admitted, conflicting SET source excluded. Ordinary REPLACE admits the conflict with a different name assignment and keeps 33; SET refuses but admits its neighbor.",
+        "evidence": "theory/tests/upstream-suite.json#/relocation_symbol_review"
+      }
     }
   },
   "research_plan": {
