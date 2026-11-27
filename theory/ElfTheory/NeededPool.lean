@@ -125,16 +125,7 @@ theorem mappedNames {ps : List α} {old : α → Option β} {new : α → Option
     obtain ⟨xs,hs,ht⟩ := ih fun a m => h a (.tail _ m)
     exact ⟨x::xs,by simp [List.mapM_cons,hx,hs],by simp [List.mapM_cons,hy,ht]⟩
 
-theorem same_window {src out : ByteArray} (sz : out.size = src.size) (a : Area)
-    (h : ∀ i, a.pos ≤ i → i < a.stop → out[i]? = src[i]?) : a.bytes out = a.bytes src := by
-  apply ByteArray.ext_getElem (by simp [Area.bytes,sz])
-  intro i ho hs
-  have b := ByteArray.getElem_extract_aux ho
-  have t := ho
-  simp [Area.bytes,sz] at t
-  have e := h (a.pos+i) (by omega) (by omega)
-  have b' : a.pos+i < src.size := by omega
-  simpa [Area.bytes,ByteArray.getElem_extract,b,b'] using e
+abbrev same_window := @Editor.Header.Area.bytes_eq_of_getElem?
 
 namespace Family
 

@@ -1,11 +1,11 @@
 import ElfTheory.Dependent
-import Editor.Header
+import Editor.AreaQuery
 
 /-! Linux v6.12 fs/binfmt_elf.c lines 868–900. The interpreter selected by the kernel
     must end in NUL, but the pathname passed to open_exec stops at its *first* NUL. -/
 
 namespace ElfTheory.Interpreter
-open Coordinates
+open Coordinates Editor.Header Acquisition
 
 /-- File coordinates for the complete elected PT_INTERP extent, with the final byte separate. -/
 structure Field (C : Type u) where
@@ -49,65 +49,56 @@ def Field.inverse (f : Field C) : Dependent.Inverse f.read where
   exact_iff file path := by cases e : f.requirements path <;> simp [Dependent.Models, read_iff, e]
 
 private def bytes (file : Vector UInt8 n) : ByteArray := ⟨file.toArray⟩
-private def directory (file : Vector UInt8 n) :=
-  (Editor.Header.programRows ((bytes file).extract 0 64) n).toOption
-private def records (file : Vector UInt8 n) (fmt : Editor.Header.Format) (rows : List Nat) :=
-  rows.map fun row => (bytes file).extract row (row + fmt.stride true)
-
-/-- The first PT_INTERP in the ordered program directory, fully resident in the file. -/
-def elect (file : Vector UInt8 n) : Option (Field (Fin n)) := do
-  let (fmt,rows) ← directory file
-  let row ← (records file fmt rows).find? fun r => (fmt.read r 0 4).toOption == some 3
+private def field (n : Nat) (fmt : Format) (rows : List ByteArray) : Option (Field (Fin n)) := do
+  let row ← rows.find? fun r => (fmt.read r 0 4).toOption == some 3
   let pos ← (fmt.read row (fmt.rowOffset true) fmt.width).toOption
   let len ← (fmt.read row (fmt.rowSize true) fmt.width).toOption
   if h : 2 ≤ len ∧ len ≤ 4096 ∧ pos+len ≤ n then
     return ⟨(List.finRange (len-1)).map (fun i => .inl ⟨pos+i.val,by omega⟩), .inl ⟨pos+len-1,by omega⟩⟩
   else none
 
+/-- The original header and every raw program row form the file-dependent trace.
+    Only the first PT_INTERP supplies the pathname's offset and extent. -/
+private def selection (n : Nat) : Query (Option (Field (Fin n))) :=
+  .bytes ⟨0,64⟩ fun head => match (programRows head n).toOption with
+    | none => .done none
+    | some (fmt,rows) => do
+      let records ← rows.mapM fun row => Query.bytes ⟨row,fmt.stride true⟩ .done
+      return field n fmt records
+
+def elect (file : Vector UInt8 n) := (selection n).run (bytes file)
 def readFile (file : Vector UInt8 n) := (elect file).bind (·.read file.get)
 
-/-- Source windows held fixed by this representation. The complete header and
-    program records suffice to re-elect the same span, including its extent. -/
-def metadata (src : Vector UInt8 n) (i : Fin n) : Bool :=
-  i.val < 64 || (directory src).any fun (fmt,rows) =>
-    rows.any fun row => row ≤ i.val && i.val < row + fmt.stride true
+private def covered (spans : List Area) (i : Fin n) :=
+  spans.any fun a => a.pos ≤ i.val && i.val < a.stop
 
-private theorem window_congr (a b : Vector UInt8 n) (i j : Nat)
-    (keep : ∀ c : Fin n, i ≤ c.val → c.val < j → a.get c = b.get c) :
-    (bytes a).extract i j = (bytes b).extract i j := by
-  apply ByteArray.ext_getElem (by simp [bytes,ByteArray.size])
-  intro k ha hb
-  have hsize := ByteArray.getElem_extract_aux ha
-  simp [bytes,ByteArray.size] at hsize
-  have hk := ha
-  simp [bytes,ByteArray.size] at hk
-  simp only [ByteArray.getElem_extract]
-  exact keep ⟨i+k,hsize⟩ (by change i ≤ i+k; omega) (by change i+k < j; omega)
+def metadata (src : Vector UInt8 n) := covered (n:=n) ((selection n).spans (bytes src))
 
 private theorem elect_congr (src out : Vector UInt8 n)
     (keep : ∀ c, metadata src c → src.get c = out.get c) : elect src = elect out := by
-  have head := window_congr src out 0 64 (fun c _ h => keep c (by simp [metadata,h]))
-  have dir : directory src = directory out := by simp [directory,head]
-  cases d : directory src with
-  | none => simp [elect,d,← dir]
-  | some data =>
-    obtain ⟨fmt,rs⟩ := data
-    have eq : records src fmt rs = records out fmt rs := List.map_congr_left fun r mem =>
-      window_congr src out r _ fun c lo hi => keep c (by
-        simp only [metadata,d,Option.any_some,Bool.or_eq_true,List.any_eq_true,Bool.and_eq_true]
-        exact Or.inr ⟨r,mem,by simp [lo,hi]⟩)
-    simp [elect,← dir,d,eq]
+  apply Eq.symm
+  apply (selection n).locality
+  intro a mem
+  apply Area.bytes_eq_of_getElem? (by simp [bytes,ByteArray.size])
+  intro i lo hi
+  change out.toArray[i]? = src.toArray[i]?
+  by_cases h : i < n
+  · have kept := keep ⟨i,h⟩ (List.any_eq_true.mpr ⟨a,mem,by simpa using And.intro lo hi⟩)
+    simpa [getElem?_pos,h,Vector.get] using congrArg some kept.symm
+  · simp [getElem?_neg,h]
 
-/-- All requested assignments, including other readers, enter the metadata frame. -/
-def Framed (src : Vector UInt8 n) (q : Request (Fin n) UInt8) : Prop :=
+private def frame (src : Vector UInt8 n) (spans : List Area) (q : Request (Fin n) UInt8) : Prop :=
   ∀ d ∈ q, match d.1 with
-    | .inl c => metadata src c → src.get c = d.2
+    | .inl c => covered spans c → src.get c = d.2
     | .inr _ => True
 
-instance (src : Vector UInt8 n) (q : Request (Fin n) UInt8) : Decidable (Framed src q) := by
-  unfold Framed
+/-- All requested assignments, including other readers, enter the original trace. -/
+abbrev Framed (src : Vector UInt8 n) := frame src ((selection n).spans (bytes src))
+
+instance (src : Vector UInt8 n) (spans : List Area) (q : Request (Fin n) UInt8) : Decidable (frame src spans q) := by
+  unfold frame
   have (d : Probe (Fin n) UInt8 × UInt8) : Decidable (match d.1 with
-      | .inl c => metadata src c → src.get c = d.2 | .inr _ => True) := by
+      | .inl c => covered spans c → src.get c = d.2 | .inr _ => True) := by
     rcases d with ⟨p,v⟩; cases p <;> infer_instance
   infer_instance
 
