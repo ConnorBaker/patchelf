@@ -22,7 +22,8 @@ def replay(work):
             raise RuntimeError(f"{cmd}\n{result.stdout}")
         return result.stdout
 
-    run("lean", "-DwarningAsError=true", "-R", HERE, "-o", work / "Retained.olean", HERE / "Retained.lean")
+    for module in ["Retained", "Source"]:
+        run("lean", "-DwarningAsError=true", "-R", HERE, "-o", work / (module + ".olean"), HERE / (module + ".lean"))
     runpy.run_path(str(HERE.parent / "replay.py"))["cases"](work)
 
     def check(src, path):
@@ -60,6 +61,11 @@ def replay(work):
         raise AssertionError("withdrew new interpreter but edited file started")
     assert run("./native") == original
     print("actual process width original/derived/broad", original.strip(), original.strip(), "8")
+
+    official = sorted((ROOT / "tests/no-rpath-prebuild").glob("no-rpath-*"))
+    if len(official) != 16:
+        raise AssertionError(f"expected the 16 original upstream binaries, got {len(official)}")
+    print(run("lean", "--run", HERE / "Check.lean", "official", *official).strip())
 
 
 if __name__ == "__main__":

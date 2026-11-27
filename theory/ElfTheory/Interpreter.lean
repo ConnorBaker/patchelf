@@ -107,6 +107,12 @@ def edit? (src : Vector UInt8 n) (path : List UInt8) (keep : Request (Fin n) UIn
   let qs := Dependent.both (f.inverse.compile path) [keep]
   return Vector.ofFn (← Dependent.solve? (qs.filter (Framed src ·)) src.get)
 
+theorem edit_of_source (src : Vector UInt8 n) (e : elect src = some f)
+    (req : f.requirements path = some ds) (consistent : Consistent (ds ++ keep))
+    (frame : Framed src (ds ++ keep)) :
+    edit? src path keep = some (Vector.ofFn (update (ds ++ keep) src.get)) := by
+  simp [edit?,e,Field.inverse,req,Dependent.both,Dependent.solve?,frame,Coordinates.solve?,consistent]
+
 /-- The independently checked source conditions suffice. The emitted file re-elects its
     own directory and returns the requested pathname, along with every other enrolled result. -/
 theorem realizes (src : Vector UInt8 n) (e : elect src = some f)
@@ -115,7 +121,7 @@ theorem realizes (src : Vector UInt8 n) (e : elect src = some f)
     ∃ out, edit? src path keep = some out ∧ readFile out = some path ∧ Satisfies keep out.get := by
   let out := Vector.ofFn (update (ds ++ keep) src.get)
   have get : out.get = update (ds ++ keep) src.get := by funext i; simp [out, Vector.get,Fin.cast]
-  have built : edit? src path keep = some out := by simp [out,edit?,e,Field.inverse,req,Dependent.both,Dependent.solve?,frame,Coordinates.solve?,consistent]
+  have built : edit? src path keep = some out := edit_of_source src e req consistent frame
   have sat := (satisfies_update_iff (ds ++ keep) src.get).mpr consistent
   have eq := elect_congr src out fun c hm => by
     rw [get]

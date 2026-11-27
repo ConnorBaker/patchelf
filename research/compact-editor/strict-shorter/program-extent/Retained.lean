@@ -32,7 +32,7 @@ def source? (src path : ByteArray) (held : List Area) :
   let metadata := [Area.mk 0 (max 64 f.headerSize),t.1,s.table.1,s.names]
   let body := [(q.file.pos,raw)]
   let size := f.putWord q.base (f.rowSize false) raw.size
-  guard (!t.1.overlaps s.table.1 && 64 ≤ s.table.1.pos && 64 ≤ t.1.pos &&
+  guard (!t.1.overlaps s.table.1 && f.headerSize ≤ s.table.1.pos && f.headerSize ≤ t.1.pos &&
     preserves src (metadata ++ owners s t p spans false) body &&
     preserves src (s.names :: owners s t p spans true) [size])
   let symHeld := spans ++ metadata ++ (t.2.toList.filter (·.kind != 1)).map (·.file)
