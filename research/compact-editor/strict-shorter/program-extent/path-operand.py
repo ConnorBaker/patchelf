@@ -1,7 +1,9 @@
 """A resolved ELF symbol observes one byte of DT_RUNPATH while a package switches providers."""
 import argparse
+from contextlib import chdir
 from pathlib import Path
 import re
+import runpy
 import shutil
 import struct
 import subprocess
@@ -95,7 +97,7 @@ print(c.c_ubyte.from_address(info[1] + int(sys.argv[2])).value)"""
     return int(run(sys.executable, "-c", child, file, str(address), cwd=file.parent).stdout)
 
 
-def check(root, tool, policy, raw):
+def check(root, tool, policy, raw, proof=None):
     for delta in (0, 1):
         src, out = root / "original.so", root / "edited.so"
         data, held = original(raw, delta)
@@ -141,6 +143,9 @@ def check(root, tool, policy, raw):
             else:
                 assert r.stdout == (b"A\n" if flags else b"")
                 assert run(tool, "--print-rpath", out).stdout == b"B\n"
+                if proof and not flags:
+                    run("lake", "env", "lean", "--run", Path(__file__).with_name("IndexedEffect.lean").resolve(),
+                        src, out, "B", cwd=proof)
                 live = observe(out)
                 assert live[0] == 79
                 if policy != "observe":
@@ -226,6 +231,43 @@ def check_enrolled(root, tool, raw):
               "ordinary", "refused" if edit.returncode else "published")
 
 
+
+def check_marked(root, tool, reference, policy):
+    from needed_cache import observations
+
+    cached, src, out, probe = (root / name for name in ("cached.so", "marked.so", "edited.so", "probe"))
+    run(reference, "--build-resolution-cache", "--output", cached, root / "package.so", cwd=root)
+    notes = runpy.run_path(str(ROOT / "editor/tests/resolution_note.py"))["NOTES"]
+    main = r'''
+int main(int argc, char **argv) {
+    void *d = dlopen(argv[1], RTLD_NOW);
+    if (!d || !dl_iterate_phdr(notes, argv[1])) return 1;
+    int (*call)(void) = dlsym(d, "call"), (*observed)(void) = dlsym(d, "observed");
+    if (!call || !observed) return 2;
+    printf("%d %d\n", call(), observed());
+}
+'''
+    run("cc", "-x", "c", "-", "-ldl", "-o", probe, input=(notes + main).encode())
+    with chdir(root):
+        for delta in (0, 1):
+            data, held = original(cached.read_bytes(), delta)
+            src.write_bytes(data)
+            _, live, named, mapped = observations(probe, src)
+            assert live == (31, held) and named == mapped == [b"libchoice.so\0?A\0\0"]
+            out.write_bytes(b"previous output")
+            edit = subprocess.run([tool, "--set-rpath", "B", "--output", out, src], capture_output=True, env=ENV)
+            assert src.read_bytes() == data and not edit.stdout
+            if edit.returncode:
+                assert policy in ("retains", "observe") and edit.returncode == 1 and out.read_bytes() == b"previous output"
+                print("marked", delta, "refused")
+            else:
+                _, value, new_named, new_mapped = observations(probe, out)
+                expected = named if policy == "reproduce" else []
+                assert new_named == new_mapped == expected and value[0] == 79
+                assert policy == "observe" or value[1] == held
+                print("marked", delta, live, value, "descriptors", new_mapped)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tool", type=Path, default=COMMAND)
@@ -233,12 +275,18 @@ if __name__ == "__main__":
     parser.add_argument("--upstream", action="store_true")
     parser.add_argument("--needed", action="store_true", help="exercise dependency replacement instead of path SET")
     parser.add_argument("--enrolled-index", action="store_true", help="also expose a symbol-name index through an ELF object")
+    parser.add_argument("--marked", action="store_true", help="check named and mapped resolution caches on SET")
+    parser.add_argument("--path-proof", type=Path, help="check published SET files against the Lean theory in DIR")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="elf-path-operand-") as tmp:
         work = Path(tmp)
         raw = package(work, args.enrolled_index)
         tool = upstream(work) if args.upstream else args.tool.resolve()
-        if args.enrolled_index:
+        if args.marked:
+            check_marked(work, tool, tool if args.upstream else upstream(work), args.policy)
+        elif args.enrolled_index:
             check_enrolled(work, tool, raw)
+        elif args.needed:
+            check_needed(work, tool, args.policy, raw)
         else:
-            (check_needed if args.needed else check)(work, tool, args.policy, raw)
+            check(work, tool, args.policy, raw, args.path_proof.resolve() if args.path_proof else None)

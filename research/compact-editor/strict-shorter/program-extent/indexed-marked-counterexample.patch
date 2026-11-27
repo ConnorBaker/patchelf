@@ -1,0 +1,24 @@
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -8,8 +8,6 @@
+ 
+ private def joint? (src : ByteArray) (op : NeededRead.Role → ByteArray → ByteArray) : Option ByteArray := do
+   let o ← Removal.original? src
+-  let cache ← (ResolutionNote.inspect src).toOption
+-  guard (cache.named.isNone && cache.runtime.isEmpty)
+   let l ← VersionOwners.Runtime.route src
+   guard (o.root.sections.all fun s => ![2,11].contains s.kind || o.root.sections.all fun t =>
+     t.base == s.base || t.kind == 8 || !s.file.overlaps t.file)
+@@ -143,9 +141,9 @@
+                 throw <| IO.userError "original search-path readers disagree"
+               pure (Editor.SearchPath.append old arg)
+             else pure arg
+-            let assign src := FirstPath.set? src path req.forcePath <|> (do
+-              guard (!req.forcePath && (← Addition.changesPath? src path false))
+-              joint? src fun role old => if role == .runpath then path else old)
++            let assign src := (if req.forcePath then none else
++              joint? src fun role old => if role == .runpath then path else old) <|>
++              FirstPath.set? src path req.forcePath
+             b ← step "search path" false assign b
+       else if req.forcePath then discard <| IO.ofExcept (Editor.Section.scope src)
+       if req.printNeeded then

@@ -1,0 +1,101 @@
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -155,7 +155,7 @@
+ /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
+     tables must match the nominal mapped roots. Symbol names are read for every
+     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
+-private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
++private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) (collect : Bool) : Reading (Observation × List (Nat × Area)) := do
+   let head ← fetch ⟨0,64⟩
+   let f := format head
+   let machine ← liftExcept (f.read head 18 2)
+@@ -179,6 +179,7 @@
+   let (names,roots) ← dynamic f d.file l.dynamicPool
+   let vals := NeededRead.values roots
+   unless vals 5 == [pool.va] do throw "string table roots disagree"
++  let mut sites := #[]
+   let mut result := names.toArray
+   let named := l.extra.filterMap fun r =>
+     if [.needed,.runpath,.rpath].contains r.role && r.pool.pos != l.pool.pos then some r.pool else none
+@@ -206,6 +207,7 @@
+       objects := objects ++ subscriptions
+       if s.info == poolIndex then
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
++        if collect then sites := sites ++ rows.map (fun pos => (pos,bound))
+         let names ← symbolNames f bound rows
+         if s.kind == 11 then
+           if ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names then
+@@ -229,10 +231,12 @@
+         let idx ← field f word 4
+         for a in pools do result := result.push (← spelling f a idx)
+     else if s.info == poolIndex && s.base != ds.base then throw "uninterpreted section linked to the dynamic pool"
+-  return (result.toList,objects.toList)
++  return ((result.toList,objects.toList),sites.toList)
++
++def bindings (size : Nat) (l : NeededRead.Layout) := (reading [] size l true).run
+ 
+ def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
+-  (reading additionalTargets size l).run
++  (Prod.fst <$> reading additionalTargets size l false).run
+ 
+ abbrev query := queryWith []
+ 
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -3,6 +3,34 @@
+ import ElfTheory.CacheBuild
+ import Editor.SearchPath
+ import Editor.NamedDynamic
++
++open ElfTheory Editor Editor.Header
++
++private def joint? (src : ByteArray) (op : NeededRead.Role → ByteArray → ByteArray) : Option ByteArray := do
++  let o ← Removal.original? src
++  let cache ← (ResolutionNote.inspect src).toOption
++  guard (cache.named.isNone && cache.runtime.isEmpty)
++  let l ← VersionOwners.Runtime.route src
++  guard (o.root.sections.all fun s => ![2,11].contains s.kind || o.root.sections.all fun t =>
++    t.base == s.base || t.kind == 8 || !s.file.overlaps t.file)
++  let (before,sites) ← ((PoolUses.bindings src.size l).run src).toOption
++  let changes ← l.refs.filterMapM fun r => do
++    let n ← r.name src
++    return if n == op r.role n then none else some (r,n)
++  let [(r,old)] := changes | none
++  let target := op r.role old
++  let i ← Word.readAt src r.word.pos r.word.len
++  let j ← StringPool.stored (r.pool.bytes src) target
++  guard (r.pool == l.pool && o.root.strings == l.pool && o.root.linked == l.pool)
++  let w := Area.mk (min i j.val) (max (i+old.size+1) (j.val+target.size+1) - min i j.val)
++  let slots : List NeededPool.Family.Demand := sites.map fun (p,table) => ⟨(p,4),table,id⟩
++  let ds := l.refs.map (VersionEdit.demand op) ++ slots
++  let held ← Removal.subscribers? src o.root o.rows (l.pool :: ds.map fun d => ⟨d.slot.1,d.slot.2⟩)
++  let out ← NeededPool.Family.realize? src {l with frame := held ++ l.frame} ds id w []
++  let fresh ← VersionOwners.Runtime.route out
++  guard (((PoolUses.bindings out.size fresh).run out).toOption == some (before,sites))
++  guard (CachedReplacement.agrees (ResolutionNote.state src) out)
++  return out
+ 
+ private abbrev Bytes := ByteArray
+ 
+@@ -115,15 +143,19 @@
+                 throw <| IO.userError "original search-path readers disagree"
+               pure (Editor.SearchPath.append old arg)
+             else pure arg
+-            b ← step "search path" false (ElfTheory.FirstPath.set? · path req.forcePath) b
++            let assign src := FirstPath.set? src path req.forcePath <|> (do
++              guard (!req.forcePath && (← Addition.changesPath? src path false))
++              joint? src fun role old => if role == .runpath then path else old)
++            b ← step "search path" false assign b
+       else if req.forcePath then discard <| IO.ofExcept (Editor.Section.scope src)
+       if req.printNeeded then
+         let stdout ← IO.getStdout
+         for line in ← IO.ofExcept (Editor.Dynamic.Named.neededLines b) do
+           stdout.write ((← IO.ofExcept line).push 10)
+       let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) b
++      let sub := fun n => (req.pairs.lookup n).getD n
+       let renamed ← step "replacement" req.pairs.isEmpty
+-        (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
++        (fun src => CachedReplacement.edit? src sub <|> joint? src (VersionEdit.change sub)) removed
+       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed
+       let out ← if req.buildCache then ElfTheory.CacheBuild.build added else pure added
+       if req.output.isSome || out != src then
