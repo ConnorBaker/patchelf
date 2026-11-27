@@ -12,7 +12,7 @@ namespace Carrier
 open OccurrenceErase
 
 /-- A leading frame exposes its tail by advancing one PHDR and all its views. -/
-def shift (r : Record) := r.frame.elim 0 fun a => if a.pos = 0 then a.len else 0
+abbrev shift := Record.leadingWidth
 
 def window (a : Area) (delta width : Nat) : Area := ⟨a.pos+delta,width⟩
 

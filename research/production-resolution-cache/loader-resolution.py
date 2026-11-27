@@ -68,7 +68,7 @@ def exercise(root, upstream, loader, libc, other, lean=False):
     if lean:
         replay = runpy.run_path(str(HERE/"replay-build.py"))
         env = replay["environment"](root)
-        replay["build"](root, env, [HERE/"IndependentNote.lean"])
+        replay["build"](root, env, [HERE/"IndependentRow.lean"])
         subprocess.run(["lean", "--run", HERE/"IndependentNoteCheck.lean", before, after, other],
                        env=env, check=True)
     print(json.dumps({"widths_before_sha256": hashlib.sha256(before.read_bytes()).hexdigest(),

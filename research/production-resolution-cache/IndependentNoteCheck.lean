@@ -1,4 +1,4 @@
-import IndependentNote
+import IndependentRow
 def main (args : List String) : IO Unit := do
   let [before, after, provider] := args | throw <| IO.userError "inputs"
   let old ← IO.FS.readBinFile before
@@ -10,6 +10,9 @@ def main (args : List String) : IO Unit := do
   let some x := IndependentNote.observe old | throw <| IO.userError "source meaning"
   let some y := IndependentNote.observe newFile | throw <| IO.userError "final meaning"
   unless x.named == some (some wanted) && y.named == none do throw <| IO.userError "named reading"
-  IO.println "Five source and five final loader projections, named source and final passed."
+  let some (base,header) := IndependentNote.leadingHeader? old | throw <| IO.userError "original header inverse"
+  unless header.size == 56 && header == newFile.extract base (base + header.size) do
+    throw <| IO.userError "independent header inverse differs from the running package"
+  IO.println s!"Five source/final loader readings, both names, and all {header.size} derived header bytes passed."
 #print axioms IndependentNote.first_at
 #print axioms IndependentNote.inherited

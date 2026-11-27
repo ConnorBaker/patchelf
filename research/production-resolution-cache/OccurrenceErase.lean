@@ -57,6 +57,9 @@ abbrev Meaning := Carriers Record
 
 def Record.foreign (r : Record) : ByteArray := r.frame.elim r.bytes (subtractFrame r.bytes)
 
+/-- Displacement that exposes the contiguous suffix of a leading election. -/
+def Record.leadingWidth (r : Record) := r.frame.elim 0 fun a => if a.pos = 0 then a.len else 0
+
 def Record.consumed (r : Record) := r.frame.any fun a => a.pos == 0 && a.stop == r.bytes.size
 
 def omitCarrier (record : Record) (pages : List (Option Record)) :=
