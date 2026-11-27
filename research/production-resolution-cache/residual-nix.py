@@ -5,7 +5,7 @@ import runpy
 import subprocess
 
 
-def registrar(root):
+def registrar(root, provider=None):
     root.mkdir()
     env = {"PATH":os.environ["PATH"], "LC_ALL":"C", "NIX_REMOTE":"local",
            "NIX_CONFIG":"sandbox = false\nbuild-users-group =\nsubstituters =\n"}
@@ -15,9 +15,10 @@ def registrar(root):
         env[key] = str(root/d)
     def nix(*args):
         return subprocess.run(args,env=env,check=True,capture_output=True,text=True).stdout.strip()
-    marker = root/"cache-storage-marker"
-    marker.write_text("Independent admitted package reference\n")
-    target = nix("nix-store","--add",marker)
+    if provider is None:
+        provider = root/"cache-storage-marker"
+        provider.write_text("Independent admitted package reference\n")
+    target = nix("nix-store","--add",provider)
     expr = root/"scan.nix"
     expr.write_text('''{ file, target, admit }: derivation {
       name = "residual"; system = builtins.currentSystem; builder = "/bin/sh";
@@ -33,6 +34,7 @@ def registrar(root):
         assert out.read_bytes() == file.read_bytes()
         refs = set(nix("nix-store","-q","--references",out).splitlines())
         assert refs <= {target}
+        assert (target in nix("nix-store","-q","--requisites",out).splitlines()) == (target in refs)
         return target in refs
     return Path(target).name[:32].encode(), register
 
