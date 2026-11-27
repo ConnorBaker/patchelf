@@ -1,6 +1,6 @@
 # Production resolution-cache parity checkpoint (2026-11-19)
 
-The November 26 [dedicated-cache derivation and relocated package replay](dedicated-package.md) records the newer research constructor, its proof domain, and its comparison with the selected executable.
+For the current research, see the [independent NOTE eraser and composed path edit](shared-realization.md), the [real loader replay](loader-resolution.md), and the [selected public command](../../theory/README.md#executable-semantics-and-entry-points). The November 26 [dedicated-cache derivation](dedicated-package.md) gives the preceding construction and its package tests.
 
 This track implements upstream's **persistent** `.note.nixos.ldcache` feature in
 production. C++ mutable implementation caches are not an architectural requirement.

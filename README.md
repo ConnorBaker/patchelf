@@ -119,6 +119,8 @@ You can build with Nix in several ways.
 
 ## Help and resources
 
+The Lean research on this branch has a [map of executable ELF semantics](theory/README.md#executable-semantics-and-entry-points), a [public command inventory](research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md#selected-executable-theory), and a [current status and work tracker](research/README.md#current-state).
+
 - Matrix: [#patchelf:nixos.org](https://matrix.to/#/#patchelf:nixos.org)
 
 ## Author
