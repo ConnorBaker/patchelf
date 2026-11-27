@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T22:26:19Z",
+  "updated_utc": "2026-11-27T22:30:49Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -2416,6 +2416,11 @@
         "official": "21/45/9. All 74 distinct results equal the selected native.",
         "public": "Required publication for both ordinary name probes, low/next matching inputs, actual PathReads on both SET outputs. Extra symbol-index reader low byte refused and next byte published. Cached inputs refused without publication.",
         "status": "Research only, whole-file source guarantee and retirement remain open."
+      },
+      "inventory_check": {
+        "upstream_case": "tests/rename-dynamic-symbols.sh, many-syms-main and libmany-syms.so",
+        "source": "research/compact-editor/rename-lookup/README.md#what-does-the-upstream-2000-symbol-package-require",
+        "decision": "Keep the source qualification on the two current edits first. The 2,000 distinct new names require 40,893 more spelling bytes than a resident substitution offers. Replacing only the rebuilt GNU hash preserved all names and changed eager execution from success to exit 127. Pinned C++ moved 1,999 export ordinals and retained 1,031 buckets; broader Lean kept their ordinals and used one bucket. Both ran. Existing Editor.SymbolHash is already reachable, while physical storage and hash/relocation relations are separate requirements for rename."
       }
     }
   },
