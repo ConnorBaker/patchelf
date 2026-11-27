@@ -166,8 +166,8 @@ def interiorDomain (g : Roots src) (extra : List Area) :=
   let (file,virtual) := coordinates g
   let windows := (file.views ++ virtual.views).map Prod.fst
   let words := [file.field,virtual.field].map fun pos => Area.mk pos (format src).width
-  let stored := storageFor? g.old g.s.rows g.t.rows g.s.base (words ++ windows)
-  (file,virtual,extra ++ stored.getD [])
+  (file,virtual,if omitCarrier g.file g.pages then [] else
+    extra ++ (storageFor? g.old g.s.rows g.t.rows g.s.base (words ++ windows)).getD [])
 
 /-- Each visit includes the caller's complete continuation. Only a refusal of every
     original-start/suffix offer requests the subscriber-induced interior boundaries. -/
