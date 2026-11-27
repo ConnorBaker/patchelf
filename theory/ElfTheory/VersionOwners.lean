@@ -15,10 +15,10 @@ private def reader : NeededRead.OwnerReader where
     match NeededRead.values entries 0x6ffffffe, NeededRead.values entries 0x6fffffff with
     | [], [] => return []
     | [va], [count] =>
-      let start ← NeededRead.backing ps va 16
+      let start ← NeededRead.mapped ps.toArray va 16
       unless va % 4 == 0 do throw "unaligned version-need root"
       Editor.Versions.chain f start.pos size count 16 fun pos _ => do
-        let mapped ← NeededRead.backing ps (va+(pos-start.pos)) 16
+        let mapped ← NeededRead.mapped ps.toArray (va+(pos-start.pos)) 16
         unless mapped.pos == pos && (← field f pos 2) == 1 do
           throw "version-need address or revision differs"
         if h : pos+8 ≤ size then return [⟨pos+4,by omega⟩]

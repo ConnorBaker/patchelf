@@ -77,22 +77,45 @@ private def tags (wanted : Nat → Bool) (f : Format) (size count pos : Nat) (bo
 private def only (xs : List α) : Reading α :=
   match xs with | [x] => pure x | _ => throw "missing or ambiguous dynamic root"
 
+private def touching (ps : List Entry) (va len : Nat) :=
+  ps.filter fun p => p.kind == 1 && (Area.mk p.va p.extent).overlaps ⟨va,len⟩
+
+private def nominal (p : Entry) (va len : Nat) : Option Area := do
+  guard (p.info &&& 4 != 0 && p.file.len ≤ p.extent && p.va+p.extent ≤ 2^64 &&
+    (Area.mk p.va p.file.len).covers ⟨va,len⟩)
+  return ⟨p.file.pos+(va-p.va),len⟩
+
 /-- A unique readable LOAD owns the entire interval with file backing. Even a partial
     intersection with a second nominal LOAD makes this choice ambiguous. -/
 def backing (ps : List Entry) (va len : Nat) : Reading Area := do
-  let a : Area := ⟨va,len⟩
-  let owner ← only (ps.filter fun p => p.kind == 1 && (Area.mk p.va p.extent).overlaps a)
-  unless owner.info &&& 4 != 0 && owner.file.len ≤ owner.extent && owner.va + owner.extent ≤ 2^64 &&
-      (Area.mk owner.va owner.file.len).covers a do
-    throw "unreadable or unbacked dynamic interval"
-  return ⟨owner.file.pos+(va-owner.va),len⟩
-
-/-- File origin of a readable interval on every admitted rounded LOAD mapping. -/
-def mapped (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compatible ps)) : Reading Area := do
-  let a ← backing ps.toList va len
-  unless !pages.isEmpty && pages.all (fun n => filePagesWith ps n (fun flags => flags &&& 4 != 0) a.pos va len) do
-    throw "runtime page mapping selects different bytes"
+  let p ← only (touching ps va len)
+  let some a := nominal p va len | throw "unreadable or unbacked dynamic interval"
   return a
+
+/-- The effective page owners must agree on one contiguous file interval. An
+    enclosing nominal LOAD supplies a candidate origin; other overlapping
+    declarations do not decide the effective origin. -/
+def mapped (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compatible ps)) : Reading Area := do
+  let visible := fun (a : Area) => !pages.isEmpty &&
+    pages.all (fun q => filePagesWith ps q (fun flags => flags &&& 4 != 0) a.pos va len)
+  let some a := (touching ps.toList va len).findSome? (fun p => (nominal p va len).filter visible)
+    | throw "runtime page mapping selects different bytes"
+  return a
+
+/-- Every formerly successful mapped read returns its same area without any
+    byte fetches, including at caller-supplied page worlds. -/
+theorem mapped_of_backing (selected : (backing ps.toList va len).run.run src = .ok a)
+    (visible : !pages.isEmpty && pages.all
+      (fun q => filePagesWith ps q (fun flags => flags &&& 4 != 0) a.pos va len)) :
+    (mapped ps va len pages).run = .done (.ok a) := by
+  unfold backing at selected
+  rcases rows : touching ps.toList va len with _ | ⟨p, _ | ⟨_,_⟩⟩ <;> rw [rows] at selected <;> try contradiction
+  dsimp [only,bind,ExceptT.bind,ExceptT.pure,ExceptT.run,ExceptT.mk,pure,Query.bind,ExceptT.bindCont] at selected
+  cases hit : nominal p va len <;> rw [hit] at selected <;> try contradiction
+  injection selected with same
+  subst a
+  simp only [mapped,rows,List.findSome?_cons,hit,Option.filter_some,visible]
+  rfl
 
 private def bounded (kind : Role) (pool : {a : Area // a.stop ≤ size}) (word : Position width size) :
     {r : Ref // r.InBounds size} :=
@@ -107,14 +130,14 @@ private def routing (extra : OwnerReader) (size : Nat) :
     let bs ← fetch ⟨row,f.stride true⟩
     liftExcept (readEntry f size true row bs)
   let d ← only (ps.filter (·.kind == 2))
-  let physical ← backing ps d.va d.file.len
+  let physical ← mapped ps.toArray d.va d.file.len
   unless physical == d.file && d.file.len ≤ d.extent && d.file.len % 16 == 0 do
     throw "PT_DYNAMIC disagrees with its LOAD"
   if bound : d.file.pos + 16*(d.file.len/16) ≤ size then
     let roots ← tags extra.wanted f size (d.file.len/16) d.file.pos bound
     let (pointerWord,va) ← only (values roots.metadata 5)
     let (sizeWord,len) ← only (values roots.metadata 10)
-    let pool ← backing ps va len
+    let pool ← mapped ps.toArray va len
     if inside : pool.stop ≤ size then
       let table := (⟨pool,inside⟩ : {a : Area // a.stop ≤ size})
       let owners ← extra.sites size f ps (roots.metadata.map fun (k,_,v) => (k,v))
