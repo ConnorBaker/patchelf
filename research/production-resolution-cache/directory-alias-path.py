@@ -63,6 +63,43 @@ def replay(cached, candidate, link, libc, work):
         assert r.returncode or r.stdout.split()[1] != os.fsencode(work/"z/libz.so.1")
 
 
+def section_zero(before, after, pinned, work):
+    """Exercise --section-zero widths-before.so widths-after.so PINNED with SectionZeroCheck imports built."""
+    for src, out in extent["directory_aliases"](before, after, work):
+        if src.stem == "apart":
+            continue
+        bad = src.stem == "conflict"
+        for file, corrupt in [(src, bad), (out, False)]:
+            listing = subprocess.check_output(["readelf", "-SW", file])
+            row0, = [line for line in listing.splitlines() if b"[ 0]" in line]
+            assert (b"<corrupt>" in row0) == corrupt
+            assert subprocess.check_output([pinned, "--print-rpath", file]).strip()
+            grow = subprocess.run([pinned, "--set-rpath", "Q"*400, "--output", work/"grown.so", file],
+                                  capture_output=True)
+            assert (grow.returncode != 0) == corrupt
+            if corrupt:
+                assert b"section name offset out of bounds" in grow.stderr
+        # Another actual SHT can fetch its first searched spelling from the same physical word.
+        raw = bytearray(src.read_bytes())
+        sh, = struct.unpack_from("<Q", raw, 40)
+        stride, _, strings = struct.unpack_from("<HHH", raw, 58)
+        struct.pack_into("<Q", raw, sh+strings*stride+24, sh)
+        struct.pack_into("<I", raw, sh+stride, 3)
+        (work/("strings-"+src.name)).write_bytes(raw)
+    # The gABI string table may also contain a string no section references.
+    raw = bytearray((work/"agrees.so").read_bytes())
+    sh, = struct.unpack_from("<Q", raw, 40)
+    stride, _, strings = struct.unpack_from("<HHH", raw, 58)
+    pool_header = sh+strings*stride+24
+    pos, size = struct.unpack_from("<QQ", raw, pool_header)
+    pool = raw[pos:pos+size]
+    struct.pack_into("<QQ", raw, pool_header, len(raw), size+2)
+    for byte in [b"A", b"B"]:
+        (work/(byte.decode()+".so")).write_bytes(raw+pool+byte+b"\0")
+    subprocess.run(["lean", "--run", HERE/"SectionZeroCheck.lean", work], check=True)
+
+
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="elf-directory-overlap-") as directory:
-        replay(*(Path(arg).resolve() for arg in sys.argv[1:]), Path(directory))
+        run, args = (section_zero, sys.argv[2:]) if sys.argv[1:2] == ["--section-zero"] else (replay, sys.argv[1:])
+        run(*(Path(arg).resolve() for arg in args), Path(directory))
