@@ -102,3 +102,42 @@ The EOF placement appends the old string table and the requested path, then exte
 For an independent source control, extend the original RX file and memory extents to its existing 9,514-byte EOF before making the request. The old and proposed RX ranges now cover the same three pages. At VA `0x40252b` the process writes a zero from the original partial EOF page. It writes an underscore from the proposed string pool after publication. An enrolled read at this location therefore excludes that placement even with identical page permissions. The first AMD64 native `a70ff236` refuses this prepared input without explicit enrolments. On the stock input it successfully publishes the independently constructed 9,602-byte result, including when the original process contains the access to `0x401000`. [Source qualifier and explicit virtual addresses](../../../../theory/ElfTheory/FirstPath.lean) · [Paired byte reads](eof-page-reads.py)
 
 Use `eof-page-reads.py SOURCE QEMU LOADER LIBC NEXT_EDITOR --candidate CANDIDATE` or supply a published file with `--published FILE`. The replay uses a temporary guest root with a single private provider. On tracked AMD64, MIPS and MIPSEL packages the independent outputs resolve libc through `/foo`, print `Hello world`, and lose startup when that provider is withdrawn. A subsequent broader SET to `/foo` still launches. On AMD64 glibc populates the original DT_DEBUG cell at `0x600798`. On both MIPS inputs the generic operand stays zero and glibc populates the original DT_MIPS_RLD_MAP cell at `0x410820`. The MIPS-enabled native `1d240bed3fa155f8b97dae75cc3602b4b91e1987d2d37c215147d6810af0385f` matched each complete independently constructed file. The outputs have SHA-256 prefixes `012e1be8b5cf`, `fad5e3a7821b` and `0f484e5894f3`, respectively. All three native publications passed the same startup, withdrawal and subsequent SET checks. These runs used QEMU 11.1.2 and Ubuntu’s glibc 2.39 cross packages (`0ubuntu8cross1` for AMD64, `0ubuntu8cross2` for MIPS). [File, loader and debugger checks](eof-page-reads.py) · [Tracked originals](../../../../tests/no-rpath-prebuild)
+
+### Can the source certificate replace the final reader in ordinary SET?
+
+At `14fbd635d`, the source certificate suffices to publish a first RUNPATH, but using it as the only election criterion loses a running AMD64 edit. On the paired inputs below, all 38 section names, the ordered NEEDED names and the original empty path reading agree. Both contain the same 414-byte dynamic string pool. The separate input uses section 35 for section names. The shared input uses section 7, the dynamic string section, and adjusts the section-name indices to select the same strings. Both run and print `Hello world`. The fixture prepares the pool in a read-only LOAD using the original GNU_STACK program-header slot on both files. [Input generator](first-path-shared-labels.py)
+
+For `--set-rpath /foo:/bar:/xxxxxxxxxxxxxxx`, the earlier Addition entry refuses both. On each file LOADs 2 and 7 pass the ordinary binder and original byte permissions. Either LOAD yields a valid fresh directory, three 441-byte name pools, the requested RUNPATH and the original dependencies and NOTE readings. The ordinary setter chooses LOAD 2. On the shared file this also extends the section-name table from 414 to 441 bytes. All 38 section labels still have the same terminated values in order. The published program prints `Hello world`. Under qemu-x86_64 11.1.2 and glibc 2.44 the original resolves libc in the tested Nix glibc directory, and the published program resolves it in `/foo/libc.so.6`. [Ordinary selector and enrolled readings](../../../../theory/ElfTheory/FirstPath.lean)
+
+The certificate elects the directory on the original file with the metadata writes applied. On the shared input those writes move section 7 before its bytes have been appended. Both LOADs therefore give `invalid string-table reference` at that intermediate step. A scratch build made `candidate?` consume the certificate's `Published` proof directly. That build refused the shared request. It retained the byte-identical separate result and the certified official AMD64, MIPS and MIPSel winners (ordinals 2, 3 and 3). The earlier Addition-winner theorem and the original-source sufficiency theorem still compile. When Addition misses, the scratch search chooses the first physically permitted, bound LOAD with a source certificate. The original chooses the first such LOAD whose emitted file realizes the final reading. Every certified LOAD passes that reading. The converse fails for both eligible LOADs on the shared input, which refutes the old candidate sufficiency theorem for the scratch search. [Source qualification](../../../../theory/ElfTheory/FirstPathPublication.lean) · [Official source controls](../../../../theory/tests/FirstPathCertificate.lean)
+
+| Frozen local Lean import closure | Original lines / bytes | Certificate-only lines / bytes |
+|---|---:|---:|
+| Ordinary command, 47 modules | 6,251 / 328,513 | 6,339 / 334,566 |
+| Command and publication theorem, 48 modules | 6,400 / 338,453 | 6,390 / 337,731 |
+| Both default Lake targets, 54 modules | 6,808 / 358,994 | 6,798 / 358,272 |
+
+The ten-line reduction includes dropping the stronger candidate theorem. Moving certificate construction into the ordinary caller adds 88 lines to that import closure. The comparison kept the independently executable final-reading decision with the proof controls. A source-derived inverse covering this pair needs to interpret the section-name root through its transported pool. Whether the caller observes the pool's extent separately from its terminated section names changes the request.
+
+To repeat the recorded comparison, use the generator in this directory and the theory binary and certificate test at `14fbd635d`. Set `work` to an empty scratch directory and `root` to the repository root.
+
+```sh
+path=/foo:/bar:/xxxxxxxxxxxxxxx
+python3 -B "$root/research/compact-editor/armhf-interpreter-prefix/joint-placement/first-path-shared-labels.py" \
+  "$root/tests/no-rpath-prebuild/no-rpath-amd64" "$work"
+for kind in separate shared; do
+  "$root/theory/.lake/build/bin/patchelf-theory" --set-rpath "$path" --output "$work/out-$kind" "$work/$kind"
+  readelf -dW "$work/out-$kind"
+done
+(cd "$root/theory" && lake env lean --run tests/FirstPathCertificate.lean "$path" "$work/separate")
+(cd "$root/theory" && lake env lean --run tests/FirstPathCertificate.lean "$path" "$work/shared")
+```
+
+The last command reports `no original LOAD supplied the certificate`. SHA-256 identifies the four frozen byte streams.
+
+| Input | Original SHA-256 (9,928 bytes) | Ordinary output SHA-256 (10,369 bytes) |
+|---|---|---|
+| Separate | `63348e6ca1b8ab4b77047dbb49d724dfbfd67831901267e5565069ca07c6994d` | `6e86c0fffe83788e6053014064cc5f208f905d0359c164bdfd7e10f53009fe25` |
+| Shared | `6264519d27615ebcd7b501bbcab6df843cc6281db5c1dabe81fb1ecabdaa3314` | `066a932abd163e83b804105227e302fe164fd1ed33e7a686872fe02d09c8864b` |
+
+The subsequent fixed-label build (`56c6e025e800`) and raw-terminal-label trial (binary SHA-256 beginning `5f434657d121`) both refused the shared input, despite admitting the separate one. The decoded-name terminal trial (binary SHA-256 beginning `50a61337bafc`) admits both on LOAD 2 and source-certifies their 10,955-byte outputs. An independent read finds 38 labels in order on each. The separate name-table width is 353 before and after. The shared width grows from 414 to 441. Both ordinary argv outputs run and resolve libc in `/foo`. Their SHA-256 values are `7ea97cc4565d810fedbb73c847ba79dae37708514309299c3cd7eca3a9b9562c` (separate) and `45039f1035b973da554f0b1a5ea24975adea583c9414c46dfa9e79e50d5a03f9` (shared). Restoring the terminal section's previous file offset defeats the new source qualification on both. This later comparison changes the section placement and label interpretation; its acceptance does not establish equivalence of the two selectors compared at `14fbd635d`.
