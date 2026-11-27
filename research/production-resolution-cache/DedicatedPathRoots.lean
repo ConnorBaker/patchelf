@@ -4,17 +4,15 @@ import LabelElection
 
 namespace DedicatedPathRoots
 open Editor Editor.Header Acquisition ElfTheory
-open private readRoots single from ElfTheory.Removal
-open private only from ElfTheory.NeededRead
+open private single from ElfTheory.Removal
 open private eval evBind evPure evFetch evLift evThrow okBind errBind from LabelElection
 
 /-- The virtual-to-file check reads the mapping entries already in hand. -/
 private theorem sameMapping (before after : ByteArray) (ps : Array Entry) (va len : Nat) (pages : List Nat) :
     eval after (NeededRead.mapped ps va len pages) = eval before (NeededRead.mapped ps va len pages) := by
-  simp only [NeededRead.mapped,NeededRead.backing,evBind]
-  unfold only
-  split <;> simp only [evThrow,evPure,errBind,okBind]
-  repeat' split <;> simp only [evBind,evThrow,evPure,errBind,okBind]
+  simp only [NeededRead.mapped]
+  generalize List.findSome? _ _ = elected
+  cases elected <;> rfl
 
 private def missing (s : String) := s!"cannot find section '{s}'. The input file is most likely statically linked"
 
@@ -43,7 +41,7 @@ private theorem root {b head : ByteArray} {ps ss : Array Entry} {labels named st
   have dyn := elective ".dynamic" named (by simp)
   have dstr := elective ".dynstr" strings (by simp)
   unfold missing at dyn dstr
-  unfold Removal.roots readRoots
+  unfold Removal.roots
   simp only [evBind,evFetch,header,okBind,Bool.false_eq_true,ite_false,editable,ite_true,evPure,
     ph,sh,dyn,dstr,linked,runtime,single,evLift,machine,mapping,checks,Bool.true_and,beq_self_eq_true]
 

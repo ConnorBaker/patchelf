@@ -7,7 +7,6 @@ import Batteries.Tactic.OpenPrivate
 
 namespace BindingAgreement
 open Editor.Header Editor.ResolutionNote OccurrenceErase
-open private segment from OccurrenceErase
 
 private def oldSegment (src : ByteArray) (ps : Array Entry) (p : Entry) (worlds : List (Option Area))
     (desc : ByteArray) : Option (Record × List (Option Record)) := do
@@ -58,8 +57,8 @@ private def forget (x : Entry × Record × List (Option (Area × Record))) :=
 
 private theorem projectedSegment (src : ByteArray) (ps : Array Entry) (p : Entry)
     (worlds : List (Option Area)) (desc : ByteArray) :
-    (segment src ps p worlds desc).map forget = oldSegment src ps p worlds desc := by
-  simp only [segment,oldSegment,bind,Option.map_bind,Function.comp_def]
+    (readSegment src ps p worlds desc).map forget = oldSegment src ps p worlds desc := by
+  simp only [readSegment,oldSegment,bind,Option.map_bind,Function.comp_def]
   apply Option.bind_congr
   intro nominal _
   split
@@ -81,7 +80,7 @@ private theorem mapThrough {o : Option α} {f : α → Option β} {g : α → Op
 private theorem projectedRows (src : ByteArray) (ps : Array Entry) (desc : ByteArray)
     (xs : List (Entry × Area × List (Option Area))) :
     (xs.mapM (fun x => (guard (x.1.file == x.2.1) : Option Unit).bind fun _ =>
-      segment src ps x.1 x.2.2 desc)).map (List.map forget) =
+      readSegment src ps x.1 x.2.2 desc)).map (List.map forget) =
     xs.mapM (fun x => (guard (x.1.file == x.2.1) : Option Unit).bind fun _ =>
       oldSegment src ps x.1 x.2.2 desc) := by
   apply projectMapM
@@ -120,9 +119,9 @@ private theorem keeps (f : α → Option β) (p : β → α) (step : ∀ a b, f 
 
 /-- Equal payloads at distinct file positions still retain their original ordered page bindings. -/
 theorem electedWorlds {src old p areas d p' r worlds}
-    (success : segment src old p areas d = some (p',r,worlds)) :
+    (success : readSegment src old p areas d = some (p',r,worlds)) :
     p' = p ∧ worlds.map (Option.map Prod.fst) = areas := by
-  unfold segment at success
+  unfold readSegment at success
   dsimp only at success
   cases nom : Record.read (format src) p.alignment d (p.file.bytes src) with
   | none => simp [nom] at success

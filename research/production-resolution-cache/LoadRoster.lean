@@ -6,6 +6,7 @@ import Batteries.Tactic.OpenPrivate
 namespace LoadRoster
 open Editor.Header Editor.ResolutionNote ElfTheory
 open private originAt from Editor.ResolutionView
+open private touching from ElfTheory.NeededRead
 
 /-- ELF mapping and coverage read LOAD entries in their original order. -/
 def loads (ps : Array Entry) := ps.filter (·.kind == 1)
@@ -68,9 +69,9 @@ theorem mapped_eq (h : loads ps = loads qs) (va len : Nat) (pages : List Nat) :
   have owners := congrArg (fun (xs : Array Entry) =>
     xs.toList.filter (fun p => (Area.mk p.va p.extent).overlaps ⟨va,len⟩)) h
   simp only [loads,Array.toList_filter,List.filter_filter] at owners
-  simp only [NeededRead.mapped,NeededRead.backing,pages_eq h]
+  simp only [NeededRead.mapped,touching,pages_eq h]
   congr 2
-  simpa only [Bool.and_comm] using congrArg _ owners
+  simpa only [Bool.and_comm] using owners
 
 open private layers layer Layer from ElfTheory.LoadMapping
 

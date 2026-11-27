@@ -122,11 +122,11 @@ theorem fittingSource {s : PathFitting.Slot src name} {o : Removal.Original src}
     (seen : Addition.enrolled? o o.rows s.writes true false = some spans) (notes : NoteFrame src s.writes)
     (h : Geometry force o s spans va len sons) :
     Addition.FittingSource force s := by
-  have allowed : ResolutionNote.state (View.schedule src s.writes) = (some ⟨none,[]⟩,(ResolutionNote.state src).2) := by
-    rw [View.schedule_eq]
-    rw [notes_of_frame h notes.2.1 notes.2.2]
-    exact Prod.ext (ResolutionNote.state_fst src |>.trans notes.1) rfl
-  exact ⟨o,spans,slot,by simpa [Addition.enrolled?,allowed,guard] using seen,ready h⟩
+  refine ⟨o,spans,slot,?_,ready h⟩
+  apply Addition.enrolled_of_trace o o.rows s.writes _ notes.2.1 notes.2.2
+  · simpa [Addition.enrolled?,Removal.licensesStartup?,notes.1,guard] using seen
+  · have size := (ready h).2.2.1
+    simpa only [View.schedule_eq,View.source_size] using size
 
 theorem selected {s : PathFitting.Slot src name} {o : Removal.Original src}
     (changed : Addition.changesPath? src name force = some true)

@@ -51,7 +51,7 @@ theorem changed {o : Removal.Original src} {f : Removal.Original mid}
     (empty : (inspect mid).toOption = some ⟨none,[]⟩) :
     Addition.changesPath? mid name force = some true := by
   simp only [Addition.Selection.read] at names
-  simp [Addition.changesPath?,f.selected,rows,Addition.Selection.read,tables,here,other,names,change,empty,guard]
+  simp [Addition.changesPath?,Addition.pathAction?,Option.attach,f.selected,rows,Addition.Selection.read,tables,here,other,names,change,empty,guard]
 
 deriving instance DecidableEq for Format, Entry
 /-- The final dynamic names come from the original rows and three tables. -/
@@ -98,7 +98,7 @@ theorem from_residual {mid : ByteArray} {o : Removal.Original src} (oldPath : Ad
   have residual : OccurrenceErase.remaining src = some (state (emit mid s.writes)) := by
     simp only [OccurrenceErase.remaining,read,Option.map_some,seen.notes,notes]
     rfl
-  exact ⟨⟨old,oldPath,changes⟩,selected,residual,published ⟨f,fieldsEq,rows,tables,lines⟩ seen⟩
+  exact ⟨⟨old,oldPath,changes⟩,selected,residual,published ⟨f,fieldsEq,rows,tables,lines⟩ seen.1⟩
 
 /-- The path and subscriber requirements common to both note interpretations. -/
 structure Placement (o : Removal.Original src) (mid name : ByteArray) (force path : Bool) (extra : List Area) where

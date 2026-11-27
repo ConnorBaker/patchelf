@@ -3,26 +3,7 @@ import Editor.ResolutionErase
 namespace NoteProjection
 open Editor.Header Editor.ResolutionNote
 
-/-- Interpret each selected record using its relative aligned frame and its descriptor.
-    The cursor may pass EOF in the trailing padding of the final frame. -/
-def scanWith (f : Format) (bytes : ByteArray) (alignment : Nat)
-    (project : Area → Area → α) (namedHead := false) : List α × Nat := Id.run do
-  let mut i := 0
-  let mut records := []
-  let a := max 4 alignment
-  if a &&& (a-1) != 0 then return ([],0)
-  for _ in [:bytes.size/12] do
-    if i+12 > bytes.size then break
-    let n := (f.read bytes i 4).toOption.getD 0
-    let d := (f.read bytes (i+4) 4).toOption.getD 0
-    let start := i+aligned (12+n) a
-    if start+d > bytes.size then break
-    let width := aligned (start-i+d) a
-    if namedHead || ((f.read bytes (i+8) 4).toOption == some noteType && bytes.extract (i+12) (i+12+n) == owner) then
-      records := project ⟨i,width⟩ ⟨start,d⟩ :: records
-    i := i+width
-    if namedHead then break
-  return (records.reverse,i)
+export Editor.ResolutionNote (scanWith)
 
 /-- Includes every malformed-input return, first-record stop and final cursor. -/
 theorem scan_eq (f : Format) (bytes : ByteArray) (a : Nat) (named : Bool) :

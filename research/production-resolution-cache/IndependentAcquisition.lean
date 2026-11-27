@@ -3,7 +3,6 @@ import OccurrenceErase
 
 namespace IndependentNote
 open Editor Editor.Header Editor.ResolutionNote OccurrenceErase
-open private segment from OccurrenceErase
 
 /-- All compatible worlds read each original or proposed NOTE through a contiguous file
     mapping. Other worlds have no observation in the independent memory reader. -/
@@ -21,7 +20,7 @@ def occurrences? (src : ByteArray) : Option Bindings := do
   guard (contiguous src.size ps)
   let (named,sections) ← sectionRecords? src ss desc
   let programs ← (ps.toList.filter (·.kind == 4)).mapM fun p =>
-    segment src ps p (pageSizes.map (memoryOrigin src.size ps p)) desc
+    readSegment src ps p (pageSizes.map (memoryOrigin src.size ps p)) desc
   return ⟨(pt,ps),(st,ss),named,sections,programs⟩
 
 /-- At supported roots, the actual virtual reader requests exactly the area selected independently
