@@ -55,7 +55,7 @@ def reader(original, dest, order, byte, span, typed):
 
 
 def other_backings(src, work, order):
-    """Two independent representatives of the same first RUNPATH for these linked files."""
+    """Rebind the same first RUNPATH at independently supplied file positions."""
     original = src.read_bytes()
     word, half = struct.Struct(order+"I"), struct.Struct(order+"H")
     read = lambda p: word.unpack_from(original, p)[0]
@@ -69,11 +69,12 @@ def other_backings(src, work, order):
     loaded = [p for p in range(ph,ph+short(42)*short(44),short(42)) if read(p)==1]
     initial, last = loaded[0], loaded[-1]
     assert read(initial+4) == 0 and read(last+4)+read(last+16) == len(original)
-    for load, pos in [(initial,0x3000),(last,len(original))]:
+    for load, pos in [(initial,0x3000),(last,len(original)),(last,((len(original)+65535)//65536)*65536)]:
         data = bytearray(original)
         va = read(load+8)+pos-read(load+4)
         length = pos+len(payload)-read(load+4)
         assert not any(data[pos:pos+len(payload)]) and read(load+16) == read(load+20) <= length
+        data.extend(bytes(max(0,pos-len(data))))
         data[pos:pos+len(payload)] = payload
         # Keep the original string indices, rebound pool roots and static section symbol.
         writes = [(pool+12,va),(pool+16,pos),(pool+20,len(payload)),(read(symbols+16)+8*16+4,va),
@@ -201,10 +202,16 @@ def check(args, work, arch, order, libs):
                 assert guest_bytes(alternate, order, 0x400034, 288) == original_span
                 live(alternate, before[off])
                 va,physical,_ = dynamic_pool(alternate)
-                for file,expected in [(mid,-11 if physical==0x3000 else 0),(alternate,issued[1])]:
+                for file,expected in [(mid,0 if physical==len(mid.read_bytes()) else -11),(alternate,issued[1])]:
                     watched = work/"byte-probe"
                     byte_probe(file,watched,va+1,order)
                     run(*qemu,"-E","LD_LIBRARY_PATH=/foo",watched,rc=expected)
+                if physical > mid.stat().st_size:
+                    # Padding before the new pool must leave the original EOF zero alone.
+                    for file in (mid,alternate):
+                        watched = work/"byte-probe"
+                        byte_probe(file,watched,0x42015c,order)
+                        run(*qemu,"-E","LD_LIBRARY_PATH=/foo",watched,rc=0)
                 next_file = work/"next-alternate"
                 run(args.upstream,"--replace-needed","libc.so.6","libc.so.7","--output",next_file,alternate)
                 assert guest_bytes(next_file, order, 0x400034, 288) == changed_span
