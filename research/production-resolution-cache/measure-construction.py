@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def measure(scratch, env):
+def measure(scratch, env, entries=("ResidualPath", "DedicatedRealization", "DedicatedPath", "DedicatedPathSuccess")):
     theory, editor = ROOT/"theory", ROOT/"editor"
     locations = [theory, editor, HERE, ROOT/"research/compact-editor/bounded-spelling-roots",
                  ROOT/"research/denotation/tests"]
@@ -30,7 +30,7 @@ def measure(scratch, env):
     selected.add((editor/"Editor/output.cpp").resolve())
     result = {"selected_maintained": tally(selected)}
     probe = scratch/"LoadedConstruction.lean"
-    for entry in ["ResidualPath","DedicatedRealization","DedicatedPath","DedicatedPathSuccess"]:
+    for entry in entries:
         probe.write_text(f"import {entry}\nimport Lean\nrun_cmd do\n"
                          "  for n in (← Lean.getEnv).header.moduleNames do IO.println n\n")
         names = subprocess.check_output(["lean",probe],env=env,text=True).splitlines()
