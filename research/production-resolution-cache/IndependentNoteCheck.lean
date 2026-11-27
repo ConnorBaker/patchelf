@@ -13,6 +13,12 @@ def main (args : List String) : IO Unit := do
   let some (base,header) := IndependentNote.leadingHeader? old | throw <| IO.userError "original header inverse"
   unless header.size == 56 && header == newFile.extract base (base + header.size) do
     throw <| IO.userError "independent header inverse differs from the running package"
-  IO.println s!"Five source/final loader readings, both names, and all {header.size} derived header bytes passed."
+  let some original := OccurrenceErase.observe? old | throw <| IO.userError "original section election"
+  let s := original.named
+  let clear := DedicatedDirectory.blankBytes
+  let candidate := Editor.Header.emit old [(base,header),(s.base,clear ((Editor.Header.format old).stride false)),
+    (s.file.pos,clear s.file.len)]
+  unless candidate == newFile do throw <| IO.userError "complete original-derived package differs"
+  IO.println s!"Five source/final loader readings, both names, {header.size} header bytes and all {candidate.size} file bytes passed."
 #print axioms IndependentNote.first_at
 #print axioms IndependentNote.inherited
