@@ -50,6 +50,17 @@ def agrees (original projected : Array Entry) :=
   pageSizes.all fun q => !compatible original q ||
     (compatible projected q && layers q original == layers q projected)
 
+theorem agrees_trans (ab : agrees a b) (bc : agrees b c) : agrees a c := by
+  apply List.all_eq_true.mpr
+  intro q member
+  by_cases ha : compatible a q
+  · have ⟨hb,eq⟩ : compatible b q ∧ layers q a = layers q b := by
+      simpa [ha] using List.all_eq_true.mp ab q member
+    have ⟨hc,eq'⟩ : compatible c q ∧ layers q b = layers q c := by
+      simpa [hb] using List.all_eq_true.mp bc q member
+    simp [ha,hc,eq.trans eq']
+  · simp [ha]
+
 private theorem same (ok : agrees a b) (world : q ∈ pageSizes) (source : compatible a q) :
     layers q a = layers q b := by
   unfold agrees at ok

@@ -11,8 +11,10 @@ def owner := "NixOS\x00".toUTF8
 def noteType := 0x63a86cb6
 def aligned (n a : Nat) := (n+a-1)/a*a
 
-/-- Framed cache identities through a segment, and the first unconsumed byte. -/
-def scan (f : Format) (bytes : ByteArray) (alignment : Nat) (namedHead := false) : List ByteArray × Nat := Id.run do
+/-- Interpret each selected record using its relative aligned frame and its descriptor.
+    The cursor may pass EOF in the trailing padding of the final frame. -/
+def scanWith (f : Format) (bytes : ByteArray) (alignment : Nat)
+    (project : Area → Area → α) (namedHead := false) : List α × Nat := Id.run do
   let mut i := 0
   let mut records := []
   let a := max 4 alignment
@@ -23,11 +25,16 @@ def scan (f : Format) (bytes : ByteArray) (alignment : Nat) (namedHead := false)
     let d := (f.read bytes (i+4) 4).toOption.getD 0
     let start := i+aligned (12+n) a
     if start+d > bytes.size then break
+    let width := aligned (start-i+d) a
     if namedHead || ((f.read bytes (i+8) 4).toOption == some noteType && bytes.extract (i+12) (i+12+n) == owner) then
-      records := bytes.extract start (start+d) :: records
-    i := i+aligned (start-i+d) a
+      records := project ⟨i,width⟩ ⟨start,d⟩ :: records
+    i := i+width
     if namedHead then break
   return (records.reverse,i)
+
+/-- Framed cache descriptors and the cursor after the last consumed record. -/
+def scan (f : Format) (bytes : ByteArray) (alignment : Nat) (namedHead := false) : List ByteArray × Nat :=
+  scanWith f bytes alignment (fun _ d => d.bytes bytes) namedHead
 
 structure Views where
   named : Option (Option ByteArray)
