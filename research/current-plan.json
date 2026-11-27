@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T21:17:00Z",
+  "updated_utc": "2026-11-27T21:34:35Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "/current_gate/first_runpath_release_review/frozen_comparisons",
+    "measurements": "../theory/tests/upstream-suite.json#/operand_format_review",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "The working theory command ebd722587 has 7,098 maintained lines with proofs and native adapter, with 6,467 reachable. It adds bare first RUNPATH on four of 16 previously refused official sources and qualifies moved private packages across two editors and a subsequent edit. Its full upstream profile is unchanged at 21/45/9. The previous qualified comparator has 5,958 lines. The broader independent editor costs 7,902 with registered proofs and adapters and scores 64/1/10 against upstream 65/0/10. The very small whole editor and full parity remain open.",
-    "next_action": "Compare one role-neutral spelling supply plus the existing occurrence assignment against the complete signed first-RUNPATH constructor. Use two independently useful source domains: an original package-issued storage grant, or backing whose changed bytes cannot be observed through any original LOAD page, including original zeros beyond EOF. Check both an original SET and an ADD with an original subscriber across their complete assignments. Reuse the existing reader and Lean range/byte laws. Audit which specialized encoding and publication proofs genuinely retire at matched guarantees. Keep the withdrawn inferred-gap search out of the ordinary command.",
+    "status": "Selected theory source 270e66fca has 6,452 reachable lines and 7,083 maintained with proofs and adapter. It computes operand retention using the same ELF byte encoding as the writer. One projection gives the retained names and the requested rebind. Compared with ebd722587 this saves 15 lines with identical results in 160 public comparisons and all upstream script outcomes (21 pass, 45 fail, 9 skip). Pinned upstream master scores 65/0/10 and the broader independent Lean editor 64/1/10. The very small complete editor, broader source-sufficiency results and parity remain open.",
+    "next_action": "Revisit the interpreter from the command inventory. Can the same dependency-tracked byte acquisition already used by dynamic names express the kernel's original selection and retire its private re-election proof while preserving its source-to-fresh-file theorem? Compare the actual named count, printed prefix, kernel first-NUL plus final-NUL, and mapped loader name on a runnable file. A later malformed irrelevant header separates whole-table validation from kernel election. Check the fixed-width and shorter cases against the earlier four-reader proof before claiming a useful operation. Measure both default targets, report separately any unchanged ordinary closure, and stop this comparison if a complete proof cannot retire at its original domain. The selected command still lacks the public interpreter operation.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2323,12 +2323,35 @@
         "compact-editor/mips-linkage/resident-path.py",
         "denotation/resident-pool-permission/README.md",
         "compact-editor/mips-linkage/README.md",
-        "../theory/tests/upstream-suite.json#/resident_pool_review"
+        "../theory/tests/upstream-suite.json#/resident_pool_review",
+        "compact-editor/foreign-path-inventory/active-storage/eof-pages/README.md",
+        "denotation/resident-pool-permission/two-roles/README.md"
       ],
       "default_decision": "Withdraw automatic reuse of gaps in original LOADs. In trial 600c1e8a, two actual AArch64 originals enter the same declared text address and return 42. Only one takes a branch into the unsectioned bytes. SET succeeds on both; that edited process receives SIGILL. Pinned upstream also loses the running observation on the same pair. An unsectioned read-only data byte separately disproves using non-executable mappings as sufficient permission.",
       "cost": "Compared from separate cold builds. Selected ebd722587 has 6,467 reachable lines and 7,098 maintained including proofs and native adapter. Rejected 1921a2232 has 6,677/7,310, with unchanged 21/45/9 totals. Joint experiment 2ca5ed6a0 has 6,759/7,392. No existing production implementation or proof retired.",
       "verified_restore": "54e565bb1 restores the selected runtime and proof source tree to ebd722587. The rebuilt executable has exactly its earlier SHA-256 49900252a2a81c895af9d9972773453b1c56e530eac2208ecfb21c86414ab10e. The candidate is solely a research comparison.",
-      "explicit_positive": "A package linker explicitly reserves 128 bytes. The resulting 46-byte pool at 756 supports dependency addition. With byte 757 held, a 46-byte grant refuses and a 47-byte grant moves the pool by one. The new provider returned 79 while the original continued returning 31. A grant describes the producer contract; a digest and a positive package run alone do not establish it."
+      "explicit_positive": "A package linker explicitly reserves 128 bytes. The resulting 46-byte pool at 756 supports dependency addition. With byte 757 held, a 46-byte grant refuses and a 47-byte grant moves the pool by one. The new provider returned 79 while the original continued returning 31. A grant describes the producer contract; a digest and a positive package run alone do not establish it.",
+      "fresh_source": "OriginalOrigins.reached_iff inverts the actual original mapped-byte reader. A feasible assignment preserves every previously successful file-origin byte read when changed storage is outside those original origins or supplies their original values. On both 131,419-byte MIPS intermediates, original EOF is still visible as zero. At file offset 196,608 all 160 proposed new pool bytes have no original file origins in the five supported worlds. The complete file still changes requested metadata. An originally faulting address can become readable, and non-writable partial BSS needs a separate Linux premise. This is a source law for storage, outside the ordinary import closure.",
+      "selected_followup": "270e66fca rejects replacing the specialized append with a general row search: Lean proves the direct append already equals the general occurrence result on this domain. For an original big-endian MIPS operand with index 133, holding byte 652 permits the write and holding 655 forbids it. The shared acceptance predicate now uses the actual encoded bytes. This removes 15 maintained lines and introduces zero public operations. All new resource experiments remain separate.",
+      "extent_comparison": {
+        "source": "24c64a8e2",
+        "result": "Parameterizing the existing ADD continuation by final extent preserved all three old fixed-size laws and produced the same 9,514-byte AMD64 ADD. It did not subsume the first-RUNPATH publication on that original. Its 10,188-byte result maps originally unmapped VA 0x401000, which ADD's optional-reading equality excludes. Reacquiring permissions on the intermediate additionally enrolls the first RUNPATH operand at file offset 2120. The required index 61 fits its original subscriber but fails the reacquired one. No publisher or proof retired. Both Lean targets alone grew by nine lines (599 bytes).",
+        "replay": "denotation/resident-pool-permission/two-roles/README.md#does-changing-the-expected-file-size-admit-the-eof-publication"
+      }
+    },
+    "interpreter_review": {
+      "decision": "Test whether the original interpreter program extent must follow the named section extent when a pathname becomes shorter. Replace the dedicated election proof only when the same original-domain theorem is recovered. This family is missing in the selected command and exercised by set-interpreter-short.sh and set-interpreter-same.sh.",
+      "prior_work": "The existing theory derives first-and-final NUL for Linux. The earlier strictly-shorter file theorem establishes all four pathname views via an in-place resize and added 381 lines. Its equality of directory lengths after writing is only one way to realize the reads.",
+      "initial_observation": "Independent AArch64 guest read its PT_INTERP size via AT_PHDR. The original and a file changing only the common pathname prefix and .interp section size returned 116; upstream and broader first SET both returned 76. Four separate broader Lean readers on the independently built file returned the new path. Withdrawing the new interpreter prevented this result from starting and the original still ran. A repeated identical SET on the independently built file is byte-identical upstream and refused by the broader Lean editor. This tests observable path selection and header retention, not general layout validity.",
+      "scope": "For duplicate PT_INTERP outside the gABI single-interpreter domain, independently replayed glibc 2.39 registration selects the last mapped name while Linux opens the first. The four-reader proof of a uniquely qualified setter cannot be exported as a theorem about every process accepting an ELF.",
+      "sources": [
+        "../theory/ElfTheory/Interpreter.lean",
+        "../editor/Editor/Interpreter.lean",
+        "compact-editor/strict-shorter/README.md",
+        "production-cli-parity/interpreter-path/glibc-loader-alias/duplicate.py",
+        "https://gabi.xinuos.com/elf/07-pheader.html",
+        "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1558-L1565"
+      ]
     }
   },
   "research_plan": {

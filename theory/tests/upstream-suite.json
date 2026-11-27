@@ -2026,5 +2026,49 @@
       }
     },
     "review": "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/README.md#when-can-a-package-still-read-unsectioned-bytes"
+  },
+  "operand_format_review": {
+    "source": "270e66fca6e6c6a4a3a1e43797547f9dc862aa65",
+    "native": "1f8781f5b58f08a9c27019b4231da673c9f0714d25b0d1f015d36ec564266cc5",
+    "predecessor": "ebd722587eb0dcc71e4625bcaf1f24ee38c1390e",
+    "upstream_master": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "upstream_head_verified_utc": "2026-11-27T21:15:12Z",
+    "cost": {
+      "reachable": {
+        "files": 48,
+        "lines": 6452,
+        "bytes": 339114
+      },
+      "maintained": {
+        "files": 55,
+        "lines": 7083,
+        "bytes": 374193
+      }
+    },
+    "suite": {
+      "TOTAL": 75,
+      "PASS": 21,
+      "SKIP": 9,
+      "FAIL": 45,
+      "ERROR": 0
+    },
+    "script_map_sha256": "5e7fb63fd8fcb2b6ca31bf9a14af766650a6b1d156b114bd94c149bc85c3468f",
+    "fixtures": {
+      "main": "3e2c248fb6da93a43c7123a603c1b3a36926481295ef115c690145e953f7ec7e",
+      "main-no-pie-rpath": "f3fc8a5ada3c894069209335dcc5b10feb34b2a4b4070486bc29549ffe3a9941",
+      "libfoo.so": "55e6a437a54babc75beaf4c587b85ec1632bbff5a3af4dd98c02ebf5aa82d72d",
+      "libbar.so": "99cb6fe55f7f2be9008b0e04367ec69b8c5699821eab9b8d827f8fe2d0018f5e"
+    },
+    "native_cli": {
+      "cases": 160,
+      "success": 14,
+      "four_observations_equal": "exit status, stdout, stderr and every emitted byte or unchanged destination sentinel",
+      "digest": "d08508d9d10084fa7b6e68e734c1512dcef00906a4f9202dd364bfbcc0183b2d",
+      "scope": "Five argv variants on the 16 complete prebuilt originals and the 16 broader-editor interpreter results: SET, print both queries with SET, ADD existing libc, ADD a new name, forced RPATH SET."
+    },
+    "package": "Both preceding and selected native SET produce identical files on five linked AArch64 Nix zlib clients. Every edited package runs from / after moving, under both subsequent dependency editors, reporting the private provider and zlib 1.3.2. Withdrawing the renamed provider gives 127. The ADD, ordering and provider-conflict replay also passed with both Lean executables and pinned C++.",
+    "scope": "The writer reads and charges actual encoded operand bytes. The standalone resident-index solver is now parameterized by the ELF format. The ordinary ADD source domain still requires little-endian ELF64. The retained-row projection and specialization theorem are proved; byte-identical command results across every possible file have not been proved.",
+    "source_replay": "../../research/denotation/ordered-row-template/README.md",
+    "build_check": "Clean build of both default targets using Lean 4.36.0-rc2, independently linked native with the recorded digest, and leanchecker --fresh on a module importing ElfTheory and ReplacementCmd."
   }
 }

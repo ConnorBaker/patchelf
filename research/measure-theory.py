@@ -14,14 +14,20 @@ def tally(paths):
 def measure(root):
     theory = root / "theory"
     editor = root / "editor"
-    subprocess.run(["lake", "build", "patchelf-theory"], cwd=theory, stdout=sys.stderr, check=True)
-    setup = json.loads((theory / ".lake/build/ir/ReplacementCmd.setup.json").read_text())
+    subprocess.run(["lake", "build", "patchelf-theory", "ElfTheory"], cwd=theory, stdout=sys.stderr, check=True)
     projects = {"Editor": editor, "ElfTheory": theory}
-    command = {theory / "ReplacementCmd.lean"}
-    for name in setup["importArts"]:
-        package = name.partition(".")[0]
-        if package in projects:
-            command.add(projects[package].joinpath(*name.split(".")).with_suffix(".lean"))
+
+    def closure(target):
+        setup = json.loads((theory / f".lake/build/ir/{target}.setup.json").read_text())
+        sources = {theory / f"{target}.lean"}
+        for name in setup["importArts"]:
+            package = name.partition(".")[0]
+            if package in projects:
+                sources.add(projects[package].joinpath(*name.split(".")).with_suffix(".lean"))
+        return sources
+
+    command = closure("ReplacementCmd")
+    library = closure("ElfTheory")
     local = {p for p in command if p.is_relative_to(theory)}
     shared = command - local
     all_local = set(theory.glob("*.lean")) | set((theory / "ElfTheory").rglob("*.lean"))
@@ -30,7 +36,7 @@ def measure(root):
     proofs = {p for p in (editor / "proofs").glob("*.lean") if p.name != "lakefile.lean"}
     replays = {p for p in (theory / "tests").iterdir() if p.suffix in {".py", ".lean"}}
     groups = {"local": local, "shared": shared, "all_local": all_local, "reachable": command | adapter,
-              "maintained": all_local | shared | adapter, "replays": replays,
+              "maintained": all_local | shared | library | adapter, "replays": replays,
               "both_products_and_proofs": all_local | broad | proofs | adapter}
     return {name: tally(paths) for name, paths in groups.items()}
 
