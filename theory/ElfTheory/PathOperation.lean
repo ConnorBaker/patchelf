@@ -2,7 +2,7 @@ import ElfTheory.Removal
 
 namespace ElfTheory.PathOperation
 
-private def common? [BEq α] (views : List α) : Option α := do
+def common? [BEq α] (views : List α) : Option α := do
   let x ← views.head?
   guard (views.all (· == x))
   return x
@@ -15,13 +15,13 @@ def effective? (o : Removal.Original src anyFormat) : Option (Option Nat × Byte
   let old ← common? (paths.map (fun names => names.getLast?.getD .empty))
   return ((paths.head?.bind List.getLast?).map (fun _ => tag), old)
 
-/-- The named, linked and mapped dependency sequences share the search.
-    With no directory to probe, the named list alone supplies the input. -/
-def input? (src : ByteArray) : Option (Option (Nat × ByteArray × List ByteArray)) := do
+/-- Each original table interprets the same NEEDED rows. A provider probe needs
+    their agreement once a directory actually uses those names. -/
+def input? (src : ByteArray) : Option (Option (Nat × ByteArray × List ByteArray × Bool)) := do
   let o ← Removal.original? src true
   let (tag, old) ← effective? o
   let some tag := tag | return none
-  let needs ← if old.isEmpty then o.lines.head? else common? o.lines
-  return some (tag, old, needs)
+  let needs ← o.lines.head?
+  return some (tag, old, needs, o.lines.all (· == needs))
 
 end ElfTheory.PathOperation

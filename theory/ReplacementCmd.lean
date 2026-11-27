@@ -120,8 +120,10 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
           if req.shrink then
             let some elected := ElfTheory.PathOperation.input? b
               | throw <| IO.userError "unavailable common search path and dependencies"
-            if let some (tag, path, needed) := elected then
-              let target ← Editor.SearchPath.shrink (Editor.SearchPath.provider b ·) path needed req.prefixes
+            if let some (tag, path, needed, agree) := elected then
+              let target ← Editor.SearchPath.shrink (fun file => do
+                unless agree do throw <| IO.userError "original dependency readers disagree"
+                Editor.SearchPath.provider b file) path needed req.prefixes
               if target != path || tag != (ElfTheory.Addition.pathSelection req.forcePath).tag then b ← set target
             else b ← remove
           else if req.removePath then b ← remove
