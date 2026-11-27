@@ -2070,5 +2070,37 @@
     "scope": "The writer reads and charges actual encoded operand bytes. The standalone resident-index solver is now parameterized by the ELF format. The ordinary ADD source domain still requires little-endian ELF64. The retained-row projection and specialization theorem are proved; byte-identical command results across every possible file have not been proved.",
     "source_replay": "../../research/denotation/ordered-row-template/README.md",
     "build_check": "Clean build of both default targets using Lean 4.36.0-rc2, independently linked native with the recorded digest, and leanchecker --fresh on a module importing ElfTheory and ReplacementCmd."
+  },
+  "interpreter_acquisition_review": {
+    "source": "e6bc5b5ebd536556dbe919f8af851ea94196403a",
+    "predecessor": "270e66fca6e6c6a4a3a1e43797547f9dc862aa65",
+    "native": "1f8781f5b58f08a9c27019b4231da673c9f0714d25b0d1f015d36ec564266cc5",
+    "binary_evidence": "A clean build linked a byte-for-byte identical native program. Reuse the preceding operand_format_review fixture hashes, per-script inventory digest and package outcomes for that binary. The standalone interpreter theorem is in the library.",
+    "suite": {
+      "TOTAL": 75,
+      "PASS": 21,
+      "SKIP": 9,
+      "FAIL": 45,
+      "ERROR": 0
+    },
+    "cost": {
+      "reachable": {
+        "files": 48,
+        "lines": 6455,
+        "bytes": 339317
+      },
+      "maintained": {
+        "files": 55,
+        "lines": 7077,
+        "bytes": 373828
+      },
+      "standalone_interpreter_import_lines": {
+        "before": 744,
+        "after": 796
+      }
+    },
+    "proof": "All inputs, requests and additional byte constraints produce identical standalone kernel selections, frame memberships and optional edited files. Independently elaborated the comparison between immutable source revisions.",
+    "kernel_guest": "Retained original byte 81 through the successful edit. Zero-padding it yields 0. Loader withdrawal and invalid final NUL are distinguished.",
+    "replay": "../../research/production-cli-parity/interpreter-path/glibc-loader-alias/election-proof.sh"
   }
 }

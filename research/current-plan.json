@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T21:34:35Z",
+  "updated_utc": "2026-11-27T21:42:30Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/operand_format_review",
+    "measurements": "../theory/tests/upstream-suite.json#/interpreter_acquisition_review",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected theory source 270e66fca has 6,452 reachable lines and 7,083 maintained with proofs and adapter. It computes operand retention using the same ELF byte encoding as the writer. One projection gives the retained names and the requested rebind. Compared with ebd722587 this saves 15 lines with identical results in 160 public comparisons and all upstream script outcomes (21 pass, 45 fail, 9 skip). Pinned upstream master scores 65/0/10 and the broader independent Lean editor 64/1/10. The very small complete editor, broader source-sufficiency results and parity remain open.",
-    "next_action": "Revisit the interpreter from the command inventory. Can the same dependency-tracked byte acquisition already used by dynamic names express the kernel's original selection and retire its private re-election proof while preserving its source-to-fresh-file theorem? Compare the actual named count, printed prefix, kernel first-NUL plus final-NUL, and mapped loader name on a runnable file. A later malformed irrelevant header separates whole-table validation from kernel election. Check the fixed-width and shorter cases against the earlier four-reader proof before claiming a useful operation. Measure both default targets, report separately any unchanged ordinary closure, and stop this comparison if a complete proof cannot retire at its original domain. The selected command still lacks the public interpreter operation.",
+    "status": "Selected theory e6bc5b5eb has 6,455 reachable lines and 7,077 maintained with proofs and adapter. Dynamic names and the standalone Linux interpreter now derive election stability from the same acquisition theorem. Compared with 270e66fca this saves six maintained lines, adds three reachable proof lines and 52 standalone interpreter import lines. Lean proves all standalone edited files and refusals equal to their earlier results. The ordinary binary is byte-identical, with 21 pass, 45 fail, 9 skip. Pinned upstream master scores 65/0/10 and the broader independent Lean editor 64/1/10. Very small size, source sufficiency for complete transformations and command parity remain open.",
+    "next_action": "Derive the whole fitting interpreter operation from its consumer readings on the original file. The kernel inverse supplies the path and the section-size bytes; use existing acquisition and bounded-name laws to obtain the freshly selected section and loader names. Compare the original-domain admission and full cost against the earlier 381-line strictly shorter proof on the alias-blocked file and the overlapping header control. Include the ordinary repeat and a relocated package with a held byte. State explicitly whether package closure retirement is requested. A change earns public integration when the same executable definition and source condition justify an ordinary missing upstream case (set-interpreter-short.sh) without discarding a working retained reader. If construction only adds a second publisher with post-edit guards, cease that line and reconsider the whole representation.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2350,8 +2350,19 @@
         "compact-editor/strict-shorter/README.md",
         "production-cli-parity/interpreter-path/glibc-loader-alias/duplicate.py",
         "https://gabi.xinuos.com/elf/07-pheader.html",
-        "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1558-L1565"
-      ]
+        "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1558-L1565",
+        "production-cli-parity/interpreter-path/glibc-loader-alias/nix-tail.py",
+        "compact-editor/strict-shorter/program-extent/Retained.lean"
+      ],
+      "package_reference": "On root’s independently compiled changed-file experiment, the requested interpreter resolved after the original loader was withdrawn. Retaining the original 100-byte program extent with a 36-byte section retained the original eligible Nix hash. The guest still read the second hash byte at its original VA (53 in this run). Changing only the first hash byte released the reference at fresh Nix registration, kept the watched byte and retained B as the running interpreter. Pinned SET on the original released the reference and changed that guest byte to 90. Its same-path repeat on the candidate kept the old registration. A source proof for the four names establishes neither retention nor retirement of this package reference.",
+      "format_check": "GNU readelf 2.42 --lint -aW reported no diagnostics on the initial 116-byte-segment guest or on any of its three edits. Ubuntu eu-elflint 0.190 --gnu-ld accepted the original, independent-extent and broader outputs. It reported two out-of-bounds symbol values and a writable LOAD with no writable section on pinned C++ output. These are checks on those files. The gABI describes PT_INTERP by the location and size of the pathname; Linux accepts some extra bytes after its first NUL. Enrolling a canonical exact pathname size rules out unchanged p_filesz when the requested path is shorter.",
+      "election_release": {
+        "source": "e6bc5b5ebd536556dbe919f8af851ea94196403a",
+        "comparison": "8af4addc9",
+        "verified": "Clean native digest equals the 270e66fca release. Recompiled the all-input election, frame-membership and exact edit equivalences and reran the native positive/zero-padding and loader withdrawal controls.",
+        "cost": "48 files, 6,455 lines, 339,317 bytes reachable. Both targets with native adapter have 55 files, 7,077 lines, 373,828 bytes. Standalone import closure changed from 744 to 796."
+      },
+      "joint_scope": "Six independent-extent inputs were replayed at the selected release. Preserving the original PT_INTERP bytes lets a previously refused earlier LOAD alias work. The kernel source-to-output theorem also establishes the asserted section-size bytes. The research setter now returns the original on repeated requests if all four names already match and remaining requirements are original-byte retention. This identity theorem excludes a request to retire a remaining eligible Nix hash. General source implications for fresh named and mapped reads after a change are open."
     }
   },
   "research_plan": {
