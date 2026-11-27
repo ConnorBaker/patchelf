@@ -92,8 +92,8 @@ private theorem projectedRows (src : ByteArray) (ps : Array Entry) (desc : ByteA
 
 /-- Source bindings project to the exact pre-binding response for every byte array. -/
 theorem original (src : ByteArray) : interpret src = oldInterpret src := by
-  unfold interpret observe? oldInterpret
-  simp only [bind]
+  unfold interpret observe? sectionRecords? oldInterpret
+  simp only [bind,Option.bind_assoc,pure]
   apply mapThrough
   rintro ⟨_|(_|desc),_|⟨active,_|⟨_,_⟩⟩⟩ <;> try rfl
   repeat' (apply mapThrough; intro _)
@@ -101,10 +101,12 @@ theorem original (src : ByteArray) : interpret src = oldInterpret src := by
   cases elected with
   | none => rfl
   | some head =>
+    dsimp only
+    simp only [Option.bind_assoc,Option.bind_some]
     repeat' (apply mapThrough; intro _)
     rw [← projectedRows]
     generalize List.mapM (m := Option) _ _ = pieces
-    cases pieces <;> simp [pure,Option.bind,Bindings.meaning,List.map_map,forget,Function.comp_def]
+    cases pieces <;> simp [Option.bind,Bindings.meaning,List.map_map,forget,Function.comp_def]
 
 private theorem keeps (f : α → Option β) (p : β → α) (step : ∀ a b, f a = some b → p b = a)
     {xs : List α} : ∀ {ys}, xs.mapM f = some ys → ys.map p = xs := by

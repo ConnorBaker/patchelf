@@ -178,7 +178,7 @@ def compare(d, upstream, theory, lib, contribution=False):
         project = here.parents[1] / "theory"
         libpath = subprocess.check_output(["lake","env","printenv","LEAN_PATH"],cwd=project,text=True).strip()
         env = dict(os.environ, LEAN_PATH=str(d)+os.pathsep+libpath, ELF_CONTRIBUTION=str(d))
-        for module in ["CachedPath","NoteProjection","OccurrenceErase","CarrierWidth"]:
+        for module in ["CachedPath","NoteProjection","OccurrenceErase","CarrierEvaluation","CarrierWidth"]:
             subprocess.run(["lean","--root="+str(here),"-o",d/(module+".olean"),here/(module+".lean")],env=env,check=True)
     for source, exe in [(ARCHIVE / "first-build/property-carrier/call.c", "call"),
                         (ARCHIVE / "section-owners/observe.c", "observe")]:

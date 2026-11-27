@@ -6,10 +6,6 @@ open private fromE start acquire acquireWith from DedicatedResources
 open private unreferenced from Editor.ResolutionErase
 open private zero_size from DedicatedDirectory
 
-inductive Retirement where
-  | named | elected
-  deriving DecidableEq
-
 /-- Raw bytes are enrolled either at the named section alone, or also at the
     original nominal program position and every present original page binding. -/
 def backings (policy : Retirement) (src : ByteArray) (s : Entry) (t : OriginalTable src true) :=

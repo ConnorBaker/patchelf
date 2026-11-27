@@ -93,12 +93,8 @@ structure Bindings where
 def Bindings.meaning (b : Bindings) : Meaning :=
   (b.sections.map Prod.snd,b.programs.map fun (_,r,worlds) => (r,worlds.map (Option.map Prod.snd)))
 
-/-- Interpret original roots before dropping their absolute coordinates.
-    A surviving named tail needs a fresh section identity without the cache name. -/
-def observe? (src : ByteArray) : Option Bindings := do
-  let ⟨some (some desc),[active]⟩ ← (inspect src).toOption | none
-  guard (desc == active)
-  let ((pt,ps),(st,ss)) ← (readDirectory src).toOption
+def sectionRecords? (src : ByteArray) (ss : Array Entry) (desc : ByteArray) :
+    Option (Entry × List (Entry × Record)) := do
   let scope ← (Editor.Section.inSections src ss).toOption
   let named ← (scope.lookup sectionName).toOption
   guard (named.kind == 7)
@@ -111,6 +107,15 @@ def observe? (src : ByteArray) : Option Bindings := do
   guard ((← frame? (format src) namedBytes 4 desc) == some head)
   let sections := (ss.toList.filter (·.kind == 7)).map fun s =>
     (s,Record.mk (s.file.bytes src) (if s.base == named.base then some head else none))
+  return (named,sections)
+
+/-- Interpret original roots before dropping their absolute coordinates.
+    A surviving named tail needs a fresh section identity without the cache name. -/
+def observe? (src : ByteArray) : Option Bindings := do
+  let ⟨some (some desc),[active]⟩ ← (inspect src).toOption | none
+  guard (desc == active)
+  let ((pt,ps),(st,ss)) ← (readDirectory src).toOption
+  let (named,sections) ← sectionRecords? src ss desc
   let (_,sites) ← ((carriers src.size pure).run.run src).toOption
   let programs := ps.toList.filter (·.kind == 4)
   guard (programs.length == sites.length)

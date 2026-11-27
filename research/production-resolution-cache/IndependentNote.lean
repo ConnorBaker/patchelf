@@ -36,9 +36,11 @@ theorem inherited {p : Entry} (same : p.file.len = p.extent)
   subst extent
   exact h
 
+def active (ps : Array Entry) (p : Entry) := p.kind == 4 && p.extent != 0 && covered ps p &&
+  (p.alignment < 4 || p.alignment &&& (p.alignment-1) == 0)
+
 def recognized (src : ByteArray) (ps : Array Entry) (q : Nat) (p : Entry) : Option (Option ByteArray) := do
-  unless p.kind == 4 && p.extent != 0 && covered ps p &&
-      (p.alignment < 4 || p.alignment &&& (p.alignment-1) == 0) do return none
+  unless active ps p do return none
   return (scan (format src) (← memory src ps p q) p.alignment).1.head?
 
 /-- The patched loader stops at the first recognized owner/type, including

@@ -258,3 +258,9 @@ theorem from_original (room : p.room src) (s : OriginalTable src false) (t : Ori
   exact ⟨room,(note_answer reading opaqueReads).trans (congrArg some (residual_of_original shape)).symm⟩
 
 end DedicatedSource
+
+namespace DedicatedRealization
+inductive Retirement where
+  | named | elected
+  deriving DecidableEq
+end DedicatedRealization

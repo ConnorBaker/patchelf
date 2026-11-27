@@ -40,25 +40,25 @@ private def page? (a : Option Area) (b : Option ByteArray) : Option (Need (a.map
   | some x,some y => some ⟨[(x,y)],fun c h => (h _ (.head _)).bind (Reads.pure c (some y))⟩
   | _,_ => none
 
-def packets (size : Nat) (ss ps : Array Entry) : Reading (Carriers ByteArray) := do
+def packets (size : Nat) (ss ps : Array Entry) (origin := originAt) : Reading (Carriers ByteArray) := do
   let sections ← (ss.toList.filter (·.kind == 7)).mapM fun s => fetch s.file
   let segments ← (ps.toList.filter (·.kind == 4)).mapM fun p => do
-    let mapped ← pageSizes.mapM fun q => (originAt size ps p q).mapM fetch
+    let mapped ← pageSizes.mapM fun q => (origin size ps p q).mapM fetch
     return (← fetch p.file,mapped)
   return (sections,segments)
 
 /-- The directory fixes the order and optionality of all the roots. Each byte value
     comes from the requested meaning. No candidate file is an argument. -/
-def packets? (size : Nat) (ss ps : Array Entry) (target : Carriers ByteArray) :
-    Option (Need (packets size ss ps) target) := do
+def packets? (size : Nat) (ss ps : Array Entry) (target : Carriers ByteArray) (origin := originAt) :
+    Option (Need (packets size ss ps origin) target) := do
   let s ← list? (q := fun (r : Entry) => fetch r.file)
     (fun r b => some (cell r.file b)) (ss.toList.filter (·.kind == 7)) target.1
   let t ← list? (q := fun (p : Entry) => do
-      let mapped ← pageSizes.mapM fun q => (originAt size ps p q).mapM fetch
+      let mapped ← pageSizes.mapM fun q => (origin size ps p q).mapM fetch
       return (← fetch p.file,mapped))
     (fun p (b,bs) => do
-      let pages ← list? (q := fun q => (originAt size ps p q).mapM fetch)
-        (fun q v => page? (originAt size ps p q) v) pageSizes bs
+      let pages ← list? (q := fun q => (origin size ps p q).mapM fetch)
+        (fun q v => page? (origin size ps p q) v) pageSizes bs
       return pairWith (fun pages file => (file,pages)) pages (cell p.file b))
     (ps.toList.filter (·.kind == 4)) target.2
   return pairWith Prod.mk s t

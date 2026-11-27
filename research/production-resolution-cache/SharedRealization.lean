@@ -1,67 +1,17 @@
-import CarrierAssignments
+import CarrierSource
 import DedicatedRealization
-import ResidualFile
 
 namespace SharedRealization
 open Editor Editor.Header Editor.ResolutionNote ElfTheory Acquisition DedicatedSource OccurrenceErase
 open ResidualFile DedicatedReads DedicatedDirectory
 open private fromE start span acquire acquireWith amendedReads has held_of_has note_answer from DedicatedResources
+open private original_format from CarrierSource
 open private zero_size zero_row from DedicatedDirectory
-open private noteEntries from Editor.ResolutionView
+open private noteEntries originAt from Editor.ResolutionView
 open private unreferenced from Editor.ResolutionErase
-
-abbrev Retirement := DedicatedRealization.Retirement
-
-abbrev contents (m : Meaning) := (residual m).2.getD ([],[])
-
-structure Source (src : ByteArray) where
-  original : Bindings
-  observed : observe? src = some original
-  s : OriginalTable src false
-  t : OriginalTable src true
-  labels : Entry
-  ls : Section.stringTable (start src) s.rows = .ok labels
-  old : Removal.Original src
-  row : ByteArray
-  projected : Entry
-  rowWidth : row.size = t.spec.stride
-  rowRead : readEntry (format (start src)) src.size true t.base row = .ok projected
-  inactive : projected.kind ≠ 1 ∧ projected.kind ≠ 2
-  needs : CarrierAssignments.Need (CarrierAssignments.packets src.size (erasedRows s.base s.rows)
-    (replacedRows t.base projected t.rows)) (contents original.meaning)
-  supplied : Plan
-  supply : Carrier.supply src needs.cells = some supplied
-
-abbrev Source.meaning (o : Source src) := o.original.meaning
 
 theorem Source.read (o : Source src) : interpret src = some o.meaning := by
   simp [interpret,o.observed,Source.meaning]
-
-/-- Physical byte retirement belongs to the original occurrence in each reader.
-    The nominal window and mapped windows may be disjoint. -/
-def frames (original : Bindings) := original.programs.flatMap fun (p,r,worlds) =>
-  ((p.file,r) :: worlds.reduceOption).filterMap fun (a,v) => v.frame.map fun f => Area.mk (a.pos+f.pos) f.len
-
-def Source.backings (o : Source src) (policy : Retirement) :=
-  o.s.selected.file :: (if policy = .elected then frames o.original else [])
-
-def Source.assignment (o : Source src) : Nat × ByteArray :=
-  (o.t.spec.pos,substituted ((span o.t.spec).bytes src) o.t.spec.stride o.t.ordinal o.row)
-
-def Source.writes (o : Source src) (policy : Retirement) :=
-  o.assignment :: o.s.assignment ::
-    ((o.backings policy).map (fun a => (a.pos,blankBytes a.len)) ++ o.supplied.writes).eraseDups
-
-def Source.storage? (o : Source src) (policy : Retirement) :=
-  ResidualFile.storage? o.old o.s.rows o.t.rows o.s.base (o.writes policy)
-
-def Source.plan (o : Source src) (extra : List Area) (policy : Retirement) (external : List Area) : Plan :=
-  ⟨o.writes policy,⟨0,64⟩ :: o.labels.file :: (extra ++ external ++ o.supplied.held)⟩
-
-private theorem original_format (src : ByteArray) : format (start src) = format src := by
-  have byte (j : Nat) (small : j < 64) : (src.extract 0 64)[j]? = src[j]? := by
-    by_cases h : j < src.size <;> simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
-  simp only [start,Area.bytes,Area.stop,Nat.zero_add,format,byte 4 (by decide),byte 5 (by decide)]
 
 private def amendment? (t : OriginalTable src true) (p : Entry) (drop : Bool) (shift width : Nat) :
     Option {v : ByteArray × Entry // v.1.size = t.spec.stride ∧
@@ -80,24 +30,11 @@ private def amendment? (t : OriginalTable src true) (p : Entry) (drop : Bool) (s
 /-- Keep the occurrence bindings elected by the original readers. The offered
     geometry fixes sites only. Their new bytes come from the ordered residual. -/
 def source? (src : ByteArray) (stay := false) : Option (Source src) := do
-  let ⟨b,original⟩ ← (observe? src).attach
-  let m := b.meaning
-  let [(p,r,worlds)] := b.programs.filter (fun (_,r,ws) =>
-    r.frame.isSome || ws.any (·.any (·.2.frame.isSome))) | none
-  let rs := worlds.map (Option.map Prod.snd)
-  let s ← acquire src m false
-  let ⟨t,_⟩ ← acquireWith src m true (fun _ _ => some p)
-  let ⟨labels,ls⟩ ← fromE (Section.stringTable (start src) s.rows)
-  guard (← (unreferenced (format src) src s.rows s.ordinal).toOption)
-  guard (s.selected.base == b.named.base && b.sections.any (·.2.consumed))
-  let old ← Removal.original? src
-  let width ← programWidth p.file.len r rs
-  let ⟨(row,projected),widthOk,dr,inactive⟩ ←
-    amendment? t p (omitCarrier r rs) (if stay then 0 else Carrier.shift r) width
-  let needs ← CarrierAssignments.packets? src.size (erasedRows s.base s.rows)
-    (replacedRows t.base projected t.rows) (contents m)
-  let ⟨supplied,licensed⟩ ← (Carrier.supply src needs.cells).attach
-  return ⟨b,original,s,t,labels,ls,old,row,projected,widthOk,dr,inactive,needs,supplied,licensed⟩
+  let g ← roots? src observe?
+  let width ← programWidth g.p.file.len g.file g.pages
+  let ⟨(row,projected),widthOk,dr,inactive⟩ ← amendment? g.t g.p (omitCarrier g.file g.pages)
+    (if stay then 0 else Carrier.shift g.file) width
+  g.install? originAt row projected widthOk dr inactive
 
 private def quiet (size : Nat) (f : Format) (ps : Array Entry) (cells : Claims) (r : Entry) :=
   DedicatedViews.skipped ps r || (noteOrigins size ps r).toOption.any fun areas =>
@@ -109,17 +46,6 @@ abbrev Source.available (o : Source src) (extra : List Area) (policy : Retiremen
   (o.plan extra policy external).room src ∧ (check (start src)).isOk ∧ o.labels.base ≠ o.s.base ∧
     DedicatedLabels.unmatched o.s.rows o.s.base (o.labels.file.bytes src) sectionName ∧
     ps.toList.all (quiet src.size (format (start src)) ps o.needs.cells)
-
-theorem Source.assignment_size (o : Source src) : o.assignment.2.size = o.t.spec.stride*o.t.spec.count :=
-  (substituted_size _ _ _ _ o.rowWidth (by
-    rw [o.t.full]
-    simpa [Nat.succ_mul,Nat.mul_comm o.t.spec.stride] using
-      Nat.mul_le_mul_right o.t.spec.stride (Nat.succ_le_of_lt o.t.bounded))).trans o.t.full
-
-theorem Source.decoded (o : Source src) :
-    table (view src.size o.t.spec o.assignment.2) (start src) true =
-      .ok (o.t.area,replacedRows o.t.base o.projected o.t.rows) :=
-  table_substitute _ _ _ _ _ _ o.t.specRead o.t.full o.t.bounded o.rowWidth o.rowRead o.t.decoded
 
 private theorem clean {c : Claims} {f : Format} {ps : Array Entry} {cells : Claims} {size : Nat}
     {out : ByteArray} (q : quiet size f ps cells r)
@@ -147,18 +73,7 @@ theorem Source.capacity (o : Source src) (ok : o.available extra policy external
   let out := emit src p.writes
   let c := p.claims src
   obtain ⟨room,formatOk,distinct,names,quietRows⟩ := ok
-  have licensed : ∀ x ∈ o.needs.cells, Reads c (fetch x.1) x.2 ∧ x.1.bytes out = x.2 := by
-    rintro ⟨a,b⟩ m
-    rcases Carrier.supply_claim o.supply m with ⟨held,original⟩ | ⟨written,wide⟩
-    · have h : a ∈ p.held := by simp [p,Source.plan,held]
-      exact ⟨original ▸ retained room h,((p.from_room room).2.2 _ h).trans original⟩
-    · have w : (a.pos,b) ∈ p.writes := by simp [p,Source.plan,Source.writes,written]
-      have r := assigned room w
-      have physical := (p.from_room room).2.1 _ w
-      obtain ⟨pos,len⟩ := a
-      dsimp at wide
-      subst len
-      exact ⟨r,physical⟩
+  have licensed := o.licensed room
   have header : (⟨0,64⟩ : Area) ∈ p.held := .head _
   have pool : o.labels.file ∈ p.held := .tail _ (.head _)
   have original := (p.from_room room).2.2 _ pool

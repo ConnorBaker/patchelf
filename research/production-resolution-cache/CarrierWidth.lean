@@ -1,4 +1,4 @@
-import Editor.ResolutionView
+import CarrierEvaluation
 namespace CarrierWidth
 open Editor Editor.Header Editor.ResolutionNote
 
@@ -52,33 +52,10 @@ theorem mapped_bounds {src : ByteArray} {ps : Array Entry} {p : Entry} {worlds :
     exact le_mapped src p.file pos fits
 
 open Acquisition
-private abbrev eval (src : ByteArray) (x : Reading α) := x.run.run src
-
-private theorem eval_bind (src : ByteArray) (x : Reading α) (k : α → Reading β) :
-    eval src (x >>= k) = eval src x >>= fun a => eval src (k a) := by
-  change Query.run src (Query.bind x.run _) = _
-  rw [Query.run_bind]
-  unfold eval
-  cases x.run.run (View.source src) <;> rfl
-
-private theorem eval_mapM (src : ByteArray) (xs : List α) (f : α → Reading β) :
-    eval src (xs.mapM f) = xs.mapM (fun x => eval src (f x)) := by
-  suffices ∀ ys acc, eval src (List.mapM.loop f ys acc) =
-      List.mapM.loop (fun x => eval src (f x)) ys acc from this xs []
-  intro ys
-  induction ys with
-  | nil => intro acc; rfl
-  | cons y ys ih =>
-    intro acc
-    simp only [List.mapM.loop,eval_bind,ih]
+open CarrierEvaluation
 
 private theorem bind_ok {x : Except String α} {k : α → Except String β} :
     (x >>= k) = .ok y ↔ ∃ a, x = .ok a ∧ k a = .ok y := by cases x <;> simp [bind,Except.bind]
-
-private theorem eval_pure (src : ByteArray) (x : α) : eval src (pure x) = .ok x := rfl
-private theorem eval_fetch (src : ByteArray) (a : Area) : eval src (fetch a) = .ok (a.bytes src) := rfl
-private theorem eval_optional (src : ByteArray) (a : Option Area) :
-    eval src (a.mapM fetch) = .ok (a.map (·.bytes src)) := by cases a <;> rfl
 
 private theorem second (x : Query (Except String α)) (y : Query (Except String β)) (v : View) :
     (Query.run v (do return ((← x).toOption,(← y).toOption))).2 = (y.run v).toOption := by
