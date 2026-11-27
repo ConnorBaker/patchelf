@@ -9,22 +9,22 @@ import struct
 from replay import run
 
 
-def watched(original, work, arch, order):
+def watched(original, work, arch, order, table="labels"):
     b = bytearray(original.read_bytes())
     word, half = struct.Struct(order + "I"), struct.Struct(order + "H")
     read = lambda p: word.unpack_from(b, p)[0]
     short = lambda p: half.unpack_from(b, p)[0]
     sht, stride = read(32), short(46)
-    labels = sht + short(50)*stride
+    row = sht + (short(50) if table == "labels" else short(48)-1)*stride
     rx = read(28) + 3*short(42)
     assert (read(rx), read(rx+4), read(rx+24)) == (1, 0, 5)
-    # Extend the original RX LOAD just far enough to include the label-table row.
+    # Extend the original RX LOAD just far enough to include the observed section row.
     for field in [16, 20]:
-        word.pack_into(b, rx+field, labels+stride)
+        word.pack_into(b, rx+field, row+stride)
     symtab, = [s for s in range(sht, sht+stride*short(48), stride) if read(s+4) == 2]
     sym = read(symtab+16) + 74*read(symtab+36)
     assert short(sym+14) == 0xfff1  # SHN_ABS in upstream’s .symtab.
-    for name, off in [("offset", labels+16), ("size", labels+20)]:
+    for name, off in [("offset", row+16), ("size", row+20)]:
         va = read(rx+8) + off
         assert 0 < off < 0x8000 and va >> 16 == 0x40
         # main reads *va, then returns its low byte.
@@ -34,7 +34,7 @@ def watched(original, work, arch, order):
         word.pack_into(b, sym+8, 4)
         for typed in [True, False]:
             b[sym+12] = 0x11 if typed else 0x10  # STT_OBJECT or STT_NOTYPE
-            src = work / f"{arch}-{name}-{typed}"
+            src = work / f"{arch}-{table}-{name}-{typed}"
             src.write_bytes(b)
             src.chmod(0o755)
             yield src, name, typed, read(off) % 256
@@ -114,6 +114,30 @@ def check(args, arch, order, work):
                     code = 96 if f == mid and field == "size" else initial
                     execute(out, code, provider=True)
                     execute(out, 127)
+    if args.terminal:
+        for table in ["labels", "last"]:
+            for src, field, typed, initial in watched(stock, work, arch, order, table):
+                execute(src, initial)
+                changes = table == "last" and field == "offset"
+                mid, out = work/"terminal", work/"next"
+                if changes and typed:
+                    mid.write_bytes(b"previous publication")
+                    run(args.terminal, "--set-rpath", "$ORIGIN/z", "--output", mid, src, rc=1)
+                    assert mid.read_bytes() == b"previous publication"
+                    # The other layout pays for its label-row write on this very source.
+                    run(args.editor, "--set-rpath", "$ORIGIN/z", "--output", out, src)
+                    execute(out, initial)
+                    if arch == "mipsel":
+                        next_edit(out, mid)
+                        execute(mid, 153, provider=True)
+                    continue
+                run(args.terminal, "--set-rpath", "$ORIGIN/z", "--output", mid, src)
+                expected = (149 if arch == "mips" else 153) if changes else initial
+                execute(mid, expected)
+                next_edit(mid, out)
+                execute(out, 255 if arch == "mips" else expected, provider=True)
+                if arch == "mipsel":
+                    execute(out, 127)
     print(arch, "original field checked through the first edit and the independent C++ edit")
 
 
@@ -121,6 +145,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ["editor", "previous", "upstream", "qemu-dir", "mips-root", "mipsel-root"]:
         p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--terminal", type=Path, help="also test the constructor electing the last original row")
     args = p.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     with TemporaryDirectory(prefix="patchelf-o32-sections-") as tmp:
