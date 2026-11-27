@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T18:39:53Z",
+  "updated_utc": "2026-11-27T18:57:53Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -2177,6 +2177,12 @@
           "production-resolution-cache/IntervalAssignments.lean",
           "production-resolution-cache/IntervalAssignmentsCheck.lean"
         ]
+      },
+      "directory_validity_control": {
+        "field": "ELF64 little-endian section zero sh_name",
+        "evidence": "production-resolution-cache/independent-extents.py",
+        "abi": "https://gabi.xinuos.com/elf/03-sheader.html#first-section-header-table-entry",
+        "result": "The overlap-agreement input has the required zero name. In the conflict input the byte at e_shoff+3 changes sh_name to 0x01000000. Clearing the retired packet repairs this specific validity condition. The named lookup skips row zero; an explicit original-byte subscriber can instead demand the conflicting nonzero byte. Price these contracts separately."
       }
     }
   },
