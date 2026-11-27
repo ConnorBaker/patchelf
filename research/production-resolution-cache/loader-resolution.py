@@ -70,10 +70,13 @@ def exercise(root, upstream, loader, libc, other, lean=False):
     if lean:
         replay = runpy.run_path(str(HERE/"replay-build.py"))
         env = replay["environment"](root)
-        replay["build"](root, env, [HERE/"IndependentNoteCheck.lean"])
+        replay["build"](root, env, [HERE/"IndependentNoteCheck.lean", HERE/"IntervalAssignmentsCheck.lean"])
         for before, after in samples:
             subprocess.run(["lean", "--run", HERE/"IndependentNoteCheck.lean", before, after, other],
                            env=env, check=True)
+        for before, after in widths["directory_aliases"](*samples[0], root):
+            assert call(prefix, before)[1] == other and call(prefix, after)[1] == ordinary
+        subprocess.run(["lean", "--run", HERE/"IntervalAssignmentsCheck.lean", root], env=env, check=True)
     before, after = samples[0]
     print(json.dumps({"widths_before_sha256": hashlib.sha256(before.read_bytes()).hexdigest(),
                       "widths_after_sha256": hashlib.sha256(after.read_bytes()).hexdigest(),

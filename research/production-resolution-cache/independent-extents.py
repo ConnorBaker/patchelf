@@ -48,6 +48,29 @@ def witnesses(src, other, outdir, nominal_width=124):
     return before, after, ph[3]+packet, tail
 
 
+
+def directory_aliases(before, after, outdir):
+    """Let the named retirement touch or share the leading NULL section-header bytes."""
+    src = before.read_bytes()
+    named, _, _, _ = shared["bindings"](src)
+    sh, stride, ss = package["sections"](src)
+    pos, size = named[4:6]
+    packet = src[pos:pos+size]
+    assert size == 104 and packet[-4:] == bytes(4) and src[sh-size:sh+4] == bytes(size+4)
+    for label, overlap, pad in [("apart", 0, 0), ("agrees", 4, 0), ("conflict", 4, 1)]:
+        start = sh-size+overlap
+        original, expected = bytearray(src), bytearray(after.read_bytes())
+        original[start:start+size] = packet
+        original[sh+3] = pad
+        struct.pack_into("<Q", original, sh+ss.index(named)*stride+24, start)
+        expected[pos:pos+size] = packet
+        expected[start:start+size] = bytes(size)
+        paths = outdir/(label+".so"), outdir/(label+"-out.so")
+        paths[0].write_bytes(original)
+        paths[1].write_bytes(expected)
+        yield paths
+
+
 def check(src, other, outdir, link, libc, helper, observe, nominal_width=124):
     before, after, addr, tail = witnesses(src, other, outdir, nominal_width)
     args = [link, "--library-path", libc, helper]
