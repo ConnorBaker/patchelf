@@ -162,6 +162,36 @@ theorem OriginalTable.assignment_size (t : OriginalTable src pg) :
 
 abbrev OriginalTable.scheduled (t : OriginalTable src pg) (p : Plan) : Prop := t.assignment ∈ p.writes
 
+open private openDirectory checkedDirectory from Editor.Header
+
+/-- The ordinary ELF directory decodes the two installed table windows at the original header. -/
+theorem installedDirectory {p : Plan} (room : p.room src) (held : (Area.mk 0 64) ∈ p.held)
+    (header : check (start src) = .ok ()) (s : OriginalTable src false) (t : OriginalTable src true)
+    (sw : s.scheduled p) {bytes : ByteArray} (width : bytes.size = t.spec.stride*t.spec.count)
+    (pw : (t.spec.pos,bytes) ∈ p.writes)
+    (program : table (DedicatedDirectory.view src.size t.spec bytes) (start src) true = .ok (t.area,ps)) :
+    readDirectory (emit src p.writes) = .ok ((t.area,ps),(s.area,DedicatedDirectory.erasedRows s.base s.rows)) := by
+  let out := emit src p.writes
+  obtain ⟨size,written,kept⟩ := p.from_room room
+  have read {pg : Bool} (tab : OriginalTable src pg) (raw : ByteArray) (len : raw.size = tab.spec.stride*tab.spec.count)
+      (write : (tab.spec.pos,raw) ∈ p.writes) :
+      table out (start src) pg = table (DedicatedDirectory.view src.size tab.spec raw) (start src) pg := by
+    have full := written _ write
+    change out.extract tab.spec.pos (tab.spec.pos+raw.size) = raw at full
+    have cut : raw.extract 0 (tab.spec.stride*tab.spec.count) = raw := by simp [← len]
+    rw [len] at full
+    simp only [table,tab.specRead,bind,Except.bind,View.read_source,DedicatedDirectory.view,
+      Nat.sub_self,Nat.add_sub_cancel_left,cut,full]
+    simp only [View.source,show out.size = src.size from size]
+    rfl
+  have sh := (read s s.assignment.2 s.assignment_size sw).trans
+    (DedicatedDirectory.table_blank _ _ _ _ _ s.specRead s.full s.bounded s.decoded)
+  have ph := (read t bytes width pw).trans program
+  have head : out.extract 0 64 = start src := kept _ held
+  change readDirectory out = _
+  simp only [readDirectory,openDirectory,checkedDirectory,View.read_source,head,header,ph,sh,
+    Bool.false_and,Bool.false_eq_true,ite_false,bind,Except.bind,pure,Except.pure,OriginalTable.base]
+
 private theorem amendedReads (room : p.room src) (t : OriginalTable src pg) (sched : t.scheduled p) :
     Reads (p.claims src) (noteEntries (start src) src.size pg) (DedicatedDirectory.erasedRows t.base t.rows) := by
   let old := (span t.spec).bytes src
