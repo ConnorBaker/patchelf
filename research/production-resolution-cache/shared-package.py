@@ -206,6 +206,7 @@ def exercise(root, pinned, tool, env):
     subscriber_cases(root,independent,env)
     incompatible(root,independent,shared,env)
     cross_stage(root,independent,env)
+    runpy.run_path(str(HERE/"path-choice.py"))["exercise"](root,shared,tool,env,globals())
 
 
 if __name__ == "__main__":
@@ -217,7 +218,7 @@ if __name__ == "__main__":
         scratch = Path(temp)
         replay = runpy.run_path(str(HERE/"replay-build.py"))
         env = replay["environment"](scratch)
-        replay["build"](scratch,env,[HERE/"WidthCase.lean",HERE/"SharedPackageCheck.lean",HERE/"SharedPathSuccessCheck.lean"])
+        replay["build"](scratch,env,[HERE/"WidthCase.lean",HERE/"SharedPackageCheck.lean",HERE/"SharedPathSuccessCheck.lean",HERE/"JointPathCheck.lean"])
         exercise(scratch,args.pinned.resolve(),args.selected.resolve(),env)
         measure = runpy.run_path(str(HERE/"measure-construction.py"))["measure"]
         print(measure(scratch,env,["SharedRealization","SharedPath","SharedPathSuccess"]))
