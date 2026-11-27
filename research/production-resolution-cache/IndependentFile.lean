@@ -5,7 +5,7 @@ import CarrierSource
 namespace IndependentFile
 open Editor Editor.Header Editor.ResolutionNote ElfTheory Acquisition DedicatedSource OccurrenceErase
 open IndependentNote DedicatedDirectory ResidualFile
-open private start from DedicatedResources
+open private start span from DedicatedResources
 open private original_format from CarrierSource
 open private zero_size from DedicatedDirectory
 
@@ -34,54 +34,62 @@ abbrev available (o : Source src) (extra : List Area) (policy : Retirement) (ext
     contiguous src.size ps ∧ quiet src.size (format src) ps o.needs.cells ∧
     pageSizes.all fun q => compatible ps q == compatible o.original.programTable.2 q
 
+/-- The directory windows, name pool and published carrier cells supply the independent observation. -/
+def frame (o : Source src) : List Area :=
+  ⟨0,64⟩ :: o.labels.file :: span o.s.spec :: span o.t.spec :: o.needs.cells.map Prod.fst
+
 set_option maxHeartbeats 1600000 in
-theorem from_resources (o : Source src) (ok : available o extra policy external) :
-    observe (emit src (o.plan extra policy external).writes) = some (target o.original) := by
+theorem after_resources (o : Source src) (ok : available o extra policy external) {out : ByteArray}
+    (width : out.size = (emit src (o.plan extra policy external).writes).size)
+    (same : ∀ a ∈ frame o, a.bytes out = a.bytes (emit src (o.plan extra policy external).writes)) :
+    observe out = some (target o.original) := by
   let plan := o.plan extra policy external
-  let out := emit src plan.writes
   let ps := replacedRows o.t.base o.projected o.t.rows
   let ss := erasedRows o.s.base o.s.rows
   obtain ⟨room,formatOk,distinct,names,domain,silent,compat⟩ := ok
-  obtain ⟨size,_,kept⟩ := plan.from_room room
+  obtain ⟨size,written,kept⟩ := plan.from_room room
+  have sameSize := width.trans size
   have header : (Area.mk 0 64) ∈ plan.held := .head _
   have pool : o.labels.file ∈ plan.held := .tail _ (.head _)
-  have head : out.extract 0 64 = start src := kept _ header
+  have head : out.extract 0 64 = start src := (same _ (.head _)).trans (kept _ header)
   have fmt : format out = format src := (original_format out).symm.trans
     ((congrArg format head).trans (original_format src))
   have good : check (start src) = .ok () := by
     cases h : check (start src) with
     | ok u => rfl
     | error e => simp [h,Except.isOk,Except.toBool] at formatOk
-  have directory := installedDirectory room header good o.s o.t
-    (by simp [OriginalTable.scheduled,SharedRealization.Source.plan,SharedRealization.Source.writes])
-    o.assignment_size (.head _) o.decoded
+  have installed (a : Area) (b : ByteArray) (mem : a ∈ frame o) (width : b.size = a.len)
+      (scheduled : (a.pos,b) ∈ plan.writes) : a.bytes out = b := by
+    apply (same a mem).trans
+    obtain ⟨pos,len⟩ := a
+    change b.size = len at width
+    subst len
+    exact written _ scheduled
+  have directory := installedDirectory sameSize head good o.s o.t
+    (installed _ _ (by simp [frame]) o.s.assignment_size (.tail _ (.head _)))
+    o.assignment_size (installed _ _ (by simp [frame]) o.assignment_size (.head _)) o.decoded
   have scope : Section.inSections out ss = .ok (ss,o.labels.file.bytes out) := by
     simp [Section.inSections,View.read_source,head,ss,DedicatedViews.stringTable_erased o.ls distinct,bind,Except.bind,pure,Except.pure]
   have absence : Section.Scope.lookup? (ss,o.labels.file.bytes out) sectionName = .ok none := by
-    rw [show o.labels.file.bytes out = _ from kept _ pool]
+    rw [show o.labels.file.bytes out = _ from (same _ (by simp [frame])).trans (kept _ pool)]
     exact DedicatedLabels.unmatched_absent names
-  have licensed := o.licensed room
-  have packetRead := o.needs.reads _ fun x m => (licensed x m).1
-  have real : (CarrierAssignments.packets src.size ss ps memoryOrigin).run.run out =
-      .ok (SharedRealization.contents o.meaning) := by
-    apply answer_sound _ (plan.claims src) out _ packetRead
-    intro x mem
-    rcases (List.mem_append.mp mem) with w | h
-    · obtain ⟨v,h,rfl⟩ := List.mem_map.mp w
-      exact (plan.from_room room).2.1 _ h
-    · obtain ⟨a,member,rfl⟩ := List.mem_map.mp h
-      exact kept _ member
+  have bound (x) (m : x ∈ o.needs.cells) : x.1.bytes out = x.2 :=
+    (same _ (by simp [frame,List.mem_map_of_mem m])).trans (o.licensed room x m).2
+  have real := o.needs.eval out bound
   have pageEq : loaderAbsent ps = loaderAbsent o.original.programTable.2 := by
     unfold loaderAbsent
     apply List.map_congr_left
     intro q m
     have eq : compatible ps q = compatible o.original.programTable.2 q := beq_iff_eq.mp (List.all_eq_true.mp compat q m)
     simp only [eq]
-  have sameSize : out.size = src.size := size
   have answer := observe_of_cells (out := out) directory scope absence (by simpa only [sameSize] using domain)
-    (by simpa only [sameSize,fmt] using silent) (fun x m => (licensed x m).2)
+    (by simpa only [sameSize,fmt] using silent) bound
     (by simpa only [sameSize] using real)
   simpa only [target,← pageEq] using answer
+
+theorem from_resources (o : Source src) (ok : available o extra policy external) :
+    observe (emit src (o.plan extra policy external).writes) = some (target o.original) :=
+  after_resources o ok rfl (fun _ _ => rfl)
 
 structure Result (src : ByteArray) (extra : List Area) (policy : Retirement) where
   source : Source src
@@ -90,6 +98,34 @@ structure Result (src : ByteArray) (extra : List Area) (policy : Retirement) whe
 
 abbrev Result.plan (r : Result src extra policy) := r.source.plan extra policy r.external
 abbrev Result.out (r : Result src extra policy) := emit src r.plan.writes
+
+abbrev Result.frame (r : Result src extra policy) := IndependentFile.frame r.source
+
+theorem Result.frame_bounded (r : Result src extra policy) (a : Area) (mem : a ∈ r.frame) : a.stop ≤ r.out.size := by
+  change a.stop ≤ (emit src r.plan.writes).size
+  rw [(r.plan.from_room r.license.1).1]
+  have room : r.plan.room src := r.license.1
+  simp only [Plan.room,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq] at room
+  rcases List.mem_cons.mp mem with rfl | mem
+  · exact room.1.2 _ (.head _)
+  rcases List.mem_cons.mp mem with rfl | mem
+  · exact room.1.2 _ (.tail _ (.head _))
+  rcases List.mem_cons.mp mem with rfl | mem
+  · have paid := room.1.1.2 _ (show r.source.s.assignment ∈ r.plan.writes from .tail _ (.head _))
+    change r.source.s.spec.pos+r.source.s.assignment.2.size ≤ src.size at paid
+    rw [r.source.s.assignment_size] at paid
+    exact paid
+  rcases List.mem_cons.mp mem with rfl | mem
+  · have paid := room.1.1.2 _ (show r.source.assignment ∈ r.plan.writes from .head _)
+    change r.source.t.spec.pos+r.source.assignment.2.size ≤ src.size at paid
+    rw [r.source.assignment_size] at paid
+    exact paid
+  obtain ⟨x,m,rfl⟩ := List.mem_map.mp mem
+  exact (Carrier.supply_iff.mp (Option.isSome_iff_exists.mpr ⟨_,r.source.supply⟩) x m).2
+
+theorem Result.after (r : Result src extra policy) {out : ByteArray} (size : out.size = r.out.size)
+    (held : ∀ a ∈ r.frame, a.bytes out = a.bytes r.out) : observe out = some (target r.source.original) :=
+  after_resources r.source r.license size held
 
 theorem Result.fresh (r : Result src extra policy) : observe r.out = some (target r.source.original) :=
   from_resources r.source r.license

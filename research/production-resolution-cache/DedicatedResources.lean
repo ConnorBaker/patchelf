@@ -9,21 +9,13 @@ open Editor Editor.Header Editor.ResolutionNote Acquisition
 open ResidualFile OccurrenceErase DedicatedReads
 open private noteEntries from Editor.ResolutionView
 
-/-- The original permissions make every claim at the same area agree. Membership
-    therefore supplies the primitive read, whichever occurrence is first. -/
-theorem fetch_of_mem {p : Plan} {src : ByteArray} (room : p.room src)
-    (mem : (a,b) ∈ p.claims src) : Reads (p.claims src) (fetch a) b := by
-  obtain ⟨_,written,held⟩ := p.from_room room
-  have bound (r : Area × ByteArray) (h : r ∈ p.claims src) :
-      r.1.bytes (emit src p.writes) = r.2 := by
-    simp only [Plan.claims,List.mem_append,List.mem_map] at h
-    rcases h with ⟨w,hw,rfl⟩ | ⟨x,hx,rfl⟩
-    · exact written w hw
-    · exact held x hx
+/-- Coincident claims agree whenever they describe one file. -/
+theorem fetch_of_bytes {out : ByteArray} {claims : Claims} (bound : ∀ r ∈ claims, r.1.bytes out = r.2)
+    (mem : (a,b) ∈ claims) : Reads claims (fetch a) b := by
   apply Reads.fetch
   let test := fun (v : Area × ByteArray) => v.1.pos == a.pos && v.1.len == a.len
-  change (p.claims src).find? test = _
-  cases found : (p.claims src).find? test with
+  change claims.find? test = _
+  cases found : claims.find? test with
   | none =>
     have neg := (List.find?_eq_none.mp found) (a,b) mem
     simp [test] at neg
@@ -34,6 +26,16 @@ theorem fetch_of_mem {p : Plan} {src : ByteArray} (room : p.room src)
     obtain ⟨pos,len⟩ := a
     exact congrArg (fun x => some (Area.mk pos len,x))
       ((bound _ (List.mem_of_find?_eq_some found)).symm.trans (bound _ mem))
+
+theorem fetch_of_mem {p : Plan} {src : ByteArray} (room : p.room src)
+    (mem : (a,b) ∈ p.claims src) : Reads (p.claims src) (fetch a) b := by
+  apply fetch_of_bytes (out := emit src p.writes) _ mem
+  intro r h
+  obtain ⟨_,written,held⟩ := p.from_room room
+  simp only [Plan.claims,List.mem_append,List.mem_map] at h
+  rcases h with ⟨w,hw,rfl⟩ | ⟨x,hx,rfl⟩
+  · exact written w hw
+  · exact held x hx
 
 theorem retained {p : Plan} (room : p.room src) (held : a ∈ p.held) :
     Reads (p.claims src) (fetch a) (a.bytes src) :=
@@ -165,21 +167,17 @@ abbrev OriginalTable.scheduled (t : OriginalTable src pg) (p : Plan) : Prop := t
 open private openDirectory checkedDirectory from Editor.Header
 
 /-- The ordinary ELF directory decodes the two installed table windows at the original header. -/
-theorem installedDirectory {p : Plan} (room : p.room src) (held : (Area.mk 0 64) ∈ p.held)
+theorem installedDirectory {out : ByteArray} (size : out.size = src.size) (head : out.extract 0 64 = start src)
     (header : check (start src) = .ok ()) (s : OriginalTable src false) (t : OriginalTable src true)
-    (sw : s.scheduled p) {bytes : ByteArray} (width : bytes.size = t.spec.stride*t.spec.count)
-    (pw : (t.spec.pos,bytes) ∈ p.writes)
+    (sw : (span s.spec).bytes out = s.assignment.2) {bytes : ByteArray} (width : bytes.size = t.spec.stride*t.spec.count)
+    (pw : (span t.spec).bytes out = bytes)
     (program : table (DedicatedDirectory.view src.size t.spec bytes) (start src) true = .ok (t.area,ps)) :
-    readDirectory (emit src p.writes) = .ok ((t.area,ps),(s.area,DedicatedDirectory.erasedRows s.base s.rows)) := by
-  let out := emit src p.writes
-  obtain ⟨size,written,kept⟩ := p.from_room room
+    readDirectory out = .ok ((t.area,ps),(s.area,DedicatedDirectory.erasedRows s.base s.rows)) := by
   have read {pg : Bool} (tab : OriginalTable src pg) (raw : ByteArray) (len : raw.size = tab.spec.stride*tab.spec.count)
-      (write : (tab.spec.pos,raw) ∈ p.writes) :
+      (full : (span tab.spec).bytes out = raw) :
       table out (start src) pg = table (DedicatedDirectory.view src.size tab.spec raw) (start src) pg := by
-    have full := written _ write
-    change out.extract tab.spec.pos (tab.spec.pos+raw.size) = raw at full
+    change out.extract tab.spec.pos (tab.spec.pos+tab.spec.stride*tab.spec.count) = raw at full
     have cut : raw.extract 0 (tab.spec.stride*tab.spec.count) = raw := by simp [← len]
-    rw [len] at full
     simp only [table,tab.specRead,bind,Except.bind,View.read_source,DedicatedDirectory.view,
       Nat.sub_self,Nat.add_sub_cancel_left,cut,full]
     simp only [View.source,show out.size = src.size from size]
@@ -187,7 +185,6 @@ theorem installedDirectory {p : Plan} (room : p.room src) (held : (Area.mk 0 64)
   have sh := (read s s.assignment.2 s.assignment_size sw).trans
     (DedicatedDirectory.table_blank _ _ _ _ _ s.specRead s.full s.bounded s.decoded)
   have ph := (read t bytes width pw).trans program
-  have head : out.extract 0 64 = start src := kept _ held
   change readDirectory out = _
   simp only [readDirectory,openDirectory,checkedDirectory,View.read_source,head,header,ph,sh,
     Bool.false_and,Bool.false_eq_true,ite_false,bind,Except.bind,pure,Except.pure,OriginalTable.base]

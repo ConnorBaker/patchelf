@@ -9,6 +9,11 @@ structure Need (q : Reading α) (want : α) where
   cells : Claims
   reads : ∀ c, (∀ x ∈ cells, Reads c (fetch x.1) x.2) → Reads c q want
 
+/-- Interpret a solved family of requests on any file supplying its cells. -/
+theorem Need.eval {q : Reading α} (n : Need q target) (out : ByteArray)
+    (bound : ∀ x ∈ n.cells, x.1.bytes out = x.2) : q.run.run out = .ok target :=
+  ResidualFile.answer_sound _ _ _ bound (n.reads n.cells (fun _ m => DedicatedSource.fetch_of_bytes bound m))
+
 private def cell (a : Area) (b : ByteArray) : Need (fetch a) b :=
   ⟨[(a,b)],fun _ h => h _ (.head _)⟩
 
