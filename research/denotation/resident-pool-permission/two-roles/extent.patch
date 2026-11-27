@@ -1,0 +1,56 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -172 +172 @@
+-structure Input (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) where
++structure Input (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) (extent := src.size) where
+@@ -178 +178 @@
+-  sized : (emit src stage).size = src.size
++  sized : (emit src stage).size = extent
+@@ -193,2 +193,2 @@
+-def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
+-    Option (Input src requests which) := do
++def withStage? (extent : Nat) (offer : ByteArray → List ByteArray → Bool → Option Writes) (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
++    Option (Input src requests which extent) := do
+@@ -213 +213 @@
+-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
++    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((offer src ns (how == .relocated)).bind binding)
+@@ -215 +215 @@
+-  if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
++  if source : file.size = extent ∧ o.root.named.file = orig.root.named.file ∧
+@@ -270 +270,4 @@
+-private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
++abbrev input? (src : ByteArray) (ns : List ByteArray) (how : Binding) (which := Selection.needed) :=
++  withStage? src.size stage? src ns how which
++
++private def Input.writes (i : Input src ns which extent) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
+@@ -280,4 +283,4 @@
+-abbrev Input.protection? (i : Input src ns which) := enrolled? i.original i.after i.writes false (which == .runpath || which == .rpath)
+-
+-structure Plan (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) where
+-  input : Input src requests which
++abbrev Input.protection? (i : Input src ns which extent) := enrolled? i.original i.after i.writes false (which == .runpath || which == .rpath)
++
++structure Plan (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) (extent := src.size) where
++  input : Input src requests which extent
+@@ -293 +296 @@
+-private theorem Plan.keeps (p : Plan src ns which) (a : Area) (ha : a ∈ p.spans) :
++private theorem Plan.keeps (p : Plan src ns which extent) (a : Area) (ha : a ∈ p.spans) :
+@@ -298 +301 @@
+-private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
++private def qualify? (i : Input src ns which extent) : Option (Plan src ns which extent) := do
+@@ -303,0 +307,6 @@
++
++def supplied? (src : ByteArray) (ns : List ByteArray) (role : Selection) (ws : Writes) :=
++  (withStage? (emit src ws).size (fun _ _ _ => some ws) src ns .relocated role).bind qualify?
++
++theorem Plan.extent_size (p : Plan src ns role extent) : p.rows.output.size = extent :=
++  p.rows.capture.1.trans p.input.sized
+@@ -334 +343 @@
+-  refine ⟨_,hp,by simp [add?,hp],effect.1.trans p.input.sized,p.input.original.observed,?_,?_,?_⟩
++  refine ⟨_,hp,by simp [add?,hp],p.extent_size,p.input.original.observed,?_,?_,?_⟩
+@@ -369 +378 @@
+-  refine ⟨p,_,hp,by simp [setSoname?,changed,hp],sz.trans p.input.sized,?_,?_,p.input.original.observed,?_,?_⟩
++  refine ⟨p,_,hp,by simp [setSoname?,changed,hp],p.extent_size,?_,?_,p.input.original.observed,?_,?_⟩
+@@ -437 +446 @@
+-    sz.trans p.input.sized,emitted,p.originalSpans,p.keeps⟩
++    p.extent_size,emitted,p.originalSpans,p.keeps⟩
