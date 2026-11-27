@@ -11,7 +11,7 @@ def pinned(path, rev):
     return subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=ROOT)
 
 
-def build(work, mode, batteries):
+def build(work, mode, batteries, dependencies=ROOT):
     work.mkdir(exist_ok=True)
     cmd = work / "ReplacementCmd.lean"
     cmd.write_bytes(pinned("theory/ReplacementCmd.lean", "e6bc5b5eb"))
@@ -21,7 +21,7 @@ def build(work, mode, batteries):
     manifest = f'''name = "interp_comparison"
 [[require]]
 name = "elf_theory"
-path = "{ROOT}/theory"
+path = "{dependencies}/theory"
 '''
     if mode == "tactic":
         manifest += f'[[require]]\nname = "batteries"\npath = "{batteries}"\n'
