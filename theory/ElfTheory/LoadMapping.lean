@@ -96,17 +96,12 @@ private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = so
   induction xs generalizing ys with
   | nil => simp at m
   | cons a as ih =>
-    cases ha : f a with
-    | none => simp [List.mapM_cons,ha] at h
-    | some b =>
-      cases hs : as.mapM f with
-      | none => simp [List.mapM_cons,ha,hs] at h
-      | some rest =>
-        obtain rfl : b :: rest = ys := by simpa [List.mapM_cons,ha,hs] using h
-        rcases List.mem_cons.mp m with rfl | m
-        · exact ⟨b,.head _,ha⟩
-        · obtain ⟨y,hy,eq⟩ := ih hs m
-          exact ⟨y,.tail _ hy,eq⟩
+    simp only [List.mapM_cons,bind,Option.bind_eq_some_iff,pure,Option.some.injEq] at h
+    obtain ⟨b,head,bs,tail,rfl⟩ := h
+    rcases List.mem_cons.mp m with rfl | m
+    · exact ⟨b,.head _,head⟩
+    · obtain ⟨y,hy,eq⟩ := ih tail m
+      exact ⟨y,.tail _ hy,eq⟩
 
 /-- Every enrolled virtual piece retains its original effective page permission,
     file origin and bytes after any writes that keep the derived file ranges. -/
