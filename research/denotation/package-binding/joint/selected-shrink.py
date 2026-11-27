@@ -78,7 +78,7 @@ def official(work, suite, ref, tool, public):
     print("Official libbar returns 46. Prefix cases choose A, A and B. Conversion loses the indirect libbar.")
 
 
-def png(work, ref, tool, public):
+def png(work, ref, tool, public, cached_changes=False):
     (work / "notes.h").write_text(runpy.run_path(str(P["ROOT"] / "editor/tests/resolution_note.py"))["NOTES"])
     cmd("cc","-O2","-I", work, P["KIT"]/"png-reader.c","-ldl","-o",work/"reader")
     (work / "pixel").write_bytes(bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
@@ -86,12 +86,13 @@ def png(work, ref, tool, public):
     source = P["SOURCE"]
     old, = P["fields"](source)["runpath"]
     stored = Path(old.split(":")[0]) / P["OLD"]
-    for case in ("installed", "obsolete", "private", "legacy", "cached", "cached-obsolete"):
+    for case in ("installed", "obsolete", "private", "legacy", "cached", "cached-obsolete", "cached-private"):
         d = work / case
         d.mkdir()
         src = d / "libpng.so"
-        wanted = "$ORIGIN/lib" if case == "private" else old
-        path = f"{OBSOLETE}:{wanted}" if case in ("private","obsolete","cached-obsolete") else wanted
+        private = case in ("private", "cached-private")
+        wanted = "$ORIGIN/lib" if private else old
+        path = f"{OBSOLETE}:{wanted}" if private or case in ("obsolete","cached-obsolete") else wanted
         opts = ["--force-rpath"] if case == "legacy" else []
         cmd(ref,*opts,"--set-rpath",path,"--output",src,source)
         cached = case.startswith("cached")
@@ -99,7 +100,7 @@ def png(work, ref, tool, public):
             unmarked = src.rename(d / "unmarked.so")
             cmd(ref,"--build-resolution-cache","--output",src,unmarked)
         provider = stored
-        if case == "private":
+        if private:
             provider = d / "lib" / P["OLD"]
             provider.parent.mkdir()
             shutil.copyfile(P["ALTERNATE"],provider)
@@ -107,19 +108,27 @@ def png(work, ref, tool, public):
             if notes:
                 lines = cmd(work/"reader",file,work/"pixel").stdout.splitlines()
                 assert len([l for l in lines if l.startswith("cache ")]) == 1
-                assert "pixel 112233ff" in lines and "zlib 1.3.2" in lines
+                assert "pixel 112233ff" in lines and ("zlib 1.3.1" if private else "zlib 1.3.2") in lines
                 assert Path(next(l[9:] for l in lines if l.startswith("provider "))).samefile(provider)
             else:
                 P["observe"](work,file,provider)
             assert P["fields"](file)["cache_section"] == notes
         observe(src,cached)
-        oracle, out = compare(ref,tool,src,wanted,public,refuses=(case == "cached-obsolete"))
-        for file in [oracle] + ([out] if out else []):
+        oracle, out = compare(ref,tool,src,wanted,public,refuses=cached and path != wanted and not cached_changes)
+        published = [oracle] + ([out] if out else [])
+        for file in published:
             observe(file,case == "cached")
             assert OBSOLETE.split("/")[-1][:32].encode() not in file.read_bytes()
-        if public and case == "obsolete":
+        if private:
+            d = d.rename(work/(case + "-moved"))
+            provider = d/"lib"/P["OLD"]
+            for file in published:
+                assert P["observe"](work, d/file.name, provider)["zlib"] == "1.3.1"
+            if out:
+                out = d/out.name
+        if public and out and case in ("obsolete", "cached-private"):
             rebuilt, repeated = d / "rebuilt.so", d / "repeated.so"
-            for f in (src, out):
+            for f in ([src, out] if case == "obsolete" else [out]):
                 rebuilt.write_bytes(b"previous destination")
                 attempt = cmd(tool,"--build-resolution-cache","--output",rebuilt,f,check=False)
                 assert attempt.returncode == 1 and "no original NOTE carrier" in attempt.stderr
@@ -129,10 +138,6 @@ def png(work, ref, tool, public):
             cmd(tool,"--shrink-rpath","--output",repeated,rebuilt)
             assert repeated.read_bytes() == rebuilt.read_bytes()
             observe(repeated,True)
-        if case == "private":
-            moved = d.rename(work/"moved")
-            provider = moved/"lib"/P["OLD"]
-            observe(moved/out.name,False)
         print(case, "published" if out else "selected SET refused")
 
 
@@ -141,9 +146,10 @@ if __name__ == "__main__":
     parser.add_argument("suite", type=Path)
     parser.add_argument("tool", type=Path)
     parser.add_argument("--public", action="store_true", help="also run the ordinary SHRINK request")
+    parser.add_argument("--expect-cached-change", action="store_true", help="require changed cached paths to publish")
     args = parser.parse_args()
     suite, tool = args.suite.resolve(), args.tool.resolve()
     with TemporaryDirectory(prefix="patchelf-shrink-set-") as tmp:
         work = Path(tmp)
         official(work,suite,suite/"src/patchelf",tool,args.public)
-        png(work,suite/"src/patchelf",tool,args.public)
+        png(work,suite/"src/patchelf",tool,args.public,args.expect_cached_change)
