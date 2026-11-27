@@ -1850,5 +1850,120 @@
         "bytes": 658001
       }
     }
+  },
+  "first_runpath_growth": {
+    "source": "ebd722587eb0dcc71e4625bcaf1f24ee38c1390e",
+    "native": "49900252a2a81c895af9d9972773453b1c56e530eac2208ecfb21c86414ab10e",
+    "prior_qualified": "3aff5d75a1a71bcf680843dec093d88cb6cce6ef61d4ee223604edad13dd3e12",
+    "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "upstream_native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+    "native_profile": {
+      "lean": {
+        "TOTAL": 75,
+        "PASS": 21,
+        "SKIP": 9,
+        "FAIL": 45,
+        "ERROR": 0
+      },
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "SKIP": 10,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "unchanged_scripts_vs_prior": true,
+      "script_map_sha256": "5e7fb63fd8fcb2b6ca31bf9a14af766650a6b1d156b114bd94c149bc85c3468f",
+      "fixture_sha256": {
+        "main": "65dd8b2dbe0dc3316ebe3f6fd6a4100e9bb12ceabc8f41f93cf2795a72182d43",
+        "main-no-pie-rpath": "e3088150d288ea7782256400ccd5d3e6cb465489d438e4dea1e4529455c4a7a4",
+        "libfoo.so": "b970788c989070ab682e5ca2205de309ea0e98b0e04e0154e9a4ef7f899a871f",
+        "libbar.so": "6835165cdf9d98b692166186a008b8c3394b15dbd06e2870dcdc5f779034ce9c"
+      }
+    },
+    "cost": {
+      "reachable_with_adapter": {
+        "files": 48,
+        "lines": 6467,
+        "bytes": 339834
+      },
+      "maintained_with_adapter": {
+        "files": 55,
+        "lines": 7098,
+        "bytes": 374913
+      },
+      "distinct_source_hash_map_sha256": "4f5a903e2649f4f231f73557700a751a983108183aafd4b9b6caadc3ce6235b4"
+    },
+    "original_set": {
+      "no-rpath-amd64": {
+        "status": "edited",
+        "bytes": [
+          9514,
+          10188
+        ],
+        "sha256": "57ccfbecbdd938ac4bf3ecf77f31a11b9690458cecf39897455b760eb022a12d"
+      },
+      "no-rpath-kfreebsd-amd64": {
+        "status": "edited",
+        "bytes": [
+          9526,
+          10201
+        ],
+        "sha256": "267d6d4e440feaafe6242506e5bfc087a966d9a06dd537808d22ba5f4457bcd8"
+      },
+      "no-rpath-mips": {
+        "status": "edited",
+        "bytes": [
+          8198,
+          8944
+        ],
+        "sha256": "586f7d4c42d98cd6b25678638e5b0184f8f279f5da0ffc168a468eb7822d95b2"
+      },
+      "no-rpath-mipsel": {
+        "status": "edited",
+        "bytes": [
+          8202,
+          8948
+        ],
+        "sha256": "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88"
+      }
+    },
+    "scope": "All 16 bare and printed SETs compared exit, stdout and output bytes. The 12 remaining files refused and retained the destination sentinel. Complete Automake rollup remains independent of individual SETs. Counts use 75 script entries. Hash maps use sorted compact UTF-8 JSON. Fresh leanchecker replay imported the executable and all 34 built ElfTheory modules at once. Tests and the comparison programs are excluded from the editor line counts.",
+    "consumers": [
+      "first_runpath.py",
+      "FirstPathCertificate.lean",
+      "../../research/compact-editor/mips-linkage/section-observer.py",
+      "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/first-path-shared-labels.py"
+    ],
+    "broader_comparison": {
+      "source": "51c4021c853dce71ba433c24a1452c8304aa5c19",
+      "native": "4d6905eaab2d828e417291a1b97bb688fc9f50600412007e8e6723329bdd6b15",
+      "suite": {
+        "TOTAL": 75,
+        "PASS": 64,
+        "SKIP": 10,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "script_map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9",
+      "cost": {
+        "ordinary": {
+          "files": 24,
+          "lines": 4551,
+          "bytes": 248122
+        },
+        "all_registered": {
+          "files": 72,
+          "lines": 7714,
+          "bytes": 438171
+        },
+        "registered_with_adapters": {
+          "files": 77,
+          "lines": 7902,
+          "bytes": 445333
+        }
+      },
+      "verification": "Independent clean native build, 152-job registered proof build and fresh Audit kernel check."
+    }
   }
 }

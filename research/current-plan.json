@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T20:41:38Z",
+  "updated_utc": "2026-11-27T20:54:08Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -138,11 +138,11 @@
       "optional_historical_equivalence_lines": 90
     },
     "broader_working_checkout": {
-      "source": "8ede9f8702e109dde32f274e2a40c69287efc1fa",
+      "source": "51c4021c853dce71ba433c24a1452c8304aa5c19",
       "entry": "../editor/Main.lean",
-      "binary": "ccbfbc23d28a91746407764fc84441c06a5e2a5209a01f6359d2a9aa97441ee2",
-      "receipt": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbol-release.json",
-      "cost_with_registered_proofs_and_adapters": 7864,
+      "binary": "4d6905eaab2d828e417291a1b97bb688fc9f50600412007e8e6723329bdd6b15",
+      "receipt": "../theory/tests/upstream-suite.json#/first_runpath_growth/broader_comparison",
+      "cost_with_registered_proofs_and_adapters": 7902,
       "suite": [
         64,
         1,
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "The qualified comparator 3aff5d75 has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The ordinary working-branch first-RUNPATH candidate 51c4021c8 has 6,951 lines, the same per-script results and four new bare first-path edits among 16 official sources. It can relocate a private native zlib package and perform a following Lean dependency replacement, including on the tested GNU RELRO layouts. Pinned upstream aborts on a nonresident replacement after its EOF placement. A revised placement is under review. The broader editor has separately recorded 64/1/10. The general theory, command parity and small whole-editor objective remain open.",
-    "next_action": "Test each candidate first RUNPATH on the same original through subsequent dependency replacement by both the selected Lean command and pinned upstream, then execute the relocated client with and without the newly selected provider. Compare the minimal stored and growing representatives under the same enrolled readers. Decide whether one interpretation can retire the old fixed-roots and new transported-roots publication machinery at matched behavior and guarantees. Close or reject the partial writer before broadening the command.",
+    "status": "The working theory command ebd722587 has 7,098 maintained lines with proofs and native adapter, with 6,467 reachable. It adds bare first RUNPATH on four of 16 previously refused official sources and qualifies moved private packages across two editors and a subsequent edit. Its full upstream profile is unchanged at 21/45/9. The previous qualified comparator has 5,958 lines. The broader independent editor costs 7,902 with registered proofs and adapters and scores 64/1/10 against upstream 65/0/10. The very small whole editor and full parity remain open.",
+    "next_action": "Use the actual interpreter-then-path intermediates to test whether one existing section after the requested pool can satisfy the subsequent section-order reader without moving a tail. Compare that resource on the two broader MIPS files and on an original with an independent subscriber in the putative free range. Identify which existing in-file / EOF table assignment and proof can retire at the whole-command level. Expand the CLI only after the interpretation and the ordinary emitted file support the interaction.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2286,7 +2286,27 @@
       "interoperability": "On pinned AMD64, in-page insertion at offsets 2272 or 2328 admits the upstream dependency rename and the relocated program. On AArch64, appending a copy of .shstrtab still aborts until its actual section header points at the copy. The successor accepts a resident suffix on the plain EOF file if no version owner requires another string allocation. The limit depends on the next request and its original subscribers.",
       "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/in-page-pool.md#which-representation-admits-the-next-upstream-edit",
       "attempted_retirement": "Against frozen 14fbd635d the complete default Lean targets had 6,808 lines (plus 120 native). Sharing directory and row reconstruction with Removal.FilePlan.capture raised them to 6,815. Also sharing the bounded row overwrite raised them to 6,819. All three variants preserved five exact file results and the positive/negative original-source qualifications. Retain the existing proofs.",
-      "resource": "An actual 4 KiB-linked AArch64 executable with an 8 GiB zero-initialized final LOAD ran and found zlib. Under a 192 MiB cgroup the early unbounded chooser (1d240bed3) was OOM-killed. The capped 51c4021c8 returned its ordinary refusal and left the destination sentinel intact. Padding of at most two largest originally admitted pages is a resource policy; it is not a necessity for ELF validity."
+      "resource": "An actual 4 KiB-linked AArch64 executable with an 8 GiB zero-initialized final LOAD ran and found zlib. Under a 192 MiB cgroup the early unbounded chooser (1d240bed3) was OOM-killed. The capped 51c4021c8 returned its ordinary refusal and left the destination sentinel intact. Padding of at most two largest originally admitted pages is a resource policy; it is not a necessity for ELF validity.",
+      "selected": {
+        "source": "ebd722587eb0dcc71e4625bcaf1f24ee38c1390e",
+        "native": "49900252a2a81c895af9d9972773453b1c56e530eac2208ecfb21c86414ab10e",
+        "cost_with_proofs_and_adapter": 7098,
+        "reachable_with_adapter": 6467,
+        "suite": [
+          21,
+          45,
+          9
+        ],
+        "suite_receipt": "../theory/tests/upstream-suite.json#/first_runpath_growth",
+        "entry": "../theory/ElfTheory/FirstPath.lean",
+        "theorem": "../theory/ElfTheory/FirstPathPublication.lean",
+        "section_order": "compact-editor/mips-linkage/README.md",
+        "source_gate_refutation": "compact-editor/armhf-interpreter-prefix/joint-placement/README.md#can-the-source-certificate-replace-the-final-reader-in-ordinary-set"
+      },
+      "result": "The constructor chooses the last retained section by original file offset using Lean List.maxOn? with stable ordinal tie-breaking. If it can move, the output contains the enlarged pool followed by the exact original tail bytes. All original section names are read through their own re-elected indices. A single allocated section may supply both .dynstr and the label pool; that table grew from 414 to 441 bytes while all 38 names survived. The scoped source theorem now qualifies this real shared case, its separate counterpart, four official files and four native linker layouts. The emitted program/section directory, physical retained bytes, three dynamic pool readings, new RUNPATH, original NEEDED and NOTE observations are independently related to the source. The ordinary runtime retains its fresh reader.",
+      "running_consumers": "Five AArch64 private Nix zlib packages, four editor orderings apiece (Lean or upstream SET followed by Lean or upstream dependency rename), all retain the full 4329-byte RUNPATH and call the provider actually selected after relocation. Withdrawing the renamed DSO gives 127 while the preceding executable still runs. On AMD64 stock and both shared-label controls, an independent QEMU/glibc 2.44 run elected /foo/libc.so.6 after SET and /foo/librenamed-c.so.6 after pinned replacement; withdrawal gave 127. The original DT_DEBUG word at VA 0x600798 held a debugger pointer in all three selected outputs. The MIPSel original row reader keeps 143 through pinned rename and a registered read of the moving final section offset excludes the edit. Big-endian MIPS guest startup after the downstream C++ rename also fails on the untouched upstream input.",
+      "refuted_replacement": "At 14fbd635d using only the original certificate as the ordinary chooser saved ten lines across default targets, dropped a stronger theorem and grew the command reach by 88. It refused a runnable shared .dynstr/e_shstrndx source which the ordinary setter accepted. Both old and new readers saw all original section names. Later qualifications on ebd722587 prove publication on that input. They do not establish general equivalence between the certificate and complete ordinary selection.",
+      "joint_source": "On the actual intermediate produced by pinned upstream interpreter SET (4 KiB option and the suite interpreter) final first RUNPATH accepts AMD64, kFreeBSD AMD64 and MIPSel; on the broader ccbfbc23 intermediate it accepts the two AMD64 files. On both broader MIPS files the last physical section is allocated .interp at 131392..131419. This excludes the final tail election. The preceding .shstrtab policy also handled these two intermediate files but lost a fixed mapped original observation on a separate MIPSel package. A bare SET gain does not establish the complete interpreter-plus-path family."
     }
   },
   "research_plan": {
