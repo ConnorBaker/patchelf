@@ -47,3 +47,5 @@ git -C "$work" apply "$here/indexed-marked-counterexample.patch"
 (cd "$work/theory" && lake build patchelf-theory)
 python3 -B "$here/path-operand.py" --tool "$candidate" --marked --policy reproduce
 ```
+
+The [source-only comparison](indexed-source.md) derives the specialized pool observation and original enrollment from a typed acquisition and the existing inverse. It measures both separate and shared acquisition trees, and gives the remaining public correspondence obligations.

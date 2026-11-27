@@ -1,0 +1,320 @@
+diff --git a/editor/Editor/AreaQuery.lean b/editor/Editor/AreaQuery.lean
+--- a/editor/Editor/AreaQuery.lean
++++ b/editor/Editor/AreaQuery.lean
+@@ -14,38 +14,54 @@
+   simpa [Area.bytes,ByteArray.getElem_extract,b,b'] using e
+ 
+ namespace Acquisition
+-inductive Query (α : Type) where
++inductive Request (I : Type) (Answer : I → Type) (α : Type) where
+   | done (value : α)
+-  | bytes (area : Area) (next : ByteArray → Query α)
++  | bytes (i : I) (next : Answer i → Request I Answer α)
++
++abbrev Query := Request Area (fun _ => ByteArray)
++abbrev Query.bytes {α : Type} := @Request.bytes Area (fun _ => ByteArray) α
++def Request.bind (q : Request I Answer α) (k : α → Request I Answer β) : Request I Answer β :=
++  match q with
++  | .done a => k a
++  | .bytes i next => .bytes i (fun x => (next x).bind k)
++
++instance : Monad (Request I Answer) where pure := .done; bind := Request.bind
++abbrev Query.bind (q : Query α) (k : α → Query β) := Request.bind q k
++
++def Request.trace {I : Type} {Answer : I → Type} (read : ∀ i, Answer i) : Request I Answer α → α × List I
++  | .done x => (x,[])
++  | .bytes i k => let (x,is) := (k (read i)).trace read; (x,i::is)
++
++theorem Request.transport (q : Request I Answer α) (old new : ∀ i, Answer i)
++    (agree : ∀ i ∈ (q.trace old).2, new i = old i) : q.trace new = q.trace old := by
++  induction q with
++  | done => rfl
++  | bytes i k ih =>
++    have eq := agree i (by simp [trace])
++    simp only [trace,eq,ih _ (fun j h => agree j (List.mem_cons_of_mem _ h))]
+ 
+ def Query.run (file : View) : Query α → α
+   | .done x => x
+-  | .bytes a k => (k (file.area a)).run file
++  | .bytes a k => Query.run file (k (file.area a))
+ 
+ def Query.spans (file : View) : Query α → List Area
+   | .done _ => []
+-  | .bytes a k => a :: (k (file.area a)).spans file
++  | .bytes a k => a :: Query.spans file (k (file.area a))
++
++@[simp] theorem Query.trace_eq (q : Query α) (v : View) :
++    q.trace v.area = (q.run v,q.spans v) := by
++  induction q with
++  | done => rfl
++  | bytes a k ih => simp only [Request.trace,run,spans,ih]
+ 
+ theorem Query.locality (q : Query α) (before after : ByteArray)
+     (agree : ∀ a ∈ q.spans before, a.bytes after = a.bytes before) :
+     q.run after = q.run before := by
+-  induction q with
+-  | done => rfl
+-  | bytes a k ih =>
+-    simp only [run,View.area_source,agree a (by simp [spans])]
+-    exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
+-
+-def Query.bind (q : Query α) (k : α → Query β) : Query β :=
+-  match q with
+-  | .done a => k a
+-  | .bytes a rest => .bytes a (fun bs => (rest bs).bind k)
+-
+-instance : Monad Query where
+-  pure := Query.done
+-  bind := Query.bind
++  have t := q.transport (View.source before).area (View.source after).area (by simpa using agree)
++  simpa using congrArg Prod.fst t
+ 
+ theorem Query.run_bind (q : Query α) (k : α → Query β) (v : View) :
+-    (q.bind k).run v = (k (q.run v)).run v := by
++    Query.run v (q.bind k) = (k (q.run v)).run v := by
+   induction q with
+   | done => rfl
+   | bytes a next ih => exact ih _
+diff --git a/theory/ElfTheory/NeededRead.lean b/theory/ElfTheory/NeededRead.lean
+--- a/theory/ElfTheory/NeededRead.lean
++++ b/theory/ElfTheory/NeededRead.lean
+@@ -99,7 +99,7 @@
+     (mapped ps va len pages).run = .done (.ok a) := by
+   unfold backing at selected
+   rcases rows : touching ps.toList va len with _ | ⟨p, _ | ⟨_,_⟩⟩ <;> rw [rows] at selected <;> try contradiction
+-  dsimp [only,bind,ExceptT.bind,ExceptT.pure,ExceptT.run,ExceptT.mk,pure,Query.bind,ExceptT.bindCont] at selected
++  dsimp [only,bind,ExceptT.bind,ExceptT.pure,ExceptT.run,ExceptT.mk,pure,Acquisition.Request.bind,ExceptT.bindCont] at selected
+   cases hit : nominal p va len <;> rw [hit] at selected <;> try contradiction
+   injection selected with same
+   subst a
+diff --git a/theory/ElfTheory/NameReads.lean b/theory/ElfTheory/NameReads.lean
+new file mode 100644
+--- /dev/null
++++ b/theory/ElfTheory/NameReads.lean
+@@ -0,0 +1,39 @@
++import ElfTheory.NeededPool
++namespace ElfTheory.NameReads
++open Editor.Header Acquisition
++
++abbrev Site := Nat × Area
++abbrev Label := Area ⊕ Site
++def Answer : Label → Type | .inl _ => ByteArray | .inr _ => Option ByteArray
++abbrev Walk := Request Label Answer
++abbrev Reading := ExceptT String Walk
++
++def lift : Query α → Walk α
++  | .done x => .done x
++  | .bytes a k => .bytes (.inl a) fun b => lift (k b)
++
++instance : MonadLift Acquisition.Reading Reading where
++  monadLift p := ExceptT.mk (lift p.run)
++
++def lookup (s : Site) (src : ByteArray) := NeededPool.readName src s.2 (s.1,4)
++def read (src : ByteArray) : (i : Label) → Answer i
++  | .inl a => a.bytes src
++  | .inr s => lookup s src
++
++def symbol (row : Nat) (pool : Area) : Reading ByteArray :=
++  ExceptT.mk (.bytes (.inr (row,pool)) fun n => .done (n.elim (.error "invalid symbol name") .ok))
++
++abbrev Trace (α : Type) := α × List Area × List Site
++def collect (p : Walk α) (src : ByteArray) : Trace α :=
++  let (x,is) := p.trace (read src)
++  (x,is.filterMap Sum.getLeft?,is.filterMap Sum.getRight?)
++
++theorem transport (p : Walk α) (src out : ByteArray)
++    (fields : ∀ a ∈ (collect p src).2.1, a.bytes out = a.bytes src)
++    (names : ∀ s ∈ (collect p src).2.2, lookup s out = lookup s src) : collect p out = collect p src := by
++  apply congrArg (fun (t : α × List Label) => (t.1,t.2.filterMap Sum.getLeft?,t.2.filterMap Sum.getRight?))
++  apply Request.transport
++  rintro (a|s) h
++  · exact fields a (List.mem_filterMap.mpr ⟨_,h,rfl⟩)
++  · exact names s (List.mem_filterMap.mpr ⟨_,h,rfl⟩)
++end ElfTheory.NameReads
+diff --git a/theory/ElfTheory/PoolUses.lean b/theory/ElfTheory/PoolUses.lean
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -1,3 +1,4 @@
++import ElfTheory.NameReads
+ import ElfTheory.VersionOwners
+ import ElfTheory.RelocationTargets
+ import Editor.SymbolHash
+@@ -155,7 +156,9 @@
+ /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
+     tables must match the nominal mapped roots. Symbol names are read for every
+     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
+-private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
++private def reading {m : Type → Type} [Monad m] [MonadExceptOf String m] [MonadLiftT Acquisition.Reading m]
++    (readSymbols : Format → Area → Array Nat → m (Array ByteArray))
++    (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : m Observation := do
+   let head ← fetch ⟨0,64⟩
+   let f := format head
+   let machine ← liftExcept (f.read head 18 2)
+@@ -206,14 +209,14 @@
+       objects := objects ++ subscriptions
+       if s.info == poolIndex then
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+-        let names ← symbolNames f bound rows
++        let names ← readSymbols f bound rows
+         if s.kind == 11 then
+           if ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names then
+             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
+             for (address,spans) in claims do
+               if spans.any (fun a => targets.any a.overlaps) then
+                 objects := objects.push (address,← spans.mapM fun a => return (a,← fetch a))
+-          result := result ++ (← rows.filterMapM (exportedSpelling f pool l.pool poolIndex))
++          result := result ++ (← rows.filterMapM (fun p => monadLift (exportedSpelling f pool l.pool poolIndex p)))
+         result := result ++ names
+     else if s.kind == 0x6ffffffd || s.kind == 0x6ffffffe then
+       let some linked := ss[s.info]? | throw "invalid version string table"
+@@ -231,8 +234,11 @@
+     else if s.info == poolIndex && s.base != ds.base then throw "uninterpreted section linked to the dynamic pool"
+   return (result.toList,objects.toList)
+ 
++def bindings (size : Nat) (l : NeededRead.Layout) : NameReads.Walk (Except String Observation) :=
++  (reading (m := NameReads.Reading) (fun _ pool rows => rows.mapM (NameReads.symbol · pool)) [] size l).run
++
+ def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
+-  (reading additionalTargets size l).run
++  (reading symbolNames additionalTargets size l).run
+ 
+ abbrev query := queryWith []
+ 
+diff --git a/theory/ElfTheory/Replacement.lean b/theory/ElfTheory/Replacement.lean
+--- a/theory/ElfTheory/Replacement.lean
++++ b/theory/ElfTheory/Replacement.lean
+@@ -34,8 +34,9 @@
+ def applyWith? (keep : Retention) (read : Reader α) (src : ByteArray) (sub : ByteArray → ByteArray) : Option ByteArray := do
+   let l ← VersionOwners.Runtime.route src
+   let q := read src.size l
+-  let _ ← (q.run src).toOption
+-  NeededPool.Family.realize? src {l with frame := q.spans src ++ l.frame}
++  let (seen,spans) := q.trace (View.source src).area
++  let _ ← seen.toOption
++  NeededPool.Family.realize? src {l with frame := spans ++ l.frame}
+     l.refs (VersionEdit.demand (VersionEdit.change sub)) ⟨0,l.pool.len⟩ (keep src l sub)
+ 
+ /-- Source feasibility concerns the input alone, including the observation that the
+diff --git a/theory/ElfTheory/IndexedSource.lean b/theory/ElfTheory/IndexedSource.lean
+new file mode 100644
+--- /dev/null
++++ b/theory/ElfTheory/IndexedSource.lean
+@@ -0,0 +1,81 @@
++import ElfTheory.CachedReplacement
++
++namespace ElfTheory.IndexedSource
++open Editor Editor.Header NeededRead
++
++abbrev Operation := Role → ByteArray → ByteArray
++
++def symbol (s : NameReads.Site) : NeededPool.Family.Demand := ⟨(s.1,4),s.2,id⟩
++def demands (op : Operation) (l : Layout) (sites : List NameReads.Site) :=
++  l.refs.map (VersionEdit.demand op) ++ sites.map symbol
++
++structure Input (src : ByteArray) where
++  layout : Layout
++  elected : VersionOwners.Runtime.route src = some layout
++  receipt : NameReads.Trace (Except String PoolUses.Observation)
++  observed : NameReads.collect (PoolUses.bindings src.size layout) src = receipt
++  window : Area
++  held : List Area
++
++def acquire? (src : ByteArray) (op : Operation) : Option (Input src) := do
++  let o ← Removal.original? src
++  let cache ← (ResolutionNote.inspect src).toOption
++  guard (cache.named.isNone && cache.runtime.isEmpty)
++  let ⟨l,routed⟩ ← (VersionOwners.Runtime.route src).attach
++  guard (o.root.sections.all fun s => ![2,11].contains s.kind || o.root.sections.all fun t =>
++    t.base == s.base || t.kind == 8 || !s.file.overlaps t.file)
++  let t := NameReads.collect (PoolUses.bindings src.size l) src
++  let _ ← t.1.toOption
++  let changes ← l.refs.filterMapM fun r => do
++    let n ← r.name src
++    return if n == op r.role n then none else some (r,n)
++  let [(r,old)] := changes | none
++  let target := op r.role old
++  let i ← Word.readAt src r.word.pos r.word.len
++  let j ← StringPool.stored (r.pool.bytes src) target
++  guard (r.pool == l.pool && o.root.strings == l.pool && o.root.linked == l.pool)
++  let w := Area.mk (min i j.val) (max (i+old.size+1) (j.val+target.size+1) - min i j.val)
++  let ds := demands op l t.2.2
++  let held ← Removal.subscribers? src o.root o.rows (l.pool :: ds.map fun d => ⟨d.slot.1,d.slot.2⟩)
++  return ⟨l,routed,t,rfl,w,held⟩
++
++def Input.framed (p : Input src) :=
++  {p.layout with frame := p.receipt.2.1 ++ p.held ++ (ResolutionNote.noteState src.size).spans src ++ p.layout.frame}
++def solve? (src : ByteArray) (op : Operation) := do
++  let p ← acquire? src op
++  NeededPool.Family.realize? src p.framed (demands op p.layout p.receipt.2.2) id p.window []
++
++theorem from_original (p : Input src) (chosen : acquire? src op = some p)
++    (feasible : NeededPool.Family.Source src p.framed (demands op p.layout p.receipt.2.2) id p.window [])
++    (bounded : ∀ d ∈ demands op p.layout p.receipt.2.2, d.InBounds src.size) :
++    ∃ out xs, solve? src op = some out ∧ out.size = src.size ∧
++      VersionOwners.Runtime.route out = some p.layout ∧ VersionOwners.Runtime.observe src = some xs ∧
++      VersionOwners.Runtime.observe out = some (xs.map fun (r,x) => (r,op r x)) ∧
++      NameReads.collect (PoolUses.bindings out.size p.layout) out = p.receipt ∧
++      ResolutionNote.state out = ResolutionNote.state src ∧ ∀ a ∈ p.held, a.bytes out = a.bytes src := by
++  obtain ⟨out,built,size,frame,_,names⟩ := NeededPool.Family.from_layout src feasible bounded
++  have fresh : VersionOwners.Runtime.route out = some p.layout := routeWith_stable p.elected size (fun a ha => frame a (by simp [Input.framed,ha]))
++  obtain ⟨xs,before,after⟩ := NeededPool.mappedNames (ps := p.layout.refs)
++    (old := VersionOwners.observeRef src) (new := VersionOwners.observeRef out)
++    (sub := fun (r,x) => (r,op r x)) (by
++      intro r hr
++      obtain ⟨x,hx,hy⟩ := names (VersionEdit.demand op r) (List.mem_append_left _ (List.mem_map_of_mem hr))
++      exact ⟨(r.role,x),congrArg (Option.map (r.role,·)) hx,congrArg (Option.map (r.role,·)) hy⟩)
++  refine ⟨out,xs,by simpa [solve?,chosen] using built,size,fresh,?_,?_,?_,?_,?_⟩
++  · simpa [VersionOwners.observeAt,VersionOwners.observeWith,p.elected] using before
++  · simpa [VersionOwners.observeAt,VersionOwners.observeWith,fresh] using after
++  · rw [size,← p.observed]
++    apply NameReads.transport
++    · intro a h
++      rw [p.observed] at h
++      exact frame a (by simp [Input.framed,h])
++    · intro s h
++      rw [p.observed] at h
++      obtain ⟨x,hx,hy⟩ := names (symbol s) (List.mem_append_right _ (List.mem_map_of_mem h))
++      exact hy.trans hx.symm
++  · change (ResolutionNote.noteState out.size).run out = _
++    rw [size]
++    exact (ResolutionNote.noteState src.size).locality src out (fun a h => frame a (by simp [Input.framed,h]))
++  · exact fun a h => frame a (by simp [Input.framed,h])
++
++end ElfTheory.IndexedSource
+diff --git a/theory/ReplacementCmd.lean b/theory/ReplacementCmd.lean
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1,8 +1,11 @@
++import ElfTheory.IndexedSource
+ import ElfTheory.FirstPath
+ import ElfTheory.CachedReplacement
+ import ElfTheory.CacheBuild
+ import Editor.SearchPath
+ import Editor.NamedDynamic
++
++open ElfTheory Editor Editor.Header
+ 
+ private abbrev Bytes := ByteArray
+ 
+@@ -115,15 +118,19 @@
+                 throw <| IO.userError "original search-path readers disagree"
+               pure (Editor.SearchPath.append old arg)
+             else pure arg
+-            b ← step "search path" false (ElfTheory.FirstPath.set? · path req.forcePath) b
++            let assign src := FirstPath.set? src path req.forcePath <|> (do
++              guard (!req.forcePath && (← Addition.changesPath? src path false))
++              IndexedSource.solve? src fun role old => if role == .runpath then path else old)
++            b ← step "search path" false assign b
+       else if req.forcePath then discard <| IO.ofExcept (Editor.Section.scope src)
+       if req.printNeeded then
+         let stdout ← IO.getStdout
+         for line in ← IO.ofExcept (Editor.Dynamic.Named.neededLines b) do
+           stdout.write ((← IO.ofExcept line).push 10)
+       let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) b
++      let sub := fun n => (req.pairs.lookup n).getD n
+       let renamed ← step "replacement" req.pairs.isEmpty
+-        (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
++        (fun src => CachedReplacement.edit? src sub <|> IndexedSource.solve? src (VersionEdit.change sub)) removed
+       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed
+       let out ← if req.buildCache then ElfTheory.CacheBuild.build added else pure added
+       if req.output.isSome || out != src then
