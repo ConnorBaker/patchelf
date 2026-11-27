@@ -399,11 +399,12 @@ def agreedPath? (src : ByteArray) : Option ByteArray := do
 
 /-- Conversion precedes spelling equality. Empty on an originally pathless file
     preserves absence. Mixed modes and multiple opposite tags need a different election. -/
-inductive PathAction where | identity | write | keepNote | clear
+inductive PathAction (src : ByteArray) where
+  | ordinary (changed : Bool) (absent : changed → (ResolutionNote.state src).1 = some ⟨none,[]⟩)
+  | keepNote | clear
   deriving DecidableEq
 
-private def choosePath? (src name : ByteArray) (force : Bool) :
-    Option {a : PathAction // a = .write → (ResolutionNote.state src).1 = some ⟨none,[]⟩} := do
+def pathAction? (src name : ByteArray) (force : Bool) : Option (PathAction src) := do
   let o ← Removal.original? src
   let s := pathSelection force
   let here := NeededRead.values o.rows s.tag
@@ -411,35 +412,23 @@ private def choosePath? (src name : ByteArray) (force : Bool) :
   guard (other.isEmpty || (here.isEmpty && other.length == 1))
   let fixed := fun _ : Unit => do return (← s.read o).all (fun xs => xs.getLast? == some name)
   if other.isEmpty && !here.isEmpty then
-    if ← fixed () then return ⟨.identity,by simp⟩
+    if ← fixed () then return .ordinary false (by simp)
   let ⟨cache,read⟩ ← (ResolutionNote.inspect src).toOption.attach
-  let marked := cache.named.isSome || !cache.runtime.isEmpty
-  if here.isEmpty && other.isEmpty && name.isEmpty then return ⟨if marked then .clear else .identity,by split <;> simp⟩
-  if h : marked then
-    guard (!other.isEmpty && (← fixed ()) && (ResolutionNote.state src).2.isSome)
-    return ⟨.keepNote,by simp⟩
-  else return ⟨.write,fun _ => by
-    rw [ResolutionNote.state_fst,read]
-    cases cache with | mk named runtime => cases named <;> cases runtime <;> simp_all [marked]⟩
-
-def pathAction? (src name : ByteArray) (force : Bool) := (choosePath? src name force).map Subtype.val
+  if here.isEmpty && other.isEmpty && name.isEmpty then
+    return if cache = ⟨none,[]⟩ then .ordinary false (by simp) else .clear
+  if free : cache = ⟨none,[]⟩ then
+    return .ordinary true (fun _ => (ResolutionNote.state_fst _).trans (read.trans (congrArg some free)))
+  guard (!other.isEmpty && (← fixed ()) && (ResolutionNote.state src).2.isSome)
+  return .keepNote
 
 def changesPath? (src name : ByteArray) (force : Bool) : Option Bool :=
-  match pathAction? src name force with
-  | some .identity => some false
-  | some .write => some true
-  | _ => none
+  match pathAction? src name force with | some (.ordinary b _) => some b | _ => none
 
-private theorem action_of_changes {b : Bool} (h : changesPath? src name force = some b) :
-    pathAction? src name force = some (if b then .write else .identity) := by
+private theorem action_of_changes (h : changesPath? src name force = some b) :
+    ∃ free, pathAction? src name force = some (.ordinary b free) := by
   cases act : pathAction? src name force with
   | none => simp [changesPath?,act] at h
-  | some a => cases a <;> cases b <;> simp_all [changesPath?]
-
-private theorem original_unmarked (gate : pathAction? src name force = some .write) :
-    (ResolutionNote.state src).1 = some ⟨none,[]⟩ := by
-  obtain ⟨⟨a,known⟩,_,eq⟩ := Option.map_eq_some_iff.mp gate
-  exact known eq
+  | some a => cases a <;> simp_all [changesPath?]
 
 /-- File-level path guarantees shared by word assignment and retaining the original index. -/
 def SlotReads (src out name : ByteArray) (force path : Bool) : Prop :=
@@ -525,16 +514,27 @@ def direct? (src name : ByteArray) (force : Bool) : Option {s : PathFitting.Slot
   let ⟨spans,seen⟩ ← (enrolled? o o.rows s.writes true).attach
   if paid : Ready force o s spans then return ⟨s,o,spans,acquire,seen,paid⟩ else none
 
+def writePath? (src name : ByteArray) (force : Bool)
+    (slot : Option {s : PathFitting.Slot src name // FittingSource force s}) :
+    Option {out // SlotReads src out name force true} :=
+  slot.map (fun s => ⟨emit src s.val.writes, by
+    obtain ⟨_,_,_,seen,paid⟩ := s.property; exact (realizesReady paid seen).1⟩) <|>
+    (prepare? src [name] (pathSelection force)).map fun p => ⟨p.rows.output,p.pathReads⟩
+
 def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
   match ← pathAction? src name force with
-  | .identity => return src
+  | .ordinary false _ => return src
   | .clear => CachedReplacement.removePaths? src
-  | .keepNote => (prepare? src [name] (pathSelection force)).map (·.rows.output)
-  | .write => (direct? src name force).map (fun s => emit src s.val.writes) <|>
-      (prepare? src [name] (pathSelection force)).map (·.rows.output)
+  | .keepNote => (writePath? src name force none).map Subtype.val
+  | .ordinary true _ => (writePath? src name force (direct? src name force)).map Subtype.val
+
+theorem writePath_from (capacity : Source src [name] (pathSelection force)) :
+    (writePath? src name force slot).isSome := by simp [writePath?,feasible capacity]
 
 theorem path_unchanged (same : changesPath? src name force = some false) :
-    setPath? src name force = some src := by simp [setPath?,action_of_changes same]
+    setPath? src name force = some src := by
+  obtain ⟨_,act⟩ := action_of_changes same
+  simp [setPath?,act]
 
 def pathNames (src : ByteArray) (force : Bool) := do
   let o ← Removal.original? src
@@ -549,16 +549,16 @@ theorem path_fitting_from_source {s : PathFitting.Slot src name} (changed : chan
       Removal.observe (emit src s.writes) = Removal.observe src := by
   obtain ⟨o,spans,acquire,seen,paid⟩ := capacity
   have h := realizesReady paid seen
+  obtain ⟨free,act⟩ := action_of_changes changed
   have out : setPath? src name force = some (emit src s.writes) := by
-    simp [setPath?,action_of_changes changed,direct?,o.selected,acquire,seen,Option.attach]
-    exact Or.inl (by simpa [Ready] using paid)
-  exact ⟨out,⟨_,out,h.1,original_unmarked (action_of_changes changed)⟩,h.2⟩
+    simp [setPath?,act,writePath?,direct?,o.selected,acquire,seen,Option.attach]
+    rw [dite_eq_left paid]; rfl
+  exact ⟨out,⟨_,out,h.1,free rfl⟩,h.2⟩
 
 theorem path_from_source (changed : changesPath? src name force = some true)
     (capacity : Source src [name] (pathSelection force)) : PathEffect src name force := by
-  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
-  cases hd : direct? src name force with
-  | none => exact ⟨_,by simp [setPath?,action_of_changes changed,hp,hd],p.pathReads,original_unmarked (action_of_changes changed)⟩
-  | some x => exact (path_fitting_from_source changed x.property).2.1
+  obtain ⟨out,built⟩ := Option.isSome_iff_exists.mp (writePath_from (slot := direct? src name force) capacity)
+  obtain ⟨free,act⟩ := action_of_changes changed
+  exact ⟨out,by simp [setPath?,act,built],out.property,free rfl⟩
 
 end ElfTheory.Addition

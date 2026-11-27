@@ -312,9 +312,7 @@ theorem retag_from_source (phase : Addition.pathAction? src name force = some .k
     (capacity : Addition.Source src [name] (Addition.pathSelection force)) :
     ∃ out, set? src name force = some out ∧ Addition.SlotReads src out name force true ∧
       ResolutionNote.state out = ResolutionNote.state src := by
-  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (Addition.feasible capacity)
-  have views := Addition.Plan.pathReads (force := force) p
-  refine ⟨p.rows.output, prior (by simp [Addition.setPath?,phase,hp]),views,?_⟩
-  exact views.notes
+  obtain ⟨out,built⟩ := Option.isSome_iff_exists.mp (Addition.writePath_from (slot := none) capacity)
+  exact ⟨out, prior (by simp [Addition.setPath?,phase,built]), out.property, out.property.notes⟩
 
 end ElfTheory.FirstPath
