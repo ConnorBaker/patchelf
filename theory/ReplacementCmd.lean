@@ -1,4 +1,4 @@
-import ElfTheory.Addition
+import ElfTheory.FirstPath
 import ElfTheory.CachedReplacement
 import ElfTheory.CacheBuild
 import Editor.SearchPath
@@ -115,7 +115,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
                 throw <| IO.userError "original search-path readers disagree"
               pure (Editor.SearchPath.append old arg)
             else pure arg
-            b ← step "search path" false (ElfTheory.Addition.setPath? · path req.forcePath) b
+            b ← step "search path" false (ElfTheory.FirstPath.set? · path req.forcePath) b
       else if req.forcePath then discard <| IO.ofExcept (Editor.Section.scope src)
       if req.printNeeded then
         let stdout ← IO.getStdout

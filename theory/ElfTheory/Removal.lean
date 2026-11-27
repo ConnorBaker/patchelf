@@ -44,7 +44,7 @@ private def readRoots (size : Nat) (anyFormat : Bool) : Reading Roots := do
       (← NeededRead.mapped ps rt.va rt.file.len pages) == rt.file do throw "named and loaded DYNAMIC disagree"
   return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.file,linked.file,pages⟩
 
-abbrev roots (size : Nat) := readRoots size false
+abbrev roots (size : Nat) (anyFormat := false) := readRoots size anyFormat
 
 /-- A representation-independent identity witness. An empty-valued PATH row
     still counts as present, and both original DYNAMIC selectors must agree. -/
@@ -65,20 +65,20 @@ def pools (g : Roots) (metadata : List Row) : Reading (List ByteArray) := do
     return bs
 
 abbrev Observation := List Row × List (List ByteArray)
-structure Original (src : ByteArray) where
+structure Original (src : ByteArray) (anyFormat := false) where
   root : Roots
   rows : List Row
   tables : List ByteArray
   lines : List (List ByteArray)
-  directory : (roots src.size).run.run src = .ok root
+  directory : (readRoots src.size anyFormat).run.run src = .ok root
   scan : DynamicRows.scan root.f (root.named.file.bytes src) = .ok rows
   poolRead : (pools root (key rows)).run.run src = .ok tables
   nameRead : names tables rows = some lines
 
 private theorem some_read {x : Except String α} (h : x.toOption = some y) : x = .ok y := by cases x <;> simp_all [Except.toOption]
 
-def original? (src : ByteArray) : Option (Original src) := do
-  let ⟨g,hg⟩ ← ((roots src.size).run.run src).toOption.attach
+def original? (src : ByteArray) (anyFormat := false) : Option (Original src anyFormat) := do
+  let ⟨g,hg⟩ ← ((readRoots src.size anyFormat).run.run src).toOption.attach
   let ⟨rs,hr⟩ ← (DynamicRows.scan g.f (g.named.file.bytes src)).toOption.attach
   let ⟨ts,ht⟩ ← ((pools g (key rs)).run.run src).toOption.attach
   let ⟨ns,hn⟩ ← (names ts rs).attach
@@ -87,7 +87,7 @@ def original? (src : ByteArray) : Option (Original src) := do
 def observe (src : ByteArray) : Option Observation :=
   (original? src).map fun o => (o.rows,o.lines)
 
-theorem Original.selected (o : Original src) : original? src = some o := by
+theorem Original.selected (o : Original src anyFormat) : original? src anyFormat = some o := by
   cases o with | mk root rows tables lines hr hs hp hn => simp [original?,Option.attach,hr,hs,hp,hn,Except.toOption]
 
 theorem Original.observed (o : Original src) : observe src = some (o.rows,o.lines) := by
