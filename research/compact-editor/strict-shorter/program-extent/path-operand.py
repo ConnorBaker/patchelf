@@ -14,7 +14,7 @@ from soname import COMMAND, ENV, READERS, run, sections
 from needed_version import upstream
 
 
-def package(root):
+def package(root, enrolled=False):
     for name, value in [("A", 31), ("B", 79)]:
         directory = root / name
         directory.mkdir()
@@ -27,10 +27,21 @@ volatile unsigned char witness = 1;
 int A(void) { return 51; } int B(void) { return 73; }
 int observed(void) { return witness; }
 extern int value(void); int call(void) { return value(); }
-""")
+""" + (b"unsigned char encoded=7;" if enrolled else b""))
     assert re.search(rb'R_(?:AARCH64|X86_64)_GLOB_DAT\s+\w+\s+witness\s+\+ 0',
                      run("readelf", "-Wr", src).stdout)
     return src.read_bytes()
+
+
+def symbol_rows(data, ss, name):
+    rows = []
+    for _, table in ss:
+        if table[1] in (2, 11):
+            names = ss[table[6]][1][4]
+            for at in range(table[4], table[4] + table[5], table[9]):
+                if READERS["spelling"](data, names + struct.unpack_from("<I", data, at)[0]) == name:
+                    rows.append(at)
+    return rows
 
 
 def original(raw, delta, tag=29):
@@ -40,13 +51,7 @@ def original(raw, delta, tag=29):
     old, pos = next((v, pos) for k, v, pos in fields if k == tag)
     assert READERS["spelling"](pool, old) == {29:b"A", 1:b"libchoice.so"}[tag] and pool.index(b"B\0") != old
     index, _, dyn = sections(data, ss)[b".dynamic"]
-    rows = []
-    for _, table in ss:
-        if table[1] in (2, 11):
-            names = ss[table[6]][1][4]
-            for at in range(table[4], table[4] + table[5], table[9]):
-                if READERS["spelling"](data, names + struct.unpack_from("<I", data, at)[0]) == b"witness":
-                    rows.append(at)
+    rows = symbol_rows(data, ss, b"witness")
     assert len(rows) == 2
     for at in rows:
         data[at + 4] &= 0xf0  # STT_NOTYPE still binds through GLOB_DAT.
@@ -188,14 +193,52 @@ def check_needed(root, tool, policy, raw):
             if prior is not None: assert prior == current
             prior = current
 
+def check_enrolled(root, tool, raw):
+    # Both originals watch the low RUNPATH byte. A second exported object exposes
+    # one byte of A's st_name to a process. Vary just which byte that object names.
+    source, held = original(raw, 0)
+    ss = READERS["rows"](source)[1]
+    section, _, _ = sections(source, ss)[b".dynsym"]
+    _, index_va = swap_names(source)
+    for delta in (0, 1):
+        data = bytearray(source)
+        rows = symbol_rows(data, ss, b"encoded")
+        assert len(rows) == 2
+        for at in rows:
+            assert data[at + 4] % 16 == 1
+            struct.pack_into("<HQQ", data, at + 6, section, index_va + delta, 1)
+        src, proposed, out = (root/n for n in ("original.so", "swapped.so", "actual.so"))
+        src.write_bytes(data)
+        proposed.write_bytes(swap_names(data)[0])
+        def enrolled(file):
+            probe = "import ctypes as c,sys;print(c.c_ubyte.in_dll(c.CDLL(sys.argv[1]),'encoded').value)"
+            return int(run(sys.executable, "-c", probe, file, cwd=root).stdout)
+        old = enrolled(src)
+        assert observe(src) == (31, held) and observe(proposed) == (79, held)
+        assert (enrolled(proposed) == old) == (delta == 1)
+        out.write_bytes(b"previous output")
+        edit = subprocess.run([tool, "--set-rpath", "B", "--output", out, src], capture_output=True, env=ENV)
+        if edit.returncode:
+            assert edit.returncode == 1 and out.read_bytes() == b"previous output"
+        else:
+            assert observe(out) == (79, held) and enrolled(out) == old
+        print("enrolled st_name byte", delta, "original", old, "swap", enrolled(proposed),
+              "ordinary", "refused" if edit.returncode else "published")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tool", type=Path, default=COMMAND)
     parser.add_argument("--policy", choices=["reproduce", "retains", "realizes", "observe"], default="retains")
     parser.add_argument("--upstream", action="store_true")
     parser.add_argument("--needed", action="store_true", help="exercise dependency replacement instead of path SET")
+    parser.add_argument("--enrolled-index", action="store_true", help="also expose a symbol-name index through an ELF object")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="elf-path-operand-") as tmp:
         work = Path(tmp)
-        raw = package(work)
-        (check_needed if args.needed else check)(work, upstream(work) if args.upstream else args.tool.resolve(), args.policy, raw)
+        raw = package(work, args.enrolled_index)
+        tool = upstream(work) if args.upstream else args.tool.resolve()
+        if args.enrolled_index:
+            check_enrolled(work, tool, raw)
+        else:
+            (check_needed if args.needed else check)(work, tool, args.policy, raw)
