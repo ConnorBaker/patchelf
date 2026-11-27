@@ -6,6 +6,13 @@ namespace ElfTheory.Indirect
 def spelling (pool : ByteArray) (i : Nat) : Option ByteArray :=
   (Editor.StringPool.lookup pool i).toOption
 
+/-- Appending bytes preserves every original successful bounded lookup. -/
+theorem spelling_retained (tail : ByteArray) (h : spelling pool i = some name) :
+    spelling (pool ++ tail) i = some name := by
+  cases old : Editor.StringPool.lookup pool i with
+  | error e => simp [spelling,old,Except.toOption] at h
+  | ok _ => simpa [spelling,Editor.StringPool.retained _ _ old,old,Except.toOption] using h
+
 /-- Moving a pool behind a prefix and rebasing its reference preserve the same reading. -/
 theorem spelling_shift (pre pool : ByteArray) (i : Nat) :
     spelling (pre ++ pool) (pre.size + i) = spelling pool i :=

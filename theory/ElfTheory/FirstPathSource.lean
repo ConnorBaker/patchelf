@@ -1,5 +1,4 @@
 import ElfTheory.Removal
-import ElfTheory.PoolExtension
 
 namespace ElfTheory.FirstPathSource
 open Editor Editor.Dynamic
@@ -72,12 +71,12 @@ theorem names {rows : List Removal.Row} {pool name : ByteArray} {lines : List (L
   obtain ⟨xs,t,shape,_⟩ := scanned scan
   have need := values shape va size pool.size term 1 (by decide)
   have path := values shape va size pool.size term 29 (by decide)
-  obtain ⟨_,keeps,_,fresh⟩ := Indirect.appendCommon_realizes (a:=pool) (b:=pool) (p:=pool)
-    (by simp [Indirect.commonPrefix?,← Array.isPrefixOf_toList]) clean
+  have fresh : Indirect.spelling (pool ++ name.push 0) pool.size = some name :=
+    congrArg Except.toOption (StringPool.allocated pool name clean)
   cases ns : (NeededRead.values rows 1).mapM (Indirect.spelling pool) with
   | none => simp [Removal.names,Removal.roleNames,ns] at old
   | some ns' =>
-    have same := Removal.mapM_image (op:=id) ns (fun i _ x h => keeps i x h)
+    have same := Removal.mapM_image (op:=id) ns (fun _ _ _ h => Indirect.spelling_retained (name.push 0) h)
     simp_all [Removal.names,Removal.roleNames]
 
 /-- Each original DT_STRTAB or DT_STRSZ occurrence is rebound in place. -/

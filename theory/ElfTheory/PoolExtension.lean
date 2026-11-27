@@ -13,10 +13,7 @@ private theorem of_prefix (h : Prefix a b) : Retains a b := by
     apply ByteArray.ext
     exact Array.toList_inj.mp (by simpa using eq)
   subst b
-  intro i x hx
-  cases old : Editor.StringPool.lookup a i with
-  | error e => simp [spelling,old,Except.toOption] at hx
-  | ok v => simpa [spelling,Editor.StringPool.retained _ _ old,old,Except.toOption] using hx
+  exact fun _ _ h => spelling_retained _ h
 
 private theorem prefix_of_retains {p b : ByteArray} (h : Retains (p.push 0) b) : Prefix (p.push 0) b := by
   apply List.prefix_iff_getElem?.mpr
