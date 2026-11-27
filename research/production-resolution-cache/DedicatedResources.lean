@@ -131,17 +131,17 @@ def electedProgram (rs : Array Entry) (m : Meaning) :=
   ((rs.toList.filter (·.kind == 4)).zip m.2).findSome? fun (r,p,ps) =>
     if omitCarrier p ps then some r else none
 
-private def acquireWith (src : ByteArray) (m : Meaning) (pg : Bool) :
-    Option {t : OriginalTable src pg // pg = true → electedProgram t.rows m = some t.selected} := do
+private def acquireWith (src : ByteArray) (m : Meaning) (pg : Bool) (program := electedProgram) :
+    Option {t : OriginalTable src pg // pg = true → program t.rows m = some t.selected} := do
   let ⟨t,ht⟩ ← fromE (tableSpec (start src) pg)
   let data := (span t).bytes src
   let ⟨(area,rs),hd⟩ ← fromE (table (DedicatedDirectory.view src.size t data) (start src) pg)
-  let election := if pg then electedProgram rs m else (Section.namedEntry src sectionName).toOption
+  let election := if pg then program rs m else (Section.namedEntry src sectionName).toOption
   let ⟨target,chosen⟩ ← election.attach
   let i := (target.base-t.pos)/t.stride
   if h : data.size = t.stride*t.count ∧ i < t.count ∧ target.base = t.pos + i*t.stride then
     return ⟨⟨t,area,rs,target,(by intro sec; simpa [election,sec] using chosen),i,ht,hd,h.1,h.2.1⟩,
-      by intro program; simpa [election,program] using chosen⟩
+      by intro isProgram; simpa [election,isProgram] using chosen⟩
   else none
 
 private def acquire (src : ByteArray) (m : Meaning) (pg : Bool) :=
@@ -152,14 +152,13 @@ def OriginalTable.base (t : OriginalTable src pg) := t.spec.pos + t.ordinal*t.sp
 def OriginalTable.assignment (t : OriginalTable src pg) : Nat × ByteArray :=
   (t.spec.pos,DedicatedDirectory.amended ((span t.spec).bytes src) t.spec.stride t.ordinal)
 
-open private windows from DedicatedDirectory in
 theorem OriginalTable.assignment_size (t : OriginalTable src pg) :
     t.assignment.2.size = t.spec.stride*t.spec.count := by
   have fit : t.ordinal*t.spec.stride + t.spec.stride ≤ ((span t.spec).bytes src).size := by
     rw [t.full]
     simpa [Nat.succ_mul,Nat.mul_comm t.spec.stride] using
       Nat.mul_le_mul_right t.spec.stride (Nat.succ_le_of_lt t.bounded)
-  exact (windows _ _ _ fit).1.trans t.full
+  exact (DedicatedDirectory.substituted_size _ _ _ _ (by simp [DedicatedDirectory.blankBytes, ByteArray.size]) fit).trans t.full
 
 abbrev OriginalTable.scheduled (t : OriginalTable src pg) (p : Plan) : Prop := t.assignment ∈ p.writes
 

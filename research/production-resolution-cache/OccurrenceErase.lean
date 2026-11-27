@@ -71,20 +71,31 @@ def residual (m : Meaning) : NoteState :=
     else some (r.foreign,worlds.map (Option.map Record.foreign))
   (some ⟨none,[]⟩,some (sections,segments))
 
+/-- Retain the row and each page's original backing with the reading it supplied. -/
 private def segment (src : ByteArray) (ps : Array Entry) (p : Entry) (worlds : List (Option Area))
-    (desc : ByteArray) : Option (Record × List (Option Record)) := do
+    (desc : ByteArray) : Option (Entry × Record × List (Option (Area × Record))) := do
   let read (a : Area) := Record.read (format src) p.alignment desc (a.bytes src)
   let nominal ← read p.file
   if p.extent == 0 || !covered ps p || (p.alignment ≥ 4 && p.alignment &&& (p.alignment-1) != 0) then
-    return (nominal,worlds.map (Option.map fun a => ⟨a.bytes src,none⟩))
-  return (nominal,← worlds.mapM (·.mapM read))
+    return (p,nominal,worlds.map (Option.map fun a => (a,⟨a.bytes src,none⟩)))
+  return (p,nominal,← worlds.mapM (·.mapM (fun a => (a,·) <$> read a)))
+
+structure Bindings where
+  programTable : Area × Array Entry
+  sectionTable : Area × Array Entry
+  named : Entry
+  sections : List (Entry × Record)
+  programs : List (Entry × Record × List (Option (Area × Record)))
+
+def Bindings.meaning (b : Bindings) : Meaning :=
+  (b.sections.map Prod.snd,b.programs.map fun (_,r,worlds) => (r,worlds.map (Option.map Prod.snd)))
 
 /-- Interpret original roots before dropping their absolute coordinates.
     A surviving named tail needs a fresh section identity without the cache name. -/
-def interpret (src : ByteArray) : Option Meaning := do
+def observe? (src : ByteArray) : Option Bindings := do
   let ⟨some (some desc),[active]⟩ ← (inspect src).toOption | none
   guard (desc == active)
-  let ((_,ps),(_,ss)) ← (readDirectory src).toOption
+  let ((pt,ps),(st,ss)) ← (readDirectory src).toOption
   let scope ← (Editor.Section.inSections src ss).toOption
   let named ← (scope.lookup sectionName).toOption
   guard (named.kind == 7)
@@ -96,14 +107,16 @@ def interpret (src : ByteArray) : Option Meaning := do
   -- record at that elected position before removing anything from this section.
   guard ((← frame? (format src) namedBytes 4 desc) == some head)
   let sections := (ss.toList.filter (·.kind == 7)).map fun s =>
-    Record.mk (s.file.bytes src) (if s.base == named.base then some head else none)
+    (s,Record.mk (s.file.bytes src) (if s.base == named.base then some head else none))
   let (_,sites) ← ((carriers src.size pure).run.run src).toOption
   let programs := ps.toList.filter (·.kind == 4)
   guard (programs.length == sites.length)
   let pieces ← (programs.zip sites).mapM fun (p,file,worlds) => do
     guard (p.file == file)
     segment src ps p worlds desc
-  return (sections,pieces)
+  return ⟨(pt,ps),(st,ss),named,sections,pieces⟩
+
+def interpret (src : ByteArray) : Option Meaning := (observe? src).map Bindings.meaning
 
 def remaining (src : ByteArray) := (interpret src).map residual
 

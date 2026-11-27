@@ -17,7 +17,7 @@ def modules(scratch):
     base = run("lake","--dir",ROOT/"theory","env","printenv","LEAN_PATH").decode().strip()
     batteries = ROOT/"editor/proofs/.lake/packages/batteries/.lake/build/lib/lean"
     env = dict(os.environ,LEAN_PATH=os.pathsep.join([str(scratch),str(batteries),base]))
-    inputs = [HERE/(m+".lean") for m in ["NoteProjection","OccurrenceErase","ResidualPlan","ResidualFile","ResidualPath","LoadRoster","PathPublication","PathTransport"]]
+    inputs = [HERE/(m+".lean") for m in ["NoteProjection","OccurrenceErase","ResidualPlan","CarrierHeader","ResidualFile","ResidualPath","LoadRoster","PathPublication","PathTransport"]]
     inputs += [ROOT/"research/denotation/tests/StableRoles.lean",
                ROOT/"research/compact-editor/bounded-spelling-roots/OriginalFittingSource.lean",
                ROOT/"research/compact-editor/bounded-spelling-roots/OriginalFitting.lean"]

@@ -44,6 +44,15 @@ def check(d, tool, lib, env, reference):
         moved = original.copy()
         moved[start:start+len(stream)] = body
         (d/(name+".so")).write_bytes(moved)
+    # The same interior occurrence has two distinct foreign continuations.
+    detached = bytearray((d/"interior.so").read_bytes())
+    copied = detached[start:start+len(stream)]
+    copied[-1] ^= 1  # Last byte of only the nominal GNU build ID.
+    detached.extend(bytes(-len(detached) % 8))
+    detached_origin = len(detached)
+    struct.pack_into("<Q",detached,first+8,detached_origin)
+    detached.extend(copied)
+    (d/"detached-interior.so").write_bytes(detached)
     shared = original.copy()
     struct.pack_into("<QQQ",shared,second+8,*a[2:5])
     (d/"shared.so").write_bytes(shared)
@@ -71,7 +80,7 @@ def check(d, tool, lib, env, reference):
         altered = bytearray(raw)
         struct.pack_into("<IIQQQQQQ",altered,spare,4,4,named[4],cache_va,cache_va,n,0,4)
         (d/(label+".so")).write_bytes(altered)
-    cases = ["edited","split","padded","front","back","leading","interior","shared","copied-nominal","nominal-only","already-empty"]
+    cases = ["edited","split","padded","front","back","leading","interior","detached-interior","shared","copied-nominal","nominal-only","already-empty"]
     if (d/"copied-prefix.so").exists():
         cases.append("copied-prefix")
     bind(*cases)
@@ -110,10 +119,21 @@ def check(d, tool, lib, env, reference):
             expected_live = withdraw([bytes.fromhex(l.split(b" ",3)[3].decode()) for l in original if l.startswith(b"segment 4 ")])
             expected = withdraw(segments(source))
             assert (expected != expected_live) == (name == "copied-prefix")
+        if name == "detached-interior":
+            expected = [foreign[:-1]+bytes([foreign[-1]^1]),stream]
+            assert expected_live == [foreign,stream]
         assert segments(data) == expected and memory == expected_live, name
         if name in ("leading","interior"):
             elected = next(p for _,p in rows(data) if p[0] == 4)
             assert elected[2:5] == tuple(v + (len(packet) if name == "leading" else 0) for v in a[2:5])
+    # The changed first byte after the retained 20-byte prefix vetoes each
+    # backing independently; its previous neighbor survives both writes.
+    detached_result = d/"detached-interior-actual.so"
+    detached_result.unlink()
+    for origin in [start,detached_origin]:
+        bind("detached-interior",held=origin+20,refused=True)
+        assert not detached_result.exists()
+    bind("detached-interior",held=detached_origin+19)
     key, register = reference
     old = lib.parents[1].name[:32].encode()
     for label, offset, original in [("stock-marker",named[4],raw), ("shared-owned",start+len(foreign),shared)]:
@@ -160,7 +180,7 @@ if __name__ == "__main__":
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(scratch),str(batteries),base]))
         for name in ["ELF_CONTRIBUTION","ELF_KEEP_NAMED_BYTES","ELF_HELD_BYTE","ELF_NOTE_MARKER"]:
             env.pop(name,None)
-        for mod in ["NoteProjection","OccurrenceErase","CarrierWidth","ResidualPlan","ResidualFile"]:
+        for mod in ["NoteProjection","OccurrenceErase","CarrierWidth","ResidualPlan","CarrierHeader","ResidualFile"]:
             subprocess.run(["lean","-DwarningAsError=true","--root="+str(HERE),"-o",scratch/(mod+".olean"),HERE/(mod+".lean")],env=env,check=True)
         subprocess.run(["leanchecker","--fresh","ResidualFile"],env=env,check=True)
         reference = runpy.run_path(str(HERE/"residual-nix.py"))["registrar"](scratch/"nix")
