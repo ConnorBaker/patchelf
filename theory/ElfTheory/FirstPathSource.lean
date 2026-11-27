@@ -141,43 +141,58 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
   simp only [List.mapM,List.mapM.loop,reading_bind,takeOne,pureRun,ok,List.reverse_cons,
     List.reverse_nil,List.nil_append,List.cons_append]
 
-/-- Earlier metadata writes may agree or overlap. Writing the bounded DYNAMIC
-    row after the EOF append preserves the complete appended bytes. -/
-theorem installed (src raw payload : ByteArray) (pos : Nat) (metadata : Header.Writes)
-    (room : pos + raw.size ≤ src.size) (bounded : ∀ w ∈ metadata, w.1+w.2.size ≤ src.size) :
-    let out := Header.emit src (metadata ++ [(src.size,payload),(pos,raw)])
-    (Header.Area.mk pos raw.size).bytes out = raw ∧
-      (Header.Area.mk src.size payload.size).bytes out = payload ∧ out.size = src.size+payload.size := by
-  have size (b : ByteArray) (ws : Header.Writes) (h : ∀ w ∈ ws, w.1+w.2.size ≤ b.size) :
-      (Header.emit b ws).size = b.size := by
-    induction ws generalizing b with
-    | nil => rfl
-    | cons w rest ih =>
-      have fit := h w (by simp)
-      have width : (w.2.copySlice 0 b w.1 w.2.size).size = b.size := by
-        simp [ByteArray.copySlice_eq_append,ByteArray.size_extract]; omega
-      exact (ih _ (fun x hx => width ▸ h x (by simp [hx]))).trans width
-  have sz := size src metadata bounded
-  let staged := Header.emit src metadata ++ payload
-  have stSize : staged.size = src.size+payload.size := by simp [staged,sz]
-  have out : Header.emit src (metadata ++ [(src.size,payload),(pos,raw)]) = Header.emit staged [(pos,raw)] := by
-    have eof (b : ByteArray) : payload.copySlice 0 b b.size payload.size = b ++ payload := by
-      have empty : b.extract (b.size+payload.size) b.size = .empty := ByteArray.extract_eq_empty_iff.mpr (by omega)
-      simp [ByteArray.copySlice_eq_append,empty]
-    change _ = raw.copySlice 0 staged pos raw.size
-    simp only [Header.emit,List.foldl_append,List.foldl_nil,List.foldl_cons,← sz]
-    rw [show List.foldl _ src metadata = Header.emit src metadata from rfl,eof]
-  rw [out]
-  obtain ⟨pre,old,post,start,width,orig,put⟩ := Header.splitWrite staged raw pos (by omega)
-  have rawAt : (Header.Area.mk pos raw.size).bytes (Header.emit staged [(pos,raw)]) = raw := by
-    change (Header.Area.mk pos raw.size).bytes (raw.copySlice 0 staged pos raw.size) = _
-    rw [← put,← start]
-    simp [Header.Area.bytes, Header.Area.stop,ByteArray.append_assoc,ByteArray.extract_append,
-      ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
-  have suffix : (Header.Area.mk src.size payload.size).bytes staged = payload :=
-    ByteArray.extract_append_eq_right sz.symm (by rw [sz]; rfl)
-  refine ⟨rawAt,(OldStorage.emit_keeps staged [(pos,raw)] [⟨src.size,payload.size⟩] _
-    (by simp [Header.preserves,Header.Area.stop]; left; change min (pos+raw.size) (src.size+payload.size) ≤ max pos src.size; omega) (by simp) (by simp [Header.Area.stop,stSize])).trans suffix,?_⟩
-  exact (size staged [(pos,raw)] (by simpa using (show pos+raw.size ≤ staged.size by omega))).trans stSize
+/-- A placed write realizes its own window and extends the source exactly when needed. -/
+theorem window (b raw : ByteArray) (pos : Nat) (fits : pos ≤ b.size) :
+    let out := Header.emit b [(pos,raw)]
+    (Header.Area.mk pos raw.size).bytes out = raw ∧ out.size = max b.size (pos+raw.size) := by
+  change (Header.Area.mk pos raw.size).bytes (raw.copySlice 0 b pos raw.size) = _ ∧ _ = _
+  have written : raw.copySlice 0 b pos raw.size = (b.extract 0 pos ++ raw) ++ b.extract (pos+raw.size) b.size := by
+    simp [ByteArray.copySlice_eq_append]
+  have left : (b.extract 0 pos).size = pos := by simp [ByteArray.size_extract,Nat.min_eq_left fits]
+  constructor
+  · rw [written]
+    change ((b.extract 0 pos ++ raw) ++ _).extract pos (pos+raw.size) = _
+    rw [show pos+raw.size = (b.extract 0 pos ++ raw).size by simp [left],ByteArray.extract_append_size_left]
+    exact ByteArray.extract_append_eq_right left.symm ByteArray.size_append
+  · change (raw.copySlice 0 b pos raw.size).size = _
+    rw [written]
+    simp only [ByteArray.size_append,left,ByteArray.size_extract,Nat.min_self]
+    omega
+
+/-- Solve the size equation for a sparse placement from its offsets and widths.
+    Each window starts in the file constructed so far and survives later writes. -/
+def layout : Nat → Header.Writes → Option Nat
+  | size, [] => some size
+  | size, (pos,raw) :: ws =>
+    if pos ≤ size && ws.all (fun (q,b) => pos+raw.size ≤ q || q+b.size ≤ pos) then
+      layout (max size (pos+raw.size)) ws else none
+
+theorem installed (src : ByteArray) (ws : Header.Writes) {size : Nat}
+    (placed : layout src.size ws = some size) :
+    (Header.emit src ws).size = size ∧ ∀ (w : Nat × ByteArray), w ∈ ws →
+      (Header.Area.mk w.1 w.2.size).bytes (Header.emit src ws) = w.2 := by
+  induction ws generalizing src with
+  | nil => simpa [layout,Header.emit,List.foldl_nil] using placed
+  | cons w ws ih =>
+    obtain ⟨pos,raw⟩ := w
+    simp only [layout] at placed
+    split at placed <;> try contradiction
+    rename_i accepted
+    obtain ⟨start,apart⟩ := Bool.and_eq_true_iff.mp accepted
+    have ⟨field,width⟩ := window src raw pos (of_decide_eq_true start)
+    let next := Header.emit src [(pos,raw)]
+    have cap : layout next.size ws = some size := width ▸ placed
+    obtain ⟨last,fields⟩ := ih next cap
+    refine ⟨last,fun w inside => ?_⟩
+    rcases List.mem_cons.mp inside with rfl | m
+    · have permitted : Header.preserves next [⟨pos,raw.size⟩] ws := by
+        simp only [Header.preserves,List.all_eq_true,List.all_cons,List.all_nil,Bool.and_true]
+        intro ⟨q,b⟩ m
+        have disj := List.all_eq_true.mp apart (q,b) m
+        simp only [Bool.or_eq_true,decide_eq_true_eq] at disj
+        simp [Header.Area.stop]; left; change min (q+b.size) (pos+raw.size) ≤ max q pos; omega
+      exact (OldStorage.emit_keeps next _ _ _ permitted (by simp) (by
+        change pos+raw.size ≤ (Header.emit src [(pos,raw)]).size; rw [width]; omega)).trans field
+    · exact fields w m
 
 end ElfTheory.FirstPathSource
