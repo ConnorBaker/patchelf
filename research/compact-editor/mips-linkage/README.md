@@ -43,3 +43,17 @@ Both upstream GNU executables have an unused local GOT cell at VA `0x41084c`. Gi
 python3 -B first-path-observer.py --editor "$patchelf_theory" --qemu-dir "$qemu_bin" \
   --mips-root "$guest/usr/mips-linux-gnu" --mipsel-root "$guest/usr/mipsel-linux-gnu"
 ```
+
+## Which section row does the next editor preserve?
+
+To expose the published layout to an independent writer, put the section-header string table after the new dynamic strings. In both upstream O32 executables this restores pinned C++ `--replace-needed libc.so.6 libother.so.6`: it aborted on the former SET output because its last replaced section had no following section. The new SET changes an additional field, the original label-table section’s `sh_offset`. An application can observe that field through its original virtual address. The replay extends each original RX segment through that row and gives `main` a load from its `sh_offset` or adjacent `sh_size`. Its static symbol table enrolls the address as a four-byte absolute object. [Actual source preparation and guest replay](section-observer.py) · [Upstream section rewrite](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc)
+
+The earlier SET retains all eight readings. The new SET refuses the registered offset on both endians. Changing only the symbol type to NOTYPE leaves the same running load in place and the SET succeeds. The application then returns 149 instead of 21 on big endian and 153 instead of 25 on little endian. Registering the adjacent size admits the new SET and retains the original return value 143 on both. These are two physical realizations with different original-observer domains. [Registered and unregistered counterparts](section-observer.py)
+
+The next C++ operation makes a second distinction. On little endian, its output runs with the renamed glibc in both binding modes, and withdrawing that provider produces exit 127. After direct C++ replacement on the original, the registered-size program still returns 143. After SET followed by the same C++ replacement it returns 96. GNU readelf finds a 399-byte `.shstrtab` in both results. Direct replacement leaves it at row 40. The compound operation moves it to row 42 and puts the 1,376-byte `.symtab` at row 40. The compiled load at VA `0x4017fc` thus changes from `0x18f` to `0x560`. On big endian, this C++ replacement already yields a QEMU mapping failure on the untouched upstream executable using the default page size. The first SET alone returns the registered size on that guest. [Commands, provider controls and named rows](section-observer.py)
+
+```sh
+python3 -B section-observer.py --editor "$terminal_labels" --previous "$eof_pool" \
+  --upstream "$pinned_cpp" --qemu-dir "$qemu_bin" --mips-root "$guest/usr/mips-linux-gnu" \
+  --mipsel-root "$guest/usr/mipsel-linux-gnu"
+```
