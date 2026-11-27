@@ -3,6 +3,9 @@ import ElfTheory.LoadMapping
 import ElfTheory.TableReplacement
 import Std.Data.TreeSet.Basic
 
+import ElfTheory.ExistingBytes
+import ElfTheory.ResidentPool
+
 namespace ElfTheory.Addition
 open Editor Editor.Header Editor.Dynamic
 
@@ -193,7 +196,8 @@ structure Input (src : ByteArray) (requests : List ByteArray) (which := Selectio
 inductive Binding where | inPlace | relocated | fitting
   deriving DecidableEq
 
-def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
+private def inputWith? (supply : ByteArray → List ByteArray → Bool → Option Writes)
+    (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
     Option (Input src requests which) := do
   let opposite := match which with | .runpath => some 15 | .rpath => some 29 | _ => none
   guard (how != .fitting || opposite.isSome)
@@ -213,7 +217,7 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
       let [n] := ns | none
       let slot ← PathFitting.acquire? src orig (← opposite) n
       binding slot.writes
-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
+    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((supply src ns (how == .relocated)).bind binding)
   let file := emit src stage
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
@@ -270,6 +274,9 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
     else none
   else none
 
+def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :=
+  inputWith? stage? src requests how which
+
 private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
 
 /-- A changed path retains enrolled source reads, opaque note payloads and cache absence. -/
@@ -304,6 +311,42 @@ private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
     let ⟨p,input,after,lines,raw⟩ ← i.bound.place? i.after i.raw i.encoded _ i.samePools i.named
     return ⟨i,p,input,raw,after,lines,spans,found,frame⟩
   else none
+
+/-- Keep the current DYNAMIC occurrences while rebinding their string table and
+    its section symbols. The ADD continuation qualifies the final row writes
+    against the original file before the search can commit to this location. -/
+def existing? (src : ByteArray) (requests : List ByteArray) (reclaim : Area) (extra : List Area := []) :
+    Option (Plan src requests .needed) := do
+  let o ← Removal.original? src
+  let g := o.root
+  let pool ← ResidentPool.pool? o
+  let ns := ordered requests
+  guard (o.rows.length+ns.length ≤ g.named.file.len / (2*g.f.width))
+  let (_,payload) ← (ns.mapM intern).run (pool.file.bytes src)
+  guard (pool.file.len < payload.size && payload.size < g.f.limit)
+  let dirs ← ResidentPool.directoryAreas? src
+  guard ((g.named.file :: dirs).Pairwise fun a b => !a.overlaps b)
+  let foreign := (g.sections.toList.filter (·.kind != 8)).map (·.file) ++ ResidentPool.foreignSegments g
+  let dynHeld ← Removal.protected? src g o.rows o.rows
+  (List.range g.programs.size).findSome? fun idx => do
+    let r ← ResidentPool.room? src g pool idx
+    let held ← Removal.subscribers? src g o.rows [r.window]
+    let start := max r.window.pos reclaim.pos
+    let window : Area := ⟨start,min r.window.stop reclaim.stop-start⟩
+    ExistingBytes.find? src payload window pool.alignment r.occupied (extra ++ held) fun pos => do
+      let loc ← ResidentPool.at? src g.programs idx pos payload.size
+      guard (loc.va % max 1 pool.alignment == 0 && loc.va + payload.size ≤ g.f.limit)
+      let (header,symbols) ← ResidentPool.metadata? src g pool pos loc.va payload.size dirs
+      let roots := o.rows.zipIdx.filterMap fun ((tag,v),i) =>
+        if tag == 5 || tag == 10 then
+          some (g.f.putWord g.named.file.pos ((2*i+1)*g.f.width) (ResidentPool.operand tag v loc.va payload.size))
+        else none
+      guard (preserves src foreign header && preserves src dynHeld roots)
+      let ws := header ++ symbols ++ roots ++ [(pos,payload)]
+      let i ← inputWith? (fun _ _ _ => some ws) src requests .relocated .needed
+      let plan ← qualify? i
+      guard (preserves src extra i.writes)
+      return plan
 
 def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
   [.inPlace,.relocated,.fitting].findSome? fun how => (input? src requests how which).bind qualify?
