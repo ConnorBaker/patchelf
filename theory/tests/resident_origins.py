@@ -1,4 +1,4 @@
-"""Retain one allocated section's byte through two distinct readable AArch64 LOAD origins."""
+"""Verify the selected refusal and optionally compare two research writers on aliased LOADs."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import argparse
@@ -83,14 +83,17 @@ def check(work, args):
             pkg.run(args.stale, "--set-rpath", REQUEST, "--output", stale, source)
             assert readings(stale) == (0, 95) and pkg.path(stale) == [REQUEST.encode()]
             pkg.execute(stale, work / pkg.OLD, args.zlib, version, status=95, env=env)
-        successors = [("selected", args.tool), ("upstream", args.upstream)]
-        written = pkg.check(args.tool, work, source, args.zlib, version, source.name, successors, REQUEST)
-        assert readings(written) == (0, 0)
+        if args.candidate:
+            successors = [("candidate", args.candidate), ("upstream", args.upstream)]
+            written = pkg.check(args.candidate, work, source, args.zlib, version, source.name, successors, REQUEST)
+            assert readings(written) == (0, 0)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ["tool", "before", "broader", "upstream"]:
+    parser.add_argument("--before", type=Path, default=pkg.COMMAND, help="selected editor expected to refuse")
+    parser.add_argument("--candidate", "--tool", type=Path, help="research writer checking all effective origins")
+    for option in ["broader", "upstream"]:
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--stale", type=Path, help="also run the historical single-origin candidate")
     parser.add_argument("--zlib", type=Path, default=pkg.ZLIB)

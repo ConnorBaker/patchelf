@@ -1,12 +1,12 @@
 {
-  "updated_utc": "2026-11-27T20:58:26Z",
-  "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
+  "updated_utc": "2026-11-27T21:17:00Z",
+  "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
     "entry": "../theory/ReplacementCmd.lean",
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
-    "active_work": "/current_gate/first_runpath_release_review",
+    "active_work": "/current_gate/next_action",
     "measurements": "/current_gate/first_runpath_release_review/frozen_comparisons",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
@@ -153,7 +153,7 @@
   },
   "current_gate": {
     "status": "The working theory command ebd722587 has 7,098 maintained lines with proofs and native adapter, with 6,467 reachable. It adds bare first RUNPATH on four of 16 previously refused official sources and qualifies moved private packages across two editors and a subsequent edit. Its full upstream profile is unchanged at 21/45/9. The previous qualified comparator has 5,958 lines. The broader independent editor costs 7,902 with registered proofs and adapters and scores 64/1/10 against upstream 65/0/10. The very small whole editor and full parity remain open.",
-    "next_action": "Unify the storage decision used by actual Addition and FirstPath over two measured resources: a resident original interval licensed by the retained readers, and an extended readable interval when no such space exists. On the broader MIPS interpreter intermediates the former can put the pool at 64 with zero file growth. On the originals this would overwrite the active program table. Require the actual ordinary SET and a typed subscriber/veto on both domains. Compare whole production graph/proofs against 7,098 maintained lines, including which existing stage and qualification can retire. Keep unsupported downstream dependency replacement and guest startup as separate obligations.",
+    "next_action": "Compare one role-neutral spelling supply plus the existing occurrence assignment against the complete signed first-RUNPATH constructor. Use two independently useful source domains: an original package-issued storage grant, or backing whose changed bytes cannot be observed through any original LOAD page, including original zeros beyond EOF. Check both an original SET and an ADD with an original subscriber across their complete assignments. Reuse the existing reader and Lean range/byte laws. Audit which specialized encoding and publication proofs genuinely retire at matched guarantees. Keep the withdrawn inferred-gap search out of the ordinary command.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2311,6 +2311,24 @@
         "evidence": "compact-editor/armhf-interpreter-prefix/joint-placement/README.md#does-the-interpreter-edit-leave-an-earlier-backing-for-runpath",
         "result": "On the actual 131419-byte MIPS and MIPSel intermediates, the relocated interpreter left the old program-table bytes at [64,224) available under the enrolled observations. A 160-byte pool there needs no file growth, LOAD extension or terminal section move. A counterinput still selects its live program table there. Two independent constructions agreed on every output byte. Both editors printed the requested RUNPATH and libc.so.6. Pinned upstream replaced the dependency and the selected Lean replacement refused it on these files. Guest startup of these particular cross-architecture interpreter edits remains unverified. This is a measured resource for the next ordinary-constructor comparison."
       }
+    },
+    "resident_table_review": {
+      "equation": "Let the original named, section-linked and mapped tables read T. For a new spelling n, seek a source binding such that every previous indexed lookup keeps its value, and all three readers can obtain n at a usable index. Apply the requested operation to its own ordered occurrences; preserve other enrolled readings, startup effects and supported continuations. The physical target address and its priority among possible solutions belong to the placement policy.",
+      "baseline": "ebd722587 / 49900252: 7,098 maintained lines, 21 pass / 45 fail / 9 skip. The ordinary setter refuses the two broader MIPS interpreter intermediates and the AArch64 private-provider case with final allocated interpreter and 120-byte RUNPATH.",
+      "refutation": "A working AArch64 program has two LOADs at VA 0x500000. Its declared .observer file byte and the effective mapping of VA 0x500041 originally both yield zero. Candidate 9ec9be33 succeeds but changes the running result to 95 while preserving the declared file byte and resolving Nix zlib 1.3.2. This occurs with both 1 and 300 nominal file bytes in the later LOAD. Candidate 600c1e8a uses all admitted effective file origins. It publishes same-size files which return zero in both cases. The historical command declines both after one unused padding byte is nonzero.",
+      "measure": "Report the editor, proofs and adapters together. Charge a separate neutral-stage alternative only where it actually serves the public file edit. Keep any improvement limited to one storage placement as a documented experiment until its full caller and original-source implications have been compared.",
+      "evidence": [
+        "compact-editor/armhf-interpreter-prefix/joint-placement/unsectioned-read.py",
+        "../theory/tests/resident_origins.py",
+        "compact-editor/mips-linkage/resident-path.py",
+        "denotation/resident-pool-permission/README.md",
+        "compact-editor/mips-linkage/README.md",
+        "../theory/tests/upstream-suite.json#/resident_pool_review"
+      ],
+      "default_decision": "Withdraw automatic reuse of gaps in original LOADs. In trial 600c1e8a, two actual AArch64 originals enter the same declared text address and return 42. Only one takes a branch into the unsectioned bytes. SET succeeds on both; that edited process receives SIGILL. Pinned upstream also loses the running observation on the same pair. An unsectioned read-only data byte separately disproves using non-executable mappings as sufficient permission.",
+      "cost": "Compared from separate cold builds. Selected ebd722587 has 6,467 reachable lines and 7,098 maintained including proofs and native adapter. Rejected 1921a2232 has 6,677/7,310, with unchanged 21/45/9 totals. Joint experiment 2ca5ed6a0 has 6,759/7,392. No existing production implementation or proof retired.",
+      "verified_restore": "54e565bb1 restores the selected runtime and proof source tree to ebd722587. The rebuilt executable has exactly its earlier SHA-256 49900252a2a81c895af9d9972773453b1c56e530eac2208ecfb21c86414ab10e. The candidate is solely a research comparison.",
+      "explicit_positive": "A package linker explicitly reserves 128 bytes. The resulting 46-byte pool at 756 supports dependency addition. With byte 757 held, a 46-byte grant refuses and a 47-byte grant moves the pool by one. The new provider returned 79 while the original continued returning 31. A grant describes the producer contract; a digest and a positive package run alone do not establish it."
     }
   },
   "research_plan": {

@@ -1965,5 +1965,66 @@
       },
       "verification": "Independent clean native build, 152-job registered proof build and fresh Audit kernel check."
     }
+  },
+  "resident_pool_review": {
+    "selected_restoration": "54e565bb16186e71074e12f17e265c3949fd987d",
+    "withdrawn": "1921a2232",
+    "grant_experiment": "2ca5ed6a0",
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "suite_profile": {
+      "old": {
+        "sha256": "49900252a2a81c895af9d9972773453b1c56e530eac2208ecfb21c86414ab10e",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 21,
+          "SKIP": 9,
+          "FAIL": 45,
+          "ERROR": 0
+        },
+        "script_map_sha256": "5e7fb63fd8fcb2b6ca31bf9a14af766650a6b1d156b114bd94c149bc85c3468f"
+      },
+      "origins": {
+        "sha256": "600c1e8ac1111075a6ca893b236f3c739b9176cf8834015f0a779091d364113f",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 21,
+          "SKIP": 9,
+          "FAIL": 45,
+          "ERROR": 0
+        },
+        "script_map_sha256": "5e7fb63fd8fcb2b6ca31bf9a14af766650a6b1d156b114bd94c149bc85c3468f"
+      },
+      "upstream": {
+        "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 65,
+          "SKIP": 10,
+          "FAIL": 0,
+          "ERROR": 0
+        },
+        "script_map_sha256": "8c99a1b0500d675276d6e21e8ff59319a7d96f9c53b7f98a51095edebdecfc82"
+      }
+    },
+    "fixture_sha256": {
+      "main": "3e2c248fb6da93a43c7123a603c1b3a36926481295ef115c690145e953f7ec7e",
+      "main-no-pie-rpath": "f3fc8a5ada3c894069209335dcc5b10feb34b2a4b4070486bc29549ffe3a9941",
+      "libfoo.so": "55e6a437a54babc75beaf4c587b85ec1632bbff5a3af4dd98c02ebf5aa82d72d",
+      "libbar.so": "99cb6fe55f7f2be9008b0e04367ec69b8c5699821eab9b8d827f8fe2d0018f5e"
+    },
+    "qualification": "These three suite runs share the listed fixtures. Temporary build paths can change compiled fixture bytes relative to earlier receipts. The selected and withdrawn binaries have identical per-script results here. The withdrawn binary also matches an independent archive build and passes fresh kernel checking. The 16 official inputs and their 16 broader-interpreter outputs gave six prior byte-for-byte successes, two new MIPS successes and 24 unchanged refusals with both silent and printed SET. This counts separate operations on prebuilt files, not additional upstream scripts.",
+    "research_cost": {
+      "trial": {
+        "files": 56,
+        "lines": 7310,
+        "bytes": 385904
+      },
+      "granted": {
+        "files": 57,
+        "lines": 7392,
+        "bytes": 389657
+      }
+    },
+    "review": "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/README.md#when-can-a-package-still-read-unsectioned-bytes"
   }
 }
