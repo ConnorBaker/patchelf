@@ -237,4 +237,73 @@ theorem set_from_relocation (o : Removal.Original src)
   obtain ⟨_,⟨objects,_,rfl⟩,_⟩ := enrolled
   exact fun a ha => keeps a (List.mem_append_left _ ha)
 
+private abbrev prefix64 (b : ByteArray) := (Area.mk 0 64).bytes b
+
+private theorem header_of_note {src : ByteArray}
+    (h : ResolutionNote.inspect src = .ok readings) : check (prefix64 src) = .ok () := by
+  unfold ResolutionNote.inspect ResolutionNote.reading at h
+  rw [FirstPathSource.reading_bind] at h
+  cases v : check (prefix64 src) with
+  | ok u => rfl
+  | error e =>
+    have failed : (ResolutionNote.sectionDirectory src.size).run.run src = .error e := by
+      unfold ResolutionNote.sectionDirectory
+      rw [FirstPathSource.reading_bind]
+      change ((liftExcept (check (prefix64 src)) >>= _) : Reading _).run.run src = _
+      rw [v,FirstPathSource.reading_bind]
+      rfl
+    rw [failed] at h
+    contradiction
+
+private theorem all_formats (o : Removal.Original src) (valid : check (prefix64 src) = .ok ()) :
+    (Removal.roots src.size true).run.run src = .ok o.root := by
+  have old := o.directory
+  unfold Removal.roots at old ⊢
+  rw [FirstPathSource.reading_bind] at old ⊢
+  change (do let head ← (.ok (prefix64 src) : Except String ByteArray); _) = _ at old ⊢
+  simp only [bind, Except.bind] at old ⊢
+  cases fmt : editFormat (prefix64 src) <;> simp only [fmt,valid,Bool.false_eq_true,↓reduceIte] at old ⊢
+  · contradiction
+  · exact old
+
+private theorem nonempty_tag (rows : List Removal.Row) (tables : List ByteArray)
+    (reads : Removal.roleNames tag tables rows = some [[name],[name],[name]]) :
+    (NeededRead.values rows tag).isEmpty = false := by
+  cases empty : NeededRead.values rows tag with
+  | cons => rfl
+  | nil => cases tables <;> simp [Removal.roleNames,empty,List.mapM_cons,Option.bind_eq_some_iff] at reads
+
+/-- Reopen a changed path and its direct imports with the next operation's all-format
+    readers. The target can depend on the elected path and ordered imports. -/
+theorem set_from_search (o : Removal.Original src) (request : ByteArray → List ByteArray → ByteArray)
+    (original : (Addition.pathSelection force).read o = some [[old],[old],[old]])
+    (imports : o.lines = [needs,needs,needs])
+    (gate : Addition.changesPath? src (request old needs) force = some true)
+    (capacity : Addition.Source src [request old needs] (Addition.pathSelection force))
+    (held : RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime = some areas) :
+    ∃ out, set? src (request old needs) force = some out ∧
+      PathOperation.input? out = some (some ((Addition.pathSelection force).tag,request old needs,needs,true)) ∧
+      Addition.PathReads src out (request old needs) force ∧ ∀ a ∈ areas, a.bytes out = a.bytes src := by
+  let name := request old needs
+  obtain ⟨out,chosen,h,keeps⟩ := set_from_relocation o gate capacity held
+  refine ⟨out,chosen,?_,h,keeps⟩
+  have valid := header_of_note h.cache
+  obtain ⟨i,f,views,_,_,_,prior,arrived,frame,retained,_⟩ := h
+  obtain rfl := Option.some.inj (i.selected.symm.trans o.selected)
+  have selected : views = [[old],[old],[old]] := Option.some.inj (prior.symm.trans original)
+  subst views
+  change Removal.roleNames (Addition.pathSelection force).tag f.tables f.rows = some [[name],[name],[name]] at arrived
+  let fresh : Removal.Original out true := ⟨f.root,f.rows,f.tables,f.lines,all_formats f valid,f.scan,f.poolRead,f.nameRead⟩
+  have elected : (if NeededRead.values f.rows 29 = [] then 15 else 29) = (Addition.pathSelection force).tag := by
+    cases force with
+    | false =>
+      have h : (NeededRead.values f.rows 29).isEmpty = false := nonempty_tag _ _ arrived
+      simp_all [Addition.pathSelection,Addition.Selection.tag]
+    | true =>
+      simp only [Addition.pathSelection,Addition.Selection.pathFrame,Bool.and_eq_true] at frame
+      have h : NeededRead.values f.rows 29 = [] := by simpa using frame.1.1
+      simp [h,Addition.pathSelection,Addition.Selection.tag]
+  simp [PathOperation.input?,fresh.selected,PathOperation.effective?,fresh,retained,imports,elected,arrived,
+    PathOperation.common?,guard,name]
+
 end ElfTheory.FirstPath

@@ -1,4 +1,5 @@
-import ElfTheory.Addition
+import ElfTheory.FirstPathPublication
+import Editor.SearchPath
 
 open ElfTheory Editor.Header
 /-- Build the original-file witness before publishing either table. -/
@@ -36,7 +37,27 @@ private def pathSource (src name : ByteArray) (force : Bool) : UInt32 :=
     | none => 1
   | none => 1
 
+/-- Reconstruct SHRINK's resource and the final reading from this original alone.
+    The caller supplies the successful provider opens in a stable filesystem. -/
+private def searchSource (src : ByteArray) (allowed : String) (found : List String) : Option ByteArray := do
+  let some (_,old,needs,true) ← PathOperation.input? src | none
+  let o ← Removal.original? src
+  let prefixes := Editor.SearchPath.components allowed.toUTF8
+  let target := fun path ns => Editor.SearchPath.shrink (m := Id) ((found.map String.toUTF8).contains ·) path ns prefixes
+  let name := target old needs
+  let ⟨_,held⟩ ← (RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime).attach
+  let resource ← fromFile src [name] .runpath
+  if h : Addition.Selection.runpath.read o = some [[old],[old],[old]] ∧ o.lines = [needs,needs,needs] ∧
+      Addition.changesPath? src name false = some true then
+    have _ := FirstPath.set_from_search (force := false) o target h.1 h.2.1 h.2.2 resource.down held
+    return name
+  else none
+
 def main : List String → IO UInt32
+  | "--shrink" :: file :: allowed :: found => do
+    let some path := searchSource (← IO.FS.readBinFile file) allowed found | return 1
+    (← IO.getStdout).write (path.push 10)
+    return 0
   | [mode@"--resident-set", name, file] | [mode@"--resident-add", name, file] => do
     return if (residentFile (← IO.FS.readBinFile file) name.toUTF8
       (if mode == "--resident-set" then .soname else .needed)).isSome then 0 else 1

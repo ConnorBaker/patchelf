@@ -26,7 +26,7 @@ private def single : List α → Reading α
   | _ => throw "absent or ambiguous ELF root"
 
 /-- The two DYNAMIC electors and the section-relative name pools are original directory reads. -/
-private def readRoots (size : Nat) (anyFormat : Bool) : Reading Roots := do
+def roots (size : Nat) (anyFormat := false) : Reading Roots := do
   let head ← fetch ⟨0,64⟩
   if anyFormat then liftExcept (check head)
   else unless editFormat head do throw "requires ELF64 little endian"
@@ -44,12 +44,10 @@ private def readRoots (size : Nat) (anyFormat : Bool) : Reading Roots := do
       (← NeededRead.mapped ps rt.va rt.file.len pages) == rt.file do throw "named and loaded DYNAMIC disagree"
   return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.file,linked.file,pages⟩
 
-abbrev roots (size : Nat) (anyFormat := false) := readRoots size anyFormat
-
 /-- A representation-independent identity witness. An empty-valued PATH row
     still counts as present, and both original DYNAMIC selectors must agree. -/
 def pathless? (src : ByteArray) : Option ByteArray := do
-  let g ← ((readRoots src.size true).run.run src).toOption
+  let g ← ((roots src.size true).run.run src).toOption
   let rows ← (DynamicRows.scan g.f (g.named.file.bytes src)).toOption
   guard (rows.all fun r => r.1 != 15 && r.1 != 29)
   return src
@@ -70,7 +68,7 @@ structure Original (src : ByteArray) (anyFormat := false) where
   rows : List Row
   tables : List ByteArray
   lines : List (List ByteArray)
-  directory : (readRoots src.size anyFormat).run.run src = .ok root
+  directory : (roots src.size anyFormat).run.run src = .ok root
   scan : DynamicRows.scan root.f (root.named.file.bytes src) = .ok rows
   poolRead : (pools root (key rows)).run.run src = .ok tables
   nameRead : names tables rows = some lines
@@ -78,7 +76,7 @@ structure Original (src : ByteArray) (anyFormat := false) where
 private theorem some_read {x : Except String α} (h : x.toOption = some y) : x = .ok y := by cases x <;> simp_all [Except.toOption]
 
 def original? (src : ByteArray) (anyFormat := false) : Option (Original src anyFormat) := do
-  let ⟨g,hg⟩ ← ((readRoots src.size anyFormat).run.run src).toOption.attach
+  let ⟨g,hg⟩ ← ((roots src.size anyFormat).run.run src).toOption.attach
   let ⟨rs,hr⟩ ← (DynamicRows.scan g.f (g.named.file.bytes src)).toOption.attach
   let ⟨ts,ht⟩ ← ((pools g (key rs)).run.run src).toOption.attach
   let ⟨ns,hn⟩ ← (names ts rs).attach
