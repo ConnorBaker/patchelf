@@ -1,0 +1,188 @@
+diff --git a/theory/ElfTheory/Addition.lean b/theory/ElfTheory/Addition.lean
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -1,3 +1,4 @@
++import ElfTheory.OccurrenceErase
+ import ElfTheory.CachedReplacement
+ import ElfTheory.PathFitting
+ import ElfTheory.PathOperation
+@@ -399,7 +400,7 @@
+ 
+ /-- Conversion precedes spelling equality. Empty on an originally pathless file
+     preserves absence. Mixed modes and multiple opposite tags need a different election. -/
+-inductive PathAction where | identity | write | keepNote | clear
++inductive PathAction where | identity | write | keepNote | clear | invalidate
+   deriving DecidableEq
+ 
+ private def choosePath? (src name : ByteArray) (force : Bool) :
+@@ -416,8 +417,11 @@
+   let marked := cache.named.isSome || !cache.runtime.isEmpty
+   if here.isEmpty && other.isEmpty && name.isEmpty then return ⟨if marked then .clear else .identity,by split <;> simp⟩
+   if h : marked then
+-    guard (!other.isEmpty && (← fixed ()) && (ResolutionNote.state src).2.isSome)
+-    return ⟨.keepNote,by simp⟩
++    if ← fixed () then
++      guard (!other.isEmpty && (ResolutionNote.state src).2.isSome)
++      return ⟨.keepNote,by simp⟩
++    guard ((!here.isEmpty || !other.isEmpty) && (← agreedPath? src) != name)
++    return ⟨.invalidate,by simp⟩
+   else return ⟨.write,fun _ => by
+     rw [ResolutionNote.state_fst,read]
+     cases cache with | mk named runtime => cases named <;> cases runtime <;> simp_all [marked]⟩
+@@ -525,13 +529,54 @@
+   let ⟨spans,seen⟩ ← (enrolled? o o.rows s.writes true).attach
+   if paid : Ready force o s spans then return ⟨s,o,spans,acquire,seen,paid⟩ else none
+ 
++def changeWrites? (src name : ByteArray) (force : Bool) : Option Writes :=
++  (direct? src name force).map (fun s => s.val.writes) <|>
++    (prepare? src [name] (pathSelection force)).map (·.input.writes)
++
++private theorem chosen_writes {s : PathFitting.Slot src name} (h : FittingSource force s) :
++    changeWrites? src name force = some s.writes := by
++  obtain ⟨o,sp,slot,seen,paid⟩ := h
++  simp [changeWrites?,direct?,o.selected,slot,seen,Option.attach]
++  exact Or.inl (by simpa [Ready] using paid)
++
++private theorem changeWrites_reads (choice : changeWrites? src name force = some ws) :
++    SlotReads src (emit src ws) name force true := by
++  cases fit : direct? src name force with
++  | some f =>
++    simp [changeWrites?,fit] at choice
++    subst ws
++    obtain ⟨o,sp,_,seen,paid⟩ := f.property
++    exact (realizesReady paid seen).1
++  | none =>
++    obtain ⟨p,_,rfl⟩ := Option.map_eq_some_iff.mp (by simpa [changeWrites?,fit] using choice :
++      (prepare? src [name] (pathSelection force)).map (·.input.writes) = some ws)
++    simpa only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded] using p.pathReads
++
++def targets (ws : Writes) := ws.map fun (pos,raw) => (⟨pos,raw.size⟩ : Area)
++
++def invalidated? (src name : ByteArray) (force : Bool) : Option ByteArray := do
++  let o ← Removal.original? src
++  let (erase,_) ← (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption
++  let mid := emit src erase
++  let target ← OccurrenceErase.remaining src
++  guard (ResolutionNote.state (View.schedule src erase) = target)
++  let f ← Removal.original? mid
++  guard (o.rows == f.rows && o.tables == f.tables && o.lines == f.lines &&
++    o.root.named.file == f.root.named.file && o.root.runtime.va == f.root.runtime.va &&
++    LoadMapping.agrees o.root.programs f.root.programs)
++  let edit ← changeWrites? mid name force
++  let ws := erase ++ edit
++  let spans ← Removal.subscribers? src o.root o.rows (targets ws)
++  guard (spans.all (·.stop ≤ src.size) && preserves src spans ws)
++  return emit src ws
++
+ def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
+   match ← pathAction? src name force with
+   | .identity => return src
+   | .clear => CachedReplacement.removePaths? src
++  | .invalidate => invalidated? src name force
+   | .keepNote => (prepare? src [name] (pathSelection force)).map (·.rows.output)
+-  | .write => (direct? src name force).map (fun s => emit src s.val.writes) <|>
+-      (prepare? src [name] (pathSelection force)).map (·.rows.output)
++  | .write => (changeWrites? src name force).map (emit src)
+ 
+ theorem path_unchanged (same : changesPath? src name force = some false) :
+     setPath? src name force = some src := by simp [setPath?,action_of_changes same]
+@@ -550,15 +595,75 @@
+   obtain ⟨o,spans,acquire,seen,paid⟩ := capacity
+   have h := realizesReady paid seen
+   have out : setPath? src name force = some (emit src s.writes) := by
+-    simp [setPath?,action_of_changes changed,direct?,o.selected,acquire,seen,Option.attach]
+-    exact Or.inl (by simpa [Ready] using paid)
++    simp [setPath?,action_of_changes changed,chosen_writes (s := s) ⟨o,spans,acquire,seen,paid⟩]
+   exact ⟨out,⟨_,out,h.1,original_unmarked (action_of_changes changed)⟩,h.2⟩
+ 
+ theorem path_from_source (changed : changesPath? src name force = some true)
+     (capacity : Source src [name] (pathSelection force)) : PathEffect src name force := by
+   obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
+   cases hd : direct? src name force with
+-  | none => exact ⟨_,by simp [setPath?,action_of_changes changed,hp,hd],p.pathReads,original_unmarked (action_of_changes changed)⟩
++  | none => exact ⟨_,by simp [setPath?,changeWrites?,action_of_changes changed,hp,hd,Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded],p.pathReads,original_unmarked (action_of_changes changed)⟩
+   | some x => exact (path_fitting_from_source changed x.property).2.1
+ 
++/-- Resources on the author's original file and on its prescribed erase projection.
++    The final role, note and subscriber observations follow without inspecting the published file. -/
++theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
++    (gate : pathAction? src name force = some .invalidate)
++    (erase : Writes) (plan : (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption = some (erase,ignored))
++    (meaning : OccurrenceErase.interpret src = some m)
++    (residual : ResolutionNote.state (View.schedule src erase) = OccurrenceErase.residual m)
++    (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
++    (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
++    (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
++    (s : PathFitting.Slot (emit src erase) name)
++    (slot : PathFitting.acquire? (emit src erase) f (pathSelection force).tag name = some s)
++    (seen : enrolled? f f.rows s.writes true false false = some second) (paid : Ready force f s second)
++    (notesFit : let trace := (ResolutionNote.noteState (emit src erase).size).spans (emit src erase)
++      (∀ a ∈ trace, a.stop ≤ (emit src erase).size) ∧ preserves (emit src erase) trace s.writes)
++    (held : Removal.subscribers? src o.root o.rows (targets (erase ++ s.writes)) = some areas)
++    (bound : ∀ a ∈ areas, a.stop ≤ src.size) (frame : preserves src areas (erase ++ s.writes)) :
++    let out := emit (emit src erase) s.writes
++    setPath? src name force = some out ∧
++    OccurrenceErase.remaining src = some (ResolutionNote.state out) ∧
++    (∀ a ∈ areas, a.bytes out = a.bytes src) ∧
++    ∃ u : Removal.Original out, ∃ before, (pathSelection force).read o = some before ∧
++      Removal.roleNames (pathSelection force).tag u.tables u.rows = some (before.map (fun ns => ns.dropLast ++ [name])) ∧
++      (pathSelection force).pathFrame o u.tables u.rows ∧ u.lines = o.lines ∧
++      u.root.named.file = o.root.named.file ∧ u.root.runtime.va = o.root.runtime.va ∧
++      LoadMapping.agrees o.root.programs u.root.programs := by
++  have checked := enrolled_of_trace f f.rows s.writes (by simpa only [View.schedule_eq,View.source_size] using paid.2.2.1)
++    notesFit.1 notesFit.2 seen
++  have writes := chosen_writes (s := s) (force := force) ⟨f,second,slot,checked,paid⟩
++  have joined : emit src (erase ++ s.writes) = emit (emit src erase) s.writes := List.foldl_append ..
++  have next := (realizesReady paid checked).1
++  have target : OccurrenceErase.remaining src = some (OccurrenceErase.residual m) := by
++    simp [OccurrenceErase.remaining,meaning]
++  have notes := next.notes.trans (by simpa only [View.schedule_eq] using residual)
++  refine ⟨?_,notes ▸ target,fun a m => joined ▸ OldStorage.emit_keeps src _ _ a frame m (bound a m),?_⟩
++  · simp [setPath?,gate,invalidated?,o.selected,plan,target,residual,f.selected,
++      writes,held,frame,joined,guard]
++    rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
++    rfl
++  · obtain ⟨k,u,b,_,_,_,read,final,other,deps,dyn,va,layers,_⟩ := next
++    have eq : k = f := Option.some.inj (k.selected.symm.trans f.selected)
++    subst k
++    exact ⟨u,b,by simpa only [Selection.read,rows,tables] using read,final,
++      by simpa only [Selection.pathFrame,rows,tables] using other,
++      deps.trans lines.symm,dyn.trans named.symm,va.trans runtime.symm,LoadMapping.agrees_trans mapping layers⟩
++
++/-- Includes the prepared-row winner when the spelling does not fit the old slot. -/
++theorem invalidated_notes (selected : invalidated? src name force = some out) :
++    OccurrenceErase.remaining src = some (ResolutionNote.state out) := by
++  unfold invalidated? at selected
++  simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at selected
++  obtain ⟨_,_,⟨⟨e,_⟩,_,⟨t,orig,⟨_,he,⟨_,_,⟨_,_,⟨ws,choice,⟨_,_,⟨_,_,ho⟩⟩⟩⟩⟩⟩⟩⟩⟩ := selected
++  have eq : ResolutionNote.state (View.schedule src e) = t := by
++    by_cases bad : ResolutionNote.state (View.schedule src e) = t
++    · exact bad
++    · simp [guard,bad] at he
++  cases Option.some.inj ho
++  have after : ResolutionNote.state (emit (emit src e) ws) = t :=
++    (changeWrites_reads choice).notes.trans (by simpa only [View.schedule_eq] using eq)
++  simpa only [emit,List.foldl_append] using orig.trans (congrArg some after.symm)
++
+ end ElfTheory.Addition
+diff --git a/theory/ElfTheory/LoadMapping.lean b/theory/ElfTheory/LoadMapping.lean
+--- a/theory/ElfTheory/LoadMapping.lean
++++ b/theory/ElfTheory/LoadMapping.lean
+@@ -49,6 +49,17 @@
+ def agrees (original projected : Array Entry) :=
+   pageSizes.all fun q => !compatible original q ||
+     (compatible projected q && layers q original == layers q projected)
++
++theorem agrees_trans (ab : agrees a b) (bc : agrees b c) : agrees a c := by
++  apply List.all_eq_true.mpr
++  intro q member
++  by_cases ha : compatible a q
++  · have ⟨hb,eq⟩ : compatible b q ∧ layers q a = layers q b := by
++      simpa [ha] using List.all_eq_true.mp ab q member
++    have ⟨hc,eq'⟩ : compatible c q ∧ layers q b = layers q c := by
++      simpa [hb] using List.all_eq_true.mp bc q member
++    simp [ha,hc,eq.trans eq']
++  · simp [ha]
+ 
+ private theorem same (ok : agrees a b) (world : q ∈ pageSizes) (source : compatible a q) :
+     layers q a = layers q b := by
