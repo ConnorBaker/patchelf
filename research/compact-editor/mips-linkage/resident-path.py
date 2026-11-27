@@ -2,11 +2,13 @@
 import argparse
 from pathlib import Path
 import re
+import resource
 import shutil
 import struct
 from tempfile import TemporaryDirectory
 
 from replay import run
+from resident_pages import byte_probe, fresh_page
 
 FIXTURES = Path(__file__).resolve().parents[3] / "tests/no-rpath-prebuild"
 PATH = "/foo:/bar:/xxxxxxxxxxxxxxx"
@@ -198,10 +200,31 @@ def check(args, work, arch, order, libs):
                 assert run(args.tool, "--print-rpath", alternate)[0] == (PATH+"\n").encode()
                 assert guest_bytes(alternate, order, 0x400034, 288) == original_span
                 live(alternate, before[off])
+                va,physical,_ = dynamic_pool(alternate)
+                for file,expected in [(mid,-11 if physical==0x3000 else 0),(alternate,issued[1])]:
+                    watched = work/"byte-probe"
+                    byte_probe(file,watched,va+1,order)
+                    run(*qemu,"-E","LD_LIBRARY_PATH=/foo",watched,rc=expected)
                 next_file = work/"next-alternate"
                 run(args.upstream,"--replace-needed","libc.so.6","libc.so.7","--output",next_file,alternate)
                 assert guest_bytes(next_file, order, 0x400034, 288) == changed_span
                 live(next_file, 255 if arch == "mips" else changed_span[off-52])
+            for alternate in fresh_page(mid, work, order, issued):
+                assert dynamic_pool(alternate) == (0x430000,65536,issued)
+                assert run(args.tool, "--print-rpath",alternate)[0] == (PATH+"\n").encode()
+                assert guest_bytes(alternate,order,0x400034,288) == original_span
+                live(alternate, before[off])
+                next_file = work/"next-fresh"
+                run(args.upstream,"--replace-needed","libc.so.6","libc.so.7","--output",next_file,alternate)
+                live(next_file,255 if arch == "mips" else changed_span[off-52])
+                auxv = run(*qemu,"-E","LD_SHOW_AUXV=1",alternate,rc=before[off])[0]
+                assert re.search(rb"AT_PAGESZ:\s+4096",auxv)
+                watched = work/"byte-probe"
+                for probe, old, after in [(0x403001,-11,-11),(0x42015c,0,0),(0x430001,-11,95),
+                        (0x420100+(3 if arch=="mips" else 0),0,1)]:
+                    for file,expected in [(mid,old),(alternate,after)]:
+                        byte_probe(file,watched,probe,order)
+                        run(*qemu,"-E","LD_LIBRARY_PATH=/foo",watched,rc=expected)
             (guest/"foo/libc.so.7").unlink()
             continue
         setpath(args.tool, mid, out)
@@ -222,6 +245,7 @@ if __name__ == "__main__":
     for option in ["tool","previous","broader","upstream","qemu-dir","mips-libs","mipsel-libs"]:
         parser.add_argument("--"+option, type=Path, required=True)
     args = parser.parse_args()
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     with TemporaryDirectory(prefix="patchelf-resident-mips-") as scratch:
         work = Path(scratch)
         for arch, order in [("mips", ">"), ("mipsel", "<")]:
