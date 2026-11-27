@@ -1,0 +1,35 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -196 +196 @@
+-def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
++def inputWith? (supply : ByteArray → List ByteArray → Bool → Option Writes) (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
+@@ -216 +216 @@
+-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
++    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((supply src ns (how == .relocated)).bind binding)
+@@ -272,0 +273,5 @@
++abbrev input? (src : ByteArray) (ns : List ByteArray) (how : Binding) (which := Selection.needed) := inputWith? stage? src ns how which
++
++def packed? (pool : ByteArray) (ns : List ByteArray) : Option ByteArray :=
++  ((ns.mapM intern).run pool).map Prod.snd
++
+@@ -306,0 +312,4 @@
++
++def withPool? (supply : ByteArray → List ByteArray → Bool → Option Writes) (src : ByteArray)
++    (requests : List ByteArray) (role : Selection) :=
++  (inputWith? supply src requests .relocated role).bind qualify?
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1 +1 @@
+-import ElfTheory.FirstPath
++import ElfTheory.Neutral
+@@ -5,0 +6,4 @@
++
++-- Research caller receives this test fixture's externally stipulated writable interval.
++private def withGrant (src : ByteArray) (ns : List ByteArray) (role : ElfTheory.Addition.Selection) :=
++  (ElfTheory.Neutral.publish? (Editor.Header.Area.mk 64 400).covers src ns role []).map (·.rows.output)
+@@ -118 +122 @@
+-            b ← step "search path" false (ElfTheory.FirstPath.set? · path req.forcePath) b
++            b ← step "search path" false (fun src => ElfTheory.Addition.setPath? src path req.forcePath <|> (if req.forcePath then none else withGrant src [path] .runpath) <|> ElfTheory.FirstPath.set? src path req.forcePath) b
+@@ -127 +131 @@
+-      let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed
++      let added ← step "addition" req.add.isEmpty (fun src => ElfTheory.Addition.add? src req.add <|> withGrant src req.add .needed) renamed
