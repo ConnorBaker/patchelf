@@ -1,4 +1,5 @@
 import ElfTheory.VersionOwners
+import ElfTheory.RelocationTargets
 import Editor.SymbolHash
 
 namespace ElfTheory.PoolUses
@@ -31,17 +32,18 @@ private def dynamic (f : Format) (area pool : Area) : Reading (List ByteArray ×
     if k == 0 then return (names.toList,roots.toList)
     if [14,0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains k then
       names := names.push (← spelling f pool (← field f (p+8) 8))
-    else if [2,4,5,6,7,8,9,11,17,18,19,20,23,0x6ffffef5,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
+    else if [2,3,4,5,6,7,8,9,11,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6ffffef5,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
       roots := roots.push (k,← field f (p+8) 8)
-    else unless [1,3,10,12,13,15,16,21,22,24,25,26,27,28,29,30,
-      32,33,35,36,37,0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb].contains k do
+    else unless [1,10,12,13,15,16,21,22,24,25,26,27,28,29,30,
+      32,33,0x6ffffff0,0x6ffffffb].contains k do
       throw "uninterpreted dynamic tag"
   throw "unterminated dynamic table"
 
 /-- Check active hash and relocation consumers against the declared symbol
     roster. A relocation can demand an ordinal omitted by both hash and section counts. -/
-private def symbolDomain (f : Format) (ps ss : Array Entry) (sym : Option Nat)
-    (vals : Nat → List Nat) (names : Array ByteArray) : Reading Unit := do
+private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (f : Format) (ps ss : Array Entry) (sym : Option Nat)
+    (vals : Nat → List Nat) (names : Array ByteArray) : Reading σ := do
+  let mut acc := initial
   for (tag,kind) in [(4,5),(0x6ffffef5,0x6ffffff6)] do
     if (vals tag).isEmpty then continue
     let va ← unique (vals tag)
@@ -66,7 +68,17 @@ private def symbolDomain (f : Format) (ps ss : Array Entry) (sym : Option Nat)
     for i in [:len/width] do
       -- Read the high 24 or 32 bits of r_info, excluding the relocation type.
       let ordinal := a.pos+i*width+f.width+(if f.big then 0 else f.pick 1 4)
-      unless (← field f ordinal (f.pick 3 4)) < limit do throw "relocation escapes symbol roster"
+      let index ← field f ordinal (f.pick 3 4)
+      unless index < limit do throw "relocation escapes symbol roster"
+      acc ← step ordinal index acc
+  return acc
+
+private def symbolDomain := symbolFold () (fun _ _ _ => pure ())
+
+private def demanded (f : Format) (s : Entry) (glob : Nat) (p index : Nat) (prior : Bool) : Reading Bool := do
+  if prior || glob == 0 || index == 0 then return prior
+  if (← field f (p-4) 4) != glob then return false
+  return (← field f (s.file.pos+24*index+6) 2) != 0
 
 /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
@@ -146,7 +158,8 @@ abbrev Observation := List ByteArray × List Object
 private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
   let head ← fetch ⟨0,64⟩
   let f := format head
-  unless editFormat head && ![8,10].contains (← liftExcept (f.read head 18 2)) do
+  let machine ← liftExcept (f.read head 18 2)
+  unless editFormat head && ![8,10].contains machine do
     throw "requires standard little-endian ELF64 relocation encoding"
   let ps ← LinkedOwners.entriesAt head size true
   let ss ← LinkedOwners.entriesAt head size false
@@ -195,7 +208,11 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
         let bound := if s.kind == 11 then l.dynamicPool else pool.file
         let names ← symbolNames f bound rows
         if s.kind == 11 then
-          symbolDomain f ps ss (some s.base) vals names
+          if ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names then
+            let (_,claims) ← RelocationTargets.reading size f machine ps roots d
+            for (address,spans) in claims do
+              if spans.any (fun a => targets.any a.overlaps) then
+                objects := objects.push (address,← spans.mapM fun a => return (a,← fetch a))
           result := result ++ (← rows.filterMapM (exportedSpelling f pool l.pool poolIndex))
         result := result ++ names
     else if s.kind == 0x6ffffffd || s.kind == 0x6ffffffe then
