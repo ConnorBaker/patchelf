@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T21:42:30Z",
+  "updated_utc": "2026-11-27T21:57:40Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/interpreter_acquisition_review",
+    "measurements": "../theory/tests/upstream-suite.json#/interpreter_source_review",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected theory e6bc5b5eb has 6,455 reachable lines and 7,077 maintained with proofs and adapter. Dynamic names and the standalone Linux interpreter now derive election stability from the same acquisition theorem. Compared with 270e66fca this saves six maintained lines, adds three reachable proof lines and 52 standalone interpreter import lines. Lean proves all standalone edited files and refusals equal to their earlier results. The ordinary binary is byte-identical, with 21 pass, 45 fail, 9 skip. Pinned upstream master scores 65/0/10 and the broader independent Lean editor 64/1/10. Very small size, source sufficiency for complete transformations and command parity remain open.",
-    "next_action": "Derive the whole fitting interpreter operation from its consumer readings on the original file. The kernel inverse supplies the path and the section-size bytes; use existing acquisition and bounded-name laws to obtain the freshly selected section and loader names. Compare the original-domain admission and full cost against the earlier 381-line strictly shorter proof on the alias-blocked file and the overlapping header control. Include the ordinary repeat and a relocated package with a held byte. State explicitly whether package closure retirement is requested. A change earns public integration when the same executable definition and source condition justify an ordinary missing upstream case (set-interpreter-short.sh) without discarding a working retained reader. If construction only adds a second publisher with post-edit guards, cease that line and reconsider the whole representation.",
+    "status": "Selected theory a4a335e80 reaches 6,455 lines and takes 7,083 with proofs and adapter. Its ordinary binary remains byte-identical to 270e66fca, with 21 pass, 45 fail and 9 skip. The standalone kernel interpreter now exposes the exact output for original demands. A separate research setter proves all four fresh interpreter names on a source-qualified changed file. Its ordinary integration costs 9,350 local lines at these guarantees and still misses equal-width changed and growing interpreters. The selected command has not adopted that integration. Pinned upstream master scores 65/0/10; the broader independent Lean editor 64/1/10. A very small editor with complete parity remains open.",
+    "next_action": "Derive the permission to change the original two intervals touched by a fitting interpreter or dynamic-name edit from the original consumers of those intervals. Can a shared reading of symbols, relocation destinations and referents, effective file origins and original object bytes replace both the broad Dynamic.memorySupport import and a selected name-editor acquisition? Compare against both real ordinary callers, including eight-bit-overlap controls, the native observer and both working O32 guests. The selected RelocationTargets.protect? explicitly requires little-endian ELF64 and machines 62 or 183. Enrolling every possible original LOAD byte, relaxing a guard on foreign inputs, or copying an existing module under a different name does not solve the equation. Measure the entire candidate including proofs and adapters. Retain the exact old behavior or identify a named missing upstream behavior gained. If the claimed common original observations do not survive an independently run consumer, return to the inventory rather than extending this implementation.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2362,7 +2362,22 @@
         "verified": "Clean native digest equals the 270e66fca release. Recompiled the all-input election, frame-membership and exact edit equivalences and reran the native positive/zero-padding and loader withdrawal controls.",
         "cost": "48 files, 6,455 lines, 339,317 bytes reachable. Both targets with native adapter have 55 files, 7,077 lines, 373,828 bytes. Standalone import closure changed from 744 to 796."
       },
-      "joint_scope": "Six independent-extent inputs were replayed at the selected release. Preserving the original PT_INTERP bytes lets a previously refused earlier LOAD alias work. The kernel source-to-output theorem also establishes the asserted section-size bytes. The research setter now returns the original on repeated requests if all four names already match and remaining requirements are original-byte retention. This identity theorem excludes a request to retire a remaining eligible Nix hash. General source implications for fresh named and mapped reads after a change are open."
+      "joint_scope": "At a4a335e80 the source certificate gives a changed ordinary research SET value whose counted, displayed, kernel and mapped pathnames all re-elect the requested name. Its original-coordinate permissions include the complete retained segment tail. It validates one amended local section directory. It reads no emitted-file oracle to decide admission. The separate identity theorem returns the original file if all four names already agree and no additional retirement is requested. The stronger statement that original valid rows plus a shorter section alone imply admission and a general theorem covering every held process or Nix observation remain open.",
+      "whole_product_gate": {
+        "proof_source": "a4a335e808c87839fb3e292d129182a3d101ce79",
+        "frozen_command": "371300259636ede10892d6e86a66b81352001a25",
+        "qualification": "Six controls (including a blocked earlier LOAD and distinct original section and program extents) and all 16 upstream no-rpath inputs qualified. A new projected SHT and preservation of the entire old interpreter tail are real sufficient conditions. The factored kernel result costs six lines. The four-reader study costs 132 lines beyond the 70-line setter. Neither line count describes the ordinary product.",
+        "header_bound": "At 1cfea0ea2, requiring the PHT offset to be at least 64 excluded all 12 ordinary ELF32 originals. Changing only that lower bound to Format.headerSize admitted all 16 original files, with four fresh name reads and byte-identical repeat; the broader editor also accepts all 16.",
+        "native": "Independently rebuilt ordinary format-sensitive candidate 3b766f4be037ac2926e0f5e34e0ee9ad543e4fe5bb7e50656e5632a18d374f5e, 9,123,496 bytes. Both O32 MIPS byte orders ran after print+SET and repeat. Withdrawing only the selected loader changed exit from 0 to 255; withdrawing only the former loader reversed it. The six-file and Nix package studies exercise different observers.",
+        "cost": "The ordinary format-sensitive experiment before the four-reader proof is 9,211 local maintained lines / 498,624 bytes. Against the final proof source the ordinary proof adaptation has 133 lines / 7,536 bytes and retains Editor.Window. Adding the six-line / 311-byte reusable kernel equation gives 9,350 / 506,471. Its proof also uses Batteries OpenPrivate (166 / 6,914 outside the project). The trial with that tactic in executable imports instead linked 138,135,568 native bytes.",
+        "decision": "Keep the ordinary candidate in research. Among the pinned short, same and long interpreter scripts it passes short and fails the other two. The 1,788-line Editor.Dynamic import to acquire original subscribers dominates the added local source. This is not evidence for an additional full-suite pass count when other mixed operations are enabled.",
+        "references": [
+          "compact-editor/strict-shorter/program-extent/ordinary-command.md",
+          "compact-editor/strict-shorter/program-extent/source.md",
+          "compact-editor/strict-shorter/program-extent/README.md#the-original-elf-header-bound"
+        ],
+        "independent_replay": "Independently rebuilt the ordinary command, compiled the final source certificate with warnings as errors and ran the fresh Lean kernel checker. The proof adapted to the actual ordinary binary qualified all 16 originals. The original, shortened, counterexample and repeat were also replayed through native glibc and a fresh isolated Nix store. Pinned upstream passed the short/same/long scripts, the selected passed none and the candidate passed short."
+      }
     }
   },
   "research_plan": {

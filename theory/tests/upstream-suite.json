@@ -2103,5 +2103,31 @@
     "kernel_guest": "Retained original byte 81 through the successful edit. Zero-padding it yields 0. Loader withdrawal and invalid final NUL are distinguished.",
     "replay": "../../research/production-cli-parity/interpreter-path/glibc-loader-alias/election-proof.sh",
     "fresh_build": "Clean build of both default targets completed 160 jobs. Independently executed leanchecker --fresh ReleaseAudit on an import of ElfTheory and ReplacementCmd. The fresh-build measurement matches both source counts and both byte counts recorded above."
+  },
+  "interpreter_source_review": {
+    "source": "a4a335e808c87839fb3e292d129182a3d101ce79",
+    "native": "1f8781f5b58f08a9c27019b4231da673c9f0714d25b0d1f015d36ec564266cc5",
+    "predecessor": "e6bc5b5ebd536556dbe919f8af851ea94196403a",
+    "cost": {
+      "reachable": {
+        "files": 48,
+        "lines": 6455,
+        "bytes": 339317
+      },
+      "maintained": {
+        "files": 55,
+        "lines": 7083,
+        "bytes": 374139
+      }
+    },
+    "suite": {
+      "TOTAL": 75,
+      "PASS": 21,
+      "SKIP": 9,
+      "FAIL": 45,
+      "ERROR": 0
+    },
+    "scope": "Same selected native as the preceding full-suite receipt. The shared kernel interpreter now exposes the exact constructed vector under original source and consistency conditions. The six additional lines are proof-only. The ordinary interpreter candidate and its four-reader proof remain in research.",
+    "replay": "../../research/compact-editor/strict-shorter/program-extent/source.md"
   }
 }
