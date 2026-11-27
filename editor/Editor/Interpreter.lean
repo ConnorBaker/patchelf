@@ -58,6 +58,10 @@ def coherent (s : Site) (progs : Table) (p : Entry) : Bool :=
   s.entry.file.len == p.file.len && (mappedOffset progs p).toOption == some p.file.pos &&
   progs.2.all (fun r => r.kind != 3 || r.base == p.base)
 
+private def sectionFields (src : ByteArray) (s : Site) (va : Nat) (raw : ByteArray) (held : List Area := []) : E Header.Writes := do
+  let some index := s.table.2.findIdx? (·.base == s.entry.base) | throw "missing elected section"
+  Dynamic.sectionSymbolFields src s.table.2 s.entry index va raw.size held (some raw)
+
 def available (src : ByteArray) (s : Site) (progs : Table) (path : ByteArray) : Bool :=
   let a := s.entry.file
   path.size > 0 && path.size+1 ≤ 4096 && a.len == path.size+1 &&
@@ -65,7 +69,8 @@ def available (src : ByteArray) (s : Site) (progs : Table) (path : ByteArray) : 
   Header.directoryFree src a.pos a.len && apart s.names a &&
   s.table.2.all (fun r => r.base == s.entry.base || r.kind == 8 || !r.file.overlaps a) &&
   progs.2.all (fun r => r.kind == 1 || r.kind == 3 || !r.file.overlaps a) &&
-  (Dynamic.protectedMemory src progs.2 s.table.2).any (fun rs => (Header.fileReaders progs.2 rs).all (!a.overlaps ·))
+  (Dynamic.protectedMemory src progs.2 s.table.2).any (fun rs => (Header.fileReaders progs.2 rs).all (!a.overlaps ·)) &&
+  (sectionFields src s s.entry.va (path.push 0)).toOption == some []
 
 /-- Each reader reopens the candidate ELF and selects its own coordinates. -/
 def Reads (out path : ByteArray) := named out = .ok path ∧ printName out = .ok path ∧
@@ -120,8 +125,7 @@ private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
   let start := if pos == old.pos then pos+raw.size else old.pos
   let body : Header.Writes := [(start,⟨Array.replicate clear 0⟩),(pos,raw)]
   unless Header.preserves src storage body do throw "interpreter storage has another reader"
-  let some index := s.table.2.findIdx? (·.base == q.base) | throw "missing elected section"
-  let syms ← Dynamic.sectionSymbolFields src s.table.2 q index va raw.size symbolHeld (some raw)
+  let syms ← sectionFields src s va raw symbolHeld
   let staged := Header.emit src syms
   let values := syms.map fun (i,b) => Area.mk i b.size
   unless Header.preserves staged values (writes ++ body) do throw "symbol disagrees with interpreter assignment"

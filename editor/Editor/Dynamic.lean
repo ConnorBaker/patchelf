@@ -962,17 +962,19 @@ theorem transported_iff : transported? base len value dest size limit = some fre
 
 def sectionSymbolFields (src : ByteArray) (sections : Array Entry) (sec : Entry)
     (sectionIndex va size : Nat) (held : List Area := []) (payload : Option ByteArray := none) : E Writes := do
-  if va == sec.va && sec.file.len ≤ size then return []
+  let keepsPositions := va == sec.va && sec.file.len ≤ size
+  if keepsPositions && payload.isNone then return []
   let f := Header.format src
   let machine ← f.read src 18 2
-  let kind ← f.read src 16 2
-  require ((kind == 2 || kind == 3) && (← f.read src (sec.base+8) f.width) &&& 2 != 0)
-    "section-symbol transport requires allocated EXEC or DYN section"
+  unless keepsPositions do
+    let kind ← f.read src 16 2
+    require ((kind == 2 || kind == 3) && (← f.read src (sec.base+8) f.width) &&& 2 != 0)
+      "section-symbol transport requires allocated EXEC or DYN section"
   -- A section symbol denotes a position in its defining sec. Preserve that
   -- displacement. A link-editor relocation using it would also need transport.
   let mut fields : Writes := []
   let mut changed : List (Nat × Nat) := []
-  for (s,table) in sections.toList.zipIdx do
+  for (s,table) in (if keepsPositions then [] else sections.toList.zipIdx) do
     if s.kind != 2 && s.kind != 11 then continue
     let stride := f.pick 16 24
     for i in [:s.file.len/stride] do

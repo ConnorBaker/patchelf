@@ -89,6 +89,28 @@ def main():
                 reading = relocated(original, source, rela=rela, target=".interp", kind=typ, displacement=delta)
                 rc = verify(args.editor, source, d / "out", request, success)
                 print(arch, name, reading, "exit", rc)
+            # The official AMD64 .note.ABI-tag begins immediately after .interp.
+            # Its ordinary shorter SET leaves a byte of padding for same-address growth.
+            seed = original
+            if rela:
+                seed = d / "amd64-shorter"
+                verify(args.editor, original, seed, long_path, True)
+            _, _, _, _, _, _, sections = table(seed)
+            interp = sections[".interp"][1]
+            for growth in [0, 1]:
+                length = interp[5] - 1 + growth
+                for name, typ, prefix, ok in [("kept", kind, "/lib", True),
+                                              ("changed", kind, "/bad", rela),
+                                              ("inert", 0, "/bad", True)]:
+                    source = d / f"{arch}-{growth}-{name}"
+                    relocated(seed, source, rela=rela, target=".interp", kind=typ)
+                    request = prefix + "x" * (length - len(prefix))
+                    out = d / "out"
+                    verify(args.editor, source, out, request, ok)
+                    if ok:
+                        new = table(out)[-1][".interp"][1]
+                        assert new[3:5] == interp[3:5] and new[5] == length + 1
+                    print(arch, "growth", growth, name, "admitted", ok)
         original = args.fixtures / "no-rpath-i386"
         for name, target, owner, request, ok in [
             ("user", ".debug_info", ".interp", long_path, False),
