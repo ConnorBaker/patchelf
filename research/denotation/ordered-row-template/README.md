@@ -19,3 +19,19 @@ lake build
 python3 -B tests/soname_choice.py --require-success --require-add
 python3 -B tests/needed_cache.py --require-success --check-source
 ```
+
+## First RUNPATH and original operand choice
+
+For any tag, original rows and new indices, assigning the original occurrences followed by the new ones reduces to appending the new pairs. Induction over the original rows proves the equality, including interleaved occurrences and an empty list of new indices. The EOF writer already computes that append. Running the ordinary occurrence traversal on its EOF specialization added eight lines and reread the old occurrences. Both implementations use the same format-aware stopped row encoder. One projection law now covers every nonzero tag through the pool rebind, including the two changed metadata tags and all ordered NEEDED and RUNPATH values. The source still has to supply one complete additional row and the operand under the next stop. [Checked equality of serialized bytes](Occurrences.fragment.lean) · [Row equation and source certificate](../../../theory/ElfTheory/FirstPathSource.lean) · [Ordinary occurrence assignment](../../../theory/ElfTheory/Addition.lean)
+
+On the original big-endian MIPS file the new path index is 133, represented by bytes 00 00 00 85 starting at offset 652. The width-only operand selector at `ebd722587` refused to retain byte 652 and permitted retaining byte 655. On little-endian MIPSel the two decisions reverse. The selector now reads the original scalar in the file's byte order, encodes the proposed scalar in that same format, and checks the actual bytes read by retained consumers. All eight single-byte cases agree with the EOF writer, with six admissions. All four ELF formats also retain the preferred index 257 when index 1 spells the same name. The bounded comparison against the old scalar permission covers 11,200 little-endian cases, including 10,085 refusals, and found 26 changed big-endian results in the same grid. The general ADD command still requires its original ELF64 little-endian admission. The exact optional-index comparison between byte-level spelling requirements and slice matching covers every ELF format at the new operand checker. Its width-only formulation remains at revision `3191d92a9`. [All-input spelling-choice comparison](../../compact-editor/bounded-spelling-roots/ResidentChoice.lean) [Scalar and file controls](Formats.lean) · [Format admission](../../../theory/ElfTheory/Removal.lean)
+
+Across the 16 upstream originals, four bare SETs and twenty explicit single-byte subscriber cases emitted byte-identical results on the two revisions. The other 72 requests refused on both. The executable and proof changes remove three lines from Addition and twelve from FirstPathSource. The unchanged EOF resource theorem still derives a fresh interpretation of the grown file. Ordinary ADD's equal-size input does not supply that implication. [Byte comparison](Publication.lean) · [Source-to-file theorem](../../../theory/ElfTheory/FirstPathPublication.lean)
+
+With the pinned Lean toolchain, run the format controls once from `theory/`. For the raw byte comparison, run the same `Publication.lean` from each built revision's `theory/` directory using the absolute path to this script, the same upstream fixtures, and separate empty output directories. Compare stdout and the directories using `diff -r`.
+
+```sh
+lake env lean --run ../research/denotation/ordered-row-template/Formats.lean ../tests/no-rpath-prebuild
+lake env lean --run "$PUBLICATION" "$FIXTURES" "$OUTPUTS"
+{ echo 'import ElfTheory.FirstPathSource'; cat ElfTheory/Addition.lean ../research/denotation/ordered-row-template/Occurrences.fragment.lean; } | lake env lean --stdin
+```

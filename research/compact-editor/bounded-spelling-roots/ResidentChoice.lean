@@ -14,16 +14,16 @@ private theorem old_iff : oldMatch t n i ↔ Indirect.spelling t i = some n := b
     rw [Spelling.atIndex]; exact congrArg (fun b => Indirect.spelling b i) same,Spelling.at_iff]
   cases h : Spelling.requirements 0 t.size i n <;> simp [oldMatch,h,Coordinates.Satisfies,Prod.forall]
 
-private def oldResident (src : ByteArray) (held : List Area) (width pos : Nat) (ts : List ByteArray)
+private def oldResident (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (ts : List ByteArray)
     (want : ByteArray → ByteArray) :=
   let limit := (ts.headD .empty).size
   let views := ts.map fun t => (t,want t)
-  ((Word.readAt src pos width).toList ++ List.range limit).find? fun i =>
-    i < limit && views.all (fun (t,n) => oldMatch t n i) && Addition.wordFits src held width pos i
+  ((f.read src pos f.width).toOption.toList ++ List.range limit).find? fun i =>
+    i < limit && views.all (fun (t,n) => oldMatch t n i) && Addition.wordFits src held f pos i
 
-theorem sameChoice (src : ByteArray) (held : List Area) (width pos : Nat) (ts : List ByteArray)
+theorem sameChoice (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (ts : List ByteArray)
     (want : ByteArray → ByteArray) :
-    Addition.resident? src held width pos ts want = oldResident src held width pos ts want := by
+    Addition.resident? src held f pos ts want = oldResident src held f pos ts want := by
   unfold Addition.resident? oldResident
   simp only [List.all_map,Function.comp_def]
   congr 1

@@ -3,30 +3,24 @@ import ElfTheory.Removal
 namespace ElfTheory.FirstPathSource
 open Editor Editor.Dynamic
 
+private def rebind (va size tag old : Nat) := if tag == 5 then va else if tag == 10 then size else old
+
 /-- The original order of DYNAMIC declarations survives the rebind. The
     first RUNPATH occupies the original terminating slot. -/
 def active (rows : List Removal.Row) (va size index : Nat) : List Removal.Row :=
-  rows.dropLast.map (fun (tag,old) => (tag,if tag == 5 then va else if tag == 10 then size else old)) ++
+  rows.dropLast.map (fun (tag,old) => (tag,rebind va size tag old)) ++
     [(29,index)]
 
-/-- Values outside the two rebinding fields survive in order. RUNPATH adds
-    one final index, and the terminating operand has no string consumer. -/
-private theorem values {rs : List Removal.Row} (old : rs = xs ++ [(0,oldTerm)]) (va size index term t : Nat)
-    (role : t ≠ 0 ∧ t ≠ 5 ∧ t ≠ 10) :
-    NeededRead.values (active rs va size index ++ [(0,term)]) t =
-      NeededRead.values rs t ++ (if t = 29 then [index] else []) := by
+/-- Selecting a tag after rebinding reads just the transformation for that tag. -/
+private theorem projection {rs : List Removal.Row} (shape : rs = xs ++ [(0,origTerm)]) (va size index term k : Nat) (hz : k ≠ 0) :
+    NeededRead.values (active rs va size index ++ [(0,term)]) k =
+      (NeededRead.values rs k).map (rebind va size k) ++ (if k = 29 then [index] else []) := by
   subst rs
-  simp only [active,List.dropLast_concat,NeededRead.values,List.filterMap_append,List.filterMap_map]
-  have unchanged : ∀ r : Removal.Row,
-      (if r.1 == t then some (if r.1 == 5 then va else if r.1 == 10 then size else r.2) else none) =
-      (if r.1 == t then some r.2 else none) := by
-    intro r
-    by_cases h : r.1 = t <;> simp [h,role.2.1,role.2.2]
-  simp only [beq_iff_eq] at unchanged
-  have stop : ¬ 0 = t := Ne.symm role.1
-  by_cases h : t = 29
-  · subst t; simp [Function.comp_def,unchanged]
-  · simp [Function.comp_def,unchanged,stop,h,Ne.symm h]
+  simp only [active, List.dropLast_concat, NeededRead.values, List.filterMap_append,
+    List.filterMap_map,List.map_append,List.map_filterMap]
+  by_cases h : k = 29
+  · subst k; simp +contextual [Function.comp_def]
+  · simp +contextual [Function.comp_def,Ne.symm h,Ne.symm hz,h]
 
 /-- One more complete cell in the original table is enough for the format's
     ordinary encoder and strict reader. Its former operand survives at the stop. -/
@@ -54,7 +48,7 @@ theorem row_bytes {f : Header.Format} {raw : ByteArray} {rows : List Removal.Row
   · intro r hr
     simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
     rcases hr with (⟨⟨k,v⟩,mem,rfl⟩ | rfl) | rfl
-    · exact ⟨(bounded _ mem).1,by split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact (bounded _ mem).2⟩
+    · exact ⟨(bounded _ mem).1,by unfold rebind; split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact (bounded _ mem).2⟩
     · exact ⟨tag,bounds.2.2⟩
     · exact ⟨Nat.pow_pos (by decide),(Named.cellAt_bounded next).2⟩
 
@@ -69,8 +63,9 @@ theorem names {rows : List Removal.Row} {pool name : ByteArray} {lines : List (L
     Removal.names [payload,payload,payload] rs = some lines ∧
       Removal.roleNames 29 [payload,payload,payload] rs = some [[name],[name],[name]] := by
   obtain ⟨xs,t,shape,_⟩ := scanned scan
-  have need := values shape va size pool.size term 1 (by decide)
-  have path := values shape va size pool.size term 29 (by decide)
+  have need := projection shape va size pool.size term 1 (by decide)
+  have path := projection shape va size pool.size term 29 (by decide)
+  simp [show rebind va size 1 = id by rfl,show rebind va size 29 = id by rfl] at need path
   have fresh : Indirect.spelling (pool ++ name.push 0) pool.size = some name :=
     congrArg Except.toOption (StringPool.allocated pool name clean)
   cases ns : (NeededRead.values rows 1).mapM (Indirect.spelling pool) with
@@ -79,16 +74,10 @@ theorem names {rows : List Removal.Row} {pool name : ByteArray} {lines : List (L
     have same := Removal.mapM_image (op:=id) ns (fun _ _ _ h => Indirect.spelling_retained (name.push 0) h)
     simp_all [Removal.names,Removal.roleNames]
 
-/-- Each original DT_STRTAB or DT_STRSZ occurrence is rebound in place. -/
-private theorem metadata_values (xs : List Removal.Row) (origTerm va size index term k : Nat)
-    (kind : k = 5 ∨ k = 10) :
-    NeededRead.values (Removal.key (active (xs ++ [(0,origTerm)]) va size index ++ [(0,term)])) k =
-      (NeededRead.values (xs ++ [(0,origTerm)]) k).map (fun _ => if k = 5 then va else size) := by
-  rcases kind with rfl | rfl <;>
-    simp only [active,List.dropLast_concat,Removal.key,NeededRead.values,List.filterMap_filter,
-      List.filterMap_append,List.filterMap_map,List.map_append,List.map_filterMap] <;>
-    simp [Function.comp_def] <;> congr 1 <;> funext ⟨t,v⟩ <;>
-    by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
+private theorem metadata (rs : List Removal.Row) (k : Nat) (hk : k = 5 ∨ k = 10) :
+    NeededRead.values (Removal.key rs) k = NeededRead.values rs k := by
+  rcases hk with rfl | rfl <;> simp only [Removal.key,NeededRead.values,List.filterMap_filter] <;>
+    congr 1 <;> funext ⟨t,v⟩ <;> by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
 
 /-- Evaluating an ELF acquisition in one view commutes with monadic bind. -/
 theorem reading_bind (v : Header.View) (x : Acquisition.Reading α) (k : α → Acquisition.Reading β) :
@@ -110,13 +99,12 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
     (Removal.pools g (Removal.key (active rows va a.len index ++ [(0,term)]))).run.run file =
       .ok [pool ++ name.push 0,pool ++ name.push 0,pool ++ name.push 0] := by
   subst rows
-  have pointer := metadata_values xs t va a.len index term 5 (.inl rfl)
-  have length := metadata_values xs t va a.len index term 10 (.inr rfl)
+  have pointer := projection (xs := xs) (origTerm := t) rfl va a.len index term 5 (by decide)
+  have length := projection (xs := xs) (origTerm := t) rfl va a.len index term 10 (by decide)
   rw [oneVa] at pointer
   rw [oneLen] at length
-  simp only [List.map_cons,List.map_nil,ite_true] at pointer
-  simp only [List.map_cons,List.map_nil,ite_false,show ¬(10:Nat) = 5 by decide] at length
-  simp only [Removal.pools,pointer,length,named,linked]
+  simp [rebind] at pointer length
+  simp only [Removal.pools,metadata _ _ (Or.inl rfl),metadata _ _ (Or.inr rfl),pointer,length,named,linked]
   let take (r : Header.Area) : Acquisition.Reading ByteArray := do
     let b ← Acquisition.fetch r
     unless b.size == r.len && r.len > 0 && b[r.len-1]? == some 0 do throw "invalid bounded string table"

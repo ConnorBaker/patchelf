@@ -20,10 +20,9 @@ def residentFile (src : ByteArray) (name : ByteArray) (s : Addition.Selection) :
   let held ← Removal.protected? src o.root o.rows o.rows
   let gs : List Addition.Goal := s.replace [.inr name] ((NeededRead.values (s.rows o.rows) s.tag).map Sum.inl)
   let _ ← s.read o
-  let w := o.root.f.width
   if h : ∀ x ∈ gs.zipIdx, ∃ i ∈ List.range (o.tables.headD .empty).size,
       (∀ t ∈ o.tables, Indirect.spelling t i = some (Addition.meaning t x.1)) ∧
-      Addition.wordFits src held w (s.word o x.2) i then
+      Addition.wordFits src held o.root.f (s.word o x.2) i then
     have _ := Addition.assign_of_resident (j := 0) (by simpa using h)
     return ()
   else none
