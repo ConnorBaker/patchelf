@@ -100,7 +100,8 @@ def suite(tree, exe):
     scripts = {p.name.removesuffix(".trs"):p.read_text().splitlines()[0].split()[-1] for p in tests.glob("*.trs")}
     assert totals["TOTAL"] == 75 and totals["ERROR"] == 0 and len(scripts) == 74, text[-2000:]
     assert (result.returncode == 0) == (totals["FAIL"] == 0)
-    return dict(sha256=build["digest"](exe),totals=totals,scripts=scripts)
+    fixtures = {name:build["digest"](tests/name) for name in ("main","main-no-pie-rpath","libfoo.so","libbar.so")}
+    return dict(sha256=build["digest"](exe),totals=totals,scripts=scripts,fixture_sha256=fixtures)
 
 
 if __name__ == "__main__":
@@ -108,6 +109,7 @@ if __name__ == "__main__":
     for key in ["baseline","candidate","upstream_repo","receipt"]:
         ap.add_argument(key,type=Path)
     ap.add_argument("--cached",type=Path,help="the dedicated cached package produced by independent-extents.py")
+    ap.add_argument("--maintained",type=Path,help="unmodified public entry compiled with the candidate libraries")
     args = ap.parse_args()
     with TemporaryDirectory(prefix="elf-argv-suite-") as tmp:
         work = Path(tmp)
@@ -118,13 +120,22 @@ if __name__ == "__main__":
             subprocess.run(cmd,cwd=tree,check=True,stdout=subprocess.DEVNULL)
         ref = work/"upstream"
         shutil.copy2(tree/"src/patchelf",ref)
-        roles = {k:suite(tree,x) for k,x in (("upstream",ref),("baseline",args.baseline),("candidate",args.candidate))}
+        tools = {"upstream":ref,"baseline":args.baseline}
+        if args.maintained:
+            tools["maintained"] = args.maintained
+        tools["candidate"] = args.candidate
+        roles = {k:suite(tree,x) for k,x in tools.items()}
         old,new = (roles[k]["scripts"] for k in ("baseline","candidate"))
         diffs = {s:[old[s],new[s]] for s in old if old[s] != new[s]}
-        fixtures = {name:build["digest"](tree/"tests"/name) for name in ("main","main-no-pie-rpath","libfoo.so","libbar.so")}
+        fixtures = roles["upstream"]["fixture_sha256"]
+        assert all(role["fixture_sha256"] == fixtures for role in roles.values())
         receipt = dict(upstream_source=UPSTREAM,fixture_path_bytes=len(os.fsencode(tree/"tests")),
                        fixture_sha256=fixtures,results=roles,script_changes=diffs,
                        raw_byte_cases=raw_arguments(work,args.baseline,args.candidate))
+        if args.maintained:
+            current = roles["maintained"]["scripts"]
+            receipt["updated_library_changes"] = {s:[old[s],current[s]] for s in old if old[s] != current[s]}
+            raw_arguments(work,args.baseline,args.maintained)
         if args.cached:
             receipt["fallback_phases"] = fallback_phases(work,args.baseline,args.candidate,args.cached)
         args.receipt.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
