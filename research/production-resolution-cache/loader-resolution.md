@@ -1,0 +1,56 @@
+# Which cache does the running loader consume?
+
+The AArch64 loader built with the Nixpkgs resolution-cache patch called zlib **1.3.1** when the mapped descriptor requested it, while the same DSO's RUNPATH still led to **1.3.2**. The host interpreter called 1.3.2 on the identical file. The helper starts a fresh process, calls the dependency through the DSO and reports both the returned version and the provider path from `dladdr`. Both providers are installed Nix libraries. [Reproduction](loader-resolution.py) · [Call helper](../compact-editor/resolution-note/first-build/property-carrier/call.c)
+
+| Change to the shared DSO or invocation | Patched loader | Host interpreter |
+| --- | --- | --- |
+| Original, all three descriptors name 1.3.2 | 1.3.2 | 1.3.2 |
+| Named section alone names 1.3.1 | 1.3.2 | 1.3.2 |
+| Nominal PT_NOTE file bytes alone name 1.3.1 | 1.3.2 | 1.3.2 |
+| Mapped PT_NOTE bytes alone name 1.3.1 | **1.3.1** | 1.3.2 |
+| Mapped bytes name a missing file | 1.3.2 after trying the cached path | 1.3.2 |
+| Mapped bytes name 1.3.1 and the loader search path supplies 1.3.2 | 1.3.2 before trying the cache | — |
+
+The named packet begins at file offset 198444, the nominal packet at 198548, and the loaded packet at 131072. The source SHA-256 is `9e0f74c96395f7eb3b708330124b3fd93b46b6db1f267bb5448797d260e4882a`. Changing only the pathname in the loaded packet gives `86173e280a30c50467e405aa0f4b71bd290d8b19bd4bac0a2c244b3959941492`. The 18 distinct AArch64 glibc loader binaries found through registered local Nix store paths also called 1.3.2 on that file. Each was invoked with its own glibc library directory. [Three source positions](shared-package.py) · [Test cases](loader-resolution.py)
+
+The patched loader scans PT_NOTE entries in program-header order. A PT_LOAD must cover the note's virtual memory interval. The loader reads from the mapped virtual address, uses **p_memsz** for the scan bound and derives record alignment from **p_align**. The patch returns the first recognized cache descriptor that passes its terminator check. Its resolver can try an exact provider after ordinary environment search and before walking a stable store RUNPATH. Thus even a correct prediction of the mapped descriptor leaves provider availability and the process search environment as inputs to a prediction of the call. [Note scan](https://github.com/NixOS/nixpkgs/blob/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/ldcache.patch#L32-L142) · [RUNPATH eligibility](https://github.com/NixOS/nixpkgs/blob/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/ldcache.patch#L185-L225) · [Provider search](https://github.com/NixOS/nixpkgs/blob/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/ldcache.patch#L238-L321)
+
+## Can the declared and mapped note preserve different byte counts?
+
+Yes, for the tested file inspector and patched loader. On the source, the first PT_NOTE's **declared file payload** is 124 bytes ending in `PKG\0keen`. Its **mapped memory payload** contains a 104-byte cache pointing at zlib 1.3.1 followed by a 20-byte foreign record ending in `PKG\0keep`. The two byte sequences have independent file origins. The emitted file removes the named cache and keeps both declared PT_NOTE payloads byte for byte. It advances the first note's virtual address from `0x30000` to `0x30068` and changes only its memory length from 124 to 20 among the two length fields. The mapped reader sees the foreign record by itself. [Whole-file construction](independent-extents.py)
+
+The real patched loader switches from the cached **1.3.1** to the RUNPATH's **1.3.2**. The stock interpreter calls **1.3.2** on both files. An independent memory observer that reads `p_memsz` bytes starting at the note's virtual address sees 124 then 20 bytes, and the GNU build ID in the second carrier remains intact. The two file SHA-256 values are `b7724cc4cb7e8decfcbb42aa9bfd607d5c9c4acb678d7e637e27b6ec67b9e5a4` and `6997dde7a346206e5e898584f7bf7150cdf94c464272b699c12b03347e68ab88`. A premise requiring one common width excludes this observable result. A subscriber to the old virtual address or the original memory length can impose additional constraints. [Runtime replay](loader-resolution.py) · [Reader that uses the declared file length](../compact-editor/resolution-note/section-owners/observe.c)
+
+The research Lean reader recovers the original byte slice on every successful, equal-width contiguous mapping (`inherited`). Its list law (`first_at`) selects the first recognized descriptor after a prefix of misses and uses its validity result. On these files the executable Lean reader returns the exact source descriptor and then no elected descriptor on each of its five page sizes, 4 through 64 KiB. The original named section reads the same descriptor and the final section is absent. The native calls exercised the host page size. The two laws cover the stated reader equations; equivalence to glibc on all ELF files remains open. [Semantics and laws](IndependentNote.lean) · [Whole-file checks](IndependentNoteCheck.lean)
+
+## Reproduce the native consumer
+
+The test build uses the PR's glibc 2.42 release tarball, its stable-branch patch and its loader patch. It uses the host compiler and a matching libc built in the same directory. This measures the PR's reader on AArch64 Ubuntu. The build below ran with GCC 13.3.0. The observed loader and libc SHA-256 values were `78099b6dd1d12ce8616f5efe121f7f2ee54df9bb73487ef4d4276c342722e2ca` and `2356e254c0aa9ff0e5aee588e375c344036ee190f9e9fdbdc95652a07495effa`; debug information includes the build path. [Pinned source selection](https://github.com/NixOS/nixpkgs/blob/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/common.nix#L53-L108) · [Upstream glibc releases](https://ftp.gnu.org/gnu/glibc/)
+
+From the repository root, set `PATCHELF_CPP` to the absolute path of a C++ binary built at `2b4b49d36b62690860414dd127f567be4f1f3208`. With the pinned Lean toolchain and proof dependencies available, add `--lean` to run the five-page check. The replay defaults to the two Nix zlib paths in the fixture. Its `--other` option accepts an alternate installed zlib of a different version at an equal-width absolute path.
+
+```sh
+set -eu
+test -x "$PATCHELF_CPP"
+replay="$PWD/research/production-resolution-cache/loader-resolution.py"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+revision=77d4a63b9e7da072f348d1fdf10e76178f5e4317
+base="https://raw.githubusercontent.com/NixOS/nixpkgs/$revision/pkgs/development/libraries/glibc"
+curl -fLsS https://ftp.gnu.org/gnu/glibc/glibc-2.42.tar.xz -o glibc.tar.xz
+curl -fLsS "$base/2.42-master.patch" -o base.patch
+curl -fLsS "$base/ldcache.patch" -o loader.patch
+sha256sum -c <<'SUMS'
+d1775e32e4628e64ef930f435b67bb63af7599acb6be2b335b9f19f16509f17f  glibc.tar.xz
+77a4be0285655055d66567e23fdbd56532e18ec3075323400804f4c2c051b6d7  base.patch
+aebc556cef1c31dd65a7652cc6c69276de7c9df4e7cc8ddbb1a69b76100f7d26  loader.patch
+SUMS
+tar xf glibc.tar.xz
+patch --batch --fuzz=0 -d glibc-2.42 -p1 < base.patch
+patch --batch --fuzz=0 -d glibc-2.42 -p1 < loader.patch
+mkdir build runtime
+(cd build && ../glibc-2.42/configure --prefix=/usr --disable-werror --disable-profile && make -j8 lib)
+ln -s ../build/libc.so runtime/libc.so.6
+python3 -B "$replay" "$PATCHELF_CPP" "$work/build/elf/ld.so" "$work/runtime"
+```

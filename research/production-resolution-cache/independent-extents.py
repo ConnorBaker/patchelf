@@ -1,0 +1,57 @@
+"""Separate the file inspector's PT_NOTE extent from the Nix glibc loader's extent."""
+import os
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+loader = runpy.run_path(str(HERE/"loader-resolution.py"))
+shared = loader["shared"]
+package = shared["package"]
+
+
+def witnesses(src, other, outdir):
+    raw = bytearray(src.read_bytes())
+    named, slot, ph, mem = shared["bindings"](raw)
+    packet = named[5]
+    assert ph[5] == ph[6] == 124 and packet == 104
+    assert len({named[4], ph[2], mem}) == 3
+    old, new = map(os.fsencode, (shared["lib"], other))
+    assert len(old) == len(new)
+    for pos in [named[4], mem]:
+        i = raw.index(b"="+old+b"\0", pos, pos+packet)+1
+        raw[i:i+len(old)] = new
+    # Changing the declared note's type makes its whole 124-byte payload foreign.
+    struct.pack_into("<I", raw, ph[2]+8, 17)
+    foreign = bytes(raw[ph[2]:ph[2]+ph[5]])
+    tail = bytes(raw[mem+packet:mem+ph[6]])
+    assert foreign.endswith(b"PKG\0keen") and tail.endswith(b"PKG\0keep")
+    before = outdir/"widths-before.so"
+    before.write_bytes(raw)
+    sh, stride, ss = package["sections"](raw)
+    sec = sh+ss.index(named)*stride
+    raw[sec:sec+stride] = bytes(stride)
+    raw[named[4]:named[4]+packet] = bytes(packet)
+    # Leave the LOADs, nominal payload and p_filesz alone. Select the foreign
+    # suffix in memory independently of the declared file range.
+    struct.pack_into("<Q", raw, slot+16, ph[3]+packet)
+    struct.pack_into("<Q", raw, slot+40, len(tail))
+    after = outdir/"widths-after.so"
+    after.write_bytes(raw)
+    assert shared["carriers"](before.read_bytes()) == shared["carriers"](after.read_bytes())
+    assert shared["carriers"](after.read_bytes())[0] == foreign
+    return before, after, ph[3]+packet, tail
+
+
+def check(src, other, outdir, link, libc, helper, observe):
+    before, after, addr, tail = witnesses(src, other, outdir)
+    args = [link, "--library-path", libc, helper]
+    start, provider, hits = loader["call"](args, before)
+    end, fallback, later = loader["call"](args, after)
+    assert provider == other and os.fsencode(other) in hits
+    assert fallback == shared["lib"] and start != end and os.fsencode(other) not in later
+    for f in [before, after]:
+        dump = subprocess.check_output([observe, f, hex(addr), str(len(tail))]).splitlines()
+        assert any(tail.hex().encode() in line for line in dump)
+    return before, after
