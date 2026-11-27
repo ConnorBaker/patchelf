@@ -3,27 +3,14 @@ import PathPredictionCheck
 
 open Editor Editor.Header ElfTheory SharedRealization
 
-private def absent? (src : ByteArray) (extra : List Area) (policy : Retirement) :
-    Option (PLift (NoOffer src extra policy false)) := do
-  match a : source? src false with
-  | none => return ⟨by simp [NoOffer,a]⟩
-  | some o =>
-    match b : o.storage? policy with
-    | none => return ⟨by simp [NoOffer,a,b]⟩
-    | some areas =>
-      if h : o.available extra policy areas then none
-      else return ⟨by simpa [NoOffer,a,b] using h⟩
-
 private def prediction (src name : ByteArray) (force : Bool) (policy : Retirement) (extra : List Area) (stay : Bool) :
-    Option {out // (SharedPath.set? src name force policy extra).map Subtype.val = some out} := do
-  let prior : PLift (stay = true → NoOffer src extra policy false) ←
-    if h : stay = true then (absent? src extra policy).map (fun q => ⟨fun _ => q.down⟩)
-    else some ⟨fun e => (h e).elim⟩
+    Option {out // (SharedPath.candidate? src name force policy extra stay).map Subtype.val = some out ∧
+      (SharedPath.set? src name force policy extra).isSome} := do
   let ⟨o,source⟩ ← (source? src stay).attach
   let ⟨external,storage⟩ ← (o.storage? policy).attach
   if available : o.available extra policy external then
     let w ← PathPredictionCheck.witness? o.old o.s o.t o.labels (o.writes policy) name force extra
-    return ⟨_,SharedPath.from_source source storage available prior.down w.found w.chosen w.facts w.bounds w.kept
+    return ⟨_,SharedPath.from_source source storage available w.found w.chosen w.facts w.bounds w.kept
       w.before w.change w.here w.other w.names w.orig w.chosenSlot w.enrolled w.geometry w.notes w.paid⟩
   else none
 
@@ -36,7 +23,12 @@ def main (args : List String) : IO Unit := do
   let name := "$ORIGIN/z".toUTF8
   let slide := prediction src name false policy extra false
   let stay := prediction src name false policy extra true
-  let predicted := (slide <|> stay).map Subtype.val
+  let advancing := slide.map Subtype.val
+  let stationary := stay.map Subtype.val
+  let predicted := advancing <|> stationary
+  unless advancing == (SharedPath.candidate? src name false policy extra false).map Subtype.val &&
+      stationary == (SharedPath.candidate? src name false policy extra true).map Subtype.val do
+    throw (IO.userError s!"independent per-placement prediction differs on {input}")
   unless predicted.isSome == (expected == "accept") && predicted == (SharedPath.set? src name false policy extra).map Subtype.val do
     throw (IO.userError s!"source witness differs from expectation on {input}")
-  IO.println s!"{input} {mode} offset {rest.head?}: first witness={slide.isSome}, fallback witness={stay.isSome}, bytes={predicted.map ByteArray.size}"
+  IO.println s!"{input} {mode} offset {rest.head?}: advancing={slide.isSome}, stationary={stay.isSome}, bytes={predicted.map ByteArray.size}"
