@@ -1,0 +1,123 @@
+import ElfTheory.FirstPath
+
+namespace ElfTheory.FirstPath
+open Editor Editor.Header Acquisition
+
+private abbrev stage (p : Plan src name) := emit src p.metadata
+private abbrev extent (p : Plan src name) := src.size+p.appended.size
+private abbrev table (p : Plan src name) := p.original.root.named.file
+private abbrev poolAt (p : Plan src name) : Area := ⟨p.pos,p.payload.size⟩
+private abbrev lastWrites (p : Plan src name) : Writes := [(table p |>.pos,p.raw),(src.size,p.appended)]
+private abbrev directory (p : Plan src name) := (Removal.roots (extent p) true).run
+private abbrev mapping (p : Plan src name) (g : Removal.Roots) :=
+  (NeededRead.mapped g.programs p.va p.payload.size g.pages).run
+private abbrev notes (p : Plan src name) := ResolutionNote.noteState (extent p)
+private def frame (p : Plan src name) (g : Removal.Roots) := (directory p).spans (stage p) ++
+  (mapping p g).spans (stage p) ++ (notes p).spans (stage p)
+
+/-- Check the original resources and the changed directories before installing a
+    DYNAMIC row or allocating the new pool. The bounds license the exact reader spans. -/
+def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
+  let o := p.original
+  let a := table p
+  let f := o.root.f
+  let old := p.pool.file.bytes src
+  0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧
+    src.size ≤ p.pos ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
+    o.rows.length < (a.bytes src).size/(2*f.width) ∧
+    (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
+    p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ p.pool.file.len < 256^f.width ∧
+    o.tables = [old,old,old] ∧ NeededRead.values o.rows 29 = [] ∧
+    NeededRead.values o.rows 5 = [p.pool.va] ∧ NeededRead.values o.rows 10 = [p.pool.file.len] ∧
+    g.programs = p.programs ∧ g.f.wide = f.wide ∧ g.f.big = f.big ∧ g.named.file = a ∧
+    g.runtime.va = o.root.runtime.va ∧ g.strings = poolAt p ∧ g.linked = poolAt p ∧
+    ((mapping p g).run (stage p)).toOption = some (poolAt p) ∧
+    (notes p).run (stage p) = ResolutionNote.state src ∧
+    (frame p g).all (·.stop ≤ (stage p).size) ∧ preserves (stage p) (frame p g) (lastWrites p)
+
+instance (p : Plan src name) (g : Removal.Roots) : Decidable (p.capacity g) := by
+  unfold Plan.capacity
+  dsimp only
+  repeat' refine @instDecidableAnd _ _ ?_ ?_
+  all_goals infer_instance
+
+private theorem ok_of_some {r : Except String α} (h : r.toOption = some x) : r = .ok x := by
+  cases r <;> simp_all [Except.toOption]
+
+private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.big) : a = b := by
+  cases a; cases b; simp_all
+
+private theorem appended_pool (p : Plan src name) (forward : src.size ≤ p.pos)
+    (installed : (Area.mk src.size p.appended.size).bytes out = p.appended) :
+    (poolAt p).bytes out = p.payload := by
+  let pad := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)))
+  have width : pad.size = p.pos-src.size := Array.size_replicate
+  have start : src.size+pad.size = p.pos := by omega
+  have n : p.appended.size = pad.size+p.payload.size := ByteArray.size_append
+  have slice := congrArg (fun b : ByteArray => b.extract pad.size (pad.size+p.payload.size)) installed
+  simp only [Area.bytes,Area.stop,ByteArray.extract_extract,n,Nat.min_self,start,← Nat.add_assoc] at slice
+  exact slice.trans (ByteArray.extract_append_eq_right (a:=pad) rfl rfl)
+
+/-- Read the physical scalar serialization, appended spelling, section-linked
+    pools and mapped pool from the actual output. The directory and NOTE frame
+    is acquired on the original with metadata writes only. -/
+theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
+    (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
+  obtain ⟨clean,dynRoom,poolRoom,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
+    oldTables,absent,oneVa,oneLen,programs,wide,big,tableSame,runtime,strings,linked,
+    mapped,state,inFile,retained⟩ := available
+  obtain ⟨xs,term,shape,_⟩ := Dynamic.scanned p.original.scan
+  have eqFmt := format_eq wide big
+  have srcSize (r : Area) (h : r.stop ≤ src.size) : (r.bytes src).size = r.len := by
+    unfold Area.stop at h; simp [Area.bytes,Area.stop,ByteArray.size_extract,Nat.min_eq_left h]
+  have ⟨width,scan⟩ := FirstPathSource.row_bytes p.original.scan spare (ok_of_some next) ⟨vaBound,sizeBound,indexBound⟩
+  change p.raw.size = ((table p).bytes src).size at width
+  change DynamicRows.scan p.original.root.f p.raw = .ok p.after at scan
+  rw [srcSize _ dynRoom] at width
+  obtain ⟨tableBytes,suffix,outSize⟩ := FirstPathSource.installed src p.raw p.appended (table p).pos p.metadata
+    (by simpa only [width,Area.stop] using dynRoom) (by simpa [List.all_eq_true] using metabound)
+  change (Area.mk (table p).pos p.raw.size).bytes p.output = p.raw at tableBytes
+  rw [width] at tableBytes
+  have rows : DynamicRows.scan g.f (g.named.file.bytes p.output) = .ok p.after := by
+    rw [eqFmt,tableSame,show (table p).bytes p.output = p.raw from tableBytes,scan]
+  have output : p.output = emit (stage p) (lastWrites p) := by
+    simp only [Plan.output,Plan.writes,emit,List.foldl_append,stage,lastWrites]
+  have keeps (a : Area) (h : a ∈ frame p g) : a.bytes p.output = a.bytes (stage p) := by
+    rw [output]; exact OldStorage.emit_keeps _ _ _ _ retained h (of_decide_eq_true (List.all_eq_true.mp inFile a h))
+  have pay := appended_pool p forward suffix
+  have routes := FirstPathSource.pools (g:=g) p.original.rows shape p.pool.file.len p.term oneVa oneLen
+    strings linked (a:=poolAt p)
+    (((mapping p g).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans (ok_of_some mapped)) rfl pay
+  have oldWidth := srcSize _ poolRoom
+  have ⟨lines,newPath⟩ := FirstPathSource.names p.original.scan (oldTables ▸ p.original.nameRead) absent clean p.va p.payload.size p.term
+  rw [oldWidth] at lines newPath
+  have root : (Removal.roots p.output.size true).run.run p.output = .ok g := by
+    rw [show p.output.size = extent p from outSize]
+    exact ((directory p).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans dir
+  have note : ResolutionNote.state p.output = ResolutionNote.state src := by
+    change (ResolutionNote.noteState p.output.size).run p.output = _
+    rw [show p.output.size = extent p from outSize]
+    exact ((notes p).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans state
+  exact ⟨⟨g,p.after,[p.payload,p.payload,p.payload],p.original.lines,root,rows,routes,lines⟩,
+    programs,congrArg Area.pos tableSame,congrArg Area.len tableSame,runtime,rfl,rfl,rfl,newPath,note⟩
+
+/-- Executable original-source qualification. Reading the final file is a consequence. -/
+def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} := do
+  let ⟨g,dir⟩ ← ((directory p).run (stage p)).toOption.attach
+  if available : p.capacity g then return ⟨(),p.from_original g (ok_of_some dir) available⟩ else none
+
+/-- A source-certified LOAD guarantees the ordinary setter publishes. An earlier
+    admissible LOAD may supply another representation of the same readings. -/
+theorem set_from_original {o : Removal.Original src true} {pool : Entry}
+    {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
+    (original : original? src name = some (o,pool)) (inside : idx < o.root.programs.size)
+    (start : ExtendedLoad.start? src o.root.programs idx pool.alignment (pool.file.len+name.size+1) = some pos)
+    (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
+    (bound : bind? src name o pool loc [] = some p)
+    (paid : p.permitted) (source : p.certificate?.isSome)
+    (priorMiss : Addition.setPath? src name false = none) :
+    ∃ q : Plan src name, set? src name false = some q.output ∧ q.permitted ∧ q.Published := by
+  obtain ⟨s,_⟩ := Option.isSome_iff_exists.mp source
+  exact set_from original inside (candidate_from start geometry bound paid s.property) priorMiss
+
+end ElfTheory.FirstPath

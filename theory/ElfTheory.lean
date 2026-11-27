@@ -5,3 +5,4 @@ import ElfTheory.Interpreter
 import ElfTheory.PoolExtension
 import ElfTheory.CachedReplacement
 import ElfTheory.Addition
+import ElfTheory.FirstPathPublication
