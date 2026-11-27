@@ -1,0 +1,42 @@
+--- a/ElfTheory/Removal.lean
++++ b/ElfTheory/Removal.lean
+@@ -1,3 +1,4 @@
++import IntervalAssignments
+ import ElfTheory.DynamicRows
+ import ElfTheory.RemovalNames
+ import ElfTheory.PoolUses
+@@ -128,9 +129,7 @@
+ private abbrev Original.write (o : Original src) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
+ 
+ def licensed (o : Original src) (raw : ByteArray) (extra : List Area) : Bool :=
+-  let held := o.routing ++ extra
+-  raw.size == o.root.named.file.len && o.root.named.file.stop ≤ src.size &&
+-    held.all (·.stop ≤ src.size) && preserves src held (o.write raw)
++  raw.size == o.root.named.file.len && IntervalAssignments.feasible src (o.write raw) (o.routing ++ extra)
+ 
+ structure FilePlan (src : ByteArray) where
+   input : Original src
+@@ -153,17 +152,12 @@
+     p.output.size = src.size ∧ (∃ fresh : Original p.output, fresh.root = p.input.root ∧
+       fresh.rows = p.after ∧ fresh.tables = p.input.tables ∧ fresh.lines = p.lines) ∧
+     ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
+-  obtain ⟨⟨⟨width,room⟩,bounds⟩,frame⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] using p.frame :
+-      ((p.raw.size = p.input.root.named.file.len ∧ p.input.root.named.file.stop ≤ src.size) ∧
+-      (p.input.routing ++ p.extra).all (fun a => decide (a.stop ≤ src.size))) ∧ preserves src _ _)
+-  have kept : ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := fun a m =>
+-    OldStorage.emit_keeps _ _ _ _ frame m (of_decide_eq_true (List.all_eq_true.mp bounds a m))
+-  let a := p.input.root.named.file
+-  obtain ⟨pre,original,post,start,oldSize,source,written⟩ := splitWrite src p.raw a.pos (by simpa [a,width,Area.stop] using room)
+-  change pre ++ p.raw ++ post = p.output at written
+-  have size : p.output.size = src.size := (congrArg ByteArray.size written).symm.trans (by simpa [oldSize] using congrArg ByteArray.size source)
+-  have payload : a.bytes p.output = p.raw := by
+-    rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+p.raw.size) pre.size)]
++  have ⟨width,ready⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq] using p.frame :
++    p.raw.size = p.input.root.named.file.len ∧ IntervalAssignments.feasible src (p.input.write p.raw) (p.input.routing ++ p.extra))
++  obtain ⟨size,install,kept⟩ := IntervalAssignments.realizes ready
++  change p.output.size = src.size at size
++  have payload := install (p.input.root.named.file.pos,p.raw) (List.mem_cons_self ..)
++  simp only [IntervalAssignments.site,width] at payload
+   have dirEq := (roots src.size).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
+   have poolEq := (pools p.input.root (key p.input.rows)).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
+   refine ⟨size,⟨⟨p.input.root,p.after,p.input.tables,p.lines,?_,?_,?_,p.namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
