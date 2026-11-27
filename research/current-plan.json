@@ -1,13 +1,13 @@
 {
-  "updated_utc": "2026-11-27T20:39:28Z",
+  "updated_utc": "2026-11-27T20:41:38Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
     "entry": "../theory/ReplacementCmd.lean",
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
-    "active_work": "/current_gate/active_derivation",
-    "measurements": "/current_gate/shared_carrier_inverse",
+    "active_work": "/current_gate/first_runpath_release_review",
+    "measurements": "/current_gate/first_runpath_release_review/frozen_comparisons",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,7 +152,7 @@
     }
   },
   "current_gate": {
-    "status": "The selected theory command has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The independent cached SET candidate has 9,491 lines and 23/43/9. The broader editor corrects stale section-symbol addresses on 13 previously green official outputs and preserves an i386 implicit addend through shrinking, equal-width and growing interpreter edits on its audited relocation domain. At 8ede9f870 it costs 7,864 lines with registered proofs and adapters and scores 64/1/10. Whole-editor concision and upstream parity remain open.",
+    "status": "The qualified comparator 3aff5d75 has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The ordinary working-branch first-RUNPATH candidate 51c4021c8 has 6,951 lines, the same per-script results and four new bare first-path edits among 16 official sources. It can relocate a private native zlib package and perform a following Lean dependency replacement, including on the tested GNU RELRO layouts. Pinned upstream aborts on a nonresident replacement after its EOF placement. A revised placement is under review. The broader editor has separately recorded 64/1/10. The general theory, command parity and small whole-editor objective remain open.",
     "next_action": "Test each candidate first RUNPATH on the same original through subsequent dependency replacement by both the selected Lean command and pinned upstream, then execute the relocated client with and without the newly selected provider. Compare the minimal stored and growing representatives under the same enrolled readers. Decide whether one interpretation can retire the old fixed-roots and new transported-roots publication machinery at matched behavior and guarantees. Close or reject the partial writer before broadening the command.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
