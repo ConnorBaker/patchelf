@@ -83,7 +83,17 @@ def exercise(shared, selected, lib, env):
             for helper in ["observe","call"]:
                 (case/helper).symlink_to(shared.parent/helper)
             replay["relocate"](case,out,selected,lib,version,build_id)
+        generated = d/"derived.so"
         subprocess.run(["lean","--run",HERE/"CarrierPlacementCheck.lean",original,advanced,fixed,mixed,
-                        str(held),str(start),*controls],check=True,env=env)
+                        str(held),str(start),generated,*controls],check=True,env=env)
+        assert readings(generated) == readings(mixed)
+        assert register(generated) and not register(generated, admit=False)
+        case = d/"derived"
+        case.mkdir()
+        for helper in ["observe","call"]:
+            (case/helper).symlink_to(shared.parent/helper)
+        moved = d/"derived-path.so"
+        run(selected,"--set-rpath","$ORIGIN/z","--output",moved,generated)
+        replay["relocate"](case,moved,selected,lib,version,build_id)
         print("nominal-offset, mapped-address and packet subscribers",before,readings(advanced),readings(fixed),readings(mixed),
               "nominal/mapped tails",nominal_tail[-4:],mapped_tail[-4:],"registered",True,False,False,False)
