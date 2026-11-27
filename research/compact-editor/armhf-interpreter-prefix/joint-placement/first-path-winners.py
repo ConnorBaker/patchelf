@@ -104,9 +104,13 @@ def debug_at_entry(qemu, root, src, addresses):
         with sock:
             sock.settimeout(8)
             assert packet(sock, "?").startswith("T")
-            entry = struct.unpack_from("<Q", src.read_bytes(), 24)[0]
-            assert packet(sock, f"Z0,{entry:x},1") == "OK" and packet(sock, "c").startswith("T05")
-            return [int.from_bytes(bytes.fromhex(packet(sock, f"m{va:x},8")), "little") for va in addresses]
+            header = src.read_bytes()[:64]
+            order = "little" if header[5] == 1 else "big"
+            width = 4 if header[4] == 1 else 8
+            entry = int.from_bytes(header[24:24+width],order)
+            trap = 4 if int.from_bytes(header[18:20],order) == 8 else 1
+            assert packet(sock, f"Z0,{entry:x},{trap}") == "OK" and packet(sock,"c").startswith("T05")
+            return [int.from_bytes(bytes.fromhex(packet(sock,f"m{va:x},{width}")),order) for va in addresses]
     finally:
         proc.terminate()
         proc.wait(timeout=3)
