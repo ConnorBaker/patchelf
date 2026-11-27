@@ -1,8 +1,8 @@
 {
-  "theory_source": "8e3300bd3836f7b17dc79191e182ba75006b68ca",
-  "theory_native_sha256": "3aff5d75a1a71bcf680843dec093d88cb6cce6ef61d4ee223604edad13dd3e12",
+  "theory_source": "248092be5496db02d57e65b81e20ed4e31ad0859",
+  "theory_native_sha256": "81fa16e0e1f42b2abc64b845dfb31c4f1df81be700af679119120cb3501e0780",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "528983f8dc16fa7513ac375c91a92bd20b0a26029731a9fb0f8110a7fccf6977",
+  "upstream_native_sha256": "682d451f551f62653ff81e319fafd41aabef486fa82402bfd11ac4f8666eabe9",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -23,18 +23,18 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 21,
-    "FAIL": 45,
+    "PASS": 24,
+    "FAIL": 42,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 43,
-    "C++ PASS / Lean PASS": 21,
-    "C++ SKIP / Lean SKIP": 9,
-    "C++ SKIP / Lean FAIL": 1
+    "C++ PASS / Lean FAIL": 40,
+    "C++ PASS / Lean PASS": 24,
+    "C++ SKIP / Lean FAIL": 1,
+    "C++ SKIP / Lean SKIP": 9
   },
   "scripts_by_result": {
     "C++ PASS / Lean FAIL": [
@@ -77,10 +77,7 @@
       "set-interpreter-long.sh",
       "set-interpreter-same.sh",
       "set-interpreter-short.sh",
-      "set-rpath-library.sh",
-      "shared-rpath.sh",
-      "shrink-rpath-with-allowed-prefixes.sh",
-      "shrink-rpath.sh"
+      "shared-rpath.sh"
     ],
     "C++ PASS / Lean PASS": [
       "add-rpath.sh",
@@ -101,9 +98,15 @@
       "replace-add-needed.sh",
       "replace-needed.sh",
       "set-empty-rpath.sh",
+      "set-rpath-library.sh",
       "set-rpath.sh",
+      "shrink-rpath-with-allowed-prefixes.sh",
+      "shrink-rpath.sh",
       "soname.sh",
       "too-many-strtab.sh"
+    ],
+    "C++ SKIP / Lean FAIL": [
+      "verdef-relocate.sh"
     ],
     "C++ SKIP / Lean SKIP": [
       "executable-header-rewrite.sh",
@@ -115,14 +118,11 @@
       "short-first-segment.sh",
       "strip-gap-rewrite.sh",
       "zsh-completion.sh"
-    ],
-    "C++ SKIP / Lean FAIL": [
-      "verdef-relocate.sh"
     ]
   },
-  "scope": "Public first cache BUILD succeeds in all six upstream setups. The no-pie and search-hint scripts pass completely. Four scripts next need a changing path SET on a cached ELF.",
-  "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "62c785538:theory/tests/upstream-suite.json",
+  "scope": "Ordinary theory with SHRINK as an original provider search followed by path publication. Both shrink scripts and scoped-library relocation pass. Four resolution-cache scripts still fail on changed cached paths.",
+  "upstream_head_check": "2026-11-27: git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned pinned master only.",
+  "previous_receipt": "2e2623588:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -2180,5 +2180,120 @@
     "scope": "ELF64 little-endian AArch64 and x86-64 ordinary local GLOB_DAT definitions. Uses section-relative address and max(1, st_size); the actual downstream extent, symbol interposition, indirect resolvers and memory beyond the original file-backed bytes delimit this observation. FirstPath.set_from_relocation proves an original sufficient condition for ordinary path success, its fresh path observations and retained file intervals. This does not establish general runtime noninterference.",
     "cold_build": "An independent git archive at 48dccbc7a with pristine theory/editor source built under Lean 4.36.0-rc2 produced the same 8,467,104-byte SHA-256. Both public operand regressions passed on that cold binary. leanchecker --fresh on the selected graph and separately on the final FirstPathPublication module succeeded.",
     "source_qualification": "Addition.Source witnesses an original binding and encoded rows, checks all enrolled file spans through the complete writes, and requires a licensed row assignment on the resulting bound view. Its path branch also interprets NOTE state on the scheduled writes. These checks use the original and its proposed assignment, not a premise that the public command has already returned a file. Geometry alone is insufficient."
+  },
+  "shrink_release": {
+    "source": "248092be5496db02d57e65b81e20ed4e31ad0859",
+    "sources": {
+      "theory/ReplacementCmd.lean": "b745f247b838e9cb364f64d1f520be86c511021281e37ad924de13ef1db249fc",
+      "theory/ElfTheory/PathOperation.lean": "db96d3253d83e0b98a0510158f433b54d2b47f9110e1c29186f55ccbecf4d5c6",
+      "theory/ElfTheory/FirstPathPublication.lean": "25a37bb75b901159ec9d491e1be0180696d9d3f48a559202a194c05809d70f03",
+      "theory/ElfTheory/Removal.lean": "c3678e71d0d8c1465a2445dfc7e38fb2069d697f11a1724af53e207722a9dc84",
+      "theory/ElfTheory/Addition.lean": "f9e2526c0ca3ca2a8072ee4cbe59f005c1dd52119b6f3dc8ba459f5ff6081697",
+      "editor/Editor/SearchPath.lean": "8b091aae7a3bcc7cfd5e21db08288b218ba78b2f5ef94cfb434b9235083ee2e5",
+      "theory/tests/AdditionSource.lean": "3930099da1a8e5a1e6e18d9b403cdebdbc473339d6dedc0898af155123fefc27"
+    },
+    "binary": "81fa16e0e1f42b2abc64b845dfb31c4f1df81be700af679119120cb3501e0780",
+    "binary_bytes": 8554800,
+    "compared": {
+      "previous_source": "48dccbc7aebfe8a206b0bf4b3be69151b6f0bda4",
+      "previous_binary": "5d514c3b4dcaf319033e20515289324a35f7d45cac04476261f6937ddde48a0b",
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "upstream_binary_this_build": "682d451f551f62653ff81e319fafd41aabef486fa82402bfd11ac4f8666eabe9"
+    },
+    "suite": {
+      "environment": {
+        "PATH": "/usr/bin:/bin",
+        "SEED": "2085591",
+        "ITERS": 25,
+        "LC_ALL": "C"
+      },
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "FAIL": 0,
+        "SKIP": 10,
+        "ERROR": 0
+      },
+      "previous": {
+        "TOTAL": 75,
+        "PASS": 21,
+        "FAIL": 45,
+        "SKIP": 9,
+        "ERROR": 0
+      },
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 24,
+        "FAIL": 42,
+        "SKIP": 9,
+        "ERROR": 0
+      },
+      "new_passes": [
+        "set-rpath-library.sh",
+        "shrink-rpath-with-allowed-prefixes.sh",
+        "shrink-rpath.sh"
+      ],
+      "all_other_distinct_results_equal": true,
+      "with_lean_sdk_on_PATH": {
+        "ld_lld": "Lean 4.36.0-rc2 bin/ld.lld",
+        "upstream": {
+          "TOTAL": 75,
+          "PASS": 66,
+          "FAIL": 0,
+          "SKIP": 9,
+          "ERROR": 0
+        },
+        "previous": {
+          "TOTAL": 75,
+          "PASS": 21,
+          "FAIL": 45,
+          "SKIP": 9,
+          "ERROR": 0
+        },
+        "selected": {
+          "TOTAL": 75,
+          "PASS": 24,
+          "FAIL": 42,
+          "SKIP": 9,
+          "ERROR": 0
+        },
+        "difference": "Only upstream verdef-relocate.sh changes from SKIP to PASS."
+      }
+    },
+    "measurement": {
+      "reachable": {
+        "files": 49,
+        "lines": 6538,
+        "bytes": 343610
+      },
+      "maintained": {
+        "files": 56,
+        "lines": 7252,
+        "bytes": 383580
+      },
+      "difference_since_48dccbc7a": {
+        "reachable_lines": 39,
+        "maintained_lines": 108
+      },
+      "optional_research": {
+        "existing_first_directory_proofs": 150,
+        "source_to_first_and_add_comparison": 36,
+        "restricted_directory_law_including_controls": 137,
+        "effect_free_search_law": 89,
+        "lines_including_all_four": 7664
+      },
+      "adapter_included_lines": 120
+    },
+    "qualified_originals": "tests/AdditionSource.lean --shrink reads each original, a list of successful probe paths and allowed prefixes. libbar has no eligible directory, the forced-RPATH requester gives libsA, libsA, libsB unrestricted and under either restriction. All four changed requests satisfy the actual Addition.Source and original relocation premises. Cold fresh kernel ElfTheory and warnings-as-errors elaboration of OriginalShrink, RestrictedProvider and ProbeFree succeeded.",
+    "law": "FirstPath.set_from_search: a singleton elected path in each of three views, the same ordered direct imports, the source change gate, Addition.Source and the source relocation readings suffice for SET to return a file. SHRINK’s reader on that file sees the requested mode, computed spelling and original imports. Addition.Source includes the source-derived stage and proposed row constraints. The kernel implication does not model argv, IO publication or a changing filesystem.",
+    "consumer": "Clean AArch64 upstream builds, actual GNU ld and glibc. Forward and reverse provider controls inspect dlopen bindings. On the forced-RPATH official main, default SHRINK preserved the direct provider but changed process exit from 46 to 127 without the indirect library. Supplying only the indirect libbar restored 46, with the direct foo in A or B according to prefix eligibility. set-rpath-library.sh supplies libfoo with its own path and runs after SHRINK.",
+    "cache": "Source spelling A originally cached, LD_LIBRARY_PATH=B. Making the input pathless or setting its path operand to the empty spelling leaves the same printed newline. After SHRINK both editors remove the pathless cache (subsequent BUILD exits 0 without writing a note) and retain the marked empty cache (that stale descriptor makes BUILD refuse). Upstream retags the marked RPATH A while retaining its matching descriptor and later BUILD succeeds with identical bytes. Selected retag on this marked source preserves the prior destination on refusal.",
+    "package_replay": "research/denotation/package-binding/joint/selected-shrink.py --public SUITE EDITOR. Nix libpng rendered RGBA 112233ff before and after moving its private zlib; explicit SET and ordinary SHRINK produced identical files with either original printing choice. Changing cached text on Nix libpng remains outside selected SHRINK. A repeated selected SHRINK retained the complete subsequent upstream-built cache.",
+    "split_replay": "research/denotation/package-binding/joint/probe-free.py PINNED_CPP EDITOR. Different original NEEDED strings can give identical answers if there are no provider queries. First use with /proc/self/exe distinguishes operational probe names; the editor refuses unresolved agreement before the provider open. The same input with that directory excluded runs after the edit.",
+    "covered_sources": [
+      "research/denotation/package-binding/joint/OriginalShrink.lean",
+      "research/denotation/package-binding/joint/RestrictedProvider.lean",
+      "research/denotation/package-binding/joint/ProbeFree.lean"
+    ]
   }
 }

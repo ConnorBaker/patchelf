@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T22:30:49Z",
+  "updated_utc": "2026-11-27T23:05:58Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/relocation_symbol_review",
+    "measurements": "../theory/tests/upstream-suite.json#/shrink_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected theory 48dccbc7a reaches 6,499 physical lines, 7,144 with proofs and adapter (61 more maintained lines than a4a335e80). Native 5d514c3b4d scored 21 pass, 45 fail, 9 skip; every script outcome matched the preceding selected inventory. Pinned upstream 65/0/10; broader Lean 64/1/10 at its recorded revision. The shared original relocation reader fixes an observable dependency replacement and prevents a corrupting RUNPATH edit. The conflicting RUNPATH input has a feasible joint symbol assignment. The general public source guarantee and the very small full-parity editor remain open.",
-    "next_action": "Take the missing SHRINK operation as a test of compositionality in the selected theory. The meaning takes a filesystem probe, the original ordered dependencies, eligible prefixes and the original search path. Reuse Editor.SearchPath.shrink and its first_shrink law on the unrestricted stable-probe domain; then ask whether the SAME original-source path publication as SET suffices. Compare the public requirements in upstream shrink-rpath.sh and shrink-rpath-with-allowed-prefixes.sh and the archived Nix libpng replay (denotation/package-binding/joint/nix-shrink.md). The restricted operation may intentionally change the winner, and a cached or retagged file has additional observations. Determine whether the shared meaning yields those two edits and retained observations before changing argv. Reuse the declared operations and continue with no new shrink writer. The previous extra-fallback architecture kept the full existing writer; it earns no size savings.",
+    "status": "Selected theory 248092be5, native 81fa16e0e1, passed 24 of 75 official entries (42 fail, 9 skip). Pinned upstream passed 65 (0 fail, 10 skip) with /usr/bin:/bin; it passed 66 with the SDK linker available. SHRINK uses existing search semantics and the SET or pathless erasure constructor. Total selected source is 6,538 reachable and 7,252 maintained including proofs and adapter. Complete parity and a very small implementation remain open.",
+    "next_action": "Test whether the original path operation determines the required NOTE reading once, allowing one existing dynamic-row constructor to retain a marked descriptor on equal-text retagging for both SET and SHRINK. Preserve the proved unmarked guarantees for other consumers and charge the full editor. Compare source permissions, opaque note reads, a note alias at the changed tag byte and its unchanged neighbor. Check path absence vs a present empty spelling and then BUILD with a matching and a stale descriptor. For changed cached text, every realization still owes original-to-final retention through actual erasure. A second specialized writer or header wrapper with no measured retirement stays research-only unless it supplies a new public operation with a genuine source implication.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1927,7 +1927,8 @@
         "production-resolution-cache/residual-file.md"
       ],
       "parser_design": "FrameStream treats the ordered records and unread tail as the executable interpretation. An original full cursor and a unique descriptor imply successful removal and complete fresh rescanning. FrameAgreement and EraseAgreement recover the earlier scanner projections, cursor, selected span and exact option-valued removal output on arbitrary bytes and either mode. The complete command with the new scanner is larger. Compatibility proof and full command costs are reported separately.",
-      "current_result": "/current_gate/shared_carrier_inverse"
+      "current_result": "/current_gate/shared_carrier_inverse",
+      "path_search": "A path request may be a function of the original file and the provider probes it actually reaches. Reuse the lawful-monad directory fold with an unavailable probe to identify paths whose targets need no filesystem actions on any original NEEDED roster. An absolute directory can make the ordered probe names observable. One file-level constructor receives the resulting SET target. Qualifying sources and the full proof cost are recorded in ../theory/tests/upstream-suite.json#/shrink_release."
     },
     "bounded_resident_selection": {
       "source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
@@ -2435,6 +2436,13 @@
         },
         "prior_art_veto": "PoolExtension.appendCommon_realizes and the earlier supported_common already describe string storage growth. The common file constructor was also tried: denotation/resident-pool-permission/two-roles/README.md. It retired no incumbent and grew the full product by 9 lines. In its native and Lean controls, optional mapping equality includes absence at VA 0x401000; acquiring permissions on the changed mapping enrolls source byte 2120 differently. Another length or append abstraction cannot establish that the two callers promise the same observations."
       }
+    },
+    "search_composition": {
+      "decision": "Select the shared SHRINK interpretation. It adds three public passes and covers a relocated Nix package without an additional writer. An early reader required equal NEEDED sequences even on a zero-probe input. Deferring agreement to the actual probe admits the same working split library, including an actual change when a directory is disallowed. There is still a common effective-path restriction.",
+      "research": "denotation/package-binding/joint/nix-shrink.md",
+      "receipt": "../theory/tests/upstream-suite.json#/shrink_release",
+      "partial": "On changed uncached inputs the source law covers the file constructor under one path and common direct imports. A stable probe gives a first direct-directory law; an eligible empty component can defeat its restricted analogue. The actual directory visit also supports stateful IO. The package loader separately observes search mode, requester and environment. Same-text conversion and genuinely changed text on marked inputs can refuse.",
+      "historical_gate": "2e2623588:research/current-plan.json#/current_gate/next_action"
     }
   },
   "research_plan": {
