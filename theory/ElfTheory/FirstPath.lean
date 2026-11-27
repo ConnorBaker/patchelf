@@ -14,6 +14,8 @@ deriving instance DecidableEq for Area, Entry
 structure Plan (src name : ByteArray) where
   original : Removal.Original src true
   pool : Entry
+  labels : Entry
+  labelRoot : (Section.stringTable src original.root.sections).toOption = some labels
   ordinal : Nat
   pos : Nat
   loc : ExtendedLoad.Offer src original.root.programs ordinal pos (pool.file.len+name.size+1)
@@ -26,7 +28,15 @@ abbrev Plan.programs (p : Plan src name) := p.loc.programs
 
 def Plan.payload (p : Plan src name) := p.pool.file.bytes src ++ name.push 0
 
-def Plan.appended (p : Plan src name) := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8))) ++ p.payload
+def Plan.labelArea (p : Plan src name) : Area := ⟨p.pos+p.payload.size,p.labels.file.len⟩
+
+def Plan.appended (p : Plan src name) :=
+  (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.labels.file.bytes src
+
+/-- Section ordinals keep their original sh_name indices and bounded spellings. -/
+def labelDirectory (size : Nat) : Acquisition.Reading (Area × List Nat × ByteArray) := do
+  let (_,ss,a) ← ResolutionNote.sectionDirectory size
+  return (a,ss.toList.map (·.nameIndex),← Acquisition.fetch a)
 
 def Plan.after (p : Plan src name) :=
   FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)]
@@ -35,7 +45,7 @@ def Plan.raw (p : Plan src name) :=
   DynamicRows.write p.original.root.f (p.original.root.named.file.bytes src) p.after
 
 def Plan.writes (p : Plan src name) :=
-  p.metadata ++ [(p.original.root.named.file.pos,p.raw),(src.size,p.appended)]
+  p.metadata ++ [(src.size,p.appended),(p.original.root.named.file.pos,p.raw)]
 
 def Plan.output (p : Plan src name) := emit src p.writes
 
@@ -71,6 +81,10 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let width := pool.file.len+name.size+1
   -- Budget padding for two rounded page edges before materializing any new storage.
   guard (pos-src.size ≤ 2 * g.pages.foldl max 0)
+  let ⟨labels,elected⟩ ← (Section.stringTable src g.sections).toOption.attach
+  let flags ← (f.read src (labels.base+8) f.width).toOption
+  guard (flags &&& 2 == 0 && labels.va == 0 && labels.base != pool.base && labels.file.len > 0 &&
+    labels.file.stop ≤ src.size && (pos+width) % max 1 labels.alignment == 0 && pos+width+labels.file.len ≤ f.limit)
   let (0,term) ← (Dynamic.Named.cellAt f table o.rows.length).toOption | none
   guard (o.rows.length < table.size/(2*f.width) && va % (max 1 pool.alignment) == 0 &&
     src.size ≤ pos && pos % (max 1 pool.alignment) == 0 && width < f.limit)
@@ -82,11 +96,12 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
   let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
   let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
-    f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width]
+    f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
+    f.putWord labels.base (f.rowOffset false) (pos+width)]
   let writes := head ++ syms
-  let p : Plan src name := ⟨o,pool,idx,pos,loc,term,writes,[]⟩
+  let p : Plan src name := ⟨o,pool,labels,elected,idx,pos,loc,term,writes,[]⟩
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
-  let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width⟩]
+  let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width+labels.file.len⟩]
   let mips := g.machine == 8
   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
     else Removal.subscribers? src g o.rows targets
@@ -113,7 +128,10 @@ def original? (src name : ByteArray) := do
 /-- The old DYNAMIC root, all three enlarged tables, ordered dependencies, new
     RUNPATH and NOTE payloads are observations of the newly interpreted file. -/
 def Plan.Matches (p : Plan src name) (f : Removal.Original p.output true) : Prop :=
-  f.root.programs = p.programs ∧ f.root.named.file.pos = p.original.root.named.file.pos ∧
+  f.root.programs = p.programs ∧
+  ((labelDirectory p.output.size).run.run p.output).toOption =
+    some (p.labelArea,p.original.root.sections.toList.map (·.nameIndex),p.labels.file.bytes src) ∧
+  f.root.named.file.pos = p.original.root.named.file.pos ∧
   f.root.named.file.len = p.original.root.named.file.len ∧
   f.root.runtime.va = p.original.root.runtime.va ∧ f.rows = p.after ∧
   f.tables = [p.payload,p.payload,p.payload] ∧ f.lines = p.original.lines ∧
@@ -123,7 +141,8 @@ def Plan.Matches (p : Plan src name) (f : Removal.Original p.output true) : Prop
 instance (p : Plan src name) (f : Removal.Original p.output true) : Decidable (p.Matches f) := by
   letI : Decidable (ResolutionNote.state p.output = ResolutionNote.state src) := inferInstance
   unfold Plan.Matches
-  infer_instance
+  repeat' refine @instDecidableAnd _ _ ?_ ?_
+  all_goals infer_instance
 
 def Plan.Published (p : Plan src name) := ∃ f : Removal.Original p.output true, p.Matches f
 

@@ -90,6 +90,14 @@ private theorem metadata_values (xs : List Removal.Row) (origTerm va size index 
     simp [Function.comp_def] <;> congr 1 <;> funext ⟨t,v⟩ <;>
     by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
 
+/-- Evaluating an ELF acquisition in one view commutes with monadic bind. -/
+theorem reading_bind (v : Header.View) (x : Acquisition.Reading α) (k : α → Acquisition.Reading β) :
+    (x >>= k).run.run v = (x.run.run v >>= fun y => (k y).run.run v) := by
+  simp only [ExceptT.run_bind]
+  rw [show ∀ {α β} (q : Acquisition.Query α) (k : α → Acquisition.Query β),
+    (q >>= k).run v = (k (q.run v)).run v from fun q k => Acquisition.Query.run_bind q k _]
+  cases x.run.run v <;> rfl
+
 /-- Once the three directory routes select the EOF area, the actual bounded
     reader obtains all three tables from the appended bytes, including the NUL. -/
 theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
@@ -101,12 +109,6 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
     (stored : a.bytes file = pool ++ name.push 0) :
     (Removal.pools g (Removal.key (active rows va a.len index ++ [(0,term)]))).run.run file =
       .ok [pool ++ name.push 0,pool ++ name.push 0,pool ++ name.push 0] := by
-  have runBind {α β : Type} (x : Acquisition.Reading α) (k : α → Acquisition.Reading β) :
-      (x >>= k).run.run file = (x.run.run file >>= fun v => (k v).run.run file) := by
-    simp only [ExceptT.run_bind]
-    rw [show ∀ {α β} (q : Acquisition.Query α) (k : α → Acquisition.Query β),
-      (q >>= k).run file = (k (q.run file)).run file from fun q k => Acquisition.Query.run_bind q k _]
-    cases x.run.run file <;> rfl
   subst rows
   have pointer := metadata_values xs t va a.len index term 5 (.inl rfl)
   have length := metadata_values xs t va a.len index term 10 (.inr rfl)
@@ -120,7 +122,7 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
     unless b.size == r.len && r.len > 0 && b[r.len-1]? == some 0 do throw "invalid bounded string table"
     return b
   change ((NeededRead.mapped g.programs va a.len g.pages >>= fun table => [a,a,table].mapM take).run.run file) = _
-  rw [runBind,mapping]
+  rw [reading_bind,mapping]
   change ([a,a,a].mapM take).run.run file = _
   have last : (pool ++ name.push 0)[a.len-1]? = some 0 := by
     rw [width]
@@ -131,19 +133,19 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
     simp [stored,← width,last,live]
   have takeOne : (take a).run.run file = .ok (pool ++ name.push 0) := by
     unfold take
-    rw [runBind]
+    rw [reading_bind]
     change ((if _ then _ else _) : Acquisition.Reading ByteArray).run.run file = _
     simp only [Header.View.area_source,ready,ite_true]; exact congrArg Except.ok stored
   have pureRun {α : Type} (x : α) : (pure x : Acquisition.Reading α).run.run file = .ok x := rfl
   have ok {α β : Type} (x : α) (k : α → Except String β) : (Except.ok x >>= k) = k x := rfl
-  simp only [List.mapM,List.mapM.loop,runBind,takeOne,pureRun,ok,List.reverse_cons,
+  simp only [List.mapM,List.mapM.loop,reading_bind,takeOne,pureRun,ok,List.reverse_cons,
     List.reverse_nil,List.nil_append,List.cons_append]
 
-/-- Earlier metadata writes may agree or overlap. Staying within the original
-    file leaves the DYNAMIC write and the EOF append at their original offsets. -/
+/-- Earlier metadata writes may agree or overlap. Writing the bounded DYNAMIC
+    row after the EOF append preserves the complete appended bytes. -/
 theorem installed (src raw payload : ByteArray) (pos : Nat) (metadata : Header.Writes)
     (room : pos + raw.size ≤ src.size) (bounded : ∀ w ∈ metadata, w.1+w.2.size ≤ src.size) :
-    let out := Header.emit src (metadata ++ [(pos,raw),(src.size,payload)])
+    let out := Header.emit src (metadata ++ [(src.size,payload),(pos,raw)])
     (Header.Area.mk pos raw.size).bytes out = raw ∧
       (Header.Area.mk src.size payload.size).bytes out = payload ∧ out.size = src.size+payload.size := by
   have size (b : ByteArray) (ws : Header.Writes) (h : ∀ w ∈ ws, w.1+w.2.size ≤ b.size) :
@@ -156,22 +158,26 @@ theorem installed (src raw payload : ByteArray) (pos : Nat) (metadata : Header.W
         simp [ByteArray.copySlice_eq_append,ByteArray.size_extract]; omega
       exact (ih _ (fun x hx => width ▸ h x (by simp [hx]))).trans width
   have sz := size src metadata bounded
-  obtain ⟨pre,old,post,start,width,orig,put⟩ :=
-    Header.splitWrite (Header.emit src metadata) raw pos (by omega)
-  have stage : (pre ++ raw ++ post).size = src.size := by
-    rw [← sz,← orig]; simp [width]
-  have repr : Header.emit src (metadata ++ [(pos,raw),(src.size,payload)]) =
-      (pre ++ raw ++ post) ++ payload := by
-    simp only [Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil] at put ⊢
-    rw [←put,←stage]
-    generalize pre ++ raw ++ post = b
-    have empty : b.extract (b.size+payload.size) b.size = .empty := ByteArray.extract_eq_empty_iff.mpr (by omega)
-    simp [ByteArray.copySlice_eq_append,empty]
-  rw [repr]
-  refine ⟨?_,?_,by simp [stage]⟩
-  · simp only [Header.Area.bytes,Header.Area.stop,← start,ByteArray.append_assoc]
-    simp [ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
-  · rw [←stage]
-    exact ByteArray.extract_append_eq_right rfl rfl
+  let staged := Header.emit src metadata ++ payload
+  have stSize : staged.size = src.size+payload.size := by simp [staged,sz]
+  have out : Header.emit src (metadata ++ [(src.size,payload),(pos,raw)]) = Header.emit staged [(pos,raw)] := by
+    have eof (b : ByteArray) : payload.copySlice 0 b b.size payload.size = b ++ payload := by
+      have empty : b.extract (b.size+payload.size) b.size = .empty := ByteArray.extract_eq_empty_iff.mpr (by omega)
+      simp [ByteArray.copySlice_eq_append,empty]
+    change _ = raw.copySlice 0 staged pos raw.size
+    simp only [Header.emit,List.foldl_append,List.foldl_nil,List.foldl_cons,← sz]
+    rw [show List.foldl _ src metadata = Header.emit src metadata from rfl,eof]
+  rw [out]
+  obtain ⟨pre,old,post,start,width,orig,put⟩ := Header.splitWrite staged raw pos (by omega)
+  have rawAt : (Header.Area.mk pos raw.size).bytes (Header.emit staged [(pos,raw)]) = raw := by
+    change (Header.Area.mk pos raw.size).bytes (raw.copySlice 0 staged pos raw.size) = _
+    rw [← put,← start]
+    simp [Header.Area.bytes, Header.Area.stop,ByteArray.append_assoc,ByteArray.extract_append,
+      ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
+  have suffix : (Header.Area.mk src.size payload.size).bytes staged = payload :=
+    ByteArray.extract_append_eq_right sz.symm (by rw [sz]; rfl)
+  refine ⟨rawAt,(OldStorage.emit_keeps staged [(pos,raw)] [⟨src.size,payload.size⟩] _
+    (by simp [Header.preserves,Header.Area.stop]; left; change min (pos+raw.size) (src.size+payload.size) ≤ max pos src.size; omega) (by simp) (by simp [Header.Area.stop,stSize])).trans suffix,?_⟩
+  exact (size staged [(pos,raw)] (by simpa using (show pos+raw.size ≤ staged.size by omega))).trans stSize
 
 end ElfTheory.FirstPathSource

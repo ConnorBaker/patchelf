@@ -25,6 +25,15 @@ private def checkFile (file : String) (name : ByteArray) : IO Unit := do
     let f := o.root.f
     let shifted : FirstPath.Plan src name := {p with
       metadata := p.metadata ++ [f.putWord p.pool.base (f.rowOffset false) (p.pos+1)]}
+    let oldRoot : FirstPath.Plan src name := {p with
+      metadata := p.metadata ++ [f.putWord p.labels.base (f.rowOffset false) p.labels.file.pos]}
+    let labelView := fun (b : ByteArray) => ((FirstPath.labelDirectory b.size).run.run b).toOption
+    let some (atOld,oldIdx,oldBytes) := labelView oldRoot.output | throw (IO.userError "lost old label table")
+    let some (atNew,newIdx,newBytes) := labelView p.output | throw (IO.userError "lost new label table")
+    unless atOld == p.labels.file && atNew == p.labelArea && atOld != atNew && oldIdx == newIdx &&
+      oldBytes == newBytes && !(reread oldRoot) && !oldRoot.certificate?.isSome &&
+      (Dynamic.Named.path? oldRoot.output).toOption == some (some name) do
+      throw (IO.userError "retaining the old label origin changed an indexed name or the path")
     let alternate : FirstPath.Plan src name := {p with term := p.term+1}
     unless FirstPath.set? src name == some p.output do throw (IO.userError "different public output")
     unless reread p && !shifted.certificate?.isSome && !(reread shifted) &&
