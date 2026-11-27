@@ -1,15 +1,11 @@
-import DedicatedPathRoots
+import CarrierPathRoots
 import SharedRealization
 import RetiredPath
 
 namespace SharedPath
 open Editor Editor.Header ElfTheory SharedRealization
 
-def roots? (c : Result src extra policy) :=
-  let o := c.source
-  let program := DedicatedPathRoots.Program.substitute c.sufficient.1 o.t o.assignment.2 o.projected
-    o.assignment_size o.decoded o.inactive (.head _)
-  DedicatedPathRoots.fromRows? o.old c.plan c.sufficient.1 o.s o.t o.labels o.ls program
+abbrev roots? (c : Result src extra policy) := c.source.pathRoots? c.sufficient.1
 
 /-- Interpret the remaining path and byte requirements on this particular note realization. -/
 abbrev fit? (c : Result src extra policy) (name : ByteArray) (force : Bool) :=

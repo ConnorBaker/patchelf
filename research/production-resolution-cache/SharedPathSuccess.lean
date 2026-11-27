@@ -60,12 +60,7 @@ theorem from_source {o : Source src} (source : source? src stay = some o)
         (set? src name force policy extra).isSome := by
   intro b mid s spans va len sons orig slot enrolled geometry notes paid
   let c := o.result available
-  have root : (roots? c).isSome := by
-    unfold roots?
-    refine DedicatedPathRoots.fromRows?_some c.sufficient.1 o.ls _ ?_ ?_ ?_ found chosen facts bounds kept
-    · simp [OriginalTable.scheduled,c,Source.result,Result.plan,Source.plan,Source.writes]
-    · simp [has,c,Source.result,Result.plan,Source.plan]
-    · simp [has,c,Source.result,Result.plan,Source.plan]
+  have root : (roots? c).isSome := o.pathRoots?_some c.sufficient.1 found chosen facts bounds kept
   have offer := SharedRealization.from_source source storage available
   have pick := RetiredPath.from_source c.source.read c.fresh root (fun _ mem => c.clears mem) (fun _ mem => c.extra_kept mem)
     before change here other names orig slot enrolled geometry notes paid

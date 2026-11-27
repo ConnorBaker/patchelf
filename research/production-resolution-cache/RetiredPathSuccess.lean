@@ -5,17 +5,6 @@ open Editor Editor.Header Editor.ResolutionNote ElfTheory
 
 theorem attached {q : Option α} (h : q = some x) : q.attach = some ⟨x,h⟩ := Option.attach_eq_some _ _
 
-/-- The fitting reader selects this slot from the intermediate's byte permissions. -/
-private theorem fitting {b name : ByteArray} {force : Bool} {o : Removal.Original b}
-    {s : PathFitting.Slot b name} (original : Removal.original? b = some o)
-    (slot : PathFitting.acquire? b o (Addition.pathSelection force).tag name = some s)
-    (seen : Addition.enrolled? o o.rows s.writes true false = some spans)
-    (geometry : OriginalFitting.Geometry force o s spans va len sons) (notes : OriginalFitting.NoteFrame b s.writes) :
-    ∃ fit, OriginalFitting.source? b name force = some fit ∧ fit.val = s := by
-  have ⟨vs,ls,_,_,_,_,_,_,_,_,_,_,ss,_⟩ := geometry
-  simp [OriginalFitting.source?,original,attached slot,attached seen,vs,ls,ss]
-  exact ⟨⟨geometry,notes⟩,OriginalFitting.fittingSource slot seen notes geometry⟩
-
 /-- The existing slot's original-byte permissions imply the exact returned bytes
     even with additional original subscribers enrolled through both stages. -/
 theorem from_source {mid : ByteArray} {o : Removal.Original src} {retired extra : List Area} (read : OccurrenceErase.interpret src = some m)
@@ -32,10 +21,10 @@ theorem from_source {mid : ByteArray} {o : Removal.Original src} {retired extra 
     (geometry : OriginalFitting.Geometry force q s spans va len sons) (notes : OriginalFitting.NoteFrame mid s.writes)
     (paid : (∀ a ∈ extra, a.stop ≤ mid.size) ∧ preserves mid extra s.writes) :
     (place? o mid name force read residual roots retired extra zeros same).map Subtype.val = some (emit mid s.writes) := by
-  obtain ⟨⟨fit,hfit⟩,chosen,equal⟩ := fitting original slot enrolled geometry notes
+  obtain ⟨⟨fit,hfit⟩,chosen,equal⟩ := OriginalFitting.sourceWith?_slot original slot enrolled geometry (path := true) (fun _ => notes)
   cases equal
   obtain ⟨⟨reads⟩,success⟩ := Option.isSome_iff_exists.mp rooted
-  simp [place?,PathTransport.fittedKeepingAt?,attached before,success,here,chosen,change,other,names,paid]
+  simp [place?,PathTransport.fittedKeepingAt?,PathTransport.placement?,attached before,success,here,chosen,change,other,names,paid]
   rw [dite_eq_left paid.1]; rfl
 
 end RetiredPath

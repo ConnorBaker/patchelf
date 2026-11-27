@@ -273,11 +273,11 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
 private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
 
 /-- A changed path retains enrolled source reads, opaque note payloads and cache absence. -/
-def enrolled? (o : Removal.Original src) (after : List Removal.Row) (ws : Writes) (dynamic := false) (path := dynamic) := do
+def enrolled? (o : Removal.Original src) (after : List Removal.Row) (ws : Writes) (dynamic := false) (path := dynamic) (legacyNotes := true) := do
   if path then guard (ResolutionNote.state (View.schedule src ws) = (some (ResolutionNote.Views.mk none []),(ResolutionNote.state src).2))
   let targets := (ws.map fun (w : Nat × ByteArray) => Area.mk w.1 w.2.size) ++ (if dynamic then [o.root.named.file] else [])
   let seen ← Removal.subscribers? src o.root o.rows targets
-  let _ ← Removal.licensesStartup? src o.root o.rows after seen
+  let _ ← Removal.licensesStartup? src o.root o.rows after seen legacyNotes
   return seen
 
 abbrev Input.protection? (i : Input src ns which) := enrolled? i.original i.after i.writes false (which == .runpath || which == .rpath)
@@ -404,14 +404,16 @@ def changesPath? (src name : ByteArray) (force : Bool) : Option Bool := do
   return !(here.isEmpty && other.isEmpty && name.isEmpty)
 
 /-- File-level path guarantees shared by word assignment and retaining the original index. -/
-def PathReads (src out name : ByteArray) (force : Bool) : Prop :=
+def SlotReads (src out name : ByteArray) (force path : Bool) : Prop :=
   ∃ (o : Removal.Original src) (f : Removal.Original out), ∃ before ws dynamic spans,
     (pathSelection force).read o = some before ∧
     Removal.roleNames (pathSelection force).tag f.tables f.rows = some (before.map (fun ns => ns.dropLast ++ [name])) ∧
     (pathSelection force).pathFrame o f.tables f.rows ∧ f.lines = o.lines ∧
     f.root.named.file = o.root.named.file ∧ f.root.runtime.va = o.root.runtime.va ∧
     LoadMapping.agrees o.root.programs f.root.programs ∧ out.size = src.size ∧
-    out = emit src ws ∧ enrolled? o f.rows ws dynamic true = some spans ∧ ∀ a ∈ spans, a.bytes out = a.bytes src
+    out = emit src ws ∧ enrolled? o f.rows ws dynamic path path = some spans ∧ ∀ a ∈ spans, a.bytes out = a.bytes src
+
+abbrev PathReads (src out name : ByteArray) (force : Bool) := SlotReads src out name force true
 
 theorem PathReads.notes (h : PathReads src out name force) :
     ResolutionNote.state out = (some ⟨none,[]⟩,(ResolutionNote.state src).2) := by
@@ -451,8 +453,8 @@ abbrev Ready (force : Bool) (o : Removal.Original src) (s : PathFitting.Slot src
     Removal.names ts rows = some o.lines ∧ NeededRead.values rows (pathSelection force).tag = [s.index] ∧
     (pathSelection force).read o = some [[s.old],[s.old],[s.old]] ∧ (pathSelection force).pathFrame o ts rows
 
-private theorem realizesReady {o : Removal.Original src} {s : PathFitting.Slot src name} (paid : Ready force o s spans) (seen : enrolled? o o.rows s.writes true = some spans) :
-    PathReads src (emit src s.writes) name force ∧ Removal.observe (emit src s.writes) = Removal.observe src := by
+theorem realizesReady {o : Removal.Original src} {s : PathFitting.Slot src name} (paid : Ready force o s spans) (seen : enrolled? o o.rows s.writes true path path = some spans) :
+    SlotReads src (emit src s.writes) name force path ∧ Removal.observe (emit src s.writes) = Removal.observe src := by
   let file := emit src s.writes
   let ts := List.replicate 3 (s.pool.bytes file)
   obtain ⟨room,frame,size,q,names,idx,old,others⟩ := paid
@@ -469,9 +471,11 @@ private theorem realizesReady {o : Removal.Original src} {s : PathFitting.Slot s
   · simp [f,LoadMapping.agrees,List.all_eq_true]
   · exact fun a h => kept a (by simp [reads,h])
 
-def FittingSource (force : Bool) (s : PathFitting.Slot src name) : Prop :=
+def SlotSource (force path : Bool) (s : PathFitting.Slot src name) : Prop :=
   ∃ (o : Removal.Original src), ∃ spans, PathFitting.acquire? src o (pathSelection force).tag name = some s ∧
-    enrolled? o o.rows s.writes true = some spans ∧ Ready force o s spans
+    enrolled? o o.rows s.writes true path path = some spans ∧ Ready force o s spans
+
+abbrev FittingSource (force : Bool) (s : PathFitting.Slot src name) := SlotSource force true s
 
 def direct? (src name : ByteArray) (force : Bool) : Option {s : PathFitting.Slot src name // FittingSource force s} := do
   let o ← Removal.original? src

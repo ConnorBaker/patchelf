@@ -137,17 +137,39 @@ theorem selected {s : PathFitting.Slot src name} {o : Removal.Original src}
     Removal.observe (emit src s.writes) = Removal.observe src :=
   Addition.path_fitting_from_source changed (fittingSource slot seen notes h)
 
+private theorem slotSource {o : Removal.Original b} {s : PathFitting.Slot b name}
+    (slot : PathFitting.acquire? b o (Addition.pathSelection force).tag name = some s)
+    (seen : Addition.enrolled? o o.rows s.writes true false path = some spans)
+    (geometry : Geometry force o s spans va len sons) (notes : path = true → NoteFrame b s.writes) :
+    Addition.SlotSource force path s := by
+  cases path with
+  | false => exact ⟨o,spans,slot,seen,ready geometry⟩
+  | true => exact fittingSource slot seen (notes rfl) geometry
+
 /-- Elect one fitting slot from original byte permissions and the note read trace. -/
-def source? (src name : ByteArray) (force : Bool) :
-    Option {s : PathFitting.Slot src name // Addition.FittingSource force s} := do
+def sourceWith? (src name : ByteArray) (force path : Bool) :
+    Option {s : PathFitting.Slot src name // Addition.SlotSource force path s} := do
   let o ← Removal.original? src
   let ⟨s,acquired⟩ ← (PathFitting.acquire? src o (Addition.pathSelection force).tag name).attach
-  let ⟨spans,seen⟩ ← (Addition.enrolled? o o.rows s.writes true false).attach
+  let ⟨spans,seen⟩ ← (Addition.enrolled? o o.rows s.writes true false path).attach
   let [va] := NeededRead.values (Removal.key o.rows) 5 | none
   let [len] := NeededRead.values (Removal.key o.rows) 10 | none
   let sons ← Removal.roleNames 14 o.tables o.rows
-  if paid : Geometry force o s spans va len sons ∧ NoteFrame src s.writes then
-    return ⟨s,fittingSource acquired seen paid.2 paid.1⟩
+  if paid : Geometry force o s spans va len sons ∧ (path = true → NoteFrame src s.writes) then
+    return ⟨s,slotSource acquired seen paid.1 paid.2⟩
   else none
+
+abbrev source? (src name : ByteArray) (force : Bool) := sourceWith? src name force true
+
+theorem sourceWith?_slot {s : PathFitting.Slot b name} {o : Removal.Original b}
+    (original : Removal.original? b = some o)
+    (slot : PathFitting.acquire? b o (Addition.pathSelection force).tag name = some s)
+    (seen : Addition.enrolled? o o.rows s.writes true false path = some spans)
+    (geometry : Geometry force o s spans va len sons) (notes : path = true → NoteFrame b s.writes) :
+    ∃ fit, sourceWith? b name force path = some fit ∧ fit.val = s := by
+  have ⟨vs,ls,_,_,_,_,_,_,_,_,_,_,ss,_⟩ := geometry
+  rw [sourceWith?,original]
+  simp [Option.attach_eq_some _ ⟨s,slot⟩,Option.attach_eq_some _ ⟨spans,seen⟩,vs,ls,ss]
+  exact ⟨⟨geometry,notes⟩,slotSource slot seen geometry notes⟩
 
 end ElfTheory.OriginalFitting

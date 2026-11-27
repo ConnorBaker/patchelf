@@ -63,6 +63,18 @@ def Published (o : Removal.Original src) (out name : ByteArray) (force : Bool) :
     u.root.named.file = o.root.named.file ∧ u.root.runtime.va = o.root.runtime.va ∧
     LoadMapping.agrees o.root.programs u.root.programs
 
+theorem published (kept : OriginalReads o mid) (seen : Addition.SlotReads mid out name force path) :
+    Published o out name force := by
+  obtain ⟨f,fieldsEq,rows,tables,lines⟩ := kept
+  obtain ⟨k,u,b,_,_,_,oldNames,newNames,frame,needed,named,runtime,mapping,_⟩ := seen
+  cases Option.some.inj (f.selected.symm.trans k.selected)
+  simp only [fields,Prod.mk.injEq] at fieldsEq
+  exact ⟨u,b,by simpa only [Addition.Selection.read,rows,tables] using oldNames,
+    newNames,by simpa only [Addition.Selection.pathFrame,rows,tables] using frame,needed.trans lines,
+    named.trans (congrArg (·.file) fieldsEq.2.1),runtime.trans (congrArg (·.va) fieldsEq.2.2.1),
+    by rw [← LoadRoster.agrees_left_eq fieldsEq.2.2.2.2.2.2]; exact mapping⟩
+
+
 /-- Applying the requested path to this particular residual realizes the original-file
     path observations and retains the exact note product. -/
 def Applied (o : Removal.Original src) (mid out name : ByteArray) (force : Bool) :=
@@ -86,20 +98,26 @@ theorem from_residual {mid : ByteArray} {o : Removal.Original src} (oldPath : Ad
   have residual : OccurrenceErase.remaining src = some (state (emit mid s.writes)) := by
     simp only [OccurrenceErase.remaining,read,Option.map_some,seen.notes,notes]
     rfl
-  obtain ⟨k,u,b,_,_,_,oldNames,newNames,frame,needed,named,runtime,mapping,_⟩ := seen
-  cases Option.some.inj (f.selected.symm.trans k.selected)
-  simp only [fields,Prod.mk.injEq] at fieldsEq
-  exact ⟨⟨old,oldPath,changes⟩,selected,residual,u,b,by simpa only [Addition.Selection.read,rows,tables] using oldNames,
-    newNames,by simpa only [Addition.Selection.pathFrame,rows,tables] using frame,needed.trans lines,
-    named.trans (congrArg (·.file) fieldsEq.2.1),runtime.trans (congrArg (·.va) fieldsEq.2.2.1),
-    by rw [← LoadRoster.agrees_left_eq fieldsEq.2.2.2.2.2.2]; exact mapping⟩
+  exact ⟨⟨old,oldPath,changes⟩,selected,residual,published ⟨f,fieldsEq,rows,tables,lines⟩ seen⟩
 
-/-- Select one original fitting slot on the realized intermediate, then emit its writes. -/
-def fittedKeepingAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
-    (read : OccurrenceErase.interpret src = some m) (notes : state mid = OccurrenceErase.residual m)
-    (roots : Option (PLift (OriginalReads o mid))) (selectSlot := Addition.direct?) (extra : List Area := []) :
-    Option {out // Applied o mid out name force ∧ (∃ s : PathFitting.Slot mid name, out = emit mid s.writes) ∧
-      ∀ a ∈ extra, a.bytes out = a.bytes mid} := do
+/-- The path and subscriber requirements common to both note interpretations. -/
+structure Placement (o : Removal.Original src) (mid name : ByteArray) (force path : Bool) (extra : List Area) where
+  slot : PathFitting.Slot mid name
+  fits : Addition.SlotSource force path slot
+  old : ByteArray
+  index : Nat
+  original : Addition.agreedPath? src = some old
+  changes : old ≠ name
+  roots : OriginalReads o mid
+  here : NeededRead.values o.rows (Addition.pathSelection force).tag = [index]
+  other : NeededRead.values o.rows (Addition.pathSelection (!force)).tag = []
+  names : (Addition.pathSelection force).read o = some [[old],[old],[old]]
+  kept : ∀ a ∈ extra, a.bytes (emit mid slot.writes) = a.bytes mid
+
+def placement? (o : Removal.Original src) (mid name : ByteArray) (force path : Bool)
+    (roots : Option (PLift (OriginalReads o mid)))
+    (selectSlot : (b n : ByteArray) → (f : Bool) → Option {s : PathFitting.Slot b n // Addition.SlotSource f path s})
+    (extra : List Area) : Option (Placement o mid name force path extra) := do
   let ⟨old,original⟩ ← (Addition.agreedPath? src).attach
   let ⟨kept⟩ ← roots
   let [i] := NeededRead.values o.rows (Addition.pathSelection force).tag | none
@@ -108,11 +126,19 @@ def fittedKeepingAt? (o : Removal.Original src) (mid name : ByteArray) (force : 
       NeededRead.values o.rows (Addition.pathSelection (!force)).tag = [] ∧
       (Addition.pathSelection force).read o = some [[old],[old],[old]] then
     if frame : (∀ a ∈ extra, a.stop ≤ mid.size) ∧ preserves mid extra fit.val.writes then
-      return ⟨emit mid fit.val.writes,from_residual original h.1 read notes kept
-        h.2.1 h.2.2.1 h.2.2.2 fit.property,⟨fit.val,rfl⟩,fun a mem =>
-          OldStorage.emit_keeps mid fit.val.writes extra a frame.2 mem (frame.1 a mem)⟩
+      return ⟨fit.val,fit.property,old,i,original,h.1,kept,h.2.1,h.2.2.1,h.2.2.2,fun a mem =>
+        OldStorage.emit_keeps mid fit.val.writes extra a frame.2 mem (frame.1 a mem)⟩
     else none
   else none
+
+def fittedKeepingAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
+    (read : OccurrenceErase.interpret src = some m) (notes : state mid = OccurrenceErase.residual m)
+    (roots : Option (PLift (OriginalReads o mid))) (selectSlot := Addition.direct?) (extra : List Area := []) :
+    Option {out // Applied o mid out name force ∧ (∃ s : PathFitting.Slot mid name, out = emit mid s.writes) ∧
+      ∀ a ∈ extra, a.bytes out = a.bytes mid} := do
+  let p ← placement? o mid name force true roots selectSlot extra
+  return ⟨emit mid p.slot.writes,from_residual p.original p.changes read notes p.roots
+    p.here p.other p.names p.fits,⟨p.slot,rfl⟩,p.kept⟩
 
 def fittedAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
     (read : OccurrenceErase.interpret src = some m) (notes : state mid = OccurrenceErase.residual m)
