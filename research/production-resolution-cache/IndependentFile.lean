@@ -149,9 +149,62 @@ def offer? (g : Roots src) (extra : List Area) (policy : Retirement) (v : Nat ×
   let ex ← o.storage? policy
   if ok : available o extra policy ex then return ⟨o,ex,ok⟩ else none
 
+/-- Original nominal and virtual fetches determine independent coordinate constraints.
+    Each present virtual world can contribute an original physical backing. -/
+def coordinates (g : Roots src) : Coordinate × Coordinate :=
+  let f := format src
+  let mapped := (pageSizes.zip g.pages).filterMap fun (q,world) => do
+    let a ← memoryOrigin src.size g.t.rows g.p q
+    let r ← world
+    return (a,r.foreign)
+  (⟨g.p.file.pos,g.p.base+f.rowOffset true,[(g.p.file,g.file.foreign)]⟩,
+   ⟨g.p.va,g.p.base+f.rowAddress true,mapped⟩)
+
+/-- Subscriber discovery for interior offers uses the two original windows and fields once.
+    Each accepted offer still checks the permissions specific to its actual writes. -/
+def interiorDomain (g : Roots src) (extra : List Area) :=
+  let (file,virtual) := coordinates g
+  let windows := (file.views ++ virtual.views).map Prod.fst
+  let words := [file.field,virtual.field].map fun pos => Area.mk pos (format src).width
+  let stored := storageFor? g.old g.s.rows g.t.rows g.s.base (words ++ windows)
+  (file,virtual,extra ++ stored.getD [])
+
+/-- Each visit includes the caller's complete continuation. Only a refusal of every
+    original-start/suffix offer requests the subscriber-induced interior boundaries. -/
+def choose? (g : Roots src) (extra : List Area) (visit : Nat × Nat → Option α) : Option α :=
+  let old := origins g.p g.file g.pages
+  old.findSome? visit <|> (let (file,virtual,held) := interiorDomain g extra
+    interior? src (max 1 g.p.alignment) held old file virtual visit)
+
+def Offered (g : Roots src) (extra : List Area) (v : Nat × Nat) : Prop :=
+  let old := origins g.p g.file g.pages
+  let (file,virtual,held) := interiorDomain g extra
+  v ∈ old ∨ (v.1 ∈ file.choices src (max 1 g.p.alignment) held (old.map Prod.fst) ∧
+    v.2 ∈ virtual.choices src (max 1 g.p.alignment) held (old.map Prod.snd))
+
+instance (g : Roots src) (extra : List Area) (v : Nat × Nat) : Decidable (Offered g extra v) := by
+  unfold Offered; dsimp only; infer_instance
+
+theorem choose_previous {g : Roots src} {visit : Nat × Nat → Option α} {value : α}
+    (prior : (origins g.p g.file g.pages).findSome? visit = some value) :
+    choose? g extra visit = some value := by simp [choose?,prior]
+
+theorem choose_sufficient {g : Roots src} {visit : Nat × Nat → Option α}
+    (m : Offered g extra v) (hit : (visit v).isSome) : (choose? g extra visit).isSome := by
+  let old := origins g.p g.file g.pages
+  cases e : old.findSome? visit with
+  | some value => simp [choose_previous (extra := extra) e]
+  | none =>
+    have absent : v ∉ old := fun h => (Option.isSome_iff_ne_none.mp hit) (List.findSome?_eq_none_iff.mp e _ h)
+    rcases v with ⟨i,j⟩
+    obtain ⟨a,b⟩ := m.resolve_left absent
+    dsimp only [old] at e
+    simp only [choose?,e]
+    exact interior_possible.mpr ⟨i,a,j,b,absent,hit⟩
+
 def derive? (src : ByteArray) (extra : List Area := []) (policy : Retirement := .named) : Option (Result src extra policy) := do
   let g ← roots? src
-  (origins g.p g.file g.pages).findSome? (offer? g extra policy)
+  choose? g extra (offer? g extra policy)
 
 theorem from_offer (roots : roots? src = some g) (inside : v ∈ origins g.p g.file g.pages)
     (source : bind? g v = some o) (storage : o.storage? policy = some ex)
@@ -160,7 +213,6 @@ theorem from_offer (roots : roots? src = some g) (inside : v ∈ origins g.p g.f
     simp [offer?,source,storage]
     exact enough
   simp only [derive?,roots,bind,Option.bind_some]
-  rw [List.isSome_findSome?]
-  exact List.any_eq_true.mpr ⟨v,inside,by simp [found]⟩
+  exact choose_sufficient (.inl inside) (by simp [found])
 
 end IndependentFile

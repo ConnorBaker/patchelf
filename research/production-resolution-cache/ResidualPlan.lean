@@ -98,13 +98,16 @@ theorem Plan.from_capacity (p : Plan) (ok : p.capacity src want) :
 
 /-- Original subscribers to changing bytes, foreign sections, and program
     payloads outside the LOAD, PHDR and independently interpreted NOTE rows. -/
-def storage? (old : Removal.Original src) (ss ps : Array Entry) (removed : Nat) (writes : Writes) :
+def storageFor? (old : Removal.Original src) (ss ps : Array Entry) (removed : Nat) (targets : List Area) :
     Option (List Area) := do
-  let actual := writes.flatMap fun (pos,b) =>
-    b.data.toList.zipIdx.filterMap fun (byte,i) => if src[pos+i]? == some byte then none else some (Area.mk (pos+i) 1)
-  let subscribed ← Removal.subscribers? src old.root old.rows actual
+  let subscribed ← Removal.subscribers? src old.root old.rows targets
   let sections := (ss.toList.filter fun row => row.kind != 8 && row.base != removed).map (·.file)
   let segments := (ps.toList.filter fun row => ![1,4,6].contains row.kind).map (·.file)
   return subscribed ++ sections ++ segments
+
+def storage? (old : Removal.Original src) (ss ps : Array Entry) (removed : Nat) (writes : Writes) :=
+  let actual := writes.flatMap fun (pos,b) =>
+    b.data.toList.zipIdx.filterMap fun (byte,i) => if src[pos+i]? == some byte then none else some (Area.mk (pos+i) 1)
+  storageFor? old ss ps removed actual
 
 end ResidualFile

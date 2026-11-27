@@ -28,6 +28,53 @@ theorem mem_origins {p : Entry} {r : OccurrenceErase.Record} :
   simp [origins, List.product, List.mem_map, List.mem_flatMap]
   grind
 
+/-- One encoded coordinate and the original byte windows served by that coordinate. -/
+structure Coordinate where
+  base : Nat
+  field : Nat
+  views : List (Area × ByteArray)
+
+/-- Crossing a held region only introduces two aligned boundaries per original window. -/
+def Coordinate.boundaries (c : Coordinate) (step : Nat) (held : List Area) : List Nat :=
+  c.views.flatMap fun (area,want) => held.flatMap fun h =>
+    if area.overlaps h then
+      [c.base+ResolutionNote.aligned (h.stop-area.pos) step,
+       c.base+(h.pos-area.pos-want.size)/step*step]
+    else []
+
+/-- The original affine backing admits each desired slice, including an overlap whose
+    bytes already agree. Retained portions of the coordinate's own wire word also agree. -/
+def Coordinate.allows (c : Coordinate) (src : ByteArray) (held : List Area) (value : Nat) :=
+  let f := format src
+  let delta := value-c.base
+  c.base ≤ value && value < f.limit && preserves src held [f.putWord 0 c.field value] &&
+    c.views.all fun (area,want) => delta+want.size ≤ area.len &&
+      preserves src held [(area.pos+delta,want)]
+
+def Coordinate.choices (c : Coordinate) (src : ByteArray) (step : Nat) (held : List Area) (previous : List Nat) :=
+  (previous ++ c.boundaries step held).eraseDups.filter (c.allows src held)
+
+theorem Coordinate.mem_choices {c : Coordinate} :
+    v ∈ c.choices src step held previous ↔
+      (v ∈ previous ∨ ∃ a ∈ c.views, ∃ h ∈ held, a.1.overlaps h ∧
+        (v = c.base+ResolutionNote.aligned (h.stop-a.1.pos) step ∨
+         v = c.base+(h.pos-a.1.pos-a.2.size)/step*step)) ∧ c.allows src held v := by
+  simp [choices,boundaries,List.mem_flatMap, List.mem_ite_nil_right]
+
+/-- Try only the newly exposed pairs. Both finite axes are built once. A rejected pair
+    costs at most one visit and the first success terminates the nested search. -/
+def interior? (src : ByteArray) (step : Nat) (held : List Area) (old : List (Nat × Nat))
+    (file virtual : Coordinate) (visit : Nat × Nat → Option α) : Option α :=
+  let fs := file.choices src step held (old.map Prod.fst)
+  let vs := virtual.choices src step held (old.map Prod.snd)
+  fs.findSome? fun i => vs.findSome? fun j => if (i,j) ∈ old then none else visit (i,j)
+
+theorem interior_possible :
+    (interior? src step held old file virtual visit).isSome ↔
+      ∃ i ∈ file.choices src step held (old.map Prod.fst),
+      ∃ j ∈ virtual.choices src step held (old.map Prod.snd), (i,j) ∉ old ∧ (visit (i,j)).isSome := by
+  simp [interior?,List.isSome_findSome?,List.any_eq_true,Option.isSome_iff_exists]
+
 /-- The actual target bytes determine both widths. Encoding retains the original physical
     address, independently of the new virtual address selected for the loader. -/
 def offerHeader? (src : ByteArray) (p : Entry) (r : OccurrenceErase.Record)

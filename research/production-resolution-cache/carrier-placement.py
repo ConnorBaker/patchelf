@@ -95,5 +95,30 @@ def exercise(shared, selected, lib, env):
         moved = d/"derived-path.so"
         run(selected,"--set-rpath","$ORIGIN/z","--output",moved,generated)
         replay["relocate"](case,moved,selected,lib,version,build_id)
+        # Move a copy of the original mapped records within a resized read-only LOAD.
+        # At the new aligned VA, +104 changes the second octet and +4 keeps it.
+        for advance, kept, delta in [(248,1,4),(244,5,8)]:
+            near, interior = d/"interior-original.so", d/"interior-edited.so"
+            sample = raw.copy()
+            load_at, load = next((i,p) for i,p in package["rows"](sample)
+                                 if p[0] == 1 and p[2] == start and p[3] == address)
+            assert load[5] == load[6] == width and not any(sample[start+advance:start+advance+width])
+            sample[start+advance:start+advance+width] = sample[start:start+width]
+            struct.pack_into("<QQ", sample, load_at+32, advance+width, advance+width)
+            struct.pack_into("<QQ", sample, at+16, address+advance, physical+advance)
+            near.write_bytes(sample)
+            assert run(d/"call",near).split()[0] == version
+            subprocess.run(["lean","--run",HERE/"CarrierPlacementCheck.lean","interior",near,interior,str(kept)],
+                           env=env, check=True)
+            assert run(d/"call",interior).split()[0] == version
+            for file in [near,interior]:
+                seen = run(d/"observe",file,hex(address+advance),"1")
+                assert b"fixed " + f"{address+advance:x} 06".encode() in seen
+            active = next(p for i,p in package["rows"](interior.read_bytes()) if i == at)
+            assert active[2:4] == (nominal,address+advance+delta)
+            assert active[5:7] == (len(nominal_tail),len(mapped_tail))
+            assert any(line.startswith(b"fixed ") and line.endswith(mapped_tail.hex().encode())
+                       for line in run(d/"observe",interior,hex(active[3]),str(active[6])).splitlines())
+            assert interior.read_bytes()[active[2]:active[2]+active[5]] == nominal_tail
         print("nominal-offset, mapped-address and packet subscribers",before,readings(advanced),readings(fixed),readings(mixed),
               "nominal/mapped tails",nominal_tail[-4:],mapped_tail[-4:],"registered",True,False,False,False)

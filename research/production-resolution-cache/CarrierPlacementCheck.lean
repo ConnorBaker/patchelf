@@ -33,8 +33,37 @@ private def interiorControl (r : OccurrenceErase.Record) : Bool := Id.run do
     (IndependentNote.origins p r [some r]).all (fun (file,va) => (accept file va).isNone) &&
     (accept p.file.pos (p.va+4)).isSome
 
+private def interiorPackage (input output : System.FilePath) (kept : Nat) : IO Unit := do
+  let src ← IO.FS.readBinFile input
+  let some g := IndependentFile.roots? src | throw (IO.userError "interior source roots")
+  let f := format src
+  let some mapped := IndependentNote.memoryOrigin src.size g.t.rows g.p 4096 | throw (IO.userError "mapped original")
+  let file : Area := ⟨g.p.base+f.rowOffset true,f.width⟩
+  let addressByte : Area := ⟨g.p.base+f.rowAddress true+1,1⟩
+  let head : Area := ⟨mapped.pos,kept⟩
+  let interior := aligned kept g.p.alignment
+  let held := [file,addressByte,head]
+  let endpoints := IndependentNote.origins g.p g.file g.pages
+  unless (endpoints.findSome? (IndependentFile.offer? g held .named)).isNone do
+    throw (IO.userError "endpoint unexpectedly satisfies the three subscribers")
+  for (extra,delta) in [(held,interior),([file,head],104),([file,addressByte],0)] do
+    let some r := IndependentFile.derive? src extra | throw (IO.userError "no interior package edit")
+    let out := r.out
+    let row ← IO.ofExcept (readEntry f out.size true g.p.base out g.p.base)
+    unless row.file.pos == g.p.file.pos && row.va == g.p.va+delta &&
+      extra.all (fun a => a.bytes out == a.bytes src) do throw (IO.userError s!"wrong displacement {delta}")
+    if delta == interior then IO.FS.writeBinFile output out
+  if kept == 1 then
+    let inside := fun i => Area.mk (mapped.pos+interior+i) 1
+    unless (IndependentFile.derive? src (inside 1 :: held)).isSome &&
+      (IndependentFile.derive? src (inside 0 :: held)).isNone do
+      throw (IO.userError "disagreeing and agreeing overlapping subscribers did not distinguish the edit")
+
 /-- On one original, compare three representatives at the actual reader. -/
 def main (args : List String) : IO Unit := do
+  if let ["interior",input,output,count] := args then
+    let some len := count.toNat? | throw (IO.userError "subscriber width")
+    return ← interiorPackage input output len
   let original :: advanced :: fixed :: mixed :: headerByte :: packetByte :: resultFile :: controls := args |
     throw (IO.userError "expected source, candidates and two original subscriber offsets")
   let src ← IO.FS.readBinFile original
