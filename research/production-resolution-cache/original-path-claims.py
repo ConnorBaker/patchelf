@@ -80,11 +80,20 @@ __attribute__((constructor)) static void inspect(void) { dl_iterate_phdr(notes,0
     return [bytes.fromhex(row[7:].decode()) for row in process.stdout.splitlines() if row.startswith(b"mapped ")]
 
 
-def exercise(suite, work, candidate=None):
+def exercise(suite, work, candidate, previous=None):
     tests = work/"tests"
     tests.mkdir()
     (work/"src").mkdir()
-    (work/"src/patchelf").symlink_to(SELECTED)
+    capture = work/"src/patchelf"
+    capture.write_text("""#!/usr/bin/env python3
+import os, sys
+from pathlib import Path
+args = sys.argv[1:]
+if len(args) == 3 and args[:2] == ["--set-rpath", os.environ["REQUESTED"]] and Path(args[2]).resolve() == Path(os.environ["REQUESTER"]):
+    sys.exit(86)
+os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
+""")
+    capture.chmod(0o755)
     for file in ["main","main-emit-relocs","libfoo.so","libbar.so"]:
         shutil.copy2(suite/file,tests)
     build = runpy.run_path(str(HERE/"replay-build.py"))
@@ -95,49 +104,50 @@ def exercise(suite, work, candidate=None):
                         ELF_CLAIMS_NAME=os.fsdecode(name),ELF_CLAIMS_POS=str(watch),ELF_CLAIMS_KIND=kind)
         run(["lean",HERE/"OriginalPathClaimsCheck.lean"],env=settings,check=True)
         if kind in ("alternative","same-occurrences"): return
-        if candidate:
-            native = candidate/".lake/build/bin/patchelf-theory"
-            file = work/"candidate-out"
-            file.write_bytes(b"untouched")
-            argv = run([native,"--print-rpath","--set-rpath",name,"--output",file,src],capture_output=True)
-            ok = kind not in ("redirect","conflict")
-            assert (argv.returncode == 0) == ok and argv.stdout == old+b"\n"
-            assert file.read_bytes() == (Path(str(src)+".expected").read_bytes() if ok else b"untouched")
-            resource = "yes" if kind in ("stock","neighbor") else "no"
-            run(["lake","env","lean","--run",HERE/"ChangedPathSourceCheck.lean",src,name,resource],
-                cwd=candidate,check=True)
         mid = Path(str(src)+".mid")
         dest = work/"out"
-        for before,ok in [(src,False),(mid,kind != "conflict")]:
-            dest.write_bytes(b"untouched")
-            argv = run([SELECTED,"--print-rpath","--set-rpath",name,"--output",dest,before],capture_output=True)
-            assert argv.stdout == old+b"\n" and (argv.returncode == 0) == ok
-            assert dest.read_bytes() == (Path(str(src)+".expected").read_bytes() if ok else b"untouched")
-        if kind in ("stock","conflict","neighbor"):
-            for before,ok in [(src,False),(mid,True)]:
-                results = []
-                for args in [["--shrink-rpath","--allowed-rpath-prefixes","/unused"],["--set-rpath",""]]:
-                    dest.write_bytes(b"untouched")
-                    q = run([SELECTED,*args,"--output",dest,before],capture_output=True)
-                    assert (q.returncode == 0) == ok
-                    results.append(dest.read_bytes())
-                assert results[0] == results[1]
-            if candidate:
-                run([native,"--shrink-rpath","--allowed-rpath-prefixes","/unused",
-                     "--output",file,src],check=True)
-                assert file.read_bytes() == results[0]
-        run([SELECTED,"--remove-rpath","--output",dest,src],check=True)
-        assert subprocess.check_output([SELECTED,"--print-rpath",dest]) == b"\n"
+        expected = Path(str(src)+".expected")
+        current = kind not in ("redirect","conflict")
+        editors = [(SELECTED,True)]
+        trial = candidate/".lake/build/bin/patchelf-theory"
+        if not trial.samefile(SELECTED): editors.append((trial,True))
+        if previous: editors.append((previous,False))
+        for editor,has_invalidation in editors:
+            for before,ok in [(src,current and has_invalidation),(mid,kind != "conflict")]:
+                dest.write_bytes(b"untouched")
+                argv = run([editor,"--print-rpath","--set-rpath",name,"--output",dest,before],capture_output=True)
+                assert argv.stdout == old+b"\n" and (argv.returncode == 0) == ok
+                assert dest.read_bytes() == (expected.read_bytes() if ok else b"untouched")
+            if kind in ("stock","conflict","neighbor"):
+                by_source = []
+                for before,ok in [(src,has_invalidation),(mid,True)]:
+                    results = []
+                    for args in [["--shrink-rpath","--allowed-rpath-prefixes","/unused"],["--set-rpath",""]]:
+                        dest.write_bytes(b"untouched")
+                        q = run([editor,*args,"--output",dest,before],capture_output=True)
+                        assert (q.returncode == 0) == ok
+                        results.append(dest.read_bytes())
+                    assert results[0] == results[1]
+                    by_source.append(results[0])
+                if has_invalidation: assert by_source[0] == by_source[1]
+            run([editor,"--remove-rpath","--output",dest,src],check=True)
+            assert subprocess.check_output([editor,"--print-rpath",dest]) == b"\n"
+        resource = "yes" if kind in ("stock","neighbor") else "no"
+        run(["lake","env","lean","--run",HERE/"ChangedPathSourceCheck.lean",src,name,resource],
+            cwd=candidate,check=True)
     for suffix,file,tail in [("","main-stale","libsC"),("-edits","main-set","libsC"),
                              ("-stale","main-unresolved","empty"),("-symtab","main",None)]:
         script = "build-resolution-cache"+suffix
         shutil.copy2(suite/(script+".sh"),tests)
-        result = run(["sh","-ex",script+".sh"],cwd=tests,capture_output=True)
-        assert result.returncode == 1 and b"search path has no representation" in result.stderr
         folder = tests/"scratch"/script
         src = folder/file
+        new = os.fsencode(folder/tail) if tail else os.fsencode(folder/"libs")+b":"+os.fsencode(folder/"libs-padding-to-grow-dynstr-xxxxxxxxxxxxxxxxxxxx")
+        # Stop the unmodified script immediately before this exact argv. A
+        # successful current setter would otherwise overwrite its own input.
+        settings = dict(os.environ,REQUESTER=str(src),REQUESTED=os.fsdecode(new),PRODUCER=str(SELECTED))
+        result = run(["sh","-ex",script+".sh"],cwd=tests,env=settings,capture_output=True)
+        assert result.returncode == 86, result.stderr
         old = subprocess.check_output([SELECTED,"--print-rpath",src]).rstrip(b"\n")
-        new = os.fsencode(folder/tail) if tail else old+b":"+os.fsencode(folder/"libs-padding-to-grow-dynstr-xxxxxxxxxxxxxxxxxxxx")
         raw = src.read_bytes()
         _,_,sections,pool,row = fields(raw,old)
         start = raw.index(old,pool[4],pool[4]+pool[5])
@@ -203,7 +213,8 @@ def exercise(suite, work, candidate=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("suite",type=Path,help="configured and compiled upstream tests directory")
-    cli.add_argument("--candidate",type=Path,help="trial theory directory built with changed-path-resource.patch")
+    cli.add_argument("--candidate",type=Path,default=ROOT/"theory",help="additional ordinary theory build and matching source proof")
+    cli.add_argument("--previous",type=Path,help="frozen pre-invalidation native (e7b9dc4ec) for historical refusal checks")
     args = cli.parse_args()
     with TemporaryDirectory(prefix="elf-original-path-") as directory:
-        exercise(args.suite.resolve(),Path(directory),args.candidate.resolve() if args.candidate else None)
+        exercise(args.suite.resolve(),Path(directory),args.candidate.resolve(),args.previous.resolve() if args.previous else None)

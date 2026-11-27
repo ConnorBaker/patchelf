@@ -34,7 +34,9 @@ private def require (ok : Bool) (s : String) : IO Unit := unless ok do throw (IO
   require (!covers held && covers both == (kind == "conflict" || kind == "neighbor")) "original object election"
   require (mid == emit b writes && area.bytes mid == area.bytes b) "erasure altered watched byte"
   let out := FirstPath.set? mid name
-  require ((FirstPath.set? b name).isNone && (CachedReplacement.removePaths? b).isSome) "ordinary initial calls"
+  let accepted := kind != "conflict" && kind != "redirect"
+  require ((FirstPath.set? b name) == (if accepted then out else none)) "ordinary cached source"
+  require (CachedReplacement.removePaths? b).isSome "ordinary REMOVE"
   require (out.isSome == (kind != "conflict")) "conditional path election"
   let fit := (Addition.direct? mid name false).isSome
   require (fit == (kind != "growth" && kind != "conflict")) "different fitting route"
