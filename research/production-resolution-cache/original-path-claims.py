@@ -155,7 +155,10 @@ def exercise(suite, work, candidate=None):
         unsound = Path(str(alias)+".expected")
         prefix = nominal[:-packet[5]]
         assert live_carriers(work,folder/"libsC",src) == live_carriers(work,folder/"libsC",alias) == [nominal]
-        assert unsound.read_bytes()[len(raw):] == nominal
+        def nominal_readings(file):
+            b = file.read_bytes()
+            return [b[p[2]:p[2]+p[5]] for _,p in elf["rows"](b) if p[0] == 4]
+        assert nominal_readings(src) == nominal_readings(alias) == nominal_readings(unsound) == [nominal]
         assert live_carriers(work,folder/"libsC",unsound) == [prefix+bytes(packet[5])]
         assert live_carriers(work,folder/"libsC",Path(str(src)+".expected")) == [prefix]
         rebound = work/"rebound"
@@ -163,6 +166,7 @@ def exercise(suite, work, candidate=None):
         struct.pack_into("<Q",good,slot+8,len(raw))
         rebound.write_bytes(good)
         inspect(alias,rebound,new,start+changed,"same-occurrences")
+        assert nominal_readings(rebound) == nominal_readings(Path(str(src)+".expected")) == [prefix]
         assert live_carriers(work,folder/"libsC",rebound) == [prefix]
         for skip,kind in enumerate(["conflict","neighbor"]):
             pos = start+changed+skip
