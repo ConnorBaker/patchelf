@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T19:31:31Z",
+  "updated_utc": "2026-11-27T19:36:29Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -140,7 +140,7 @@
   },
   "current_gate": {
     "status": "The selected product has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The independent cached SET product has 9,491 maintained lines and 23/43/9. The historical editor has 64/1/10 under its different proof guarantees. A shared fixed-size interval inverse models indexed names and row writes. Adding the two direct callers to the ordinary Lean command costs 508 reachable lines and leaves proof obligations open. Keep it as research.",
-    "next_action": "Compare the joint interpreter and first RUNPATH operation across the two complete editors. Run the existing readers and existing constructors on the original prebuilt inputs before proposing a representation. Intersect the counted .interp reading, kernel pathname, mapped pathname, path occurrences and the enrolled original-address observations on the final file. Seek an actual shared binding of the file and virtual extents that can replace separate interpreter and string-pool machinery. Compare against the earlier i386 joint construction, including standalone commands, the relocation-writing guest and a working conflict-free neighbor. Reconsider the design if the full source and proof graph cannot remove an existing implementation at its previous guarantees.",
+    "next_action": "Use the moved allocated section's observable address as the next common binding. A local section symbol initially naming the base of .interp or .dynstr must still name that base after a move. Compare a single consumer interpretation in the existing pool and interpreter callers. Test the ordinary standalone and combined commands, including the same-source conflict when an enrolled reader requires the original value at the same symbol slot, a same-address control, and a displacement excluded by the shortened extent. Measure the complete executable and registered proofs and test the original guest with a runtime relocation before adoption. Avoid extending the fixed-size name solver.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2150,6 +2150,15 @@
         "command": "python3 -B research/production-resolution-cache/dedicated-package.py --nix /path/to/pinned/patchelf theory/.lake/build/bin/patchelf-theory",
         "independent_result": "Fresh research-module build on AArch64. Ten exact predictions, six moved packages, four pairs of Nix store registrations under both policies, identical measured source totals. The release-wide upstream classifications are from the same selected native in its previously recorded suite."
       }
+    },
+    "joint_interpreter_section_binding": {
+      "operation": "Interpreter SET followed by the first RUNPATH on the 16 registered prebuilt originals. The interpreter stamp produced by the fixture machine is /lib/ld-linux-aarch64.so.1.",
+      "source_capacity": "All 16 lack the requested terminated RUNPATH in .dynstr and have four or five spare complete DYNAMIC rows. The fixed kernel field fits on three. On those three it gives the requested display, kernel and mapped reads while the public counted .interp still includes extra bytes. The broader setter satisfies all four readings on 16. The selected first-path setter admits none, alone or after the broader setter. Twelve fail the ELF64 little-endian admission, and the other four lack accepted protection or geometry.",
+      "counterexample": "GNU readelf, original file digests and both native pathname prints establish that every original has a local .interp STT_SECTION symbol exactly at its defining section base. On 13 of the historical compound outputs its value remained at the old virtual address. The observed files match all 16 archived compound digests. Pinned upstream keeps that symbol at the new base on all 16. It separately produced an uncovered PHDR diagnostic on four outputs.",
+      "decision": "Test whether the existing pool mover's section-symbol interpretation can also compute the interpreter mover's update. Retaining a projection such as the printed pathname cannot establish this observation. Preserve independent reads of the original symbol word and the defined linked relocation semantics. Upstream equality here is grounded only for an original displacement of zero.",
+      "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbols.py",
+      "evidence": "compact-editor/armhf-interpreter-prefix/joint-placement/README.md#what-a-section-symbol-consumer-reads-after-both-edits",
+      "existing_source_proof": "compact-editor/armhf-interpreter-prefix/joint-placement/combined/README.md"
     },
     "shared_fixed_size_interval_inverse": {
       "decision": "Keep the direct interval inverse as a reference semantics for fixed-size edits. End the parallel implementation at its measured scope.",
