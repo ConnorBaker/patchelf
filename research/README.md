@@ -106,7 +106,7 @@ At `7b4c15186` SET SONAME accepts a changed name across independent tables when 
 
 ### Which branch contains which implementation?
 
-**Active development uses `audit/lean-rebased-upstream` in `~/Packages/patchelf-lean-rebased`.** The sibling checkout at `~/Packages/patchelf` holds the C++ fork’s `master`. The selected command on the research branch is built from [theory/ReplacementCmd.lean](../theory/ReplacementCmd.lean).
+**Active development uses `audit/lean-rebased-upstream` in `~/Packages/patchelf-lean-rebased`.** The sibling checkout at `~/Packages/patchelf` holds the C++ fork’s `master`. The older Lean implementation remains at `audit/lean-upstream-parity` (`82271d055`). Its separate checkout was retired on November 27. The original [parity run](production-cli-parity/observations.json) identifies the native executable by SHA-256. A verified compressed copy and the original Lean test outputs are in `~/.cache/patchelf-research/verified-native/c51ba91cb01662e92df1f730b6a593e1b3691b0504489cec1b1771ea35ad74ae/`. The selected command on the research branch is built from [theory/ReplacementCmd.lean](../theory/ReplacementCmd.lean).
 
 | Ref | What the code does |
 |---|---|
@@ -247,7 +247,7 @@ Trying the joint writer first removes 1,459 lines from this public proof’s imp
 
 Two one-byte path corrections pass the guest and the elected runtime readers but rename static symbol 7. Moving the mapped path to an unused occurrence preserves the symbol. When another symbol owns that occurrence, the combined request can reuse the old provider spelling freed by the rename. If both spellings have live symbol readers, a placement beginning at an old NUL still succeeds across two unused original strings. Compare each retained name against its *own original file*, including when the destination bytes equal a known-good output on another source. [Ten constructions and both mapped readers](production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/action/ordinary-path-set/mixed-publication/shipping/source-total/path-storage.log).
 
-To read the selected implementation from any of the three worktrees, these commands show the actual sources behind the recorded equations.
+To read the selected implementation from either registered worktree, these commands show the actual sources behind the recorded equations.
 
 ```sh
 git show integration/lean-elf:lean/Patchelf/Elf/ClassPlacement.lean
