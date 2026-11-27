@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T19:56:50Z",
+  "updated_utc": "2026-11-27T20:04:20Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -138,11 +138,11 @@
       "optional_historical_equivalence_lines": 90
     },
     "broader_working_checkout": {
-      "source": "31d8cbadcb0c76c0b4cb49b525ebff6ebfd6f3ec",
+      "source": "8ede9f8702e109dde32f274e2a40c69287efc1fa",
       "entry": "../editor/Main.lean",
-      "binary": "95218bf4d14dfdf354f9232d6b67c95829277ac4409dc92c89563e1b23ae818b",
+      "binary": "ccbfbc23d28a91746407764fc84441c06a5e2a5209a01f6359d2a9aa97441ee2",
       "receipt": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbol-release.json",
-      "cost_with_registered_proofs_and_adapters": 7858,
+      "cost_with_registered_proofs_and_adapters": 7864,
       "suite": [
         64,
         1,
@@ -152,7 +152,7 @@
     }
   },
   "current_gate": {
-    "status": "The selected theory command has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The independently qualified cached SET candidate has 9,491 lines and 23/43/9. In the broader editor 31d8cbadc fixes a stale section-symbol reading on 13 previously passing official outputs at +55 lines, 7,858 including registered proofs and adapters. It still scores 64/1/10. Both whole-editor concision and full upstream coverage remain open.",
+    "status": "The selected theory command has 5,958 maintained lines and 21/45/9 upstream passes/failures/skips. The independent cached SET candidate has 9,491 lines and 23/43/9. The broader editor corrects stale section-symbol addresses on 13 previously green official outputs and preserves an i386 implicit addend through shrinking, equal-width and growing interpreter edits on its audited relocation domain. At 8ede9f870 it costs 7,864 lines with registered proofs and adapters and scores 64/1/10. Whole-editor concision and upstream parity remain open.",
     "next_action": "Derive the selected command’s first RUNPATH from the three name readers, the requested terminated spelling, the eligible storage and the retained mapped observations. Use the opposite-byte-order MIPS pair and the existing named-versus-loaded pool disagreement. The name is absent from all 16 official pools. A shared row parser or operand writer alone supplies zero of these edits. Compare a complete original-resource-to-file construction against both branches of Addition.setPath? (direct? and prepare?) and their imported table-growth/relocation proofs. Preserve source permissions and process behavior, price the whole command and retire superseded paths if the construction wins. Reassess against the command inventory if neither a smaller editor at matched guarantees nor a missing public behavior results.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -2180,7 +2180,9 @@
         "calculation": "Overlapping terminated strings necessarily end at the same NUL. Sum the wire sizes of distinct suffix-maximal names and add the leading NUL. Concatenation attains the bound for this one table.",
         "result": "The 16 measured original tables are already minimal. The official path increases that minimum by 27 on every input; the lower bound exceeds original capacity even after dropping the version names. Pinned upstream and broader 31d8cbadc each attain the exact projected size on all 16. MIPS BE and LE are 133 to 160, i386 74 to 101, AMD64 61 to 88. A first SET to so.6 preserved the original width in the broader editor on all four of these; selected admitted AMD64. Whole-file size and layout remain separate.",
         "code": "compact-editor/armhf-interpreter-prefix/joint-placement/pool-capacity.py"
-      }
+      },
+      "equal_and_growing": "At 31d8cbadc a successful equal-width change and one-byte growth from /lib to /BAD both overwrote R_386_32’s implicit addend at the original address. At 8ede9f870 the equal-width eligibility and the allocator interpret the same static relocation through the final target span. The prior public source theorem has the same statement and a stronger computed availability assumption. All three comparable suite runs and the 24 paired changed/unchanged print/bare probes are in the receipt.",
+      "unchanged_row_control": "With first RUNPATH libc.so.6 on the pristine AMD64 executable, both broader and selected tools retain the whole file size and requested three name reads. The selected writer keeps NEEDED in the first DYNAMIC row and DT_DEBUG at its original address. The broader insertion shifts the debug slot. Preserve an existing row’s consumer if its original address is subscribed."
     },
     "shared_fixed_size_interval_inverse": {
       "decision": "Keep the direct interval inverse as a reference semantics for fixed-size edits. End the parallel implementation at its measured scope.",

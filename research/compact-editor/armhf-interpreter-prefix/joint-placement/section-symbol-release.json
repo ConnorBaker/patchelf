@@ -565,5 +565,275 @@
       },
       "selected_set_exit": 1
     }
+  },
+  "equal_width_and_growth": {
+    "source": "8ede9f8702e109dde32f274e2a40c69287efc1fa",
+    "native": "ccbfbc23d28a91746407764fc84441c06a5e2a5209a01f6359d2a9aa97441ee2",
+    "files": {
+      "editor/Editor/Dynamic.lean": "49f3154ecb2bcab7e7e01fd66347a1e071cdb5d87c9fdcdc8d0be6a9e94dec8f",
+      "editor/Editor/Interpreter.lean": "899e22f2de2488f12859e2854d20ac5c0b55ba27dc9ca1817b542f902c8e91a4"
+    },
+    "prior_in_checkout": "95218bf4d14dfdf354f9232d6b67c95829277ac4409dc92c89563e1b23ae818b",
+    "upstream_native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+    "fresh_build_sha256": "ccbfbc23d28a91746407764fc84441c06a5e2a5209a01f6359d2a9aa97441ee2",
+    "originals_for_three_binaries": {
+      "main": "dd3b6f621199b2bd35a627b0d00293fc3a742f75f6e3ac43ee39862351704dbf",
+      "main-no-pie-rpath": "e992af74262aebe036b5efc92ffa23ec1ac09f1dc37773bc590041afc0bfcd95",
+      "libfoo.so": "30370139522d23488d5fb3fb4b2e6cd3b0e011d76804f6daaa584834c5358e68",
+      "libbar.so": "3c74d38c1efc15c0bcf5efd60be4d6a14120388d3bc3fb20093078bb9f470489"
+    },
+    "official_totals": {
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "SKIP": 10,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "prior": {
+        "TOTAL": 75,
+        "PASS": 64,
+        "SKIP": 10,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "corrected": {
+        "TOTAL": 75,
+        "PASS": 64,
+        "SKIP": 10,
+        "FAIL": 1,
+        "ERROR": 0
+      }
+    },
+    "official_classifications": "Same per-script classifications as the preceding receipt for each of the three binaries. The four generated fixtures have identical hashes across this replay. Their hashes differ from the preceding build directory.",
+    "source_law": "Interpreter.changed_equal_width retains its statement. Its available assumption now includes preservation of applicable static relocation operands. The earlier source domain included two cases that overwrite an observed implicit addend.",
+    "paired_source_cases": {
+      "columns": [
+        "source ISA",
+        "static relocation type",
+        "requested length minus original",
+        "requested four-byte prefix",
+        "old exit",
+        "corrected exit"
+      ],
+      "rows": [
+        [
+          "i386",
+          0,
+          -1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "i386",
+          0,
+          -1,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "i386",
+          0,
+          0,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "i386",
+          0,
+          0,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "i386",
+          0,
+          1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "i386",
+          0,
+          1,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "i386",
+          1,
+          -1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "i386",
+          1,
+          -1,
+          "/BAD",
+          1,
+          1
+        ],
+        [
+          "i386",
+          1,
+          0,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "i386",
+          1,
+          0,
+          "/BAD",
+          0,
+          1
+        ],
+        [
+          "i386",
+          1,
+          1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "i386",
+          1,
+          1,
+          "/BAD",
+          0,
+          1
+        ],
+        [
+          "amd64",
+          0,
+          -1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          0,
+          -1,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          0,
+          0,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          0,
+          0,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          0,
+          1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          0,
+          1,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          10,
+          -1,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          10,
+          -1,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          10,
+          0,
+          "/lib",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          10,
+          0,
+          "/BAD",
+          0,
+          0
+        ],
+        [
+          "amd64",
+          10,
+          1,
+          "/lib",
+          1,
+          1
+        ],
+        [
+          "amd64",
+          10,
+          1,
+          "/BAD",
+          1,
+          1
+        ]
+      ],
+      "print": "Each row was run both bare and with --print-interpreter; successful print returned the original name. Both modes published identical bytes or preserved the destination sentinel."
+    },
+    "registered_proofs": "148 jobs and fresh leanchecker --fresh Audit, exit 0",
+    "ordinary_lines": 4513,
+    "command_and_all_registered_lean": 7676,
+    "total_with_adapters_and_build": 7864,
+    "package_replays": "All six Conda zstd records match the preceding verification including edited file digests. Nix zlib 1.3.2 was selected from the relocated package and withdrawal exited 2. Both broader binaries published byte-identical Nix package libraries.",
+    "nix": {
+      "previous": {
+        "file": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
+        "version": "1.3.2",
+        "withdrawn": 2
+      },
+      "candidate": {
+        "file": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
+        "version": "1.3.2",
+        "withdrawn": 2
+      },
+      "reference": {
+        "file": "162db85933348696ca68f3766532861933f4f2db7fb064edf9888013aa760706",
+        "version": "1.3.2",
+        "withdrawn": 2
+      }
+    },
+    "foreign_replays": "Strict GNU readelf comparison on all 16, the dedicated candidate_guests group on i386, and foreign_readers.check with i386 GLOB_DAT and RELATIVE cases passed. BE32 guests were unavailable with this clang."
   }
 }
