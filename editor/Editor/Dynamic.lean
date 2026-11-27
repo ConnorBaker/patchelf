@@ -1,6 +1,7 @@
 import Std.Data.Iterators.Producers.Range
 import Editor.AreaQuery
 import Editor.Header
+import Editor.Linkage
 import Editor.StringPool
 import Editor.SectionSymbols
 import Editor.DynamicStartup
@@ -16,8 +17,7 @@ open Header (Writes emit)
 abbrev Names := List (Nat × ByteArray)
 private abbrev E := Except String
 
-private def unique (xs : List α) (why : String) : E α :=
-  match xs with | [x] => .ok x | _ => .error why
+private abbrev unique {α : Type} := @Linkage.unique α
 
 open Header (Area Entry)
 
@@ -62,11 +62,7 @@ private structure Image where
   active : List Row
   pool : ByteArray
 
-private def mapped (ps : Array Entry) (target : Area) : E (Entry × Nat) := do
-  let p ← unique (ps.toList.filter fun p => p.kind == 1 &&
-    target.overlaps ⟨p.va,p.extent⟩) "missing or ambiguous runtime LOAD"
-  require ((Area.mk p.va p.file.len).covers target && p.file.len ≤ p.extent) "unbacked runtime table"
-  return (p,p.file.pos + (target.pos-p.va))
+private abbrev mapped := Linkage.mapped
 
 /-- A declared file origin supplies this runtime read in every compatible page
     world. The effective last LOAD can override the declared owner's page. -/
@@ -74,15 +70,11 @@ private def sourcePages (ps : Array Entry) (pool : Option (Entry × Nat)) : List
   Header.pageSizes.filter fun q => Header.compatible ps q && pool.all fun (s,flags) =>
     Header.filePages ps q flags s.file.pos s.va s.file.len
 
-private def visibleWith (mask : Nat) (ps : Array Entry) (worlds : List Nat) (off va len : Nat) : Bool :=
-  worlds.contains 4096 && worlds.all (fun q => Header.filePagesWith ps q (fun flags => flags &&& mask == mask) off va len)
+private abbrev visibleWith := Linkage.visibleWith
 
 private abbrev effectiveRead := visibleWith 4
 
-private def backing (ps : Array Entry) (sec : Entry) : E Entry := do
-  let (p,off) ← mapped ps ⟨sec.va,sec.file.len⟩
-  require (off == sec.file.pos) "runtime and section file origins differ"
-  return p
+private abbrev backing := Linkage.backing
 
 private def hasProgram (ps : Array Entry) := ps.any (·.kind == 2)
 
@@ -288,12 +280,6 @@ private def Image.relativeReferent (v : Image) (worlds : List Nat) (va : Nat) : 
   require (effectiveRead v.ps worlds (v.strtab.file.pos+i) va len) "ambiguous relocated string"
   return ⟨va,len⟩
 
-/-- All protected virtual byte ranges and the subset the dynamic linker writes. -/
-structure MemorySupport where
-  ranges : List Area := []
-  destinations : List Area := []
-  deriving Inhabited
-
 private def Image.ppc32ABI (v : Image) (b : ByteArray) : Bool :=
   let f := Header.format b
   !f.wide && f.big && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption == some 0 &&
@@ -337,66 +323,13 @@ private def Image.itaniumPLT (v : Image) (b : ByteArray) : Bool :=
     (v.value 20).toOption == some 7 && (v.value 8).toOption == some 0 && ![17,18,19,35,36,37].any v.has &&
     v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
 
-private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
-  let (_,off) ← mapped v.ps ⟨va,len⟩
-  require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
-  return off
+private abbrev Image.linkageWords (v : Image) := Linkage.words v.ps
 
-private def Image.mipsO32 (v : Image) (b : ByteArray) : Bool :=
-  let f := Header.format b
-  !f.wide && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption.any (fun flags => flags &&& 0xf020 == 0x1000) &&
-  v.active.all (fun r => ![7,8,17,18,35,36,37].contains r.tag &&
-    (r.tag < 0x70000000 || r.tag > 0x7fffffff || [1,5,6,10,17,18,19,22,50,53].contains (r.tag-0x70000000)))
+private def Image.mipsO32 (v : Image) (b : ByteArray) := Linkage.o32 b (v.active.map (·.tag))
 
-/-- The primary MIPS GOT has local words followed by one word per trailing dynamic symbol.
-    The PLT GOT and the debugger's RLD_MAP have separate startup writes. -/
-private def Image.mipsGOT (v : Image) (b : ByteArray) (sym : Entry) (worlds : List Nat) : E MemorySupport := do
-  let f := Header.format b
-  require (v.mipsO32 b && (← v.value 0x70000001) == 1 && (← v.value 0x70000005) == 2) "unsupported MIPS linkage"
-  let got ← v.value 3
-  let localCount ← v.value 0x7000000a
-  let total ← v.value 0x70000011
-  let first ← v.value 0x70000013
-  require (localCount ≥ 2 && first ≤ total && total*16 == sym.file.len) "invalid MIPS GOT dimensions"
-  let entries := localCount+(total-first)
-  let g ← v.linkageWords worlds got (4*entries)
-  require ((← f.read b g 4) == 0 && (← f.read b (g+4) 4) == 0x80000000) "requires GNU primary GOT"
-  let debug ← v.value 0x70000016
-  for r in v.active.filter (·.tag == 0x70000035) do
-    require ((v.dynamic.va + (r.operand-4-v.dynamic.file.pos) + r.value)%f.limit == debug) "MIPS debugger roots differ"
-  let _ ← v.linkageWords worlds debug 4
-  let primary : Area := ⟨got,4*entries⟩
-  let rdebug : Area := ⟨debug,4⟩
-  require (!primary.overlaps rdebug) "overlapping MIPS linkage tables"
-  let mut writes := [primary,rdebug]
-  let mut roots := []
-  for i in [2:entries] do roots := (← f.read b (g+4*i) 4) :: roots
-  for i in [first:total] do
-    let pos := sym.file.pos+16*i
-    let info ← f.read b (pos+12) 1
-    require ((← f.read b (pos+14) 2) == 0 && [1,2].contains (info/16) && [0,2].contains (info%16)) "uninspected global MIPS GOT symbol"
-    roots := (← f.read b (pos+4) 4) :: roots
-  if v.has 23 then
-    let plt ← v.value 0x70000032
-    let size ← v.value 2
-    require ((← v.value 20) == 17 && size%8 == 0) "invalid MIPS PLT relocation dimensions"
-    let table : Area := ⟨plt,4*(2+size/8)⟩
-    let off ← v.linkageWords worlds plt table.len
-    require (writes.all (!table.overlaps ·) && (← f.read b off 8) == 0) "overlapping or prelinked MIPS PLT"
-    writes := table :: writes
-    for i in [:size/8] do roots := (← f.read b (off+8+4*i) 4) :: roots
-  let mut reads := writes
-  for va in roots.mergeSort |>.eraseReps do
-    if va == 0 then continue
-    let sec ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨va,1⟩) "unowned MIPS GOT referent"
-    let a : Area := ⟨sec.va,sec.file.len⟩
-    require (writes.all (!a.overlaps ·)) "mutable MIPS GOT referent"
-    if reads.contains a then continue
-    let _ ← backing v.ps sec
-    require ((← f.read b (sec.base+8) 4) &&& 2 != 0 &&
-      effectiveRead v.ps worlds sec.file.pos sec.va sec.file.len) "unmapped MIPS GOT referent"
-    reads := a :: reads
-  return ⟨reads,writes⟩
+private def Image.mipsGOT (v : Image) (b : ByteArray) (sym : Entry) (worlds : List Nat) :=
+  Linkage.mipsGOT b v.ps v.ss v.dynamic sym worlds (v.active.map (·.tag)) v.value
+    ((v.active.filter (·.tag == 0x70000035)).map fun r => (r.operand,r.value))
 
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/

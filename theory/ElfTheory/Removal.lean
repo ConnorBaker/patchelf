@@ -103,9 +103,10 @@ def subscribers? (src : ByteArray) (g : Roots) (old : List Row) (targets : List 
   let relocs ← RelocationTargets.protect? src g.f g.machine g.programs old g.runtime
   return relocs ++ objects.flatMap (fun (_,reads) => reads.map Prod.fst)
 
-def licensesStartup? (src : ByteArray) (g : Roots) (old new : List Row) (subscribers : List Area) (legacyNotes := true) : Option (List Area) := do
+def licensesStartup? (src : ByteArray) (g : Roots) (old new : List Row) (subscribers : List Area) (legacyNotes := true)
+    (processorTag : Nat → Bool := fun _ => false) : Option (List Area) := do
   guard (old.all fun (tag,_) => tag ≤ 30 || [32,33,35,36,37,0x6ffffef5,0x6ffffefa,0x6ffffefb,0x6ffffefc,
-    0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff,0x7ffffffd,0x7fffffff].contains tag)
+    0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff,0x7ffffffd,0x7fffffff].contains tag || processorTag tag)
   if legacyNotes then
     let cache ← (ResolutionNote.inspect src).toOption
     guard (cache.named.isNone && cache.runtime.isEmpty)
