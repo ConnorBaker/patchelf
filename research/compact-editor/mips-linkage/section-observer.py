@@ -40,6 +40,22 @@ def watched(original, work, arch, order):
             yield src, name, typed, read(off) % 256
 
 
+def append_last(prior, dest, order):
+    """Another representative for the same C++ successor requirement on these sources."""
+    data = bytearray(prior.read_bytes())
+    read = lambda pos: struct.unpack_from(order+"I", data, pos)[0]
+    short = lambda pos: struct.unpack_from(order+"H", data, pos)[0]
+    tabs = [read(32)+i*short(46) for i in range(1, short(48))]
+    rows = [p for p in tabs if read(p+4) == 3 and read(p+8) & 2 == 0 and read(p+20) > 0]
+    last = max(rows, key=lambda p: read(p+16))
+    offset, length = read(last+16), read(last+20)
+    assert read(last+32) == 1 and offset+length <= len(data)
+    struct.pack_into(order+"I", data, last+16, len(data))
+    data.extend(data[offset:offset+length])
+    dest.write_bytes(data)
+    dest.chmod(0o755)
+
+
 def check(args, arch, order, work):
     stock = Path(__file__).resolve().parents[3] / "tests/no-rpath-prebuild" / ("no-rpath-"+arch)
     guest = getattr(args, arch+"_root")
@@ -69,6 +85,13 @@ def check(args, arch, order, work):
         run(args.previous, "--set-rpath", "$ORIGIN/z", "--output", mid, source)
         execute(mid, initial)
         next_edit(mid, out, reject=True)
+        if arch == "mipsel" and field == "size" and typed:
+            another = work/"terminal-static-strings"
+            append_last(mid, another, order)
+            execute(another, 143)
+            next_edit(another, out)
+            execute(out, 143, provider=True)
+            execute(out, 127)
         if field == "offset" and typed:
             mid.write_bytes(b"previous publication")
             run(args.editor, "--set-rpath", "$ORIGIN/z", "--output", mid, source, rc=1)
