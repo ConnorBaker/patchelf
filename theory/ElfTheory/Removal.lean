@@ -118,11 +118,11 @@ def licensesStartup? (src : ByteArray) (g : Roots) (old new : List Row) (subscri
   let _ ← (DynamicStartup.permission old new (some g.runtime) g.machine g.f.width privateSlot writable).toOption
   return retained
 
-def protected? (src : ByteArray) (g : Roots) (old new : List Row) : Option (List Area) := do
-  licensesStartup? src g old new (← subscribers? src g old [g.named.file])
+def protected? (src : ByteArray) (g : Roots) (old new : List Row) (unmarked := true) : Option (List Area) := do
+  licensesStartup? src g old new (← subscribers? src g old [g.named.file]) unmarked
 
-def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) :=
-  if raw == o.root.named.file.bytes src then some [] else protected? src o.root o.rows after
+def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) (unmarked := true) :=
+  if raw == o.root.named.file.bytes src then some [] else protected? src o.root o.rows after unmarked
 
 private abbrev Original.write (o : Original src) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
 
@@ -131,7 +131,7 @@ def licensed (o : Original src) (raw : ByteArray) (extra : List Area) : Bool :=
   raw.size == o.root.named.file.len && o.root.named.file.stop ≤ src.size &&
     held.all (·.stop ≤ src.size) && preserves src held (o.write raw)
 
-structure FilePlan (src : ByteArray) where
+structure FilePlan (src : ByteArray) (unmarked := true) where
   input : Original src
   raw : ByteArray
   after : List Row
@@ -140,15 +140,15 @@ structure FilePlan (src : ByteArray) where
   lines : List (List ByteArray)
   namesAfter : names input.tables after = some lines
   extra : List Area
-  externalReads : input.support? after raw = some extra
+  externalReads : input.support? after raw unmarked = some extra
   frame : licensed input raw extra
 
-def FilePlan.output (p : FilePlan src) := emit src (p.input.write p.raw)
+def FilePlan.output (p : FilePlan src unmarked) := emit src (p.input.write p.raw)
 
 /-- Full-file transport of a source-derived row table. Both selectors reacquire
     their directories, the strict scan stops on the emitted NULL, and the string
     tables are independently fetched through the retained source coordinates. -/
-theorem FilePlan.capture (p : FilePlan src) :
+theorem FilePlan.capture (p : FilePlan src unmarked) :
     p.output.size = src.size ∧ (∃ fresh : Original p.output, fresh.root = p.input.root ∧
       fresh.rows = p.after ∧ fresh.tables = p.input.tables ∧ fresh.lines = p.lines) ∧
     ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
@@ -170,7 +170,7 @@ theorem FilePlan.capture (p : FilePlan src) :
   · simpa only [show p.input.root.named.file.bytes p.output = p.raw from payload] using p.encoded
   · rw [p.samePools,poolEq,p.input.poolRead]
 
-theorem FilePlan.realizes (p : FilePlan src) :
+theorem FilePlan.realizes (p : FilePlan src unmarked) :
     p.output.size = src.size ∧ observe src = some (p.input.rows,p.input.lines) ∧
     observe p.output = some (p.after,p.lines) ∧
     ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
@@ -229,9 +229,9 @@ abbrev Result (src : ByteArray) (unwanted : List ByteArray) := FilterResult src 
 /-- Qualify a proposed stable-size table encoding from its original consumers. -/
 def Original.place? (o : Original src) (after : List Row) (raw : ByteArray)
     (encoded : DynamicRows.scan o.root.f raw = .ok after) (desired : List (List ByteArray))
-    (keys : key after = key o.rows) (reads : names o.tables after = some desired) :
-    Option {p : FilePlan src // p.input = o ∧ p.after = after ∧ p.lines = desired ∧ p.raw = raw} := do
-  let ⟨extra,allowed⟩ ← (o.support? after raw).attach
+    (keys : key after = key o.rows) (reads : names o.tables after = some desired) (unmarked := true) :
+    Option {p : FilePlan src unmarked // p.input = o ∧ p.after = after ∧ p.lines = desired ∧ p.raw = raw} := do
+  let ⟨extra,allowed⟩ ← (o.support? after raw unmarked).attach
   if checked : licensed o raw extra then
     return ⟨⟨o,raw,after,encoded,keys,desired,reads,extra,allowed,checked⟩,rfl,rfl,rfl,rfl⟩
   else none

@@ -230,7 +230,7 @@ theorem set_from_relocation (o : Removal.Original src)
       ∀ a ∈ areas, a.bytes out = a.bytes src := by
   obtain ⟨out,chosen,path⟩ := Addition.path_from_source gate capacity
   refine ⟨out, FirstPath.prior chosen, path, ?_⟩
-  obtain ⟨initial,final,original,ws,d,spans,_,_,_,_,_,_,_,_,_,enrolled,keeps⟩ := path
+  obtain ⟨initial,final,original,ws,d,spans,_,_,_,_,_,_,_,_,_,enrolled,keeps⟩ := path.1
   have eq := Option.some.inj (o.selected.symm.trans initial.selected)
   subst initial
   simp [Addition.enrolled?, Removal.subscribers?, held, Option.bind_eq_some_iff] at enrolled
@@ -288,7 +288,7 @@ theorem set_from_search (o : Removal.Original src) (request : ByteArray → List
   obtain ⟨out,chosen,h,keeps⟩ := set_from_relocation o gate capacity held
   refine ⟨out,chosen,?_,h,keeps⟩
   have valid := header_of_note h.cache
-  obtain ⟨i,f,views,_,_,_,prior,arrived,frame,retained,_⟩ := h
+  obtain ⟨i,f,views,_,_,_,prior,arrived,frame,retained,_⟩ := h.1
   obtain rfl := Option.some.inj (i.selected.symm.trans o.selected)
   have selected : views = [[old],[old],[old]] := Option.some.inj (prior.symm.trans original)
   subst views
@@ -305,5 +305,16 @@ theorem set_from_search (o : Removal.Original src) (request : ByteArray → List
       simp [h,Addition.pathSelection,Addition.Selection.tag]
   simp [PathOperation.input?,fresh.selected,PathOperation.effective?,fresh,retained,imports,elected,arrived,
     PathOperation.common?,guard,name]
+
+/-- An original cached retag uses the same row constructor. Its original note
+    trace licenses the concrete bytes and re-elects all the same final notes. -/
+theorem retag_from_source (phase : Addition.pathAction? src name force = some .keepNote)
+    (capacity : Addition.Source src [name] (Addition.pathSelection force)) :
+    ∃ out, set? src name force = some out ∧ Addition.SlotReads src out name force true ∧
+      ResolutionNote.state out = ResolutionNote.state src := by
+  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (Addition.feasible capacity)
+  have views := Addition.Plan.pathReads (force := force) p
+  refine ⟨p.rows.output, prior (by simp [Addition.setPath?,phase,hp]),views,?_⟩
+  exact views.notes
 
 end ElfTheory.FirstPath

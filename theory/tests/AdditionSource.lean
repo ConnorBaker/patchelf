@@ -3,12 +3,24 @@ import Editor.SearchPath
 
 open ElfTheory Editor.Header
 /-- Build the original-file witness before publishing either table. -/
-def fromFile (src : ByteArray) (requests : List ByteArray) (which := Addition.Selection.needed) : Option (PLift (Addition.Source src requests which)) :=
+def fromFile (src : ByteArray) (requests : List ByteArray) (which := Addition.Selection.needed) (originalNotes := false) : Option (PLift (Addition.Source src requests which)) :=
   [.inPlace,.relocated,.fitting].findSome? fun how => do
     let ⟨i,binding⟩ ← (Addition.input? src requests how which).attach
-    let ⟨spans,original⟩ ← i.protection?.attach
     let ws := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
-    let ⟨extra,support⟩ ← (i.bound.support? i.after i.raw).attach
+    let qualification : Option {xs // i.protection? = some xs} := if !originalNotes then i.protection?.attach else do
+      if path : which.isPath then
+        let notes := (Editor.ResolutionNote.noteState src.size).spans src
+        let ⟨xs,other⟩ ← (Addition.enrolled? i.original i.after ws false false false).attach
+        if h : (View.schedule src ws).size = src.size ∧ (∀ a ∈ notes, a.stop ≤ src.size) ∧ preserves src notes ws then
+          have size : (emit src ws).size = src.size := by simpa only [View.schedule_eq,View.source_size] using h.1
+          return ⟨xs,by
+            unfold Addition.Input.protection?
+            rw [path]
+            exact Addition.enrolled_of_trace i.original i.after ws size h.2.1 h.2.2 other⟩
+        else none
+      else none
+    let ⟨spans,original⟩ ← qualification
+    let ⟨extra,support⟩ ← (i.bound.support? i.after i.raw (!which.isPath)).attach
     if resources : ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans ws) ∧
         Removal.licensed i.bound i.raw extra then
       return ⟨how,i,spans,extra,binding,original,resources.1,support,resources.2⟩
@@ -35,7 +47,12 @@ private def pathSource (src name : ByteArray) (force : Bool) : UInt32 :=
     match fromFile src [name] (Addition.pathSelection force) with
     | some w => have _ := Addition.path_from_source gate w.down; 0
     | none => 1
-  | none => 1
+  | none =>
+    if phase : Addition.pathAction? src name force = some .keepNote then
+      match fromFile src [name] (Addition.pathSelection force) true with
+      | some w => have _ := FirstPath.retag_from_source phase w.down; 0
+      | none => 1
+    else 1
 
 /-- Reconstruct SHRINK's resource and the final reading from this original alone.
     The caller supplies the successful provider opens in a stable filesystem. -/
@@ -53,7 +70,24 @@ private def searchSource (src : ByteArray) (allowed : String) (found : List Stri
     return name
   else none
 
+/-- The exact retag keeps every parsed and opaque NOTE. The blanket section-storage
+    license still vetoes the single changed byte in an unused section-name prefix. -/
+private def labelVeto (src out : ByteArray) : Option Unit := do
+  let i ← Addition.input? src ["A".toUTF8] .inPlace .runpath
+  let writes := [(i.bound.root.named.file.pos,i.raw)]
+  guard (i.stage.isEmpty && emit src writes == out)
+  let labels := (← (Editor.Section.stringTable src i.original.root.sections).toOption).file
+  let rejects := fun (areas : List Area) => areas.filter fun a => !preserves src [a] writes
+  let trace := (Editor.ResolutionNote.noteState src.size).spans src
+  guard (Editor.ResolutionNote.state src == Editor.ResolutionNote.state out && rejects trace == [labels])
+  let enrolled ← i.protection?
+  let extra ← i.bound.support? i.after i.raw false
+  guard ((rejects (enrolled ++ i.bound.routing)).isEmpty && rejects extra == [labels] &&
+    !Removal.licensed i.bound i.raw extra)
+
 def main : List String → IO UInt32
+  | ["--label-trace",original,manual] => do
+    return if (labelVeto (← IO.FS.readBinFile original) (← IO.FS.readBinFile manual)).isSome then 0 else 1
   | "--shrink" :: file :: allowed :: found => do
     let some path := searchSource (← IO.FS.readBinFile file) allowed found | return 1
     (← IO.getStdout).write (path.push 10)
