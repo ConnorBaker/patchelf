@@ -17,7 +17,7 @@ RUNPATH = ":".join(["$ORIGIN/p", *(f"$ORIGIN/library-dir-{i:03}" for i in range(
 ZLIB = Path("/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1")
 
 
-def build(work, zlib):
+def build(work, zlib, page=65536, relro=False):
     provider, main = work / "provider.c", work / "main.c"
     provider.write_text("""#define _GNU_SOURCE
 #include <dlfcn.h>
@@ -40,7 +40,8 @@ int main(void) { Dl_info i; if (!dladdr((void*)package_version, &i)) return 1; p
         run("cc", "-shared", "-fPIC", "-Wl,-soname," + name, "-Wl,-rpath," + str(zlib.parent),
             provider, zlib, "-o", work / name)
     program = work / "original"
-    run("cc", "-fPIC", "-no-pie", "-Wl,-z,norelro,-z,max-page-size=65536,-z,common-page-size=65536,"
+    protection = "relro" if relro else "norelro"
+    run("cc", "-fPIC", "-no-pie", f"-Wl,-z,{protection},-z,max-page-size={page},-z,common-page-size={page},"
         "-z,noseparate-code,--hash-style=both,--spare-dynamic-tags=5,-z,now",
         main, work / OLD, "-ldl", "-o", program)
     assert path(program) == [] and path(work / OLD) == [str(zlib.parent).encode()]
@@ -59,7 +60,7 @@ def execute(binary, provider, zlib, version):
     assert Path(library).samefile(zlib) and Path(file).samefile(provider) and reported == version
 
 
-def check(tool, work, original, zlib, version, label):
+def check(tool, work, original, zlib, version, label, successors=None):
     root = work / ("package-" + label)
     (root / "p").mkdir(parents=True)
     needed = tags(original)[0]
@@ -75,15 +76,17 @@ def check(tool, work, original, zlib, version, label):
     shutil.copy2(work / OLD, root / "p" / OLD)
     root = root.rename(work / ("moved-" + label))
     execute(root / "program", root / "p" / OLD, zlib, version)
-    following = root / "following"
-    run(tool, "--replace-needed", OLD, NEW, "--output", following, root / "program")
-    assert tags(following)[0] == [NEW.encode() if n == OLD.encode() else n for n in needed]
-    unavailable(following, NEW)
-    shutil.copy2(work / NEW, root / "p" / NEW)
-    execute(following, root / "p" / NEW, zlib, version)
-    (root / "p" / NEW).unlink()
-    unavailable(following, NEW)
-    execute(root / "program", root / "p" / OLD, zlib, version)
+    for other, successor in successors or [(label, tool)]:
+        following = root / ("following" if successor == tool else "following-" + other)
+        run(successor, "--replace-needed", OLD, NEW, "--output", following, root / "program")
+        assert tags(following)[0] == [NEW.encode() if n == OLD.encode() else n for n in needed]
+        assert run(successor, "--print-rpath", following).stdout == RUNPATH.encode() + b"\n"
+        unavailable(following, NEW)
+        shutil.copy2(work / NEW, root / "p" / NEW)
+        execute(following, root / "p" / NEW, zlib, version)
+        (root / "p" / NEW).unlink()
+        unavailable(following, NEW)
+        execute(root / "program", root / "p" / OLD, zlib, version)
     size = (root / "program").stat().st_size
     print(f"{label}: {original.stat().st_size} -> {size} bytes, zlib {version}")
 
@@ -100,11 +103,30 @@ if __name__ == "__main__":
     z.zlibVersion.restype = ctypes.c_char_p
     with TemporaryDirectory(prefix="elf-first-runpath-") as tmp:
         work = Path(tmp)
-        original = build(work, args.zlib)
-        unavailable(original, OLD)
-        declined = work / "declined"
-        old = subprocess.run([args.before, "--print-rpath", "--set-rpath", RUNPATH, "--output", declined, original],
-                             capture_output=True, env=ENV)
-        assert old.returncode == 1 and old.stdout == b"\n" and not declined.exists(), (old.returncode, old.stderr)
-        for label, tool in [("selected", args.tool), ("upstream", args.upstream or upstream(work))]:
-            check(tool, work, original, args.zlib, z.zlibVersion().decode(), label)
+        tools = [("selected", args.tool), ("upstream", args.upstream or upstream(work))]
+        for page, relro in [(65536, False), (4096, True), (65536, True)]:
+            layout = ("relro-" if relro else "norelro-") + str(page)
+            package = work / layout
+            package.mkdir()
+            linked = build(package, args.zlib, page, relro)
+            headers = run("readelf", "-lW", linked).stdout
+            assert (b"GNU_RELRO" in headers) == relro
+            alignments = {int(row.split()[-1], 16) for row in headers.splitlines() if row.lstrip().startswith(b"LOAD ")}
+            assert alignments == {page}
+            originals = [linked]
+            if relro:
+                padded = package / "with-trailing-bytes"
+                shutil.copy2(linked, padded)
+                with padded.open("ab") as output:
+                    output.write(bytes((-linked.stat().st_size) % page))
+                assert padded.stat().st_size > linked.stat().st_size
+                originals.append(padded)
+            for original in originals:
+                unavailable(original, OLD)
+                declined = package / "declined"
+                old = subprocess.run([args.before, "--print-rpath", "--set-rpath", RUNPATH, "--output", declined, original],
+                                     capture_output=True, env=ENV)
+                assert old.returncode == 1 and old.stdout == b"\n" and not declined.exists(), (old.returncode, old.stderr)
+                for label, tool in tools:
+                    check(tool, package, original, args.zlib, z.zlibVersion().decode(),
+                          layout + "-" + original.name + "-" + label, tools)
