@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T23:05:58Z",
+  "updated_utc": "2026-11-27T23:33:03Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/shrink_release",
+    "measurements": "../theory/tests/upstream-suite.json#/retag_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected theory 248092be5, native 81fa16e0e1, passed 24 of 75 official entries (42 fail, 9 skip). Pinned upstream passed 65 (0 fail, 10 skip) with /usr/bin:/bin; it passed 66 with the SDK linker available. SHRINK uses existing search semantics and the SET or pathless erasure constructor. Total selected source is 6,538 reachable and 7,252 maintained including proofs and adapter. Complete parity and a very small implementation remain open.",
-    "next_action": "Test whether the original path operation determines the required NOTE reading once, allowing one existing dynamic-row constructor to retain a marked descriptor on equal-text retagging for both SET and SHRINK. Preserve the proved unmarked guarantees for other consumers and charge the full editor. Compare source permissions, opaque note reads, a note alias at the changed tag byte and its unchanged neighbor. Check path absence vs a present empty spelling and then BUILD with a matching and a stale descriptor. For changed cached text, every realization still owes original-to-final retention through actual erasure. A second specialized writer or header wrapper with no measured retirement stays research-only unless it supplies a new public operation with a genuine source implication.",
+    "status": "Selected theory 0b4466b8d, native f418c6d67d, passed 24 of 75 official entries (42 fail, 9 skip). Pinned upstream passed 65 (0 fail, 10 skip) with /usr/bin:/bin. SHRINK reuses SET. Qualifying cached retags preserve the same NOTE reading and their matching subsequent BUILD. The command reaches 6,589 lines and maintains 7,312 with proofs and adapter. Full parity and a small whole editor remain open.",
+    "next_action": "For the four official failures on changed cached path text, derive one publication from the original cache-erasure writes and the actual next path assignment. Enroll subscribers for both targets on the original file. An erasure-only roster misses an object at the old path. Distinguish a fitting SET, a growing spelling and a SHRINK that can select a different assignment. Check final NOTE residuals, all three path views, a running package and a subsequent command. Compare with the existing 9,491-line independent caller and the complete selected product at the same guarantees. Generalize the law across an existing cache client only where its original observations and acceptance agree.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2441,8 +2441,18 @@
       "decision": "Select the shared SHRINK interpretation. It adds three public passes and covers a relocated Nix package without an additional writer. An early reader required equal NEEDED sequences even on a zero-probe input. Deferring agreement to the actual probe admits the same working split library, including an actual change when a directory is disallowed. There is still a common effective-path restriction.",
       "research": "denotation/package-binding/joint/nix-shrink.md",
       "receipt": "../theory/tests/upstream-suite.json#/shrink_release",
-      "partial": "On changed uncached inputs the source law covers the file constructor under one path and common direct imports. A stable probe gives a first direct-directory law; an eligible empty component can defeat its restricted analogue. The actual directory visit also supports stateful IO. The package loader separately observes search mode, requester and environment. Same-text conversion and genuinely changed text on marked inputs can refuse.",
+      "partial": "On changed uncached inputs the source law covers the file constructor under one path and common direct imports. A stable probe gives a first direct-directory law. Eligible empty components limit its restricted form. Equal-text tag changes now preserve marked notes on their qualified source domain. Changed text on marked files can still refuse.",
       "historical_gate": "2e2623588:research/current-plan.json#/current_gate/next_action"
+    },
+    "path_note_retention": {
+      "equation": "A path-row publication preserves both optional NOTE readings. On the qualified cached domain they give all ordered named and runtime descriptors and the opaque bytes of each admitted carrier. Matching failures of an opaque reader preserve its absence of an answer.",
+      "evidence": "../theory/tests/upstream-suite.json#/retag_release",
+      "consumer": "../theory/tests/cached_retag.py",
+      "source": "../theory/ElfTheory/FirstPathPublication.lean",
+      "review": "On 16 unmarked DSOs all 80 compared ordinary calls retained their exact outcomes and bytes (69 successes, 11 refusals). A separate equality proof covers the earlier unmarked NOTE enrollment for every schedule. Neither asserts equality of all public choices on all files.",
+      "header_alternative": "A validated header alone cannot preserve current public behavior. An absent dependency removal copied a bad-magic input; adding --print-needed refused. On valid MIPS an unchanged SHRINK succeeded where empty SET refused. Header.checkedDirectory already exists. See denotation/comparison/growth/README.md for the checked intrinsic-validation comparison.",
+      "implementation": "The same inverse returns a file together with its SlotReads proof. It accepts an optional certified fitting slot from the caller. A cached retag supplies none because its requested-mode slot is absent. The checked source condition suffices for every such supplied resource. Relative to 248092be5 the entire editor grows by 60 lines for the new public behaviors.",
+      "changed_text_control": "The subscriber-only composition is a research result. A nominal PT_NOTE redirected to an identical copy retained a cache packet while the live mapping was cleared on an accepted path change. Independently built inputs exposed a shared foreign prefix with a 204-byte carrier and a separate cache-only 96-byte carrier. The original-to-final foreign residual equation is necessary even when the package executes and the requested path and named cache readings are correct."
     }
   },
   "research_plan": {

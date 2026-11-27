@@ -14,10 +14,13 @@ def certify (src out name : ByteArray) : Option (PLift (Addition.PathReads src o
   if h : Removal.roleNames s.tag f.tables f.rows = some (before.map (fun ns => ns.dropLast ++ [name])) ∧
       s.pathFrame o f.tables f.rows ∧ f.lines = o.lines ∧ f.root.named.file = o.root.named.file ∧
       f.root.runtime.va = o.root.runtime.va ∧ LoadMapping.agrees o.root.programs f.root.programs ∧
-      out.size = src.size ∧ out = emit src ws ∧ ∀ a ∈ spans, a.bytes out = a.bytes src then
-    return by
-      obtain ⟨names,frame,deps,dyn,va,loads,size,wire,held⟩ := h
-      exact ⟨o,f,before,ws,true,spans,old,names,frame,deps,dyn,va,loads,size,wire,seen,held⟩
+      out.size = src.size ∧ out = emit src ws ∧ (ResolutionNote.state src).1 = some ⟨none,[]⟩ ∧
+      ∀ a ∈ spans, a.bytes out = a.bytes src then
+    return ⟨by
+      obtain ⟨names,frame,deps,dyn,va,loads,size,wire,free,held⟩ := h
+      -- The historical PathReads obtained original cache absence inside enrollment.
+      try refine ⟨?_,free⟩
+      exact ⟨o,f,before,ws,true,spans,old,names,frame,deps,dyn,va,loads,size,wire,seen,held⟩⟩
   else none
 
 def main (args : List String) : IO Unit := do

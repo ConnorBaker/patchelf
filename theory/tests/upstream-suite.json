@@ -1,6 +1,6 @@
 {
-  "theory_source": "248092be5496db02d57e65b81e20ed4e31ad0859",
-  "theory_native_sha256": "81fa16e0e1f42b2abc64b845dfb31c4f1df81be700af679119120cb3501e0780",
+  "theory_source": "0b4466b8d1924e2588b8127fed52862dc45a5c63",
+  "theory_native_sha256": "f418c6d67dc10977cf798a18c317af14417fdabea9e8707e98f0323f9595015c",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "682d451f551f62653ff81e319fafd41aabef486fa82402bfd11ac4f8666eabe9",
   "host": "aarch64 Linux",
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "Ordinary theory with SHRINK as an original provider search followed by path publication. Both shrink scripts and scoped-library relocation pass. Four resolution-cache scripts still fail on changed cached paths.",
+  "scope": "The ordinary path constructor now preserves a marked recipe on qualifying equal-text mode changes. The complete 75-entry suite is unchanged from the selected SHRINK release. Four cache scripts still stop on changed text.",
   "upstream_head_check": "2026-11-27: git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned pinned master only.",
-  "previous_receipt": "2e2623588:theory/tests/upstream-suite.json",
+  "previous_receipt": "583beed09:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -2295,5 +2295,89 @@
       "research/denotation/package-binding/joint/RestrictedProvider.lean",
       "research/denotation/package-binding/joint/ProbeFree.lean"
     ]
+  },
+  "retag_release": {
+    "source": "FirstPath.retag_from_source takes the original action and row capacity. Addition.enrolled_of_trace derives the NOTE component from original trace permissions. The row relation covers changed rows. Identity, pathless erasure and growing first publication have their own domains.",
+    "binary": "f418c6d67dc10977cf798a18c317af14417fdabea9e8707e98f0323f9595015c",
+    "binary_bytes": 8557000,
+    "source_verification": {
+      "files": 56,
+      "sha256": "2492a7743b0cb75fcf839d8c182f3b0485651c5f66f384359b1e4f4cc20fbc7c",
+      "method": "Sorted relative project paths from the maintained closure in research/measure-theory.py, followed by one space, lowercase SHA256 of source bytes and LF. Each file in the cold archive matched its Git blob."
+    },
+    "measurement": {
+      "reachable": {
+        "files": 49,
+        "lines": 6589,
+        "bytes": 346684
+      },
+      "maintained": {
+        "files": 56,
+        "lines": 7312,
+        "bytes": 387350
+      }
+    },
+    "tested": {
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "seed": 2085591,
+      "iters": 25,
+      "PATH": "/usr/bin:/bin",
+      "LC_ALL": "C",
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 24,
+        "FAIL": 42,
+        "SKIP": 9,
+        "ERROR": 0
+      },
+      "reference": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "FAIL": 0,
+        "SKIP": 10,
+        "ERROR": 0
+      },
+      "all_distinct_statuses_match_shrink_release": true
+    },
+    "comparison": {
+      "previous": {
+        "source": "248092be5",
+        "reachable": 6538,
+        "maintained": 7252
+      },
+      "separate_enrollment_modes": {
+        "patch_sha256": "67c7de44e9fde22445cc9f8031b56d68e99dfc15fe14b02773322587bda1c157",
+        "binary": "ceacd0438970942649de1e2876ba0ee9b91c1ca4482a53d936b63ee0a2948ec1",
+        "reachable": 6581,
+        "maintained": 7306,
+        "patch": "../../research/denotation/package-binding/joint/retag-modes.patch.gz (uncompressed diff against 248092be5)"
+      },
+      "uniform_note_equation": {
+        "source": "e7b9dc4ec",
+        "binary": "1895b05307dca46d2a2f523983a19689f6950fc66a1767265309b94c3f57f6af",
+        "reachable": 6589,
+        "maintained": 7314
+      },
+      "repeated_fitting_lookup": {
+        "base": "e7b9dc4ec",
+        "patch": "../../research/denotation/package-binding/joint/retag-repeat-read.patch.gz",
+        "patch_sha256": "638a05a51e4f584c1df7aca3f8d6b277ef6f7d83629c5e339da5bed4d85889dd",
+        "binary": "8f98fc3aca86c8bde06d7d59268752153d17b0fe8b27bc5103638da37fa9d08c",
+        "reachable": 6587,
+        "maintained": 7310,
+        "result": "The fitting candidate reopens the original file solely to discover an unavailable requested-tag slot. The selected constructor accepts the available slot explicitly."
+      }
+    },
+    "ordinary": "Both directions, SET and SHRINK, with and without print, agree with all bytes of pinned upstream on the admitted native fixtures. The provider changes 31 to 79 or back. The next BUILD by either command retains the matching descriptor. A changed-text cached path can still refuse.",
+    "limits": "A mapped NOTE over the low tag byte requires refusal. The high-byte neighbor admits the change. On a second fixture every declared section name and NOTE reading survives while a raw .shstrtab dump changes. The selected writer still protects the entire section. Native runs used stock AArch64 glibc.",
+    "tests": [
+      "cached_retag.py",
+      "AdditionSource.lean",
+      "../../research/denotation/package-binding/joint/UnmarkedNotes.lean",
+      "../../research/compact-editor/strict-shorter/program-extent/IndexedEffect.lean",
+      "../../research/denotation/package-binding/joint/RetagOrder.lean"
+    ],
+    "test_cost": "This release adds a 175-line native replay and expands AdditionSource.lean by 38 lines relative to the previous release. The separate historical-enrollment proof is 27 lines. The archived result checker is now 29 lines and checks the absence of an original cache explicitly. The optional proof of the unavailable fitting slot takes 31 lines.",
+    "package": "With the selected ordinary binary, the relocated Nix libpng returned pixel 112233ff from its private zlib. Both upstream SHRINK scripts and the independent split-name zero-probe/refusal replay passed."
   }
 }
