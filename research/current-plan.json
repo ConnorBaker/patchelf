@@ -2420,7 +2420,7 @@
       "inventory_check": {
         "upstream_case": "tests/rename-dynamic-symbols.sh, many-syms-main and libmany-syms.so",
         "source": "research/compact-editor/rename-lookup/README.md#what-does-the-upstream-2000-symbol-package-require",
-        "decision": "Keep the source qualification on the two current edits first. The 2,000 distinct new names require 40,893 more spelling bytes than a resident substitution offers. Replacing only the rebuilt GNU hash preserved all names and changed eager execution from success to exit 127. Pinned C++ moved 1,999 export ordinals and retained 1,031 buckets; broader Lean kept their ordinals and used one bucket. Both ran. Existing Editor.SymbolHash is already reachable, while physical storage and hash/relocation relations are separate requirements for rename."
+        "decision": "Keep the source qualification on the two current edits first. The 2,000 suffix-incomparable new names alone occupy 40,893 bytes including terminators; the entire original DSO string table occupies 10,978. Replacing only the rebuilt GNU hash preserved all names and changed eager execution from success to exit 127. Pinned C++ moved 1,999 export ordinals and retained 1,031 buckets; broader Lean kept their ordinals and used one bucket. Both ran. Existing Editor.SymbolHash is already reachable, while physical storage and hash/relocation relations are separate requirements for rename."
       }
     }
   },
