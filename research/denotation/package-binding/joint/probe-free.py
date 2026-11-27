@@ -7,12 +7,12 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "theory/tests"))
-from named_needed import READERS, calls, check, views
+from named_needed import READERS, calls, split_fixture, views
 
 def replay(base, reference, tool):
-    check(base, None, reference)
-    with chdir(base / "A"):
-        src, out = Path("different.so").resolve(), Path("published.so").resolve()
+    _, _, _, src, _ = split_fixture(base)
+    with chdir(src.parent):
+        out = src.parent / "published.so"
         original = src.read_bytes()
         assert calls(src, "x", True) == (31,46,7)
 

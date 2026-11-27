@@ -43,10 +43,10 @@ def print_checks(root, control, different, reference):
         assert output.read_bytes() == b"prior publication"
 
 
-def check(work, baseline, reference):
+def split_fixture(work):
     root, *_ = fixture(work,"A")
     (root/"box").write_bytes((root/"libnew.so").read_bytes())
-    src, control, split, out = [root/name for name in ("x.so","control.so","split.so","out.so")]
+    src, control, split = [root/name for name in ("x.so","control.so","split.so")]
     pool = root/"strings"
     pool.write_bytes(views(link(root,True,"x"))[1]+b"red\0")
     run("objcopy","--add-section",f".shadow={pool}",src,control)
@@ -72,7 +72,6 @@ def check(work, baseline, reference):
     assert bound == len(active)+4
     resident.write_bytes(at(len(active),b"box"))
     different.write_bytes(at(old_index,b"red"))
-    print_checks(root,control,different,reference)
     # Reverse which tool sees the independent spelling. In this file only the
     # section link selects red. Pinned patchelf and the running loader see OLD.
     linked_only = root/"linked-only.so"
@@ -82,6 +81,14 @@ def check(work, baseline, reference):
     struct.pack_into("<I",linked,byname[b".dynamic"][0]+40,
                      next(i for i,(at,_) in enumerate(ss) if at == shadow))
     linked_only.write_bytes(linked)
+    return control, split, resident, different, linked_only
+
+
+def check(work, baseline, reference):
+    control, split, resident, different, linked_only = split_fixture(work)
+    root = control.parent
+    out = root / "out.so"
+    print_checks(root,control,different,reference)
     for source, named, by_link in [(different,b"red",OLD),(linked_only,OLD,b"red")]:
         assert calls(source,"x",True) == (31,46,7)
         for names, allowed, kept in [([b"absent"], True, True), ([OLD], False, True),
