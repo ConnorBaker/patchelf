@@ -2421,6 +2421,11 @@
         "upstream_case": "tests/rename-dynamic-symbols.sh, many-syms-main and libmany-syms.so",
         "source": "research/compact-editor/rename-lookup/README.md#what-does-the-upstream-2000-symbol-package-require",
         "decision": "Keep the source qualification on the two current edits first. The 2,000 suffix-incomparable new names alone occupy 40,893 bytes including terminators; the entire original DSO string table occupies 10,978. Replacing only the rebuilt GNU hash preserved all names and changed eager execution from success to exit 127. Pinned C++ moved 1,999 export ordinals and retained 1,031 buckets; broader Lean kept their ordinals and used one bucket. Both ran. Existing Editor.SymbolHash is already reachable, while physical storage and hash/relocation relations are separate requirements for rename."
+      },
+      "alignment_review": {
+        "selected_change": "Two pre-existing ordinary commands now respect a previously missed original reader. The default proof-bearing product grew by 61 lines. Its upstream pass count did not increase.",
+        "design_change": "The 36-line research fallback can publish a previously refused SET. It adds an extra path and retires no existing selected code. Its output certificate does not supply an original-source implication.",
+        "next_comparison": "Check whether one acquisition of bounded names and raw subscribers can replace the existing PoolUses traversal used to frame Replacement.applyWith? and the corresponding name/byte acquisition in PathFitting.acquire?. Include exported suffixes, the previously supported source domain, and the retirement of unshared package spellings. Price the entire command and proof. If the only deletion is in the experimental fallback, record the new domain separately and stop crediting the experiment toward concision."
       }
     }
   },
