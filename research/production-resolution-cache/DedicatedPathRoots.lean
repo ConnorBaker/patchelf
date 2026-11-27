@@ -74,26 +74,29 @@ private theorem locatedEntries {b head : ByteArray} {pg : Bool} {t : TableSpec} 
   change (entries (format head) b.size pg t ((span t).bytes b) >>= fun v => Except.ok v.2) = _
   rw [tables]; rfl
 
-private theorem installedEntries {src : ByteArray} {p : ResidualFile.Plan} (room : p.room src)
-    (tab : OriginalTable src pg) (sched : tab.scheduled p)
+private theorem installed {src : ByteArray} {p : ResidualFile.Plan} (room : p.room src)
+    (tab : OriginalTable src pg) {bytes : ByteArray} (len : bytes.size = tab.spec.stride*tab.spec.count)
+    (written : (tab.spec.pos,bytes) ∈ p.writes)
+    (decoded : table (view src.size tab.spec bytes) (start src) pg = .ok (tab.area,rows))
     (checked : geometry (start src) src.size pg tab.spec) :
     let out := emit src p.writes
-    eval out (LinkedOwners.entriesAt (start src) out.size pg) = .ok (erasedRows tab.base tab.rows) := by
-  have ⟨size,written,_⟩ := p.from_room room
-  let raw := (span tab.spec).bytes src
-  let bytes := amended raw tab.spec.stride tab.ordinal
-  have len : bytes.size = tab.spec.stride*tab.spec.count := tab.assignment_size
+    eval out (LinkedOwners.entriesAt (start src) out.size pg) = .ok rows := by
+  have ⟨size,writes,_⟩ := p.from_room room
   have put : (span tab.spec).bytes (emit src p.writes) = bytes := by
-    have ph := written _ (sched : (tab.spec.pos,bytes) ∈ p.writes)
-    change (Area.mk tab.spec.pos bytes.size).bytes _ = bytes at ph
-    rw [len] at ph
-    exact ph
-  let seen := table_blank raw (start src) src.size pg tab.spec tab.specRead tab.full tab.bounded tab.decoded
+    have eq := writes _ written
+    change (Area.mk tab.spec.pos bytes.size).bytes _ = bytes at eq
+    rwa [len] at eq
   apply locatedEntries tab.specRead
   · simpa only [size] using checked
   · rw [put,len]
-  · rw [size,put]
-    exact seen
+  · rwa [size,put]
+
+private theorem installedBlank {p : ResidualFile.Plan} (room : p.room src)
+    (tab : OriginalTable src pg) (written : tab.scheduled p) (checked : geometry (start src) src.size pg tab.spec) :
+    let out := emit src p.writes
+    eval out (LinkedOwners.entriesAt (start src) out.size pg) = .ok (erasedRows tab.base tab.rows) :=
+  installed room tab tab.assignment_size written
+    (table_blank _ _ _ _ _ tab.specRead tab.full tab.bounded tab.decoded) checked
 
 private def keptPrograms (ps : Array Entry) (base : Nat) :=
   ps.toList.all fun p => p.base != base || (p.kind != 1 && p.kind != 2)
@@ -118,14 +121,39 @@ abbrev Facts (o : Removal.Original src) (s : OriginalTable src false) (t : Origi
   eval src (NeededRead.mapped t.rows g.runtime.va g.runtime.file.len) = .ok g.runtime.file ∧
   checks (format h) g.named strings link g.runtime
 
-theorem derived {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.Plan) (room : p.room src)
-    (s : OriginalTable src false) (t : OriginalTable src true) (sw : s.scheduled p) (tw : t.scheduled p)
+/-- Only the loader and dynamic-table elections enter the path interpretation. -/
+structure Program (src : ByteArray) (p : ResidualFile.Plan) (t : OriginalTable src true) where
+  rows : Array Entry
+  read : geometry (start src) src.size true t.spec →
+    (LinkedOwners.entriesAt (start src) (emit src p.writes).size true).run.run (emit src p.writes) = .ok rows
+  filter : ∀ tag, (tag = 1 ∨ tag = 2) → (∀ r ∈ t.rows.toList, r.base = t.base → r.kind ≠ tag) →
+    rows.toList.filter (·.kind == tag) = t.rows.toList.filter (·.kind == tag)
+
+/-- Elevate the directory substitution to the two ordered projections read by path lookup. -/
+def Program.substitute {p : ResidualFile.Plan} (room : p.room src) (t : OriginalTable src true)
+    (bytes : ByteArray) (entry : Entry) (width : bytes.size = t.spec.stride*t.spec.count)
+    (decoded : table (view src.size t.spec bytes) (start src) true = .ok (t.area,replacedRows t.base entry t.rows))
+    (inactive : entry.kind ≠ 1 ∧ entry.kind ≠ 2) (written : (t.spec.pos,bytes) ∈ p.writes) :
+    Program src p t where
+  rows := replacedRows t.base entry t.rows
+  read := installed room t width written decoded
+  filter tag kind old := filter_replacedRows t.rows t.base entry (·.kind == tag)
+    (by rcases kind with rfl | rfl <;> simp [inactive.1,inactive.2]) (fun r h e => by simpa using old r h e)
+
+private def blankProgram {p : ResidualFile.Plan} (room : p.room src) (t : OriginalTable src true)
+    (written : t.scheduled p) : Program src p t :=
+  .substitute room t t.assignment.2 (blank t.base) t.assignment_size
+    (by rw [← erasedRows_eq_replacedRows]; exact table_blank _ _ _ _ _ t.specRead t.full t.bounded t.decoded)
+    (by simp [blank]) written
+
+theorem fromProgram {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.Plan) (room : p.room src)
+    (s : OriginalTable src false) (t : OriginalTable src true) (sw : s.scheduled p) (program : Program src p t)
     (labels strings link : Entry) (ls : Section.stringTable (start src) s.rows = .ok labels)
     (found : Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8 = .ok (some strings))
     (chosen : s.rows[o.root.named.info]? = some link)
     (hHead : Area.mk 0 64 ∈ p.held) (hPool : labels.file ∈ p.held)
     (facts : Facts o s t labels strings link) :
-    let g := {o.root with programs := erasedRows t.base t.rows, sections := erasedRows s.base s.rows}
+    let g := {o.root with programs := program.rows, sections := erasedRows s.base s.rows}
     (Removal.roots (emit src p.writes).size).run.run (emit src p.writes) = .ok g ∧
       PathTransport.fields g = PathTransport.fields o.root := by
   obtain ⟨sg,pg,e,machine,fmt,load,worlds,dynamic,dynOld,strOld,labelBase,linkBase,
@@ -133,13 +161,15 @@ theorem derived {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.P
   obtain ⟨_,_,kept⟩ := p.from_room room
   have surviving r (mem : r ∈ t.rows.toList) (equal : r.base = t.base) : r.kind ≠ 1 ∧ r.kind ≠ 2 := by
     simpa [equal] using List.all_eq_true.mp roles r mem
-  have loads := DedicatedCarriers.erased_loads t.rows t.base fun r m h => (surviving r m h).1
-  have dynamics := DedicatedCarriers.untouched_filter t.rows 2 t.base (by decide) fun r m h => (surviving r m h).2
+  have loads : LoadRoster.loads program.rows = LoadRoster.loads t.rows := by
+    apply Array.toList_inj.mp
+    simpa only [LoadRoster.loads,Array.toList_filter] using program.filter 1 (.inl rfl) (fun r m h => (surviving r m h).1)
+  have dynamics := program.filter 2 (.inr rfl) (fun r m h => (surviving r m h).2)
   have pages := congrArg (List.filter · pageSizes) (LoadRoster.compatible_eq loads)
   let out := emit src p.writes
   have linked : (erasedRows s.base s.rows)[o.root.named.info]? = some link := by
     simp [erasedRows,Array.getElem?_map,chosen,linkBase]
-  have maps : eval out (NeededRead.mapped (erasedRows t.base t.rows) o.root.runtime.va o.root.runtime.file.len) =
+  have maps : eval out (NeededRead.mapped program.rows o.root.runtime.va o.root.runtime.file.len) =
       .ok o.root.runtime.file := by
     rw [LoadRoster.mapped_eq loads,pages,sameMapping src]
     exact mapping
@@ -150,12 +180,25 @@ theorem derived {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.P
     rintro v (rfl|rfl)
     · exact (DedicatedLabels.prefix_preserved _ _ _ _ dynOld).trans dynamic
     · exact (DedicatedLabels.prefix_preserved _ _ _ _ strOld).trans found
-  have seen := root (b := out) (kept _ hHead) e (installedEntries room t tw pg) (installedEntries room s sw sg)
+  have seen := root (b := out) (kept _ hHead) e (program.read pg) (installedBlank room s sw sg)
     (DedicatedViews.stringTable_erased ls labelBase) selection linked (dynamics.trans runtime) maps valid machine
   change format ((Area.mk 0 64).bytes src) = o.root.f at fmt
   refine ⟨?_,?_⟩
   · simpa only [fmt,stringsArea,linkArea,pages,worlds] using seen
   · simp only [PathTransport.fields,loads,load]
+
+theorem derived {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.Plan) (room : p.room src)
+    (s : OriginalTable src false) (t : OriginalTable src true) (sw : s.scheduled p) (tw : t.scheduled p)
+    (labels strings link : Entry) (ls : Section.stringTable (start src) s.rows = .ok labels)
+    (found : Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8 = .ok (some strings))
+    (chosen : s.rows[o.root.named.info]? = some link)
+    (hHead : Area.mk 0 64 ∈ p.held) (hPool : labels.file ∈ p.held)
+    (facts : Facts o s t labels strings link) :
+    let g := {o.root with programs := erasedRows t.base t.rows, sections := erasedRows s.base s.rows}
+    (Removal.roots (emit src p.writes).size).run.run (emit src p.writes) = .ok g ∧
+      PathTransport.fields g = PathTransport.fields o.root := by
+  simpa only [erasedRows_eq_replacedRows t.rows t.base,blankProgram,Program.substitute] using
+    fromProgram o p room s t sw (blankProgram room t tw) labels strings link ls found chosen hHead hPool facts
 
 private instance [DecidableEq α] (v : Except ε α) (x : α) : Decidable (v = .ok x) := by
   cases v with
@@ -169,22 +212,41 @@ scoped instance (o : Removal.Original src) (s : OriginalTable src false) (t : Or
 
 /-- Original source predicates and directory bindings derive the ordinary path roots.
     This branch performs no interpretation of proposed or emitted bytes. -/
+def fromRows? (o : Removal.Original src) (p : ResidualFile.Plan) (room : p.room src)
+    (s : OriginalTable src false) (t : OriginalTable src true) (labels : Entry)
+    (ls : Section.stringTable (start src) s.rows = .ok labels) (program : Program src p t) :
+    Option (PLift (PathTransport.OriginalReads o (emit src p.writes))) := do
+  let ⟨found,read⟩ ← fromE (Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8)
+  let ⟨strings,hs⟩ ← found.attach
+  let ⟨link,chosen⟩ ← s.rows[o.root.named.info]?.attach
+  if h : s.scheduled p ∧ has p ⟨0,64⟩ ∧ has p labels.file ∧
+      Facts o s t labels strings link ∧ (PathTransport.payloads o).all (fun a => a.stop ≤ src.size) ∧
+      preserves src (PathTransport.payloads o) p.writes then
+    have ⟨sw,head,pool,orig,fit,kept⟩ := h
+    have found := read.trans (congrArg Except.ok hs)
+    have ⟨roots,geometry⟩ := fromProgram o p room s t sw program labels strings link ls found chosen
+      (held_of_has head) (held_of_has pool) orig
+    return ⟨PathTransport.from_directory p roots geometry (by simpa only [List.all_eq_true,decide_eq_true_eq] using fit) kept⟩
+  else none
+
+theorem fromRows?_some {o : Removal.Original src} {p : ResidualFile.Plan} (room : p.room src)
+    {s : OriginalTable src false} {t : OriginalTable src true} {labels : Entry}
+    (ls : Section.stringTable (start src) s.rows = .ok labels) (program : Program src p t)
+    (written : s.scheduled p) (head : has p ⟨0,64⟩) (pool : has p labels.file)
+    (found : Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8 = .ok (some strings))
+    (chosen : s.rows[o.root.named.info]? = some link) (facts : Facts o s t labels strings link)
+    (bounds : ∀ a ∈ PathTransport.payloads o, a.stop ≤ src.size)
+    (kept : preserves src (PathTransport.payloads o) p.writes) :
+    (fromRows? o p room s t labels ls program).isSome := by
+  have decoded {α : Type} {e : Except String α} {a : α} (h : e = .ok a) : fromE e = some ⟨a,h⟩ := by cases h; rfl
+  simp [fromRows?,decoded found,Option.attach_eq_some _ ⟨link,chosen⟩,written,head,pool,kept]
+  exact ⟨facts,bounds⟩
+
 def receipt? (o : Removal.Original src) (m : OccurrenceErase.Meaning) (p : ResidualFile.Plan) (room : p.room src) :
     Option (PLift (PathTransport.OriginalReads o (emit src p.writes))) := do
   let s ← acquire src m false
   let t ← acquire src m true
   let ⟨labels,ls⟩ ← fromE (Section.stringTable (start src) s.rows)
-  let ⟨found,read⟩ ← fromE (Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8)
-  let ⟨strings,hs⟩ ← found.attach
-  let ⟨link,chosen⟩ ← s.rows[o.root.named.info]?.attach
-  if h : s.scheduled p ∧ t.scheduled p ∧ has p ⟨0,64⟩ ∧ has p labels.file ∧
-      Facts o s t labels strings link ∧ (PathTransport.payloads o).all (fun a => a.stop ≤ src.size) ∧
-      preserves src (PathTransport.payloads o) p.writes then
-    have ⟨sw,tw,head,pool,orig,fit,kept⟩ := h
-    have found := read.trans (congrArg Except.ok hs)
-    have ⟨roots,geometry⟩ := derived o p room s t sw tw labels strings link ls found chosen
-      (held_of_has head) (held_of_has pool) orig
-    return ⟨PathTransport.from_directory p roots geometry (by simpa only [List.all_eq_true,decide_eq_true_eq] using fit) kept⟩
-  else none
+  if written : t.scheduled p then fromRows? o p room s t labels ls (blankProgram room t written) else none
 
 end DedicatedPathRoots

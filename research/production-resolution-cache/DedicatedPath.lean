@@ -1,7 +1,6 @@
 import DedicatedPathRoots
 import DedicatedRealization
-import OriginalFittingSource
-import PathZero
+import RetiredPath
 
 namespace DedicatedPath
 open ElfTheory
@@ -16,11 +15,7 @@ def set? (src name : ByteArray) (force := false) (policy := DedicatedRealization
   let ⟨c,source⟩ ← (DedicatedRealization.derive? src [] policy).attach
   let o ← Removal.original? src
   let roots := DedicatedPathRoots.receipt? o c.meaning c.plan c.sufficient.1
-  let ⟨out,result⟩ ← PathTransport.fittedAt? o c.out name force c.read c.fresh roots OriginalFitting.source?
-  return ⟨out,c,o,source,result.1,by
-    obtain ⟨s,rfl⟩ := result.2
-    intro a mem
-    have zero := c.clears mem
-    exact (PathZero.keeps s a zero).trans zero⟩
+  let ⟨out,result⟩ ← RetiredPath.place? o c.out name force c.read c.fresh roots _ [] (fun _ mem => c.clears mem) (by simp)
+  return ⟨out,c,o,source,result.1,result.2.1⟩
 
 end DedicatedPath

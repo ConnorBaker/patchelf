@@ -95,10 +95,11 @@ theorem from_residual {mid : ByteArray} {o : Removal.Original src} (oldPath : Ad
     by rw [← LoadRoster.agrees_left_eq fieldsEq.2.2.2.2.2.2]; exact mapping⟩
 
 /-- Select one original fitting slot on the realized intermediate, then emit its writes. -/
-def fittedAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
+def fittedKeepingAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
     (read : OccurrenceErase.interpret src = some m) (notes : state mid = OccurrenceErase.residual m)
-    (roots : Option (PLift (OriginalReads o mid))) (selectSlot := Addition.direct?) :
-    Option {out // Applied o mid out name force ∧ ∃ s : PathFitting.Slot mid name, out = emit mid s.writes} := do
+    (roots : Option (PLift (OriginalReads o mid))) (selectSlot := Addition.direct?) (extra : List Area := []) :
+    Option {out // Applied o mid out name force ∧ (∃ s : PathFitting.Slot mid name, out = emit mid s.writes) ∧
+      ∀ a ∈ extra, a.bytes out = a.bytes mid} := do
   let ⟨old,original⟩ ← (Addition.agreedPath? src).attach
   let ⟨kept⟩ ← roots
   let [i] := NeededRead.values o.rows (Addition.pathSelection force).tag | none
@@ -106,8 +107,17 @@ def fittedAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
   if h : old ≠ name ∧ NeededRead.values o.rows (Addition.pathSelection force).tag = [i] ∧
       NeededRead.values o.rows (Addition.pathSelection (!force)).tag = [] ∧
       (Addition.pathSelection force).read o = some [[old],[old],[old]] then
-    return ⟨emit mid fit.val.writes,from_residual original h.1 read notes kept
-      h.2.1 h.2.2.1 h.2.2.2 fit.property,fit.val,rfl⟩
+    if frame : (∀ a ∈ extra, a.stop ≤ mid.size) ∧ preserves mid extra fit.val.writes then
+      return ⟨emit mid fit.val.writes,from_residual original h.1 read notes kept
+        h.2.1 h.2.2.1 h.2.2.2 fit.property,⟨fit.val,rfl⟩,fun a mem =>
+          OldStorage.emit_keeps mid fit.val.writes extra a frame.2 mem (frame.1 a mem)⟩
+    else none
   else none
+
+def fittedAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
+    (read : OccurrenceErase.interpret src = some m) (notes : state mid = OccurrenceErase.residual m)
+    (roots : Option (PLift (OriginalReads o mid))) (selectSlot := Addition.direct?) :
+    Option {out // Applied o mid out name force ∧ ∃ s : PathFitting.Slot mid name, out = emit mid s.writes} :=
+  (fittedKeepingAt? o mid name force read notes roots selectSlot).map fun r => ⟨r.val,r.property.1,r.property.2.1⟩
 
 end PathTransport
