@@ -3,17 +3,12 @@ import ElfTheory.FirstPathSource
 import ElfTheory.ExistingBytes
 import ElfTheory.ExtendedLoad
 import ElfTheory.FirstPathO32
-import Editor.SectionSymbols
+import ElfTheory.ResidentPool
 
 namespace ElfTheory.FirstPath
 open Editor Editor.Header
 
-deriving instance DecidableEq for Area, Entry
-
-/-- The last retained section by original file offset, with directory order
-    breaking ties exactly as in a stable sort. -/
-def terminal (ss : Array Entry) (pool : Entry) : Option Entry :=
-  ((ss.toList.drop 1).filter (·.base != pool.base)).reverse.maxOn? (·.file.pos)
+abbrev terminal := ResidentPool.terminal
 
 def decoded (indices : List Nat) (bytes : ByteArray) := indices.mapM (StringPool.lookup bytes)
 
@@ -26,15 +21,13 @@ def labelDirectory (size : Nat) : Acquisition.Reading (List ByteArray) := do
 /-- A backing is either already read at this position, or supplied by one
     extension with its original page-owner proof. -/
 inductive Location (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) where
-  | existing (load : Entry) (selected : ps[idx]? = some load)
-      (inside : load.file.covers ⟨pos,len⟩)
-      (mapped : ((NeededRead.mapped ps (load.va+(pos-load.file.pos)) len).run.run src).toOption = some ⟨pos,len⟩)
+  | existing (site : ResidentPool.At src ps idx pos len)
   | extended (offer : ExtendedLoad.Offer src ps idx pos len)
 
 namespace Location
 variable (l : Location src ps idx pos len)
 def grows := match l with | .existing .. => false | .extended _ => true
-def va := match l with | .existing r .. => r.va+(pos-r.file.pos) | .extended e => e.va
+def va := match l with | .existing a => a.va | .extended e => e.va
 def programs := match l with | .existing .. => ps | .extended e => e.programs
 def writes : Writes := match l with | .existing .. => [] | .extended e => e.writes
 theorem retains_owner {p : Entry} (read : pageOwner ps q lo = some p) :
@@ -112,37 +105,6 @@ theorem Plan.retains (p : Plan src name) (paid : p.permitted) (mem : a ∈ p.hel
   obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp paid
   exact OldStorage.emit_keeps _ _ _ _ allowed mem (of_decide_eq_true <| List.all_eq_true.mp bounds _ mem)
 
-private def pool? (o : Removal.Original src true) := do
-  let g := o.root
-  let p ← g.sections[g.named.info]?
-  let [sym] := g.sections.toList.filter (fun (s : Entry) => s.kind == 11) | none
-  guard (p.kind == 3 && p.file == g.strings && p.file == g.linked && p.file.stop ≤ src.size &&
-    sym.info == g.named.info && NeededRead.values o.rows 6 == [sym.va] &&
-    NeededRead.values o.rows 5 == [p.va] && NeededRead.values o.rows 10 == [p.file.len] &&
-    ((NeededRead.mapped g.programs p.va p.file.len g.pages).run.run src).toOption == some p.file)
-  return p
-
-private def directoryAreas? (src : ByteArray) := do
-  let tables ← [true,false].mapM fun pg => do
-    let t ← (tableSpec src pg).toOption
-    return Area.mk t.pos (t.stride*t.count)
-  return Area.mk 0 (format src).headerSize :: tables
-
-/-- Reserve declared file ranges and every effective original backing of
-    their allocated virtual payloads, including differently mapped aliases. -/
-private def occupied? (src : ByteArray) (g : Removal.Roots) (dirs : List Area) : Option (List Area) := do
-  let mut spans := dirs
-  let mut memory := []
-  for (s : Entry) in g.sections do
-    if s.kind != 8 then spans := s.file :: spans
-    if (← (g.f.read src (s.base+8) g.f.width).toOption) &&& 2 != 0 then
-      memory := ⟨s.va,s.extent⟩ :: memory
-  for p in g.programs do
-    if p.kind != 1 then
-      spans := p.file :: spans
-      memory := ⟨p.va,p.extent⟩ :: memory
-  return unionAreas (spans ++ fileReaders g.programs memory)
-
 private def regions (ws : Writes) := ws.map fun (pos,b) => Area.mk pos b.size
 
 private def protect? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row)
@@ -176,16 +138,14 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let (0,term) ← (Dynamic.Named.cellAt f table o.rows.length).toOption | none
   guard (o.rows.length < table.size/(2*f.width) && va % (max 1 pool.alignment) == 0 &&
     pos % (max 1 pool.alignment) == 0 && width < f.limit)
-  let directories ← directoryAreas? src
-  if let .existing l .. := loc then
-    guard (l.kind == 1 && l.info &&& 6 == 4 && l.file.len ≤ l.extent && l.file.stop ≤ src.size)
-    let reserved ← occupied? src g directories
+  let directories ← ResidentPool.directoryAreas? src
+  if let .existing a := loc then
+    guard (ResidentPool.eligible src a.load)
+    let reserved ← ResidentPool.occupied? src g directories
     guard (reserved.all (!·.overlaps ⟨pos,width⟩))
   guard ((g.named.file::directories).Pairwise fun x y => !x.overlaps y)
-  let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
-  let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
-  let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
-    f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width] ++ tailWord
+  let (binding,syms) ← ResidentPool.metadata? src g pool pos va width directories
+  let head := loc.writes ++ binding ++ tailWord
   let writes := head ++ syms
   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
@@ -196,7 +156,7 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let rowReads ← Removal.licensesStartup? src g o.rows p.after (explicit ++ enrolled)
     (processorTag := fun t => mips && Dynamic.Linkage.o32Tag t)
   let foreignSections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
-  guard (preserves src (foreignSections ++ foreignSegments) head &&
+  guard (preserves src (foreignSections ++ ResidentPool.foreignSegments g) head &&
     preserves src rowReads [(g.named.file.pos,p.raw)] &&
     (regions writes ++ [g.named.file]).Pairwise (fun x y => !x.overlaps y) &&
     (regions writes).all (·.stop ≤ src.size))
@@ -209,7 +169,7 @@ def original? (src name : ByteArray) := do
   guard (!name.isEmpty && !name.data.contains 0 && o.rows.all (fun r => r.1 != 15 && r.1 != 29))
   let views ← (ResolutionNote.inspect src).toOption
   guard (views.named.isNone && views.runtime.isEmpty)
-  let pool ← pool? o
+  let pool ← ResidentPool.pool? o
   guard ((StringPool.stored (pool.file.bytes src) name).isNone)
   return (o,pool)
 
@@ -262,24 +222,14 @@ structure Room where
     participate through byte agreement. -/
 def room? (o : Removal.Original src true) (pool : Entry) (extra : List Area) (idx : Nat) : Option Room := do
   let g := o.root
-  let load ← g.programs[idx]?
-  let last ← terminal g.sections pool
-  guard (load.kind == 1 && load.info &&& 6 == 4 && load.file.len ≤ load.extent && load.file.stop ≤ src.size &&
-    last.kind != 0 && last.kind != 8 && last.file.len > 0)
-  let window : Area := ⟨load.file.pos,min load.file.stop last.file.pos-load.file.pos⟩
+  let r ← ResidentPool.room? src g pool idx
   let (0,_) ← (Dynamic.Named.cellAt g.f (g.named.file.bytes src) o.rows.length).toOption | none
-  let dirs ← directoryAreas? src
-  let occupied ← occupied? src g dirs
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
-  let held ← protect? src g o.rows g.programs [window]
-  return ⟨window,occupied,explicit++held⟩
+  let held ← protect? src g o.rows g.programs [r.window]
+  return ⟨r.window,r.occupied,explicit++held⟩
 
-def existingAt? (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) : Option (Location src ps idx pos len) := do
-  let ⟨load,elected⟩ ← ps[idx]?.attach
-  if fits : load.file.covers ⟨pos,len⟩ then
-    if mapped : ((NeededRead.mapped ps (load.va+(pos-load.file.pos)) len).run.run src).toOption = some ⟨pos,len⟩ then
-      return .existing load elected fits mapped
-  none
+def existingAt? (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) : Option (Location src ps idx pos len) :=
+  (ResidentPool.at? src ps idx pos len).map Location.existing
 
 inductive Resource where | extended | existing
 

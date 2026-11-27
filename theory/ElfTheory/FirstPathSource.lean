@@ -1,4 +1,4 @@
-import ElfTheory.Removal
+import ElfTheory.ResidentPool
 
 namespace ElfTheory.FirstPathSource
 open Editor Editor.Dynamic
@@ -6,7 +6,7 @@ open Editor Editor.Dynamic
 /-- The original order of DYNAMIC declarations survives the rebind. The
     first RUNPATH occupies the original terminating slot. -/
 def active (rows : List Removal.Row) (va size index : Nat) : List Removal.Row :=
-  rows.dropLast.map (fun (tag,old) => (tag,if tag == 5 then va else if tag == 10 then size else old)) ++
+  rows.dropLast.map (fun (tag,old) => (tag,ResidentPool.operand tag old va size)) ++
     [(29,index)]
 
 /-- Values outside the two rebinding fields survive in order. RUNPATH adds
@@ -16,7 +16,7 @@ private theorem values {rs : List Removal.Row} (old : rs = xs ++ [(0,oldTerm)]) 
     NeededRead.values (active rs va size index ++ [(0,term)]) t =
       NeededRead.values rs t ++ (if t = 29 then [index] else []) := by
   subst rs
-  simp only [active,List.dropLast_concat,NeededRead.values,List.filterMap_append,List.filterMap_map]
+  simp only [active,ResidentPool.operand,List.dropLast_concat,NeededRead.values,List.filterMap_append,List.filterMap_map]
   have unchanged : ∀ r : Removal.Row,
       (if r.1 == t then some (if r.1 == 5 then va else if r.1 == 10 then size else r.2) else none) =
       (if r.1 == t then some r.2 else none) := by
@@ -46,13 +46,13 @@ theorem row_bytes {f : Header.Format} {raw : ByteArray} {rows : List Removal.Row
   have tag : 29 < 256^f.width := by rcases f with ⟨w,b⟩; cases w <;> cases b <;> decide
   apply DynamicRows.write_reads
   · intro r hr
-    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+    simp only [active,ResidentPool.operand,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
     rcases hr with ⟨⟨k,v⟩,mem,rfl⟩ | rfl
     · exact live (k,v) mem
     · exact (by decide : (29 : Nat) ≠ 0)
   · simpa [active] using room
   · intro r hr
-    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+    simp only [active,ResidentPool.operand,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
     rcases hr with (⟨⟨k,v⟩,mem,rfl⟩ | rfl) | rfl
     · exact ⟨(bounded _ mem).1,by split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact (bounded _ mem).2⟩
     · exact ⟨tag,bounds.2.2⟩
@@ -85,7 +85,7 @@ private theorem metadata_values (xs : List Removal.Row) (origTerm va size index 
     NeededRead.values (Removal.key (active (xs ++ [(0,origTerm)]) va size index ++ [(0,term)])) k =
       (NeededRead.values (xs ++ [(0,origTerm)]) k).map (fun _ => if k = 5 then va else size) := by
   rcases kind with rfl | rfl <;>
-    simp only [active,List.dropLast_concat,Removal.key,NeededRead.values,List.filterMap_filter,
+    simp only [active,ResidentPool.operand,List.dropLast_concat,Removal.key,NeededRead.values,List.filterMap_filter,
       List.filterMap_append,List.filterMap_map,List.map_append,List.map_filterMap] <;>
     simp [Function.comp_def] <;> congr 1 <;> funext ⟨t,v⟩ <;>
     by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
