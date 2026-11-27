@@ -220,4 +220,21 @@ theorem Plan.published_read (p : Plan src name) (paid : p.permitted) (pub : p.Pu
   obtain ⟨flags,pos,perm,srcRead,_,bytes⟩ := LoadMapping.original_read enroll mem (fun _ m => p.retains paid (held m))
   exact ⟨f,f.selected,flags,pos,perm,srcRead,h.1 ▸ p.page_read srcRead,bytes⟩
 
+/-- A fitting or representable path change retains every original file interval
+    enrolled by the relocation reader, including a locally bound symbol referent. -/
+theorem set_from_relocation (o : Removal.Original src)
+    (gate : Addition.changesPath? src name force = some true)
+    (capacity : Addition.Source src [name] (Addition.pathSelection force))
+    (held : RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime = some areas) :
+    ∃ out, FirstPath.set? src name force = some out ∧ Addition.PathReads src out name force ∧
+      ∀ a ∈ areas, a.bytes out = a.bytes src := by
+  obtain ⟨out,chosen,path⟩ := Addition.path_from_source gate capacity
+  refine ⟨out, FirstPath.prior chosen, path, ?_⟩
+  obtain ⟨initial,final,original,ws,d,spans,_,_,_,_,_,_,_,_,_,enrolled,keeps⟩ := path
+  have eq := Option.some.inj (o.selected.symm.trans initial.selected)
+  subst initial
+  simp [Addition.enrolled?, Removal.subscribers?, held, Option.bind_eq_some_iff] at enrolled
+  obtain ⟨_,⟨objects,_,rfl⟩,_⟩ := enrolled
+  exact fun a ha => keeps a (List.mem_append_left _ ha)
+
 end ElfTheory.FirstPath
