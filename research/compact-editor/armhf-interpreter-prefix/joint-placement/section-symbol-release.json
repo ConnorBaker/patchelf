@@ -8,73 +8,31 @@
     "binaries": {
       "upstream": {
         "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 65,
-          "SKIP": 10,
-          "FAIL": 0,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 65, "SKIP": 10, "FAIL": 0, "ERROR": 0}
       },
       "baseline": {
         "sha256": "26193da13b6f9f7e2a9ab505ab9415280e498e6afc6fbcc17553e650a9538ffd",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 64,
-          "SKIP": 10,
-          "FAIL": 1,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
       },
       "final-live": {
         "sha256": "95218bf4d14dfdf354f9232d6b67c95829277ac4409dc92c89563e1b23ae818b",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 64,
-          "SKIP": 10,
-          "FAIL": 1,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
       },
       "historical": {
         "sha256": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 64,
-          "SKIP": 10,
-          "FAIL": 1,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
       },
       "first": {
         "sha256": "8320bbb67eeb6f1afe5c74cdf99a5202dde2baf2eb2f806b41d3a443bbd3ce9e",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 64,
-          "SKIP": 10,
-          "FAIL": 1,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
       },
       "second": {
         "sha256": "80837aa8070a4d2c27c84495ca777f3da068e53b6551886c6dc57c33efaf104f",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 64,
-          "SKIP": 10,
-          "FAIL": 1,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
       },
       "final-historical": {
         "sha256": "ab8c1925c60fe55186a7559fea37dd6a7a65b2e3f9078bf1bcd3106845a3aecb",
-        "totals": {
-          "TOTAL": 75,
-          "PASS": 64,
-          "SKIP": 10,
-          "FAIL": 1,
-          "ERROR": 0
-        }
+        "totals": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
       }
     },
     "fixtures": {
@@ -159,171 +117,30 @@
       "verdef-relocate.sh": "SKIP",
       "zsh-completion.sh": "SKIP"
     },
-    "upstream_difference": {
-      "invalid-elf.sh": "PASS"
-    }
+    "upstream_difference": {"invalid-elf.sh": "PASS"}
   },
   "symbols": {
-    "no-rpath-alpha": {
-      "source": 4831838776,
-      "previous": [
-        4831838776
-      ],
-      "published": [
-        4831839836
-      ],
-      "published_section": 4831839836
-    },
-    "no-rpath-amd64": {
-      "source": 4194816,
-      "previous": [
-        4194816
-      ],
-      "published": [
-        4194816
-      ],
-      "published_section": 4194816
-    },
-    "no-rpath-armel": {
-      "source": 33076,
-      "previous": [
-        33076
-      ],
-      "published": [
-        98592
-      ],
-      "published_section": 98592
-    },
-    "no-rpath-armhf": {
-      "source": 33076,
-      "previous": [
-        33076
-      ],
-      "published": [
-        33076
-      ],
-      "published_section": 33076
-    },
-    "no-rpath-hurd-i386": {
-      "source": 134512948,
-      "previous": [
-        134512948
-      ],
-      "published": [
-        134521120
-      ],
-      "published_section": 134521120
-    },
-    "no-rpath-i386": {
-      "source": 134512948,
-      "previous": [
-        134512948
-      ],
-      "published": [
-        134521120
-      ],
-      "published_section": 134521120
-    },
+    "no-rpath-alpha": {"source": 4831838776, "previous": [4831838776], "published": [4831839836], "published_section": 4831839836},
+    "no-rpath-amd64": {"source": 4194816, "previous": [4194816], "published": [4194816], "published_section": 4194816},
+    "no-rpath-armel": {"source": 33076, "previous": [33076], "published": [98592], "published_section": 98592},
+    "no-rpath-armhf": {"source": 33076, "previous": [33076], "published": [33076], "published_section": 33076},
+    "no-rpath-hurd-i386": {"source": 134512948, "previous": [134512948], "published": [134521120], "published_section": 134521120},
+    "no-rpath-i386": {"source": 134512948, "previous": [134512948], "published": [134521120], "published_section": 134521120},
     "no-rpath-ia64": {
       "source": 4611686018427388416,
-      "previous": [
-        4611686018427388416
-      ],
-      "published": [
-        4611686018427453944
-      ],
+      "previous": [4611686018427388416],
+      "published": [4611686018427453944],
       "published_section": 4611686018427453944
     },
-    "no-rpath-kfreebsd-amd64": {
-      "source": 4194816,
-      "previous": [
-        4194816
-      ],
-      "published": [
-        4194816
-      ],
-      "published_section": 4194816
-    },
-    "no-rpath-kfreebsd-i386": {
-      "source": 134512948,
-      "previous": [
-        134512948
-      ],
-      "published": [
-        134521120
-      ],
-      "published_section": 134521120
-    },
-    "no-rpath-mips": {
-      "source": 4194644,
-      "previous": [
-        4194644
-      ],
-      "published": [
-        4325696
-      ],
-      "published_section": 4325696
-    },
-    "no-rpath-mipsel": {
-      "source": 4194644,
-      "previous": [
-        4194644
-      ],
-      "published": [
-        4325696
-      ],
-      "published_section": 4325696
-    },
-    "no-rpath-pie-powerpc": {
-      "source": 308,
-      "previous": [
-        308
-      ],
-      "published": [
-        2476
-      ],
-      "published_section": 2476
-    },
-    "no-rpath-powerpc": {
-      "source": 268435764,
-      "previous": [
-        268435764
-      ],
-      "published": [
-        268566816
-      ],
-      "published_section": 268566816
-    },
-    "no-rpath-s390": {
-      "source": 4194612,
-      "previous": [
-        4194612
-      ],
-      "published": [
-        4202784
-      ],
-      "published_section": 4202784
-    },
-    "no-rpath-sh4": {
-      "source": 4194612,
-      "previous": [
-        4194612
-      ],
-      "published": [
-        4325664
-      ],
-      "published_section": 4325664
-    },
-    "no-rpath-sparc": {
-      "source": 65812,
-      "previous": [
-        65812
-      ],
-      "published": [
-        196864
-      ],
-      "published_section": 196864
-    }
+    "no-rpath-kfreebsd-amd64": {"source": 4194816, "previous": [4194816], "published": [4194816], "published_section": 4194816},
+    "no-rpath-kfreebsd-i386": {"source": 134512948, "previous": [134512948], "published": [134521120], "published_section": 134521120},
+    "no-rpath-mips": {"source": 4194644, "previous": [4194644], "published": [4325696], "published_section": 4325696},
+    "no-rpath-mipsel": {"source": 4194644, "previous": [4194644], "published": [4325696], "published_section": 4325696},
+    "no-rpath-pie-powerpc": {"source": 308, "previous": [308], "published": [2476], "published_section": 2476},
+    "no-rpath-powerpc": {"source": 268435764, "previous": [268435764], "published": [268566816], "published_section": 268566816},
+    "no-rpath-s390": {"source": 4194612, "previous": [4194612], "published": [4202784], "published_section": 4202784},
+    "no-rpath-sh4": {"source": 4194612, "previous": [4194612], "published": [4325664], "published_section": 4325664},
+    "no-rpath-sparc": {"source": 65812, "previous": [65812], "published": [196864], "published_section": 196864}
   },
   "physical_cost": {
     "e9bfd5088": {
@@ -415,21 +232,9 @@
     ],
     "i386": "QEMU glibc guest, original and disjoint/overlapping R_386_RELATIVE sources, independent raw-word high/low observers, and active PHT GLOB_DAT controls in foreign_readers.py. BE32 execution omitted by that compiler.",
     "nix_zlib": {
-      "baseline": {
-        "sha256": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
-        "version": "1.3.2",
-        "withdrawn": 2
-      },
-      "live": {
-        "sha256": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
-        "version": "1.3.2",
-        "withdrawn": 2
-      },
-      "upstream": {
-        "sha256": "162db85933348696ca68f3766532861933f4f2db7fb064edf9888013aa760706",
-        "version": "1.3.2",
-        "withdrawn": 2
-      }
+      "baseline": {"sha256": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa", "version": "1.3.2", "withdrawn": 2},
+      "live": {"sha256": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa", "version": "1.3.2", "withdrawn": 2},
+      "upstream": {"sha256": "162db85933348696ca68f3766532861933f4f2db7fb064edf9888013aa760706", "version": "1.3.2", "withdrawn": 2}
     },
     "conda_zstd": {
       "original_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
@@ -484,82 +289,28 @@
   },
   "next_format_controls": {
     "no-rpath-mips": {
-      "original": {
-        "needed": [
-          {
-            "operand": "00000042",
-            "index": 66,
-            "names": [
-              "libc.so.6",
-              "libc.so.6",
-              "libc.so.6"
-            ]
-          }
-        ],
-        "runpath": []
-      },
+      "original": {"needed": [{"operand": "00000042", "index": 66, "names": ["libc.so.6", "libc.so.6", "libc.so.6"]}], "runpath": []},
       "published": {
-        "needed": [
-          {
-            "operand": "00000042",
-            "index": 66,
-            "names": [
-              "libc.so.6",
-              "libc.so.6",
-              "libc.so.6"
-            ]
-          }
-        ],
+        "needed": [{"operand": "00000042", "index": 66, "names": ["libc.so.6", "libc.so.6", "libc.so.6"]}],
         "runpath": [
           {
             "operand": "00000085",
             "index": 133,
-            "names": [
-              "/foo:/bar:/xxxxxxxxxxxxxxx",
-              "/foo:/bar:/xxxxxxxxxxxxxxx",
-              "/foo:/bar:/xxxxxxxxxxxxxxx"
-            ]
+            "names": ["/foo:/bar:/xxxxxxxxxxxxxxx", "/foo:/bar:/xxxxxxxxxxxxxxx", "/foo:/bar:/xxxxxxxxxxxxxxx"]
           }
         ]
       },
       "selected_set_exit": 1
     },
     "no-rpath-mipsel": {
-      "original": {
-        "needed": [
-          {
-            "operand": "42000000",
-            "index": 66,
-            "names": [
-              "libc.so.6",
-              "libc.so.6",
-              "libc.so.6"
-            ]
-          }
-        ],
-        "runpath": []
-      },
+      "original": {"needed": [{"operand": "42000000", "index": 66, "names": ["libc.so.6", "libc.so.6", "libc.so.6"]}], "runpath": []},
       "published": {
-        "needed": [
-          {
-            "operand": "42000000",
-            "index": 66,
-            "names": [
-              "libc.so.6",
-              "libc.so.6",
-              "libc.so.6"
-            ]
-          }
-        ],
+        "needed": [{"operand": "42000000", "index": 66, "names": ["libc.so.6", "libc.so.6", "libc.so.6"]}],
         "runpath": [
           {
             "operand": "85000000",
             "index": 133,
-            "names": [
-              "/foo:/bar:/xxxxxxxxxxxxxxx",
-              "/foo:/bar:/xxxxxxxxxxxxxxx",
-              "/foo:/bar:/xxxxxxxxxxxxxxx"
-            ]
+            "names": ["/foo:/bar:/xxxxxxxxxxxxxxx", "/foo:/bar:/xxxxxxxxxxxxxxx", "/foo:/bar:/xxxxxxxxxxxxxxx"]
           }
         ]
       },
@@ -583,27 +334,9 @@
       "libbar.so": "3c74d38c1efc15c0bcf5efd60be4d6a14120388d3bc3fb20093078bb9f470489"
     },
     "official_totals": {
-      "upstream": {
-        "TOTAL": 75,
-        "PASS": 65,
-        "SKIP": 10,
-        "FAIL": 0,
-        "ERROR": 0
-      },
-      "prior": {
-        "TOTAL": 75,
-        "PASS": 64,
-        "SKIP": 10,
-        "FAIL": 1,
-        "ERROR": 0
-      },
-      "corrected": {
-        "TOTAL": 75,
-        "PASS": 64,
-        "SKIP": 10,
-        "FAIL": 1,
-        "ERROR": 0
-      }
+      "upstream": {"TOTAL": 75, "PASS": 65, "SKIP": 10, "FAIL": 0, "ERROR": 0},
+      "prior": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0},
+      "corrected": {"TOTAL": 75, "PASS": 64, "SKIP": 10, "FAIL": 1, "ERROR": 0}
     },
     "official_classifications": "Same per-script classifications as the preceding receipt for each of the three binaries. The four generated fixtures have identical hashes across this replay. Their hashes differ from the preceding build directory.",
     "source_law": "Interpreter.changed_equal_width retains its statement. Its available assumption now includes preservation of applicable static relocation operands. The earlier source domain included two cases that overwrite an observed implicit addend.",
@@ -617,198 +350,30 @@
         "corrected exit"
       ],
       "rows": [
-        [
-          "i386",
-          0,
-          -1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "i386",
-          0,
-          -1,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "i386",
-          0,
-          0,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "i386",
-          0,
-          0,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "i386",
-          0,
-          1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "i386",
-          0,
-          1,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "i386",
-          1,
-          -1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "i386",
-          1,
-          -1,
-          "/BAD",
-          1,
-          1
-        ],
-        [
-          "i386",
-          1,
-          0,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "i386",
-          1,
-          0,
-          "/BAD",
-          0,
-          1
-        ],
-        [
-          "i386",
-          1,
-          1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "i386",
-          1,
-          1,
-          "/BAD",
-          0,
-          1
-        ],
-        [
-          "amd64",
-          0,
-          -1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          0,
-          -1,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          0,
-          0,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          0,
-          0,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          0,
-          1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          0,
-          1,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          10,
-          -1,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          10,
-          -1,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          10,
-          0,
-          "/lib",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          10,
-          0,
-          "/BAD",
-          0,
-          0
-        ],
-        [
-          "amd64",
-          10,
-          1,
-          "/lib",
-          1,
-          1
-        ],
-        [
-          "amd64",
-          10,
-          1,
-          "/BAD",
-          1,
-          1
-        ]
+        ["i386", 0, -1, "/lib", 0, 0],
+        ["i386", 0, -1, "/BAD", 0, 0],
+        ["i386", 0, 0, "/lib", 0, 0],
+        ["i386", 0, 0, "/BAD", 0, 0],
+        ["i386", 0, 1, "/lib", 0, 0],
+        ["i386", 0, 1, "/BAD", 0, 0],
+        ["i386", 1, -1, "/lib", 0, 0],
+        ["i386", 1, -1, "/BAD", 1, 1],
+        ["i386", 1, 0, "/lib", 0, 0],
+        ["i386", 1, 0, "/BAD", 0, 1],
+        ["i386", 1, 1, "/lib", 0, 0],
+        ["i386", 1, 1, "/BAD", 0, 1],
+        ["amd64", 0, -1, "/lib", 0, 0],
+        ["amd64", 0, -1, "/BAD", 0, 0],
+        ["amd64", 0, 0, "/lib", 0, 0],
+        ["amd64", 0, 0, "/BAD", 0, 0],
+        ["amd64", 0, 1, "/lib", 0, 0],
+        ["amd64", 0, 1, "/BAD", 0, 0],
+        ["amd64", 10, -1, "/lib", 0, 0],
+        ["amd64", 10, -1, "/BAD", 0, 0],
+        ["amd64", 10, 0, "/lib", 0, 0],
+        ["amd64", 10, 0, "/BAD", 0, 0],
+        ["amd64", 10, 1, "/lib", 1, 1],
+        ["amd64", 10, 1, "/BAD", 1, 1]
       ],
       "print": "Each row was run both bare and with --print-interpreter; successful print returned the original name. Both modes published identical bytes or preserved the destination sentinel."
     },
@@ -818,21 +383,9 @@
     "total_with_adapters_and_build": 7864,
     "package_replays": "All six Conda zstd records match the preceding verification including edited file digests. Nix zlib 1.3.2 was selected from the relocated package and withdrawal exited 2. Both broader binaries published byte-identical Nix package libraries.",
     "nix": {
-      "previous": {
-        "file": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
-        "version": "1.3.2",
-        "withdrawn": 2
-      },
-      "candidate": {
-        "file": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa",
-        "version": "1.3.2",
-        "withdrawn": 2
-      },
-      "reference": {
-        "file": "162db85933348696ca68f3766532861933f4f2db7fb064edf9888013aa760706",
-        "version": "1.3.2",
-        "withdrawn": 2
-      }
+      "previous": {"file": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa", "version": "1.3.2", "withdrawn": 2},
+      "candidate": {"file": "7ffbd567225cdf33ae0fe8afd352495c9223cd0191ef19a706ac59d6b37de1aa", "version": "1.3.2", "withdrawn": 2},
+      "reference": {"file": "162db85933348696ca68f3766532861933f4f2db7fb064edf9888013aa760706", "version": "1.3.2", "withdrawn": 2}
     },
     "foreign_replays": "Strict GNU readelf comparison on all 16, the dedicated candidate_guests group on i386, and foreign_readers.check with i386 GLOB_DAT and RELATIVE cases passed. BE32 guests were unavailable with this clang."
   }
