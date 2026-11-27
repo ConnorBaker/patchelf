@@ -61,7 +61,7 @@ theorem indexed (src name : ByteArray) (r : NeededRead.Ref) (bound : r.word.stop
   · rintro ⟨i,word,spelled⟩
     have small : i < 256^r.word.len := by
       simp only [Word.readAt,show r.word.pos+r.word.len ≤ src.size from bound, ↓reduceIte,Option.some.injEq] at word
-      exact word ▸ Word.valueAt_lt .. 
+      exact word ▸ Word.valueAt_lt ..
     obtain ⟨clean,room,spelled⟩ := (name_slice ..).mp spelled
     exact ⟨i,small,clean,room,(word_slice src _ _ i bound small).mp word,spelled⟩
   · rintro ⟨i,small,clean,room,word,spelled⟩
