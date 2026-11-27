@@ -111,6 +111,7 @@ def exercise(d,pinned,selected,lib,env,check_nix=False):
     subprocess.run(["lean","--run",HERE/"DedicatedPathSuccessCheck.lean",inputs[0],inputs[1],nominal,empty,multiple],
                    env=env,check=True)
     if check_nix:
+        runpy.run_path(str(HERE/"carrier-placement.py"))["exercise"](inputs[2],selected,lib,env)
         runpy.run_path(str(HERE/"residual-nix.py"))["path_references"](d,[inputs[0],inputs[1],nominal],selected,lib,env)
     build_id = bytes.fromhex(receipt["build_id"])
     provider = receipt["version"].encode()
@@ -181,20 +182,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with TemporaryDirectory(prefix="elf-dedicated-source-") as temp:
         scratch = Path(temp)
-        base = run("lake","--dir",PATH_REPLAY["ROOT"]/"theory","env","printenv","LEAN_PATH").decode().strip()
-        proofs = PATH_REPLAY["ROOT"]/"editor/proofs"
-        batteries = proofs/".lake/packages/batteries/.lake/build/lib/lean"
-        if not (batteries/"Batteries/Data/List/Basic.olean").exists():
-            subprocess.run(["lake","--dir",proofs,"build","Batteries.Data.List.Basic"],check=True)
-        env = dict(os.environ,LEAN_PATH=os.pathsep.join([str(scratch),str(batteries),base]))
-        modules = ["NoteProjection","OccurrenceErase","ResidualPlan","ResidualFile","ResidualPath","DedicatedReads",
-                   "LoadRoster","DedicatedDirectory","DedicatedLabels","DedicatedViews","DedicatedCarriers",
-                   "DedicatedResources","DedicatedRealization","DedicatedSource","PathPublication","PathTransport","DedicatedPathRoots","PathZero","DedicatedPath","DedicatedPathSuccess"]
-        labels = PATH_REPLAY["ROOT"]/"research/compact-editor/bounded-spelling-roots/LabelElection.lean"
-        stable = PATH_REPLAY["ROOT"]/"research/denotation/tests/StableRoles.lean"
-        fitting = labels.parent/"OriginalFittingSource.lean"
-        for file in [labels,stable,fitting]+[HERE/(module+".lean") for module in modules]:
-            subprocess.run(["lean","-DwarningAsError=true","--root="+str(file.parent),"-o",scratch/(file.stem+".olean"),
-                            file],env=env,check=True)
+        replay = runpy.run_path(str(HERE/"replay-build.py"))
+        env = replay["environment"](scratch)
+        entries = ["DedicatedViewsCheck","DedicatedPathRootsCheck","DedicatedPackageCheck",
+                   "DedicatedPathSuccessCheck","DedicatedRealizationCheck","ResidualPath"]
+        if args.nix:
+            entries.append("CarrierPlacementCheck")
+        replay["build"](scratch,env,[HERE/(entry+".lean") for entry in entries])
         exercise(scratch,args.pinned.resolve(),args.selected.resolve(),args.zlib.absolute(),env,args.nix)
         print(runpy.run_path(str(HERE/"measure-construction.py"))["measure"](scratch,env))
