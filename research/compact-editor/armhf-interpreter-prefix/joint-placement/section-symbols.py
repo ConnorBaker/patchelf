@@ -1,10 +1,11 @@
 """Read the selected section and its local section symbol after the actual compound edit."""
+import argparse
 import hashlib
 import json
 import re
+import runpy
 import shlex
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -36,7 +37,7 @@ def reading(file):
     return va, values, payload, diagnostics
 
 
-def compare(editor):
+def compare(editor, alias=None):
     cases = json.loads((ROOT / "editor/tests/upstream-suite.json").read_text())["official_prebuilt_sources"]["cases"]
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -72,8 +73,16 @@ def compare(editor):
                 if tool == editor:
                     report.append("historical compound bytes " + str(digest(dest) == receipt["after_compound_sha256"]))
             print(name, *report, sep=" | ")
+            if alias is not None and name == "no-rpath-i386":
+                runpy.run_path(str(Path(__file__).with_name("symbol-alias.py")))["exercise"](
+                    ROOT,work,src,args,upstream,editor,Path(alias).resolve() if alias else None)
 
 
 if __name__ == "__main__":
-    compare(Path(sys.argv[1]).resolve())
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("editor", type=Path)
+    cli.add_argument("--symbol-alias", nargs="?", const="", metavar="CANDIDATE",
+                     help="also run the i386 subscribers and optionally a new editor")
+    opts = cli.parse_args()
+    compare(opts.editor.resolve(), opts.symbol_alias)
 
