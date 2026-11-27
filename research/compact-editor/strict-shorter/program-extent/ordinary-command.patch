@@ -1,0 +1,65 @@
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1,3 +1,4 @@
++import Retained
+ import ElfTheory.FirstPath
+ import ElfTheory.CachedReplacement
+ import ElfTheory.CacheBuild
+@@ -17,6 +18,8 @@
+
+ private structure Request where
+   buildCache : Bool := false
++  printInterpreter : Bool := false
++  interpreter : Option Bytes := none
+   printPath : Bool := false
+   forcePath : Bool := false
+   removePath : Bool := false
+@@ -42,6 +45,11 @@
+     else if word == "--replace-needed".toUTF8 then
+       let old :: fresh :: tail := rest | throw <| IO.userError "missing replacement arguments"
+       parse {req with pairs := (old,fresh) :: req.pairs} tail
++    else if word == "--set-interpreter".toUTF8 || word == "--interpreter".toUTF8 then
++      let name :: tail := rest | throw <| IO.userError "missing argument"
++      parse {req with interpreter := some (← argument name)} tail
++    else if word == "--print-interpreter".toUTF8 then
++      parse {req with printInterpreter := true} rest
+     else if word == "--set-soname".toUTF8 then
+       let name :: tail := rest | throw <| IO.userError "missing SONAME"
+       parse {req with soname := some (← argument name)} tail
+@@ -80,8 +88,8 @@
+       throw <| IO.userError "--output option only allowed with single input file"
+     if req.setPath.isSome && req.addPath.isSome then
+       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
+-    unless (req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+-      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--build-resolution-cache] [--output FILE] INPUT"
++    unless (req.printInterpreter || req.interpreter.isSome || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
++      throw <| IO.userError "usage: patchelf-theory [--print-interpreter] [--set-interpreter NAME] [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--build-resolution-cache] [--output FILE] INPUT"
+     for file in req.files.reverse do
+       let src ← readFile file
+       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
+@@ -90,12 +98,15 @@
+           | throw <| IO.userError (name ++ " has no representation in the supported ELF domain")
+         return out
+       let mut b := src
+-      if req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
++      if req.printInterpreter || req.interpreter.isSome || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
+         IO.ofExcept (Editor.Header.check src)
+         let f := Editor.Header.format src
+         let ph ← IO.ofExcept (Editor.Header.tableSpec src true)
+         unless ph.stride == f.stride true && ph.pos + ph.stride * ph.count ≤ src.size do
+           throw <| IO.userError "invalid program header table"
++      if req.printInterpreter then
++        let interp ← IO.ofExcept (Editor.Interpreter.printName src)
++        (← IO.getStdout).write (interp.push 10)
+       if req.printSoname || req.soname.isSome then
+         if (← IO.ofExcept ((Editor.Header.format src).read src 16 2)) == 3 then
+           let old ← IO.ofExcept (Editor.Dynamic.Named.soname src)
+@@ -104,6 +115,8 @@
+           if let some name := req.soname then
+             b ← step "SONAME" false (ElfTheory.Addition.setSoname? · name) src
+         else discard <| IO.ofExcept (Editor.Section.scope src)
++      if let some name := req.interpreter.filter (!·.isEmpty) then
++        b ← step "interpreter" false (Retained.set? · name) b
+       if readsPath then
+         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
+           if req.printPath then (← IO.getStdout).write (old.push 10)
