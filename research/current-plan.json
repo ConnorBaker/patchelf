@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T18:57:53Z",
+  "updated_utc": "2026-11-27T19:05:35Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -2197,7 +2197,12 @@
     "upstream_feature_inventory": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
     "architecture_in_the_product": "../theory/README.md",
     "failure_history": "../AGENTS.md",
-    "branch_code_index": "README.md#which-branch-contains-which-implementation"
+    "branch_code_index": "README.md#which-branch-contains-which-implementation",
+    "decision_procedure": {
+      "before_delegation": "Read current_gate.next_action and the selected-source-contracts inventory, trace the actual reader and ordinary caller, and state which whole-product decision each possible result changes.",
+      "integration": "State meaning, source domain, executable inverse and code actually retired. Check an accepted and refused case, ABI validity, a subsequent consumer, and complete command/proof costs at matched guarantees.",
+      "reconsideration": "If a local refinement can deliver neither a missing operation nor a plausible whole-product simplification, close it with the counterexample and choose again across the command inventory. Historical experiments provide evidence; their architecture is optional."
+    }
   },
   "open": [
     "Complete public command, diagnostic, platform, cache and multi-file parity. The selected CLI suite and binary are tracked at selected_product.suite. On the historical editor revision 5d147ccf3 the fixed-PATH AArch64 run covers 74 distinct scripts (63 pass, one failure, ten skips). Pinned upstream passes invalid-elf.sh, and passes verdef-relocate.sh with LLD where Lean refuses. The complete maintained foreign-guest and Nix comparisons passed. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. GNU-hash ordinal observers, repeated opens of one pipe as two symbol maps, some old-section operations and diagnostics retain coverage gaps.",
