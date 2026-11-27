@@ -63,14 +63,18 @@ def exercise(root, upstream, loader, libc, other, lean=False):
             assert (v, selected) == (normal_version, ordinary) and os.fsencode(other) not in traces
         print(label, "stock", stock_version.decode(), "patched", version.decode(), "cached trials", os.fsdecode(hits[-1]))
     widths = runpy.run_path(str(HERE/"independent-extents.py"))
-    before, after = widths["check"](source, other, root, loader, libc, helper, root/"observe")
-    assert call([helper], before)[:2] == call([helper], after)[:2] == (normal_version, ordinary)
+    samples = [widths["check"](source, other, root, loader, libc, helper, root/"observe", n)
+               for n in (124, 104, 120, 123)]
+    for before, after in samples:
+        assert call([helper], before)[:2] == call([helper], after)[:2] == (normal_version, ordinary)
     if lean:
         replay = runpy.run_path(str(HERE/"replay-build.py"))
         env = replay["environment"](root)
         replay["build"](root, env, [HERE/"IndependentNoteCheck.lean"])
-        subprocess.run(["lean", "--run", HERE/"IndependentNoteCheck.lean", before, after, other],
-                       env=env, check=True)
+        for before, after in samples:
+            subprocess.run(["lean", "--run", HERE/"IndependentNoteCheck.lean", before, after, other],
+                           env=env, check=True)
+    before, after = samples[0]
     print(json.dumps({"widths_before_sha256": hashlib.sha256(before.read_bytes()).hexdigest(),
                       "widths_after_sha256": hashlib.sha256(after.read_bytes()).hexdigest(),
                       "loader_sha256": hashlib.sha256(loader.read_bytes()).hexdigest(),

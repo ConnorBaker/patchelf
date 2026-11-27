@@ -11,7 +11,7 @@ shared = loader["shared"]
 package = shared["package"]
 
 
-def witnesses(src, other, outdir):
+def witnesses(src, other, outdir, nominal_width=124):
     raw = bytearray(src.read_bytes())
     named, slot, ph, mem = shared["bindings"](raw)
     packet = named[5]
@@ -27,7 +27,11 @@ def witnesses(src, other, outdir):
     foreign = bytes(raw[ph[2]:ph[2]+ph[5]])
     tail = bytes(raw[mem+packet:mem+ph[6]])
     assert foreign.endswith(b"PKG\0keen") and tail.endswith(b"PKG\0keep")
-    before = outdir/"widths-before.so"
+    assert 0 < nominal_width <= len(foreign)
+    struct.pack_into("<Q", raw, slot+32, nominal_width)
+    foreign = foreign[:nominal_width]
+    tag = "widths" if nominal_width == 124 else f"widths-{nominal_width}"
+    before = outdir/f"{tag}-before.so"
     before.write_bytes(raw)
     sh, stride, ss = package["sections"](raw)
     sec = sh+ss.index(named)*stride
@@ -37,15 +41,15 @@ def witnesses(src, other, outdir):
     # suffix in memory independently of the declared file range.
     struct.pack_into("<Q", raw, slot+16, ph[3]+packet)
     struct.pack_into("<Q", raw, slot+40, len(tail))
-    after = outdir/"widths-after.so"
+    after = outdir/f"{tag}-after.so"
     after.write_bytes(raw)
     assert shared["carriers"](before.read_bytes()) == shared["carriers"](after.read_bytes())
     assert shared["carriers"](after.read_bytes())[0] == foreign
     return before, after, ph[3]+packet, tail
 
 
-def check(src, other, outdir, link, libc, helper, observe):
-    before, after, addr, tail = witnesses(src, other, outdir)
+def check(src, other, outdir, link, libc, helper, observe, nominal_width=124):
+    before, after, addr, tail = witnesses(src, other, outdir, nominal_width)
     args = [link, "--library-path", libc, helper]
     start, provider, hits = loader["call"](args, before)
     end, fallback, later = loader["call"](args, after)
