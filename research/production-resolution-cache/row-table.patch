@@ -1,0 +1,322 @@
+--- /dev/null
++++ b/research/production-resolution-cache/RowTable.lean
+@@ -0,0 +1,49 @@
++import DedicatedResources
++
++namespace RowFootprint
++open Editor Editor.Header DedicatedSource DedicatedDirectory ResidualFile
++open private start span from DedicatedResources
++
++def sides (t : OriginalTable src pg) : List Area :=
++  let width := t.ordinal*t.spec.stride
++  [⟨t.spec.pos,width⟩,⟨t.base+t.spec.stride,t.spec.stride*t.spec.count-(width+t.spec.stride)⟩]
++
++/-- Reconstitute a whole-table byte demand from one ordinal write and its two retained sides. -/
++theorem table_bytes (t : OriginalTable src pg) (row : ByteArray) (width : row.size = t.spec.stride)
++    (changed : (Area.mk t.base t.spec.stride).bytes out = row)
++    (held : ∀ a ∈ sides t, a.bytes out = a.bytes src) :
++    (span t.spec).bytes out =
++      substituted ((span t.spec).bytes src) t.spec.stride t.ordinal row := by
++  let n := t.ordinal*t.spec.stride
++  let length := t.spec.stride*t.spec.count
++  have fits : n+t.spec.stride ≤ length := by
++    simpa [n,length,Nat.succ_mul,Nat.mul_comm t.spec.stride] using
++      Nat.mul_le_mul_right t.spec.stride (Nat.succ_le_of_lt t.bounded)
++  have first := held _ (List.Mem.head _)
++  have last := held _ (List.Mem.tail _ (List.Mem.head _))
++  change out.extract t.spec.pos (t.spec.pos+n) = src.extract t.spec.pos (t.spec.pos+n) at first
++  change out.extract (t.spec.pos+n) (t.spec.pos+n+t.spec.stride) = row at changed
++  change out.extract (t.spec.pos+n+t.spec.stride) _ = src.extract (t.spec.pos+n+t.spec.stride) _ at last
++  have endpos : t.spec.pos+n+t.spec.stride+(length-(n+t.spec.stride)) = t.spec.pos+length := by omega
++  change out.extract _ (t.spec.pos+n+t.spec.stride+(length-(n+t.spec.stride))) = src.extract _ (t.spec.pos+n+t.spec.stride+(length-(n+t.spec.stride))) at last
++  rw [endpos] at last
++  have full : (src.extract t.spec.pos (t.spec.pos+length)).size = length := t.full
++  change out.extract t.spec.pos (t.spec.pos+length) =
++    row.copySlice 0 (src.extract t.spec.pos (t.spec.pos+length)) n row.size
++  rw [ByteArray.copySlice_eq_append]
++  simp only [Nat.zero_add,Nat.sub_zero,ByteArray.size_data,Nat.min_self,
++    full,ByteArray.extract_extract,Nat.add_zero, width]
++  rw [Nat.min_eq_left (by omega : t.spec.pos+n ≤ t.spec.pos+length)]
++  rw [ByteArray.extract_eq_extract_append_extract (a := out) (t.spec.pos+n+t.spec.stride) (by omega) (by omega),
++      ByteArray.extract_eq_extract_append_extract (a := out) (i := t.spec.pos) (t.spec.pos+n) (by omega) (by omega)]
++  rw [first,changed,last]
++  simp [Nat.add_assoc,← width]
++
++theorem bounded (t : OriginalTable src pg) : (span t.spec).stop ≤ src.size := by
++  have ok := t.decoded
++  by_cases fits : (span t.spec).stop ≤ src.size
++  · exact fits
++  have outside := Nat.lt_of_not_ge fits
++  simp only [span, Area.stop] at outside
++  simp [table, DedicatedDirectory.view,t.specRead,Nat.not_le_of_gt outside,bind,Except.bind] at ok
++end RowFootprint
+--- a/research/production-resolution-cache/CarrierSource.lean
++++ b/research/production-resolution-cache/CarrierSource.lean
+@@ -1,5 +1,6 @@
+ import CarrierAssignments
+ import ResidualFile
++import RowTable
+
+ namespace SharedRealization
+ open Editor Editor.Header Editor.ResolutionNote ElfTheory Acquisition DedicatedSource OccurrenceErase
+@@ -44,14 +45,14 @@
+   (o.t.spec.pos,substituted ((span o.t.spec).bytes src) o.t.spec.stride o.t.ordinal o.row)
+
+ def Source.writes (o : Source src observe origin) (policy : Retirement) :=
+-  o.assignment :: o.s.assignment ::
++  (o.t.base,o.row) :: (o.s.base,blankBytes o.s.spec.stride) ::
+     ((o.backings policy).map (fun a => (a.pos,blankBytes a.len)) ++ o.supplied.writes).eraseDups
+
+ def Source.storage? (o : Source src observe origin) (policy : Retirement) :=
+   ResidualFile.storage? o.old o.s.rows o.t.rows o.s.base (o.writes policy)
+
+ def Source.plan (o : Source src observe origin) (extra : List Area) (policy : Retirement) (external : List Area) : Plan :=
+-  ⟨o.writes policy,⟨0,64⟩ :: o.labels.file :: (extra ++ external ++ o.supplied.held)⟩
++  ⟨o.writes policy,⟨0,64⟩ :: o.labels.file :: (extra ++ external ++ o.supplied.held ++ RowFootprint.sides o.s ++ RowFootprint.sides o.t)⟩
+
+ private theorem original_format (src : ByteArray) : format (start src) = format src := by
+   have byte (j : Nat) (small : j < 64) : (src.extract 0 64)[j]? = src[j]? := by
+@@ -68,6 +69,17 @@
+     table (view src.size o.t.spec o.assignment.2) (start src) true =
+       .ok (o.t.area,replacedRows o.t.base o.projected o.t.rows) :=
+   table_substitute _ _ _ _ _ _ o.t.specRead o.t.full o.t.bounded o.rowWidth o.rowRead o.t.decoded
++
++theorem Source.windows (o : Source src observe origin) (room : (o.plan extra policy external).room src) :
++    let out := emit src (o.writes policy)
++    (span o.s.spec).bytes out = o.s.assignment.2 ∧ (span o.t.spec).bytes out = o.assignment.2 := by
++  obtain ⟨_,written,kept⟩ := (o.plan extra policy external).from_room room
++  have sw := written (o.s.base,blankBytes o.s.spec.stride) (.tail _ (.head _))
++  have width : (blankBytes o.s.spec.stride).size = o.s.spec.stride := by simp [blankBytes,ByteArray.size]
++  have pw := written (o.t.base,o.row) (.head _)
++  simp only [site,width,o.rowWidth] at sw pw
++  exact ⟨RowFootprint.table_bytes o.s _ width sw (fun a m => kept _ (by simp [plan,m])),
++    RowFootprint.table_bytes o.t _ o.rowWidth pw (fun a m => kept _ (by simp [plan,m]))⟩
+
+ theorem Source.licensed (o : Source src observe origin) (room : (o.plan extra policy external).room src) :
+     let p := o.plan extra policy external
+--- a/research/production-resolution-cache/IndependentFile.lean
++++ b/research/production-resolution-cache/IndependentFile.lean
+@@ -58,16 +58,9 @@
+     cases h : check (start src) with
+     | ok u => rfl
+     | error e => simp [h,Except.isOk,Except.toBool] at formatOk
+-  have installed (a : Area) (b : ByteArray) (mem : a ∈ frame o) (width : b.size = a.len)
+-      (scheduled : (a.pos,b) ∈ plan.writes) : a.bytes out = b := by
+-    apply (same a mem).trans
+-    obtain ⟨pos,len⟩ := a
+-    change b.size = len at width
+-    subst len
+-    exact written _ scheduled
++  have ⟨sw,pw⟩ := o.windows room
+   have directory := installedDirectory sameSize head good o.s o.t
+-    (installed _ _ (by simp [frame]) o.s.assignment_size (.tail _ (.head _)))
+-    o.assignment_size (installed _ _ (by simp [frame]) o.assignment_size (.head _)) o.decoded
++    ((same _ (by simp [frame])).trans sw) o.assignment_size ((same _ (by simp [frame])).trans pw) o.decoded
+   have scope : Section.inSections out ss = .ok (ss,o.labels.file.bytes out) := by
+     simp [Section.inSections,View.read_source,head,ss,DedicatedViews.stringTable_erased o.ls distinct,bind,Except.bind,pure,Except.pure]
+   have absence : Section.Scope.lookup? (ss,o.labels.file.bytes out) sectionName = .ok none := by
+@@ -111,15 +104,9 @@
+   rcases List.mem_cons.mp mem with rfl | mem
+   · exact room.1.2 _ (.tail _ (.head _))
+   rcases List.mem_cons.mp mem with rfl | mem
+-  · have paid := room.1.1.2 _ (show r.source.s.assignment ∈ r.plan.writes from .tail _ (.head _))
+-    change r.source.s.spec.pos+r.source.s.assignment.2.size ≤ src.size at paid
+-    rw [r.source.s.assignment_size] at paid
+-    exact paid
+-  rcases List.mem_cons.mp mem with rfl | mem
+-  · have paid := room.1.1.2 _ (show r.source.assignment ∈ r.plan.writes from .head _)
+-    change r.source.t.spec.pos+r.source.assignment.2.size ≤ src.size at paid
+-    rw [r.source.assignment_size] at paid
+-    exact paid
++  · exact RowFootprint.bounded r.source.s
++  rcases List.mem_cons.mp mem with rfl | mem
++  · exact RowFootprint.bounded r.source.t
+   obtain ⟨x,m,rfl⟩ := List.mem_map.mp mem
+   exact (Carrier.supply_iff.mp (Option.isSome_iff_exists.mpr ⟨_,r.source.supply⟩) x m).2
+
+--- a/research/production-resolution-cache/DedicatedPathRoots.lean
++++ b/research/production-resolution-cache/DedicatedPathRoots.lean
+@@ -74,25 +74,28 @@
+   change (entries (format head) b.size pg t ((span t).bytes b) >>= fun v => Except.ok v.2) = _
+   rw [tables]; rfl
+
++theorem tableOfWrite {src : ByteArray} {p : ResidualFile.Plan} (room : p.room src)
++    (tab : OriginalTable src pg) {bytes : ByteArray} (width : bytes.size = tab.spec.stride*tab.spec.count)
++    (put : (tab.spec.pos,bytes) ∈ p.writes) : (span tab.spec).bytes (emit src p.writes) = bytes := by
++  have e := (p.from_room room).2.1 _ put
++  change (Area.mk tab.spec.pos bytes.size).bytes _ = bytes at e
++  rwa [width] at e
++
+ private theorem installed {src : ByteArray} {p : ResidualFile.Plan} (room : p.room src)
+     (tab : OriginalTable src pg) {bytes : ByteArray} (len : bytes.size = tab.spec.stride*tab.spec.count)
+-    (written : (tab.spec.pos,bytes) ∈ p.writes)
++    (put : (span tab.spec).bytes (emit src p.writes) = bytes)
+     (decoded : table (view src.size tab.spec bytes) (start src) pg = .ok (tab.area,rows))
+     (checked : geometry (start src) src.size pg tab.spec) :
+     let out := emit src p.writes
+     eval out (LinkedOwners.entriesAt (start src) out.size pg) = .ok rows := by
+-  have ⟨size,writes,_⟩ := p.from_room room
+-  have put : (span tab.spec).bytes (emit src p.writes) = bytes := by
+-    have eq := writes _ written
+-    change (Area.mk tab.spec.pos bytes.size).bytes _ = bytes at eq
+-    rwa [len] at eq
++  have size := (p.from_room room).1
+   apply locatedEntries tab.specRead
+   · simpa only [size] using checked
+   · rw [put,len]
+   · rwa [size,put]
+
+ private theorem installedBlank {p : ResidualFile.Plan} (room : p.room src)
+-    (tab : OriginalTable src pg) (written : tab.scheduled p) (checked : geometry (start src) src.size pg tab.spec) :
++    (tab : OriginalTable src pg) (written : (span tab.spec).bytes (emit src p.writes) = tab.assignment.2) (checked : geometry (start src) src.size pg tab.spec) :
+     let out := emit src p.writes
+     eval out (LinkedOwners.entriesAt (start src) out.size pg) = .ok (erasedRows tab.base tab.rows) :=
+   installed room tab tab.assignment_size written
+@@ -133,7 +136,7 @@
+ def Program.substitute {p : ResidualFile.Plan} (room : p.room src) (t : OriginalTable src true)
+     (bytes : ByteArray) (entry : Entry) (width : bytes.size = t.spec.stride*t.spec.count)
+     (decoded : table (view src.size t.spec bytes) (start src) true = .ok (t.area,replacedRows t.base entry t.rows))
+-    (inactive : entry.kind ≠ 1 ∧ entry.kind ≠ 2) (written : (t.spec.pos,bytes) ∈ p.writes) :
++    (inactive : entry.kind ≠ 1 ∧ entry.kind ≠ 2) (written : (span t.spec).bytes (emit src p.writes) = bytes) :
+     Program src p t where
+   rows := replacedRows t.base entry t.rows
+   read := installed room t width written decoded
+@@ -144,10 +147,10 @@
+     (written : t.scheduled p) : Program src p t :=
+   .substitute room t t.assignment.2 (blank t.base) t.assignment_size
+     (by rw [← erasedRows_eq_replacedRows]; exact table_blank _ _ _ _ _ t.specRead t.full t.bounded t.decoded)
+-    (by simp [blank]) written
++    (by simp [blank]) (tableOfWrite room t t.assignment_size written)
+
+ theorem fromProgram {src : ByteArray} (o : Removal.Original src) (p : ResidualFile.Plan) (room : p.room src)
+-    (s : OriginalTable src false) (t : OriginalTable src true) (sw : s.scheduled p) (program : Program src p t)
++    (s : OriginalTable src false) (t : OriginalTable src true) (sw : (span s.spec).bytes (emit src p.writes) = s.assignment.2) (program : Program src p t)
+     (labels strings link : Entry) (ls : Section.stringTable (start src) s.rows = .ok labels)
+     (found : Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8 = .ok (some strings))
+     (chosen : s.rows[o.root.named.info]? = some link)
+@@ -198,7 +201,7 @@
+     (Removal.roots (emit src p.writes).size).run.run (emit src p.writes) = .ok g ∧
+       PathTransport.fields g = PathTransport.fields o.root := by
+   simpa only [erasedRows_eq_replacedRows t.rows t.base,blankProgram,Program.substitute] using
+-    fromProgram o p room s t sw (blankProgram room t tw) labels strings link ls found chosen hHead hPool facts
++    fromProgram o p room s t (tableOfWrite room s s.assignment_size sw) (blankProgram room t tw) labels strings link ls found chosen hHead hPool facts
+
+ private instance [DecidableEq α] (v : Except ε α) (x : α) : Decidable (v = .ok x) := by
+   cases v with
+@@ -214,15 +217,15 @@
+     This branch performs no interpretation of proposed or emitted bytes. -/
+ def fromRows? (o : Removal.Original src) (p : ResidualFile.Plan) (room : p.room src)
+     (s : OriginalTable src false) (t : OriginalTable src true) (labels : Entry)
+-    (ls : Section.stringTable (start src) s.rows = .ok labels) (program : Program src p t) :
++    (ls : Section.stringTable (start src) s.rows = .ok labels) (program : Program src p t) (sw : (span s.spec).bytes (emit src p.writes) = s.assignment.2) :
+     Option (PLift (PathTransport.OriginalReads o (emit src p.writes))) := do
+   let ⟨found,read⟩ ← fromE (Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8)
+   let ⟨strings,hs⟩ ← found.attach
+   let ⟨link,chosen⟩ ← s.rows[o.root.named.info]?.attach
+-  if h : s.scheduled p ∧ has p ⟨0,64⟩ ∧ has p labels.file ∧
++  if h : has p ⟨0,64⟩ ∧ has p labels.file ∧
+       Facts o s t labels strings link ∧ (PathTransport.payloads o).all (fun a => a.stop ≤ src.size) ∧
+       preserves src (PathTransport.payloads o) p.writes then
+-    have ⟨sw,head,pool,orig,fit,kept⟩ := h
++    have ⟨head,pool,orig,fit,kept⟩ := h
+     have found := read.trans (congrArg Except.ok hs)
+     have ⟨roots,geometry⟩ := fromProgram o p room s t sw program labels strings link ls found chosen
+       (held_of_has head) (held_of_has pool) orig
+@@ -232,14 +235,14 @@
+ theorem fromRows?_some {o : Removal.Original src} {p : ResidualFile.Plan} (room : p.room src)
+     {s : OriginalTable src false} {t : OriginalTable src true} {labels : Entry}
+     (ls : Section.stringTable (start src) s.rows = .ok labels) (program : Program src p t)
+-    (written : s.scheduled p) (head : has p ⟨0,64⟩) (pool : has p labels.file)
++    (written : (span s.spec).bytes (emit src p.writes) = s.assignment.2) (head : has p ⟨0,64⟩) (pool : has p labels.file)
+     (found : Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8 = .ok (some strings))
+     (chosen : s.rows[o.root.named.info]? = some link) (facts : Facts o s t labels strings link)
+     (bounds : ∀ a ∈ PathTransport.payloads o, a.stop ≤ src.size)
+     (kept : preserves src (PathTransport.payloads o) p.writes) :
+-    (fromRows? o p room s t labels ls program).isSome := by
++    (fromRows? o p room s t labels ls program written).isSome := by
+   have decoded {α : Type} {e : Except String α} {a : α} (h : e = .ok a) : fromE e = some ⟨a,h⟩ := by cases h; rfl
+-  simp [fromRows?,decoded found,Option.attach_eq_some _ ⟨link,chosen⟩,written,head,pool,kept]
++  simp [fromRows?,decoded found,Option.attach_eq_some _ ⟨link,chosen⟩,head,pool,kept]
+   exact ⟨facts,bounds⟩
+
+ def receipt? (o : Removal.Original src) (m : OccurrenceErase.Meaning) (p : ResidualFile.Plan) (room : p.room src) :
+@@ -247,6 +250,8 @@
+   let s ← acquire src m false
+   let t ← acquire src m true
+   let ⟨labels,ls⟩ ← fromE (Section.stringTable (start src) s.rows)
+-  if written : t.scheduled p then fromRows? o p room s t labels ls (blankProgram room t written) else none
++  if written : t.scheduled p ∧ s.scheduled p then
++    fromRows? o p room s t labels ls (blankProgram room t written.1) (tableOfWrite room s s.assignment_size written.2)
++  else none
+
+ end DedicatedPathRoots
+--- a/research/production-resolution-cache/CarrierPathRoots.lean
++++ b/research/production-resolution-cache/CarrierPathRoots.lean
+@@ -7,8 +7,8 @@
+
+ def pathRoots? (o : Source src observe origin) (room : (o.plan extra policy external).room src) :=
+   let program := DedicatedPathRoots.Program.substitute room o.t o.assignment.2 o.projected
+-    o.assignment_size o.decoded o.inactive (.head _)
+-  DedicatedPathRoots.fromRows? o.old (o.plan extra policy external) room o.s o.t o.labels o.ls program
++    o.assignment_size o.decoded o.inactive (o.windows room).2
++  DedicatedPathRoots.fromRows? o.old (o.plan extra policy external) room o.s o.t o.labels o.ls program (o.windows room).1
+
+ theorem pathRoots?_some (o : Source src observe origin) (room : (o.plan extra policy external).room src)
+     (found : Section.Scope.lookup? (o.s.rows,o.labels.file.bytes src) ".dynstr".toUTF8 = .ok (some strings))
+@@ -18,7 +18,6 @@
+     (kept : preserves src (PathTransport.payloads o.old) (o.writes policy)) : (o.pathRoots? room).isSome := by
+   unfold pathRoots?
+   apply DedicatedPathRoots.fromRows?_some room o.ls _ _ _ _ found chosen facts bounds kept
+-  · simp [OriginalTable.scheduled,plan,writes]
+   · simp [has,plan]
+   · simp [has,plan]
+
+--- /dev/null
++++ b/research/production-resolution-cache/RowTableCheck.lean
+@@ -0,0 +1,46 @@
++import IndependentPath
++open Editor Editor.Header IndependentFile IndependentNote
++
++deriving instance DecidableEq for Area
++deriving instance DecidableEq for Entry
++
++def main (args : List String) : IO Unit := do
++  let [dir,mode] := args | throw (IO.userError "fixture directory and whole/rows")
++  for (name,old,new) in [("alias0",true,true),("alias8",false,true),("alias48",false,true),
++      ("apart",true,true),("agrees",false,true),("conflict",false,false)] do
++    let src ← IO.FS.readBinFile (dir++"/"++name++".so")
++    let some g := roots? src | throw (IO.userError "roots")
++    let some o := bind? g (g.p.file.pos,g.p.va+104) | throw (IO.userError "fixed offer")
++    let some external := o.storage? .named | throw (IO.userError "original subscribers")
++    let p := o.plan [] .named external
++    let dirBytes := (p.writes.take 2).map (·.2.size) |>.sum
++    let bytes := if mode == "rows" then 120 else if name.startsWith "alias" then 1896 else 1840
++    unless dirBytes == bytes do throw (IO.userError "directory writes")
++    if name == "conflict" then
++      let raw := emit src p.writes
++      let expected ← IO.FS.readBinFile (dir++"/conflict-out.so")
++      let want := target g.b
++      let some got := observe raw | throw (IO.userError "conflicting source observation")
++      let some ((_,ps),(_,ss)) := (readDirectory raw).toOption | throw (IO.userError "directory")
++      let seen := ps = DedicatedDirectory.replacedRows o.t.base o.projected o.t.rows ∧
++        ss = DedicatedDirectory.erasedRows o.s.base o.s.rows
++      unless raw == expected && got.named == want.named && got.loaderByPage == want.loaderByPage &&
++          got.carriers == want.carriers && !decide seen do throw (IO.userError "section zero discriminator")
++      if mode == "rows" then
++        let loose := {p with held := ⟨0,64⟩ :: o.labels.file :: (external ++ o.supplied.held)}
++        unless loose.room src && !({loose with held := ⟨o.s.spec.pos+3,1⟩ :: loose.held}).room src do
++          throw (IO.userError "explicit conflicting name-byte subscriber")
++    let erasure := derive? src
++    let path := IndependentPath.set? src "$ORIGIN/z".toUTF8
++    unless erasure.isSome == (if mode == "rows" then new else old) && erasure.isSome == path.isSome do
++      throw (IO.userError ("unanticipated availability "++name))
++    for (operation,bytes) in [("remove",erasure.map (·.out)),("path",path.map Subtype.val)] do
++      if let some out := bytes then IO.FS.writeBinFile (dir++"/"++name++"."++mode++"-"++operation) out
++    let watch := if name == "conflict" then g.s.spec.pos+3 else g.s.base
++    unless (derive? src [⟨watch,1⟩]).isNone && (IndependentPath.set? src "$ORIGIN/z".toUTF8 false .named [⟨watch,1⟩]).isNone do
++      throw (IO.userError ("original subscriber violated "++name))
++    IO.println s!"{mode} {name} {erasure.isSome} {path.isSome}"
++  let base ← IO.FS.readBinFile (dir++"/foreigntarget11.so")
++  for (name,yes) in [("11",false),("10",true),("01",true)] do
++    let src ← IO.FS.readBinFile (dir++"/foreigntarget"++name++".so")
++    unless decide ((readDirectory src).toOption = (readDirectory base).toOption) && (roots? src).isSome == yes do throw (IO.userError "raw reference guard")
