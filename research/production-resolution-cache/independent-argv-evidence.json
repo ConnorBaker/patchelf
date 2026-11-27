@@ -625,6 +625,18 @@
     "host": "AArch64 GNU/Linux",
     "lean": "4.36.0-rc2"
   },
+  "kernel_replay": {
+    "exit_codes": [
+      0,
+      0
+    ],
+    "modules": [
+      "IndependentSet",
+      "IndependentPathSuccess"
+    ],
+    "source": "eec12bfd207e9fd99d85374420f3bee3de650d6d",
+    "tool": "leanchecker --fresh"
+  },
   "maintained": {
     "maintained": {
       "bytes": 310856,
