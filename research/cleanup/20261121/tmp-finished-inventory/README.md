@@ -22,6 +22,13 @@ The incoming-hop/process guard checked 1,530 symlinks across known project tempo
 
 Removed 25,190,400 allocated bytes from `/tmp`. The sources of all 74 files in `lean436-wp` matched their Git blobs in Lean `v4.36.0-rc2`. Eleven loose files matched reachable patchelf blobs. Two linked NOTE fixture directories, four completed experiment directories and ten frozen archives now have verified recovery copies. The copies use 13,508,608 allocated bytes in `~/.cache/patchelf-research/retired-experiments`, a net filesystem saving of 11,681,792 bytes. The receipt in `named-tmp-20261127/receipt.json` maps the loose files to Git blobs and the frozen archives to their members and original digests. `note-fixtures-20261126.tar.zst` contains the two fixture directories. The experiments in `named-tmp-20261127/experiments.tar.zst` include the original links and compiler products.
 
+| Removed from `/tmp` | Allocated bytes | Recovery |
+| --- | ---: | --- |
+| `lean436-wp` | 991,232 | All 74 relative paths in Lean's `v4.36.0-rc2` tag |
+| `elf-note-dependency-G6BKLK3r`, `patchelf-note-extent-ElTv7PMz` | 2,265,088 | `note-fixtures-20261126.tar.zst` |
+| `lean-transitive-reuse-ablation-uygt433f`, `rolewise-rows-counter-1ThQu2Yx`, `pool-demand-check-10otd76a`, `patchelf-generic-role-42-l1QddCO8`, the verified primitive checkpoint and 11 Git duplicates | 20,152,320 | `experiments.tar.zst`, `verified.tar.zst` and the `git_duplicates` entries in `receipt.json` |
+| Nine frozen archives | 1,781,760 | `source-archives.tar.zst` and the exact input basenames, member names, gzip modes and SHA-256 values in `receipt.json` |
+
 For the [relocation primitive checkpoint](../../../denotation/denotational-redesign/symbol-resolution-design/primitive-extraction/final-checkpoint.json), piping `zstd -dc ~/.cache/patchelf-research/retired-experiments/named-tmp-20261127/verified.tar.zst` into `gzip -n -6 -c` reproduced the original gzip bytes with SHA-256 `f60d6fcd56032ee4ded6b6e994da648c4e3831be90677f89578a33df37bfe1dc`. Nine other frozen archives were checked by reconstructing every original byte from `source-archives.tar.zst`.
 
 The historical audit checkout also retired. Its exact native executable and test scratch have a verified compressed copy. The checkout used 230,920,192 allocated bytes. Its recovery directory measured 36,753,408 bytes on the final recheck, yielding a separate net saving of 194,166,784 bytes. Both original branch names remain available. Unmatched user-document merges, the quarantined control records, prior-art sources with discrepant manifests, and a separate elfutils checkout with uncommitted changes remain in place. [Checkout and native recovery location](../../../README.md#which-branch-contains-which-implementation)
