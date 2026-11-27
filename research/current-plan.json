@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T23:39:32Z",
+  "updated_utc": "2026-11-27T23:47:50Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/retag_release",
+    "measurements": "../theory/tests/upstream-suite.json#/changed_path_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -152,8 +152,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected theory 0b4466b8d, native f418c6d67d, passed 24 of 75 official entries (42 fail, 9 skip). Pinned upstream passed 65 (0 fail, 10 skip) with /usr/bin:/bin. SHRINK reuses SET. Qualifying cached retags preserve the same NOTE reading and their matching subsequent BUILD. The command reaches 6,589 lines and maintains 7,312 with proofs and adapter. Full parity and a small whole editor remain open.",
-    "next_action": "Compare the measured changed-cache candidate against a shared NOTE interpretation and the proof-carrying path constructor at 0b4466b8d. Return the actual path write schedule with its public read proof so that erasure can compose it without a duplicate selector. Reuse the existing projection of a NOTE record to its descriptor and aligned frame, preserving errors, stop position, opaque bytes and every earlier call. Validate the separate nominal reference, cache-only and shared-prefix carriers, genuine subscriber refusal, relocated cached libpng, the fitting source law and the complete 75-entry suite. Charge the full source closure and comparison clients at the same claims.",
+    "status": "Selected 864961899, native 890cecae73, passes 27 of 75 fixed-PATH upstream entries (39 fail, 9 skip). Pinned upstream passes 65 (0 fail, 10 skip). On a changed cached search path the shared constructor removes only the recognized cache occurrence in each original reader and retains the package's enrolled observations. It reaches 6,809 lines and maintains 7,532 with proofs and adapter, 220 more than the previous selected editor and 184 fewer than the matched prototype. Full parity, independently sufficient source conditions for every branch, and a very small complete editor remain open.",
+    "next_action": "Compare the cache-invalidating dependency addition at build-resolution-cache-edits.sh:69 with the existing path publication. Nonempty ADD prepends its deduplicated request to the original ordered dependency occurrences, including when a name is already present. Derive the NOTE residual and retained original subscribers from the actual erase and row assignments. Compare reuse of the existing prepared dependency plan against the complete current caller and its laws; an equal residual alone cannot replace version-owner or storage readings in cached replacement and removal. Require the emitted ordered dependencies, a live provider and withdrawal, a later cache action, the original-resource scope and total product cost before selecting a change.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2441,7 +2441,7 @@
       "decision": "Select the shared SHRINK interpretation. It adds three public passes and covers a relocated Nix package without an additional writer. An early reader required equal NEEDED sequences even on a zero-probe input. Deferring agreement to the actual probe admits the same working split library, including an actual change when a directory is disallowed. There is still a common effective-path restriction.",
       "research": "denotation/package-binding/joint/nix-shrink.md",
       "receipt": "../theory/tests/upstream-suite.json#/shrink_release",
-      "partial": "On changed uncached inputs the source law covers the file constructor under one path and common direct imports. A stable probe gives a first direct-directory law. Eligible empty components limit its restricted form. Equal-text tag changes now preserve marked notes on their qualified source domain. Changed text on marked files can still refuse.",
+      "partial": "On uncached changed files the source law covers a singleton path, common direct imports and suitable resources. Cached retags preserve the matching recipe. On a qualifying genuinely changed cached path, the file law composes erasure and the selected SET assignment. Its fitting domain includes a check on the erasure projection; the prepared-row branch has the final NOTE residual law.",
       "historical_gate": "2e2623588:research/current-plan.json#/current_gate/next_action"
     },
     "path_note_retention": {
@@ -2456,7 +2456,7 @@
     },
     "changed_path_resource": {
       "base": "e7b9dc4ec",
-      "status": "Research candidate, independently reproduced from its archived patch.",
+      "status": "Archived prototype compared against the shared implementation selected at 864961899.",
       "binary": "5773bd494cdf62e92e58008cf97dfa1d556be244ec75b6b6ef9fada88ca6e99a",
       "source": "production-resolution-cache/changed-path-resource.patch",
       "law": "The projected erasure of the original file must realize each residual NOTE occurrence. The actual path assignment on those bytes then retains that reading. Original subscribers see the union of both sets of writes. Checked fitting resources imply public success and original-to-result path, dependency, mapping and registered-byte observations. The source domain includes an equation checked on the prescribed erasure. It does not derive general erasure geometry. The exact NOTE residual holds for every returned invalidation, including the longer prepared-row case.",
@@ -2465,11 +2465,6 @@
           65,
           0,
           10
-        ],
-        "selected": [
-          24,
-          42,
-          9
         ],
         "candidate": [
           27,
@@ -2486,7 +2481,12 @@
           "build-resolution-cache-stale.sh",
           "build-resolution-cache-symtab.sh"
         ],
-        "remaining": "The edits script passes its path changes and stops on cached ADD-NEEDED."
+        "remaining": "The edits script passes its path changes and stops on cached ADD-NEEDED.",
+        "selected_at_base": [
+          24,
+          42,
+          9
+        ]
       },
       "size": {
         "base_reachable": 6589,
@@ -2509,6 +2509,22 @@
         "production-resolution-cache/ChangedPathSourceCheck.lean",
         "denotation/package-binding/joint/nix-shrink.md#can-the-same-package-lose-an-obsolete-cached-directory-and-move"
       ]
+    },
+    "shared_occurrence_release": {
+      "source": "864961899ad0761cc5f240c22d7c4660b7ab93e8",
+      "receipt": "../theory/tests/upstream-suite.json#/changed_path_release",
+      "equations": "Compute the residual from each original nominal or mapped NOTE carrier. Erasure and the actual ordinary path schedule must jointly preserve every original subscriber elected for either write. Read the published bytes with the same path and NOTE meanings.",
+      "coverage": "Three new upstream passes. The edits script passes SET, ADD-RPATH, REMOVE-RPATH and SHRINK before cached ADD-NEEDED. A moved Nix libpng decodes its original pixel; a subsequent BUILD and SHRINK expose the recipe.",
+      "size": "6,809 reachable, 7,532 maintained including proofs and adapter. The earlier 7,716-line version proves the same file implications. The new NOTE scanner specializes to the old one for all inputs and the previous broad editor's 64/1/10 suite is unchanged.",
+      "source_limit": "The fitting source theorem checks the prescribed intermediate erasure. The symtab script needs the prepared row and has only the successful-invalidation NOTE theorem for this composition. A fixed-address observer can exclude the chosen fitting placement while another publication works.",
+      "evidence": [
+        "../theory/ElfTheory/NoteOccurrence.lean",
+        "../theory/ElfTheory/Addition.lean",
+        "production-resolution-cache/cached-path.md",
+        "denotation/package-binding/joint/nix-shrink.md"
+      ],
+      "previous_goal_decision": "The row-at-ordinal experiment d4790d028 reduced 1,896 prescribed directory bytes to 120 on the overlapping-header controls and increased the complete comparable source stage from 8,577 to 8,629 lines. That closed the original immediate size hypothesis. The current decision is sourced from the command inventory and a missing relocatable-package behavior.",
+      "library_basis": "The same polymorphic scan produces descriptor or occurrence observations. The constructor returns standard Option over a dependent subtype carrying the schedule and its path-reading proof. Lean List.foldl_append composes the two assignments. The measured release introduces no Mathlib dependency. The broader survey and WPMonad comparisons are in research_plan.language_and_library_sources."
     }
   },
   "research_plan": {
