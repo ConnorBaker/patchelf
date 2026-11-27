@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-27T19:53:18Z",
+  "updated_utc": "2026-11-27T19:56:50Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -2174,7 +2174,13 @@
       "existing_source_proof": "compact-editor/armhf-interpreter-prefix/joint-placement/combined/README.md",
       "broader_release": "compact-editor/armhf-interpreter-prefix/joint-placement/section-symbol-release.json",
       "countertests": "A changed implicit addend excludes a short i386 edit; the same destination bytes can change with an explicit AMD64 addend. Both clipped destinations refuse. A byte observer at the symbol value and a guest reading the former dynstr address distinguish alternate otherwise working placements. No single tested alternative preserves every such observer.",
-      "selected_format_boundary": "Both endian MIPS fixtures have original dependency index 66 and edited search-path index 133. The project already shares DynamicRows.scan, Named.cellAt and Header.Format.read. Addition.wordFits licenses little-endian bytes, TableExtent.room? assigns eight-byte LE fields, and RelocationTargets.protect? admits only two ELF64LE machine types. The former guard in Removal.roots cannot be relaxed in isolation. Keep the named, linked and mapped lookup domains even when this pair has coextensive storage."
+      "selected_format_boundary": "Both endian MIPS fixtures have original dependency index 66 and edited search-path index 133. The project already shares DynamicRows.scan, Named.cellAt and Header.Format.read. Addition.wordFits licenses little-endian bytes, TableExtent.room? assigns eight-byte LE fields, and RelocationTargets.protect? admits only two ELF64LE machine types. The former guard in Removal.roots cannot be relaxed in isolation. Keep the named, linked and mapped lookup domains even when this pair has coextensive storage.",
+      "minimum_pool": {
+        "observations": "Dynamic symbol names, name-bearing DYNAMIC rows and GNU version-provider/version requirement names via their shared sh_link on these originals. Original indices can all change in this lower bound.",
+        "calculation": "Overlapping terminated strings necessarily end at the same NUL. Sum the wire sizes of distinct suffix-maximal names and add the leading NUL. Concatenation attains the bound for this one table.",
+        "result": "The 16 measured original tables are already minimal. The official path increases that minimum by 27 on every input; the lower bound exceeds original capacity even after dropping the version names. Pinned upstream and broader 31d8cbadc each attain the exact projected size on all 16. MIPS BE and LE are 133 to 160, i386 74 to 101, AMD64 61 to 88. A first SET to so.6 preserved the original width in the broader editor on all four of these; selected admitted AMD64. Whole-file size and layout remain separate.",
+        "code": "compact-editor/armhf-interpreter-prefix/joint-placement/pool-capacity.py"
+      }
     },
     "shared_fixed_size_interval_inverse": {
       "decision": "Keep the direct interval inverse as a reference semantics for fixed-size edits. End the parallel implementation at its measured scope.",
