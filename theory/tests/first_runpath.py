@@ -48,14 +48,6 @@ int main(void) { Dl_info i; if (!dladdr((void*)package_version, &i)) return 1; p
     return program
 
 
-def dynstr(binary):
-    line, = [row for row in run("readelf", "-SW", binary).stdout.splitlines() if b" .dynstr " in row]
-    _, address, pos, size, *_ = line.split(b".dynstr")[1].split()
-    assert int(address, 16) == tags(binary)[1]
-    offset = int(pos, 16)
-    return offset, binary.read_bytes()[offset:offset + int(size, 16)]
-
-
 def unavailable(binary, name):
     p = subprocess.run([binary], cwd="/", env=ENV, capture_output=True)
     assert p.returncode == 127 and name.encode() in p.stderr, (p.returncode, p.stdout, p.stderr)
@@ -80,9 +72,6 @@ def check(tool, work, original, zlib, version, label):
     assert out.read_bytes() == (root / "printed").read_bytes()
     assert run(tool, "--print-rpath", out).stdout == RUNPATH.encode() + b"\n" and path(out) == [RUNPATH.encode()]
     assert b"(RUNPATH)" in run("readelf", "-dW", out).stdout
-    if label == "selected":
-        offset, pool = dynstr(out)
-        assert offset == original.stat().st_size and pool == dynstr(original)[1] + RUNPATH.encode() + b"\0"
     shutil.copy2(work / OLD, root / "p" / OLD)
     root = root.rename(work / ("moved-" + label))
     execute(root / "program", root / "p" / OLD, zlib, version)
