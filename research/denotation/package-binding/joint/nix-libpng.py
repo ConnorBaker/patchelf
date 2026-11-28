@@ -55,13 +55,15 @@ def pixel_reader(work):
                                                "0000000d49444154789c63105432fe0f000214016604e0de7f0000000049454e44ae426082"))
 
 
-def observe(work, file, provider, symbol="inflate", loader=()):
+def observe(work, file, provider, symbol="inflate", loader=(), versions=()):
     p = cmd(*loader, work / "reader", file, work / "pixel", env=ENV | {"LD_DEBUG": "bindings"})
     lines = p.stdout.splitlines()
     found = Path(next(x[9:] for x in lines if x.startswith("provider ")))
-    bindings = [s.split(" [0] to ")[1].split(" [0]:")[0] for s in p.stderr.splitlines()
-                if "binding file " + str(file) + " [0] to " in s and f"normal symbol `{symbol}'" in s]
-    assert len(bindings) == 1 and Path(bindings[0]).samefile(provider) and found.samefile(provider)
+    for signature in [f"`{symbol}'", *(f"`{n}' [{v}]" for n,v in versions)]:
+        bindings = [s.split(" [0] to ")[1].split(" [0]:")[0] for s in p.stderr.splitlines()
+                    if "binding file " + str(file) + " [0] to " in s and "normal symbol " + signature in s]
+        assert len(bindings) == 1 and Path(bindings[0]).samefile(provider)
+    assert found.samefile(provider)
     assert "pixel 112233ff" in lines and not any(x.startswith("cache ") for x in lines)
     identity = "$PREFIX/lib/" + provider.name if provider.is_relative_to(work) else str(provider.resolve())
     return {f"{symbol}_and_zlibVersion_provider": identity, "zlib": next(x[5:] for x in lines if x.startswith("zlib ")),

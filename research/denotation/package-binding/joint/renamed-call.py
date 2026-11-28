@@ -17,6 +17,7 @@ SELECTED = ROOT / "theory/.lake/build/bin/patchelf-theory"
 GLIBC = Path("/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib")
 LOADER = [GLIBC / "ld-linux-aarch64.so.1", "--library-path", GLIBC]
 OLD, NEW = "inflate", "Inflate"
+RETAINED = [("inflateReset2", "ZLIB_1.2.3.4")]
 
 
 def entry(file, symbol):
@@ -35,7 +36,7 @@ def entry(file, symbol):
 
 
 def actual_call(work, req, zlib, name, self_binding=None):
-    p = P["observe"](work, req, zlib, name, LOADER)
+    p = P["observe"](work, req, zlib, name, LOADER, RETAINED)
     assert p["zlib"] == "1.3.1" and p["rgba"] == "112233ff"
     if self_binding is None:
         _, value, slot, _ = entry(zlib, name)
@@ -122,7 +123,7 @@ def replay(work, upstream, candidate):
             for k in ("needed","version_needs"):
                 assert fields[k] == [provider.name if n==P["NEW"] else n for n in metadata[k]]
             assert entry(client,NEW) == sites[0]
-            assert P["observe"](work,client,provider,NEW,LOADER)["zlib"] == "1.3.1"
+            assert P["observe"](work,client,provider,NEW,LOADER,RETAINED)["zlib"] == "1.3.1"
         print(label, "requester and provider (ordinal, value, JUMP_SLOT, versym)", sites, "hashes", P["sha"](req),P["sha"](zlib))
 
 
@@ -133,4 +134,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with TemporaryDirectory(prefix="patchelf-nix-renamed-call-") as tmp:
         w = Path(tmp)
-        replay(w,args.upstream.resolve() if args.upstream else P["upstream"](w),args.candidate.resolve() if args.candidate else None)
+        tools = w/"tools"
+        tools.mkdir()
+        reference = args.upstream.resolve() if args.upstream else P["upstream"](tools)
+        replay(w,reference,args.candidate.resolve() if args.candidate else None)
