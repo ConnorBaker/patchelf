@@ -12,6 +12,44 @@ theorem sameDemand (e : Nat → Nat) (one : ∀ {a b}, e a = e b → a = b) (k :
 
 def exchange := Equiv.swap 15 29
 
+/-- One zero-initialized glibc l_versions slot. NULL and an empty ELF name remain distinct. -/
+structure Slot where
+  hash : Nat := 0
+  name : Option ByteArray := none
+  owner : Option ByteArray := none
+  hidden : Bool := false
+  deriving BEq
+
+def requirement (other hash : Nat) (owner name : ByteArray) : Nat × (Slot → Slot) :=
+  (other % 32768, fun _ => ⟨hash, some name, some owner, other.testBit 15⟩)
+
+def definition (index flags hash : Nat) (name : ByteArray) : Nat × (Slot → Slot) :=
+  (index % 32768, fun s => if flags.testBit 0 then s else {s with hash, name := some name, owner := none})
+
+/-- Supply decoded requirements in traversal order followed by definitions with their primary names.
+This models a reached slot after successful startup checks. The caller still elects the slot for
+each import and export and preserves any independently observed raw words.
+[glibc table initialization](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L274-L351) -/
+def atSlot (k : Nat) (events : List (Nat × (Slot → Slot))) : Slot :=
+  ((events.filter (·.1 == k)).map Prod.snd).foldl (fun s f => f s) {}
+
+theorem sameSlot (e : Nat → Nat) (he : Function.Injective e) (k : Nat) (events : List (Nat × (Slot → Slot))) :
+    atSlot (e k) (events.map (Prod.map e id)) = atSlot k events := by
+  unfold atSlot
+  rw [sameDemand e (fun h => he h)]
+
+-- The mixed-version package uses DEP and PUB at 15 and 29. Putting the definition at 15
+-- instead exercises its overwrite: glibc clears the filename and leaves the requirement's hidden bit.
+private def occupied (index : Nat) :=
+  [requirement 0x800f (Editor.SymbolHash.sysvHash "DEP".toUTF8) "libdep.so".toUTF8 "DEP".toUTF8,
+   definition index 0 (Editor.SymbolHash.sysvHash "PUB".toUTF8) "PUB".toUTF8]
+
+#guard (atSlot 15 (occupied 29)).owner == some "libdep.so".toUTF8
+#guard atSlot 29 ((occupied 29).map (Prod.map exchange id)) == atSlot 15 (occupied 29)
+#guard atSlot 15 (occupied 15) == ⟨Editor.SymbolHash.sysvHash "PUB".toUTF8, some "PUB".toUTF8, none, true⟩
+#guard atSlot 15 ((occupied 15).map (Prod.map id id)) == atSlot 15 (occupied 15)
+#guard atSlot 1 [definition 1 1 42 "wrapper.so".toUTF8] == {}
+
 /-- Preserve the high bit separately from the low-fifteen-bit join key. -/
 def word (w : Nat) := w / 32768 * 32768 + exchange (w % 32768)
 
