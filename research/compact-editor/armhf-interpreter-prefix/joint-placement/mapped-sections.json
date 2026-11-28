@@ -1,0 +1,28 @@
+{
+  "gabi": "https://gabi.xinuos.com/v42/elf/03-sheader.html",
+  "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "native_sha256": "d9240fac0f5d06bf964efddfdc620bd73e462f8c2f24f4fcb03727d2fdeff250",
+  "upstream_test_entries": {
+    "pass": 36,
+    "fail": 30,
+    "skip": 9,
+    "error": 0
+  },
+  "same_74_distinct_as": "copied-pool-suite.json",
+  "compiled_fixtures": {
+    "libbar.so": "8bc14a358cd0b25cd5d5495bb63348faa67a5bd1a805961c89959f7ce9d5568f",
+    "libfoo.so": "7905ce7125888a878111296f538a742a2d5581d5bfe2bf7f6dee7b264d9c01d4",
+    "main": "4ac5f1555ced6e2d01ef951c9f43347de8c92f475950ee6dda98b7fdea4e25e2",
+    "main-no-pie-rpath": "40393a64524081aa57a7a26815235152a2291b88512c3180acad7c101ba6a1e6"
+  },
+  "final_regular_scratch_elf_files": 141,
+  "unique_file_sha256": 103,
+  "pairwise_separated": 138,
+  "all_unavailable": {
+    "invalid-elf/invalid-dynamic-offset": "unavailable ELF extent exceeds file",
+    "invalid-elf/invalid-shentsize": "unavailable unsupported ELF table",
+    "invalid-elf/invalid-shrstrtab-size": "unavailable ELF extent exceeds file"
+  },
+  "inventory_sha256": "d1f13e1f7fb0bcc6ffa3a93b67e36b1d5898cb78607e6845e333ce5b0a89903a",
+  "inventory_serialization": "Sorted by relative POSIX path in tests/scratch. For each non-symlink regular file with ELF magic, append path, lowercase SHA-256 and text result of SectionSeparation.lean separated by tabs, terminated by LF."
+}
