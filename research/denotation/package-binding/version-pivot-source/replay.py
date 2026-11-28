@@ -1,0 +1,87 @@
+"""Check the source implication against the frozen editor and, optionally, its ordinary native."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import runpy
+import shutil
+import struct
+import subprocess as sp
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+EDITOR = ROOT / "editor"
+BASE = "cea3ba766"
+INPUTS = ["editor/Editor/Dynamic.lean", "editor/proofs/FileRealization.lean", "editor/proofs/WheelStage.lean"]
+
+
+def originals(work):
+    case = runpy.run_path(str(HERE.parent / "version-index.py"))
+    data, tags = case["prepare"](work)
+    pointer = tags[0x6ffffff0] + 8
+    for width in (9, 10):
+        raw = bytearray(data)
+        struct.pack_into("<II6Q", raw, 64 + 4 * 56, 1, 6, 0xfe8c, 0x3fe8c, 0x3fe8c, width, 16, 65536)
+        struct.pack_into("<Q", raw, pointer, 0x3fe8c)
+        (work / str(width)).write_bytes(raw)
+    sht = case["get"](data, 40)
+    symbol = case["get"](data, sht + 17 * 64 + 24) + 17 * 24
+    for delta in (-1, 0):
+        raw = bytearray(data)
+        struct.pack_into("<BBHQQ", raw, symbol + 4, 1, 0, 0xfff1, 0x10000 + pointer + delta, 1)
+        (work / f"pointer{delta}").write_bytes(raw)
+
+
+def run(work, args):
+    def patch(file):
+        sp.run(["patch", "--quiet", "-p1", "-i", file], cwd=work, check=True)
+    flavor = "slices" if args.slices else "pointwise"
+    for source in INPUTS:
+        target = work / source
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_bytes(sp.check_output(["git", "show", f"{BASE}:{source}"], cwd=ROOT))
+    patch(HERE.parent / f"version-retag-{flavor}.patch")
+    patch(HERE / "from-choice.patch")
+    for module in ("Pivot.lean", "PivotFile.lean", "Check.lean"):
+        shutil.copyfile(HERE / module, work / module)
+    if args.slices:
+        patch(HERE / "slices.patch")
+    lib = EDITOR / ".lake/build/lib/lean"
+    editor = work / "Editor"
+    editor.mkdir()
+    for file in (lib / "Editor").iterdir():
+        if file.is_dir() or (file.suffix == ".olean" and file.name != "Dynamic.olean"):
+            (editor / file.name).symlink_to(file)
+    env = {**os.environ, "VERSION_PIVOT_INPUTS": str(work), "LEAN_PATH": os.pathsep.join(map(str, [
+        work, EDITOR / "proofs/.lake/build/lib/lean", lib,
+        EDITOR / "proofs/.lake/packages/batteries/.lake/build/lib/lean"]))}
+    if args.native:
+        expected = {"pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+                    "slices": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142"}
+        assert hashlib.sha256(args.native.read_bytes()).hexdigest() == expected[flavor]
+        env["VERSION_PIVOT_EDITOR"] = str(args.native.resolve())
+    def lean(*opts):
+        sp.run(["lean", "-DwarningAsError=true", *opts], cwd=work, env=env, check=True)
+    if args.facet:
+        shutil.copyfile(args.facet, editor / "Dynamic.olean")
+    else:
+        shutil.copyfile(work / INPUTS[0], editor / "Dynamic.lean")
+        lean("-o", "Editor/Dynamic.olean", "Editor/Dynamic.lean")
+    shutil.copyfile(work / INPUTS[1], work / "FileRealization.lean")
+    for mod in ("FileRealization", "Pivot", "PivotFile"):
+        lean("-o", f"{mod}.olean", f"{mod}.lean")
+    originals(work)
+    lean("Check.lean")
+    if args.kernel:
+        sp.run(["leanchecker", "--fresh", "PivotFile"], cwd=work, env=env, check=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kernel", action="store_true", help="fresh kernel audit of the full file theorem")
+    parser.add_argument("--slices", action="store_true")
+    parser.add_argument("--native", type=Path, help="ordinary frozen executable, independently checked byte for byte")
+    parser.add_argument("--facet", type=Path, help="optional prebuilt Dynamic.olean from the exact chosen frozen patch")
+    with tempfile.TemporaryDirectory(prefix="elf-pivot-source-") as temp:
+        run(Path(temp), parser.parse_args())

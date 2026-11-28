@@ -1,0 +1,68 @@
+--- a/Pivot.lean
++++ b/Pivot.lean
+@@ -7 +7 @@
+-open private Image Image.versionExtents VersionExtent VersionExtent.size VersionExtent.origin VersionExtent.label VersionOrigin VersionOrigin.file VersionOrigin.zero VersionOrigin.fault versionBytes from Editor.Dynamic
++open private Image Image.versionExtents VersionLabel VersionRun versionBytes from Editor.Dynamic
+@@ -17,0 +18,4 @@
++deriving instance DecidableEq for Area
++instance : LawfulBEq Area where
++  rfl := by intro a; cases a; simp [BEq.beq,instBEqArea.beq]
++  eq_of_beq := by intro a b h; cases a; cases b; simpa [BEq.beq,instBEqArea.beq] using h
+@@ -21,13 +25,20 @@
+-theorem values_eq (w : VersionExtent) (a b : View)
+-    (h : ∀ i < VersionExtent.size w, ∀ p, VersionExtent.origin w i = VersionOrigin.file p → a.read p (p+1) = b.read p (p+1)) :
+-    versionBytes a w = versionBytes b w := by
+-  unfold versionBytes
+-  dsimp only
+-  congr 2
+-  simp only [forIn, Std.Legacy.Range.forIn'_eq_forIn'_range']
+-  apply List.forIn'_congr rfl rfl
+-  intro i hi s
+-  have bound : i < VersionExtent.size w := by simpa [Std.Legacy.Range.size,List.mem_range'_1] using hi
+-  cases e : VersionExtent.origin w i with
+-  | file p => simp only [h i bound p e]
+-  | zero | fault => rfl
++private abbrev VersionExtent := VersionLabel × List VersionRun
++
++private def slices (w : VersionExtent) : List Area :=
++  w.2.filterMap fun (a,loc) => match loc with | .inl p => some ⟨p,a.len⟩ | .inr _ => none
++
++private theorem values_eq (w : VersionExtent) (a b : View)
++    (held : ∀ r ∈ slices w, a.area r = b.area r) : versionBytes a w = versionBytes b w := by
++  let get (v : View) (r : VersionRun) := Sum.elim (fun p => v.read p (p+r.1.len))
++    (fun (x : Option UInt8) => ⟨Array.replicate r.1.len (x.getD 0)⟩) r.2
++  have each (r) (h : r ∈ w.2) : get a r = get b r := by
++    rcases r with ⟨s,p|x⟩
++    · exact held ⟨p,s.len⟩ (List.mem_filterMap.mpr ⟨_,h,rfl⟩)
++    · rfl
++  have loop (ls : List VersionRun) (xs : ByteArray) (mem : ∀ l ∈ ls, l ∈ w.2) :
++      ls.foldl (fun bs r => bs ++ get a r) xs = ls.foldl (fun bs r => bs ++ get b r) xs := by
++    induction ls generalizing xs with
++    | nil => rfl
++    | cons x rest ih => simp only [List.foldl_cons,each x (mem _ List.mem_cons_self)]
++                        exact ih _ (fun l hl => mem l (List.mem_cons_of_mem _ hl))
++  exact congrArg (fun bs => (w.1,bs,_)) (loop w.2 .empty (fun _ hx => hx))
+@@ -93,5 +103,0 @@
+-private def fileAt (w : VersionExtent) (i : Nat) : Option Area :=
+-  match VersionExtent.origin w i with | VersionOrigin.file p => some ⟨p,1⟩ | _ => none
+-
+-private def fileCells (w : VersionExtent) := (List.range (VersionExtent.size w)).filterMap (fileAt w)
+-
+@@ -99 +105 @@
+-    (safe : kept src ws (keep ++ regions.flatMap fileCells)) :
++    (safe : kept src ws (keep ++ regions.flatMap slices)) :
+@@ -103,6 +109,2 @@
+-  apply values_eq
+-  intro i hi p hp
+-  apply retained safe ⟨p,1⟩
+-  apply List.mem_append_right
+-  apply List.mem_flatMap.mpr
+-  exact ⟨w,hw,List.mem_filterMap.mpr ⟨i,List.mem_range.mpr hi,by simp [fileAt,hp]⟩⟩
++  exact values_eq _ _ _ fun a ha => retained safe a
++    (List.mem_append_right _ (List.mem_flatMap.mpr ⟨w,hw,ha⟩))
+@@ -113 +115 @@
+-    (license : kept b ws (keep ++ regions.flatMap fileCells)) :
++    (license : kept b ws (keep ++ regions.flatMap slices)) :
+@@ -211 +213 @@
+-  let ⟨equivalent,paid⟩ ← verified (regions.map (versionBytes b) = original ∧ kept b full (a.support.2 ++ regions.flatMap fileCells))
++  let ⟨equivalent,paid⟩ ← verified (regions.map (versionBytes b) = original ∧ kept b full (a.support.2 ++ regions.flatMap slices))
