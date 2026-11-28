@@ -39,16 +39,17 @@ end
 """
 
 
-def original(data, delta, whole_page=False):
+def original(data, delta, whole_page=False, bss_flags=None):
     assert hashlib.sha256(data).hexdigest() == ORIGINAL
     start, = struct.unpack_from("<Q", data, 32)
     stride, count = struct.unpack_from("<HH", data, 54)
     slots = {struct.unpack_from("<I", data, i)[0]: i for i in range(start, start+stride*count, stride)}
     pos, va = 0x30200, 0x80200
     b = bytearray(data)
-    b.extend(bytes(pos-len(b)) + b"Z")
+    b.extend(bytes(pos-len(b)) + (b"Z" if bss_flags is None else b"\0Z\0"))
     size = 0x1001 if whole_page else 1
-    struct.pack_into("<II6Q", b, slots[0x6474E550], 1, 4, pos, va, va, size, size, 65536)
+    flags, memsz = (4, size) if bss_flags is None else (bss_flags, 2)
+    struct.pack_into("<II6Q", b, slots[0x6474E550], 1, flags, pos, va, va, size, memsz, 65536)
     struct.pack_into("<Q", b, slots[3]+16, 0x81000 if whole_page else va+1+delta)
     return b
 
@@ -67,6 +68,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("official", type=Path)
     parser.add_argument("tool", type=Path)
+    parser.add_argument("--partial-bss", action="store_true", help="compare a nonzero partial BSS byte on read-only and writable mappings")
     parser.add_argument("--policy", choices=["selected", "refuses", "retains", "realizes"], default="selected")
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -76,6 +78,17 @@ if __name__ == "__main__":
         work = Path(tmp)
         script, src, out = work/"read.gdb", work/"input", work/"output"
         script.write_text(GDB)
+        if args.partial_bss:
+            for delta in (-1, 0, 1):
+                for flags in (4, 6):
+                    src.write_bytes(original(data, delta, bss_flags=flags))
+                    expected = b"Z" if delta == 0 and flags == 4 else b""
+                    observe(src, script, expected)
+                    assert subprocess.check_output([tool, "--print-rpath", "--set-rpath", REQUEST, "--output", out, src]) == b"\n"
+                    assert subprocess.check_output([tool, "--print-rpath", out]) == REQUEST+b"\n"
+                    observe(out, script, expected)
+                    print(f"VA {0x80201+delta:#x}, flags {flags}, registration {expected!r}")
+            raise SystemExit(0)
         for delta, before, emitted in [(-1,b"Z",b"Z"), (0,b"",b""), (1,b"",b"puts")]:
             src.write_bytes(original(data, delta))
             observe(src, script, before)
