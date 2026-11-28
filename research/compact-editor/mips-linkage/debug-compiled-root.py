@@ -26,7 +26,7 @@ def check(a,w):
         subprocess.run([a.binutils/("mipsel-linux-gnu-"+name),*args],check=True)
 
     source = bytearray(gzip.decompress((package/"source.gz").read_bytes()))
-    pos,base,active,rest = dynamic(source)
+    pos,base,active,_ = dynamic(source)
     i, = [i for i,r in enumerate(active) if r[0]==21]
     source[pos+8*i:pos+8*len(active)] = source[pos+8*(i+1):pos+8*(len(active)+1)]
     original = save("source",source)
@@ -71,7 +71,7 @@ def check(a,w):
         return out
     def observe(file,tag,prior,byte,abi,outcome):
         data = file.read_bytes()
-        _,va,active,_ = dynamic(data)
+        _,_,active,_ = dynamic(data)
         assert [i for i,r in enumerate(active) if r[0]==21] == tag
         assert data[backing(data,base+124,4096)]==byte and data[backing(data,base-8,4096)]==abi
         oldpos = backing(data,base,4096)
@@ -101,7 +101,7 @@ def check(a,w):
     struct.pack_into("<II",data,pos,21,0)
     first = save("first-old-row",data)
     observe(first,[0],[0],124,2,1)
-    for file,outcome in [(moved,0),(mirror,28),(first,1),(fixed,65)]:
+    for file,prior,byte,outcome in [(moved,[],124,0),(mirror,[27],124,28),(first,[0],124,1),(fixed,[0],16,65)]:
         assert notes(file.read_bytes())==notes(source)
         for tool in (a.tail,a.upstream):
             renamed = edit(tool,file,file.name+"-"+("broader" if tool==a.tail else "cpp"),
@@ -109,7 +109,14 @@ def check(a,w):
             guest(renamed,127)
             alias = lib/"libmoo.so"
             alias.symlink_to("libfoo.so")
-            guest(renamed,outcome if tool==a.tail else 64)
+            data = renamed.read_bytes()
+            assert run(tool,"--print-needed",renamed)[0]==b"libmoo.so\nlibc.so.6\n"
+            assert b"".join(notes(data))==b"".join(notes(source))
+            if tool==a.tail:
+                observe(renamed,[0],prior,byte,2,outcome)
+            else:
+                old_byte,old_abi = (0,0) if file==fixed else (19,167)
+                observe(renamed,[0],[],old_byte,old_abi,64)
             alias.unlink()
     edit(a.fixed,fixed,"fixed-next","--replace-needed","libfoo.so","libmoo.so",rc=1)
 
