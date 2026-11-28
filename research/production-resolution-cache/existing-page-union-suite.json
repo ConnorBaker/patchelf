@@ -150,5 +150,15 @@
     "too-many-strtab.sh": "PASS/PASS/PASS",
     "verdef-relocate.sh": "SKIP/FAIL/FAIL",
     "zsh-completion.sh": "SKIP/SKIP/SKIP"
+  },
+  "independent_cold_build": {
+    "base": "5b49dbd567f42e27932fa46df4dcc4bf5123c38f",
+    "selected_sources": 58,
+    "source_index_sha256": "2e683f51606262aa2121527750aa521df7142c86290a96aafe47b46e3864e639",
+    "source_index_method": "Sort the 58 relative production and proof paths; hash path, single space, each file SHA256 and LF. Same method reproduces selected 1fe2ec14399e642a72c3047e451f6e5e8ad1c0613454a10ad3b68d8d9306033a. Seven files differ, with all other sources from the selected Git archive. Reapplying the recorded two patches reproduced the source index, 7886 lines and 420261 bytes.",
+    "targets": "lake build patchelf-theory ElfTheory, clean archive, 169 jobs; lake env leanchecker --fresh ElfTheory, exit 0",
+    "native_bytes": 8723944,
+    "native_sha256": "e5f844340152fb05dc819fe75da1f8560d168850f9b81fbf9fecf906aa5281ae",
+    "cleanup": "Clean source archive and full proof build were removed after verification."
   }
 }
