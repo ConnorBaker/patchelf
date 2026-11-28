@@ -692,50 +692,18 @@ def invalidatesNames (src : ByteArray) (request : Request) : E Bool := do
   let v ← image src
   v.anyReading src (← v.references src) (invalidatesName request)
 
-/-- Publish the requested named wires and keep every symbol name reached through
-    the same sh_link. A displaced symbol may use a resident spelling or the
-    released part of an original name. Its numeric word has its own grant. -/
-private def Image.namedBacking (v : Image) (src : ByteArray) (st : Entry) (spans released : List Area)
-    (wanted : Writes) : E Writes := do
-  let original := st.file.bytes src
-  let changes := wanted.filter fun (i,raw) => original.extract i (i+raw.size) != raw
-  if changes.isEmpty then return []
-  let f := Header.format src
-  let some idx := v.ss.findIdx? (fun s => s.base == st.base) | throw "missing named string table"
-  let privateSection (s : Entry) := s.file.stop ≤ src.size &&
-    ((f.read src (s.base+8) f.width).toOption.any fun flags => flags &&& 2 == 0) &&
-    v.metadata.all (!·.overlaps s.file) &&
-    v.ss.all (fun t => t.base == s.base || t.kind == 8 || !t.file.overlaps s.file)
-  let spans := spans ++ v.ps.toList.map (·.file)
-  require (privateSection st && v.ss.all (fun s => s.info != idx || (s.kind == 2 && privateSection s)))
-    "unqualified owner of the named string table"
-  let reader := {v with dynamic := {v.dynamic with info := idx}}
-  let syms ← (reader.symbolOperands src f).run.run src
-  let old ← syms.mapM fun op => return (op,← StringPool.lookup original op.index)
-  let pool := emit original changes
-  let fixed := wanted.map fun (i,raw) => Area.mk i raw.size
-  require (wanted.all fun (i,raw) => pool.extract i (i+raw.size) == raw) "conflicting named string readings"
-  let (retained,movable) := old.partition fun (op,n) =>
-    (StringPool.lookup pool op.index).toOption == some n && released.all (!·.overlaps ⟨op.index,n.size+1⟩)
-  let held := fixed ++ retained.map fun (op,n) => Area.mk op.index (n.size+1)
-  let atFile := fun (i,raw) => (st.file.pos+i,raw)
-  let restore : ByteArray × List Area → Option Writes :=
-    movable.foldr (init := fun _ => some []) fun (op,n) next (bytes,locked) =>
-      let wire := n.push 0
-      let offer (copy : Bool) (i : Nat) : Option Writes := do
-        let word := (op.offset,f.encode i op.width)
-        guard (i < 256^op.width && Header.preserves src spans [word])
-        let here := (StringPool.lookup bytes i).toOption == some n
-        guard (if copy then !here && released.any (·.covers ⟨i,wire.size⟩) &&
-          Header.preserves bytes locked [(i,wire)] && Header.preserves src spans [atFile (i,wire)] else here)
-        let tail ← next (if copy then emit bytes [(i,wire)] else bytes, ⟨i,wire.size⟩ :: locked)
-        return (if i == op.index then [] else [word]) ++ (if copy then [atFile (i,wire)] else []) ++ tail
-      let positions := List.range bytes.size
-      offer false op.index <|> positions.findSome? (offer false) <|> positions.findSome? (offer true)
-  let some bindings := restore (pool,⟨0,1⟩ :: ⟨pool.size-1,1⟩ :: held) | throw "no licensed spelling for a retained symbol"
-  let ws := changes.map atFile ++ bindings
-  require (Header.preserves src spans ws) "named string assignment changes observed storage"
-  return ws
+private abbrev NameState := ByteArray × List Area × Writes
+
+/-- A proposed word and its bounded spelling supply equations on the same file.
+    Each later write must agree with all the intervals already interpreted. -/
+private def reserve (ws : Writes) (state : NameState) := ws.foldlM (m := Option)
+  (fun (src,held,chosen) w => do
+    let (pos,raw) := w
+    let a : Area := ⟨pos,raw.size⟩
+    guard (a.stop ≤ src.size)
+    if a.bytes src == raw then return (src,a::held,chosen)
+    guard (Header.preserves src held [w])
+    return (emit src [w],a::held,w::chosen)) state
 
 private def assignNames (v : Image) (src original : ByteArray) (spans : List Area)
     (refs : List Reference) (request : Request) (keep : Bool) : E (ByteArray × Writes) := do
@@ -743,10 +711,11 @@ private def assignNames (v : Image) (src original : ByteArray) (spans : List Are
   let (pool,preferred) ← assign f original refs request keep
   let separate ← v.separateStrings src
   if separate.isNone && Header.preserves src spans preferred then return (pool,preferred)
-  let err := "name assignment changes observed storage"
-  let shadow := separate.map (fun s => s.file.bytes src)
+  let st := (separate.map (·.file)).getD ⟨0,0⟩
+  let shadow := separate.map fun _ => st.bytes src
+  let shadowHeld := v.ps.toList.map (·.file) ++ spans
   let mut goals := []
-  let mut released := []
+  let mut released : List Area := []
   let mut tags := []
   for r in refs do
     let (role,name) := request (r.role,r.name)
@@ -758,27 +727,49 @@ private def assignNames (v : Image) (src original : ByteArray) (spans : List Are
       if want != old then released := ⟨r.index,old.size+1⟩ :: released
     let idx ← (preferred.lookup r.offset).elim (pure r.index) (fun b => f.read b 0 r.width)
     goals := (r,name,idx,extra) :: goals
-  let finish (wanted ws : Writes) : Option Writes := do
-    let named ← separate.elim (some []) fun st => (v.namedBacking src st spans released wanted).toOption
-    let all := named ++ ws
-    guard (Header.preserves src spans all)
-    return all
-  let search (copy : Bool) := goals.foldl (init := finish) fun next (r,name,idx,extra) wanted ws =>
-    let offer (i : Nat) := do
-      guard (i < 256^r.width && (StringPool.lookup pool i).toOption == some name)
-      let word := (r.offset,f.encode i r.width)
-      guard (Header.preserves src spans [word])
-      let mut demands := wanted
-      if let some (_,n) := extra then
-        let wire : Area := ⟨i,n.size+1⟩
-        guard (shadow.any fun t => (StringPool.lookup t i).toOption == some n ||
-          (copy && !keep && wire.stop ≤ min t.size pool.size &&
-            (v.pool.size ≤ i || released.any (·.covers wire)) && !(0 ∈ n.data)))
-        demands := (i,n.push 0) :: demands
-      next demands (if i == r.index then ws else word :: ws)
-    offer idx <|> (if keep || (r.name == name && extra.all fun (old,n) => n == old) then none
-      else (List.range pool.size).findSome? offer)
-  let some ws := search false [] tags <|> search true [] tags | throw err
+  let tail : Area := ⟨v.pool.size,pool.size-v.pool.size⟩
+  let indexed (op : Operand) (idx limit : Nat) (n : Option ByteArray) (active : Nat → Bool)
+      (static copy : Bool) (next : NameState → Option Writes) (state : NameState) : Option Writes := Id.run do
+    let offer (use : Bool) (i : Nat) := do
+      guard (i < 256^op.width && active i)
+      let word := (op.offset,f.encode i op.width)
+      guard (!static || Header.preserves src shadowHeld [word])
+      let mut qs := [word]
+      if let some name := n then
+        let a : Area := ⟨i,name.size+1⟩
+        guard (a.stop ≤ st.len && !(0 ∈ name.data))
+        let w := (st.pos+i,name.push 0)
+        guard (state.1.extract w.1 (w.1+w.2.size) == w.2 || (use && copy &&
+          (static || (!keep && a.stop ≤ pool.size)) && (released.any (·.covers a) || (!static && tail.covers a)) &&
+          Header.preserves src shadowHeld [w]))
+        qs := w :: qs
+      next (← reserve qs state)
+    return offer (!static) idx <|> (if static then (List.range limit).findSome? (offer false) else none) <|>
+      (List.range limit).findSome? (offer true)
+  let solve (copy : Bool) (syms : List (Operand × ByteArray)) : Option Writes := do
+    let finish := syms.foldr (init := fun (s : NameState) => some s.2.2.reverse) fun (op,n) next =>
+      let a : Area := ⟨op.index,n.size+1⟩
+      let frozen := (op.index == 0 && n.isEmpty) || (!tail.overlaps a && released.all (!·.overlaps a))
+      indexed op op.index (if frozen then 0 else st.len) (some n) (fun _ => true) true copy next
+    let keepEnds (s : NameState) := finish (s.1,⟨st.pos,1⟩ :: ⟨st.stop-1,1⟩ :: s.2.1,s.2.2)
+    let k := goals.foldl (init := keepEnds) fun next (r,name,idx,extra) =>
+      let fixed := keep || (r.name == name && extra.isNone)
+      indexed r.toOperand idx (if fixed then 0 else pool.size) (extra.map Prod.snd)
+        (fun i => (StringPool.lookup pool i).toOption == some name) false copy next
+    k (← reserve tags (src,spans,[]))
+  if let some ws := solve false [] then return (pool,ws)
+  let some ws := (do
+    let s ← separate
+    let idx ← v.ss.findIdx? (fun t => t.base == s.base)
+    let privateSection (s : Entry) := s.file.stop ≤ src.size &&
+      ((f.read src (s.base+8) f.width).toOption.any fun flags => flags &&& 2 == 0) &&
+      v.metadata.all (!·.overlaps s.file) &&
+      v.ss.all (fun t => t.base == s.base || t.kind == 8 || !t.file.overlaps s.file)
+    guard (privateSection s && v.ss.all (fun t => t.info != idx || (t.kind == 2 && privateSection t)))
+    let reader := {v with dynamic := {v.dynamic with info := idx}}
+    let ops ← ((reader.symbolOperands src f).run.run src).toOption
+    let syms ← ops.mapM fun op => return (op,← (StringPool.lookup (st.bytes src) op.index).toOption)
+    solve true syms) | throw "name assignment changes observed storage"
   return (pool,ws)
 
 private def objectQuery (ss : Array Entry) (memory : Area)

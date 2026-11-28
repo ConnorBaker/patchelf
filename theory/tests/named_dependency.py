@@ -82,10 +82,10 @@ def fixtures(root, runpath="$ORIGIN"):
     return control, split
 
 
-def observe(command, file):
+def observe(command, file, cwd=None):
     printed = run(command, "--print-needed", file).stdout
     call = 'import ctypes,sys; d=ctypes.CDLL(sys.argv[1]); print(d.call(),getattr(d,"old.so")())'
-    return printed, readings(file), run(sys.executable, "-c", call, file).stdout
+    return printed, readings(file), run(sys.executable, "-c", call, file, cwd=cwd).stdout
 
 
 def static_case(split, output):
@@ -177,7 +177,7 @@ assert c.CDLL(None).dladdr(c.cast(library.call, c.c_void_p), c.byref(info))
 address = c.cast(library.x, c.c_void_p).value
 assert address == int(sys.argv[2])
 print(c.c_ubyte.from_address(info[1] + address).value)"""
-    for shift in (0, 4):
+    def pin_byte(shift):
         address = load[3] + offset - load[2] + shift
         for symbols in (s for s in sections if s[1] in (2, 11)):
             strings = sections[symbols[6]][4]
@@ -185,19 +185,49 @@ print(c.c_ubyte.from_address(info[1] + address).value)"""
                 index, = struct.unpack_from("<I", raw, row)
                 if string(raw, strings + index) == b"x":
                     struct.pack_into("<BBHQQ", raw, row + 4, 17, 0, 0xfff1, address, 1)
+        return address
+
+    def replace(source, old, new):
+        edited, bare = root / (new.decode() + ".edited"), root / "bare.so"
+        for flags, dest in [([], bare), (["--print-needed"], edited)]:
+            result = run(command, *flags, "--replace-needed", old, new, "--output", dest, source)
+            assert result.stdout == (old + b"\n" if flags else b"")
+        assert bare.read_bytes() == edited.read_bytes()
+        return edited
+
+    for shift in (0, 4):
+        address = pin_byte(shift)
         source = root / "input.so"
         source.write_bytes(raw)
         assert observe(command, source) == (b"libold.so\n", (b"libold.so", b"box", b"box"), b"79 46\n")
         assert run(sys.executable, "-c", read_export, source, str(address)).stdout == b"108\n"
         for old, new, answer in [(b"libold.so", b"box", 79), (b"box", b"x", 31)]:
-            edited, bare = root / (new.decode() + ".edited"), root / "bare.so"
-            for flags, dest in [([], bare), (["--print-needed"], edited)]:
-                result = run(command, *flags, "--replace-needed", old, new, "--output", dest, source)
-                assert result.stdout == (old + b"\n" if flags else b"")
-            assert bare.read_bytes() == edited.read_bytes()
+            edited = replace(source, old, new)
             assert observe(command, edited) == (new + b"\n", (new,) * 3, f"{answer} 46\n".encode())
             assert run(sys.executable, "-c", read_export, edited, str(address)).stdout == b"108\n"
             source = edited
+
+    # The loader reads x for both NEEDED and RUNPATH. The named path reads the
+    # suffix "red" of "oldred". Its index can move while both path readings stay.
+    path_word, = (table[4] + 16*i + 8 for i, (tag, _) in enumerate(dynamic(raw, table[4], table[5])) if tag == 29)
+    struct.pack_into("<Q", raw, path_word, 67)
+    raw[linked[4]+64:linked[4]+76] = b"x\0.x\0...x\0.."
+    raw[named[4]+64:named[4]+76] = b"oldred\0\0red\0"
+    address = pin_byte(0)
+    source = root / "retained-path.so"
+    source.write_bytes(raw)
+    cwd = root / "lookup"
+    provider = cwd / "x" / "x"
+    provider.parent.mkdir(parents=True)
+    provider.write_bytes((root / "box").read_bytes())
+    edited = replace(source, b"oldred", b"box")
+    for file, name in [(source, b"oldred"), (edited, b"box")]:
+        assert observe(command, file, cwd) == (name + b"\n", (name, b"x", b"x"), b"79 46\n")
+        assert run(command, "--print-rpath", file).stdout == b"red\n"
+        assert run(sys.executable, "-c", read_export, file, str(address), cwd=cwd).stdout == b"111\n"
+    provider.rename(cwd / "withdrawn")
+    missing = subprocess.run([sys.executable, "-c", read_export, edited, str(address)], env=ENV, cwd=cwd, capture_output=True)
+    assert missing.returncode != 0 and b"x: cannot open shared object file" in missing.stderr
 
 
 if __name__ == "__main__":
