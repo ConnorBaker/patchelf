@@ -330,7 +330,7 @@ private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
   else none
 
 def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
-  [.inPlace,.relocated,.fitting].findSome? fun how => (input? src requests how which).bind qualify?
+  [.fitting,.inPlace,.relocated].findSome? fun how => (input? src requests how which).bind qualify?
 
 def add? (src : ByteArray) (requests : List ByteArray) :=
   (prepare? src requests).map (fun p => p.rows.output)
