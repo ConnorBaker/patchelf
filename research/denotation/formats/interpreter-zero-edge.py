@@ -28,8 +28,8 @@ __attribute__((constructor)) static void reader(void) {
     const ElfW(Addr) base=getauxval(AT_BASE);
     for (struct link_map *m=_r_debug.r_map; m; m=m->l_next)
         if (m->l_addr==base) printf("name [%s]\n",m->l_name);
-    const char *names[]={"/lib/ld-linux-aarch64.so.1","ld-linux-aarch64.so.1","Z"};
-    for (int i=0; i<3; i++) {
+    const char *names[]={"/lib/ld-linux-aarch64.so.1","ld-linux-aarch64.so.1","Z","G"};
+    for (int i=0; i<4; i++) {
         void *d=dlopen(names[i], RTLD_NOLOAD|RTLD_NOW);
         struct link_map *m=NULL;
         int found=d && dlinfo(d,RTLD_DI_LINKMAP,&m)==0 && m->l_addr==base;
@@ -49,7 +49,7 @@ def check(original, tools, work):
     stride, count = struct.unpack_from("<HH", data, 54)
     programs = [(p, struct.unpack_from("<II6Q", data, p)) for p in range(start,start+count*stride,stride)]
     (slot, interp), = [(i,p) for i,p in programs if p[0] == 3]
-    (load,) = [p for _,p in programs if p[0] == 1 and p[5] < p[6] and p[1] & 2]
+    (load_at,load), = [(at,p) for at,p in programs if p[0] == 1 and p[5] < p[6] and p[1] & 2]
     edge = load[3] + load[5]
     assert edge == 0x20010 and data[interp[2]:interp[2]+interp[5]] == LOADER+b"\0"
     observer = work/"read.so"
@@ -59,10 +59,15 @@ def check(original, tools, work):
     def run(src, first, name):
         expect = [f"first {first}".encode(), b"name ["+name+b"]",
                   b"lookup "+LOADER+(b" 1" if name == LOADER else b" 0"), b"lookup ld-linux-aarch64.so.1 1",
-                  b"lookup Z"+(b" 1" if name == b"Z" else b" 0"), b"Hello world"]
+                  b"lookup Z"+(b" 1" if name == b"Z" else b" 0"),
+                  b"lookup G"+(b" 1" if name == b"G" else b" 0"), b"Hello world"]
         assert subprocess.check_output([src], env=env).splitlines() == expect
     run(original, 47, LOADER)
-    for label, va in [("last_file",edge-1),("first_zero",edge),("initial_Z",edge-1),("relocated_Z",edge-1)]:
+    mem_end = load[3] + load[6]
+    cases = [("last_file",edge-1), ("first_zero",edge), ("initial_Z",edge-1),
+             ("relocated_Z",edge-1), ("new_file_G",edge), ("last_memory",mem_end-1),
+             ("page_after_memory",mem_end)]
+    for label, va in cases:
         marked = bytearray(data)
         struct.pack_into("<Q", marked, slot+16, va)
         if label in ("initial_Z","relocated_Z"):
@@ -74,7 +79,13 @@ def check(original, tools, work):
             assert data.count(rela) == 1 and data.index(rela)+23 == 0x4df
             marked[data.index(rela)+23] = ord("Z")
         registered = b"Z" if label == "relocated_Z" else b""
-        first = 90 if registered else 0
+        if label == "new_file_G":
+            # Make the original first BSS byte belong to the file instead. The
+            # overlapping .comment starts with G and the following byte is zero-filled.
+            assert marked[load[2]+load[5]] == ord("G")
+            struct.pack_into("<Q", marked, load_at+32, load[5]+1)
+            registered = b"G"
+        first = registered[0] if registered else 0
         src = work/"source"
         src.write_bytes(marked)
         src.chmod(0o755)

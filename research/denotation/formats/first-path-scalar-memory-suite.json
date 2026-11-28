@@ -1,0 +1,112 @@
+{
+  "source": {
+    "base": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+    "delta_from_base": "research/denotation/formats/first-path-scalar-memory.patch",
+    "patch_sha256": "a1aae96cfe0710698006a90d773940a0b8641fb3ba19309f90d33c31e34cf40f",
+    "verified_apply": "Applied the complete source patch to a Git archive of f8a30fd8c. All three files were byte-identical to the frozen supplied sources.",
+    "module_sha256": {
+      "FirstPath.lean": "5b42b53c7f963dd08b1843869a0cba8f0f8cd5781ac0fa584e5c3d05be0c4010",
+      "FirstPathPublication.lean": "aaaf502e8e8fd1140eb924fe59c6ffadbf3ff5c4cb0ffc44901ae6d0c03b0c67",
+      "FirstPathSource.lean": "0e591f4901a633c2d778d91b5ff53adcc773e9759a7c57b09838acdfdcb4518a"
+    }
+  },
+  "native_sha256": "5d542120d6265a50b8e6a885b9691557b4d4bd5e6d32027b8e6c90e962f6e328",
+  "native_bytes": 8848336,
+  "previous": "621c8f29c:research/denotation/formats/first-path-scalar-file-suite.json",
+  "census": {
+    "selected_with_adapter": {
+      "before": [
+        52,
+        7367,
+        391468,
+        "cf2144c3a2826f452d1485daa8abcc9cc033c873502ec7a88243cad0190158fd"
+      ],
+      "trial": [
+        52,
+        7446,
+        396346,
+        "77b0912ced7213c38cd400b31015aa26ac7b35451631d923c12d499b83fe65ae"
+      ]
+    },
+    "selected_maintained_with_adapter": {
+      "before": [
+        60,
+        8229,
+        440119,
+        "0e78ae957f901eed780df380bf2bc1abfe84a43a75a354383400f233992ca54c"
+      ],
+      "trial": [
+        60,
+        8308,
+        445076,
+        "4efdf41c8eb37319f4e32b28718d5dd3a7aa635242987337778ca97ceb7ae6db"
+      ]
+    }
+  },
+  "whole_graph": "Complete reachable and maintained graph and C++ adapter were recomputed and matched canonical counts/manifest hashes for all 52/60 files. See gnu-order-suite.json for explicit full path list and hash method. No extra editor or historical header library imports.",
+  "upstream": {
+    "pinned_setup": "Pinned 2b4b49d36b62690860414dd127f567be4f1f3208 restored at /tmp/elf-format-suite.CSK8BBKA/up under the same single-CPU protocol as joint-launch-suite.json. research/production-resolution-cache/independent-argv-suite.py::suite, PATH=/usr/bin:/bin, LC_ALL=C, SEED=2085591, ITERS=25, nice 10, one CPU 11. One fresh suite on 5d54. All 74 names match the reference; the 75 entries include empty-note.sh twice.",
+    "sha256": "5d542120d6265a50b8e6a885b9691557b4d4bd5e6d32027b8e6c90e962f6e328",
+    "all_script_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+    "changes_from_selected": {},
+    "changes_from_file_only": {},
+    "four_fixture_sha256": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+    },
+    "totals": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "seeded_property": [
+      "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+      "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ],
+    "elapsed_s": 23.62
+  },
+  "public_replay": {
+    "raw_arguments": "independent-argv-suite.py::raw_arguments on selected and 5d54. Print-only, identity SET, changed non-UTF8 pathname, @file, unsupported large request and ADD conflict agreed on status, stdout, stderr and destination bytes.",
+    "versioned_DSO": "python3 -B research/denotation/tests/growth/pool-gap-next.py /absolute/trial passed. Two different original addresses elected for pool (932, 969), following normal REPLACE re-elected DT_NEEDED and GNU vn_file at file byte 660, requested box, original exported alias 46, actual 79, provider withdrawal, distinct VA968=79/0, direct compound, pre-edit prints, allocated extent and neighboring LOAD controls.",
+    "registered_loader": "Run python3 -B research/denotation/formats/interpreter-zero-edge.py /fixed/path/up/tests/no-rpath /absolute/selected /absolute/trial on AArch64 glibc. It observes ld.so through its actual link_map at AT_BASE, RTLD_NOLOAD by registered and canonical names, the main program PT_INTERP first memory byte and actual execution. For each SET it checks pre-edit stdout and the fresh requested path or untouched sentinel.",
+    "outcomes": [
+      "last_file 0x2000f selected 0 536292e0a89d730a01168b4b43c055fbe89a13dd9f2453777e097539d43affe6",
+      "last_file 0x2000f 5d54 0 536292e0a89d730a01168b4b43c055fbe89a13dd9f2453777e097539d43affe6",
+      "first_zero 0x20010 selected 0 9716fb00bc4b58f42b1a41d2ea3c1a5f9e105a90f774b0ecf6fb0e737b5c6a36",
+      "first_zero 0x20010 5d54 0 9716fb00bc4b58f42b1a41d2ea3c1a5f9e105a90f774b0ecf6fb0e737b5c6a36",
+      "initial_Z 0x2000f selected 0 74593722cfa6ebfb5e8b12ada584be400e9b198d2d0b0cf6f5970867fbb868f0",
+      "initial_Z 0x2000f 5d54 0 74593722cfa6ebfb5e8b12ada584be400e9b198d2d0b0cf6f5970867fbb868f0",
+      "relocated_Z 0x2000f selected 0 3d54d2d47beabe497570f0a8402f8a7b38d2708246f1dc893377db14dfe79af2",
+      "relocated_Z 0x2000f 5d54 0 3d54d2d47beabe497570f0a8402f8a7b38d2708246f1dc893377db14dfe79af2",
+      "new_file_G 0x20010 selected 0 b5200b5f3707e02eca35261205c0909c597edf35615779249d83ac6295a53a64",
+      "new_file_G 0x20010 5d54 0 b5200b5f3707e02eca35261205c0909c597edf35615779249d83ac6295a53a64",
+      "last_memory 0x20017 selected 0 f994cb5090b882c332fbc761ead9c27cb2c4c1605c29f22a4c7288d940ec8828",
+      "last_memory 0x20017 5d54 0 f994cb5090b882c332fbc761ead9c27cb2c4c1605c29f22a4c7288d940ec8828",
+      "page_after_memory 0x20018 selected 0 8a6bb6a5f0847584a2013db7f2e4a2885cf65bc6642a5516f8c2cde584844074",
+      "page_after_memory 0x20018 5d54 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ],
+    "file_or_zero": "The memory reader now accepts all four sources distinguishing the previous file-only reader, including the nonempty registered name Z terminating at the first BSS byte. All emitted files match selected byte for byte. Preserving the initial byte does not guarantee a post-relocation byte without a hypothesis on its relocation: the disk-only Z and the source also changing the RELATIVE high addend have different live registrations.",
+    "owner_change": "A separate input keeps the first-zero official source VA 0x20010 and grows the final writable PT_LOAD p_filesz by one, making the original .comment G live at that VA. The one-byte G name and lookup persist on the published file. This is a distinction between two input mappings, independently authored at the program-header field. It is not a DYNAMIC assignment or an ExtendedLoad offer returned by SET.",
+    "writable_page_edge": "Only the original PT_INTERP virtual address differs between 0x20017 and 0x20018. One is the last nominal writable p_memsz byte; the other is on the same mapped page immediately after the nominal extent. Both sources run and give empty live registrations on Linux. Both old selected publications run and preserve those lookups. The trial accepts 0x20017 and refuses at 0x20018. The ABI declaration alone does not guarantee access beyond p_memsz. This delimits a Linux working-source inclusion claim rather than an assertion about every ELF loader.",
+    "actual_initialWire": "Lean initialWire at 4/8/16/32/64 KiB returns some empty without file reads at 0x20017, none without file reads at 0x20018, some empty/no reads at original 0x20010, and some G/one file-byte read on the independent p_filesz+1 source."
+  },
+  "build_and_proofs": {
+    "ordinary": "Frozen supplier-linked native. No new native link or modification of shared project facets. Strictly rebuilt all five member/client interfaces from the patch in the independent original project closure on Lean 4.36.0-rc2 (FirstPathSource, FirstPath, FirstPathPublication, ReplacementCmd and ElfTheory).",
+    "kernel": "leanchecker --fresh ElfTheory: exit 0",
+    "facets_sha256": {
+      "ElfTheory.olean": "2f005fd9c067448036d603b23cdd67a4b9bec6c0e19e85245de23895bd06f960",
+      "ElfTheory/FirstPathPublication.olean": "a0dc4bcce94985faec1f7a02fe5002402f71bc9450572898f493c930a7f7ff25",
+      "ReplacementCmd.olean": "f964f47d9ea90f406f2a1b96ae24d1676d1f2fc3fe6dfdbbe1b78aee9d8291d5"
+    }
+  },
+  "cleanup": {
+    "official_fixed_tree_allocated_removed": 27758592,
+    "prior_compact_source_lease_allocated_removed": 20480,
+    "private_verification_tree_allocated_removed": 17510400,
+    "loans": "All sources/natives returned. No binaries or fixture trees retained."
+  }
+}
