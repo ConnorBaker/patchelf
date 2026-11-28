@@ -1,0 +1,51 @@
+--- a/LoadRoster.lean
++++ b/LoadRoster.lean
+@@ -55,8 +55,8 @@
+   simp only [originAt,compatible_eq h,pages_eq h]
+   congr 1
+   have each (l : Entry) (foreign : l.kind ≠ 1) :
+-      (if l.kind == 1 && p.va+l.file.pos ≥ l.va && p.va+l.file.pos-l.va+p.file.len ≤ n &&
+-        filePagesWith qs q (fun flags => flags &&& 4 != 0) (p.va+l.file.pos-l.va) p.va p.file.len
++      (if l.kind == 1 && p.va+l.file.pos ≥ l.va && p.va+l.file.pos-l.va+p.extent ≤ n &&
++        filePagesWith qs q (fun flags => flags &&& 4 != 0) (p.va+l.file.pos-l.va) p.va p.extent
+         then some (p.va+l.file.pos-l.va) else none) = none := by simp [foreign]
+   rw [← search_loads ps _ each,h,search_loads qs _ each]
+ 
+--- a/Public.lean
++++ b/Public.lean
+@@ -1,3 +1,4 @@
++import GoldNoteGeometry
+ import ElfTheory.FirstPathPublication
+ import Editor.SearchPath
+ import Batteries.Tactic.OpenPrivate
+@@ -10,15 +11,13 @@
+     let ws := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
+     let qualification : Option {xs // i.protection? = some xs} := if !originalNotes then i.protection?.attach else do
+       if path : which.isPath then
+-        let notes := (Editor.ResolutionNote.noteState src.size).spans src
++        let ⟨same⟩ ← OldNote.geometry src ws
+         let ⟨xs,other⟩ ← (Addition.enrolled? i.original i.after ws false false false).attach
+-        if h : (View.schedule src ws).size = src.size ∧ (∀ a ∈ notes, a.stop ≤ src.size) ∧ preserves src notes ws then
+-          have size : (emit src ws).size = src.size := by simpa only [View.schedule_eq,View.source_size] using h.1
+-          return ⟨xs,by
+-            unfold Addition.Input.protection?
+-            rw [path]
+-            exact Addition.enrolled_of_trace i.original i.after ws size h.2.1 h.2.2 other⟩
+-        else none
++        return ⟨xs,by
++          unfold Addition.Input.protection?
++          rw [path]
++          change Addition.enrolled? i.original i.after ws false true true = some xs
++          simpa [Addition.enrolled?,same,guard] using other⟩
+       else none
+     let ⟨spans,original⟩ ← qualification
+     let ⟨extra,support⟩ ← (i.bound.support? i.after i.raw (!which.isPath)).attach
+@@ -172,7 +171,7 @@
+   let [i] := NeededRead.values o.rows 29 | none
+   let some needs := o.lines.head? | none
+   let some ⟨areas,held⟩ := (RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime).attach | none
+-  let some ⟨resources⟩ := fromFile src [SearchPath.append old arg] .runpath | none
++  let some ⟨resources⟩ := fromFile src [SearchPath.append old arg] .runpath true | none
+   if h : editFormat src = true ∧ NeededRead.values o.rows 29 = [i] ∧ NeededRead.values o.rows 15 = [] ∧
+        (ResolutionNote.inspect src).toOption = some (ResolutionNote.Views.mk none []) ∧
+        Removal.roleNames 29 o.tables o.rows = some [[old],[old],[old]] ∧ o.lines = [needs,needs,needs] ∧ old.isEmpty = false then
