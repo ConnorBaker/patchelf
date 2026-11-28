@@ -150,7 +150,7 @@ def replay(work, trial, selected, broader):
                 assert mixed.read_bytes()==b"previous"
 
 
-def long_replay(work, trial, broader, lean):
+def long_replay(work, trial, selected, broader, lean):
     old,short,new = work/"original-long-interpreter",work/"B",work/("i"*104)
     observe = observer(work,old,new)
     lib = work/"build"
@@ -167,18 +167,29 @@ def long_replay(work, trial, broader, lean):
         pkg = work/("package-"+label)
         (pkg/"p").mkdir(parents=True)
         shutil.copy2(lib/package.OLD,pkg/"p")
-        package.run(tool,*path,"--output",pkg/"run",changed)
+        if package.path(changed) == [package.RUNPATH.encode()]:
+            shutil.copy2(changed,pkg/"run")
+        else:
+            package.run(tool,*path,"--output",pkg/"run",changed)
         pkg = pkg.rename(work/("relocated-"+label))
         first,renamed = pkg/"run",pkg/"renamed"
         observe(first,new,pkg/"p"/package.OLD,slack,len(wire(new)))
-        package.run(tool,"--replace-needed",package.OLD,package.NEW,"--output",renamed,first)
+        rename = ["--replace-needed",package.OLD,package.NEW]
+        package.run(tool,*rename,"--output",renamed,first)
+        printed = package.run(tool,"--print-needed",*rename,"--output",dest,first)
+        assert printed.stdout.splitlines() == package.tags(first)[0] and dest.read_bytes() == renamed.read_bytes()
         assert package.tags(renamed)[0] == [package.NEW.encode() if n==package.OLD.encode() else n for n in package.tags(src)[0]]
         assert package.path(renamed) == package.path(first) == [package.RUNPATH.encode()]
         provider = pkg/"p"/package.NEW
         observe(renamed,new,provider,slack,len(wire(new)),missing=True)
         shutil.copy2(lib/package.NEW,provider)
+        old_provider = pkg/"p"/package.OLD
+        old_provider.rename(pkg/"withdrawn-old")
+        observe(first,new,old_provider,slack,len(wire(new)),missing=True)
         observe(renamed,new,provider,slack,len(wire(new)))
+        (pkg/"withdrawn-old").rename(old_provider)
         provider.unlink()
+        observe(first,new,old_provider,slack,len(wire(new)))
         observe(renamed,new,provider,slack,len(wire(new)),missing=True)
         print(label,"original, long, relocated and renamed sizes",*[p.stat().st_size for p in (src,changed,first,renamed)])
 
@@ -204,9 +215,18 @@ def long_replay(work, trial, broader, lean):
             raise AssertionError("kernel opened the withdrawn interpreter")
         refuses(changed,path)
         path_first = work/"path-first"
-        package.run(trial,*path,"--output",path_first,src)
+        package.run(selected,*path,"--output",path_first,src)
         refuses(path_first,args)
+        refuses(path_first,["--print-interpreter",*args],os.fsencode(old)+b"\n")
+        for order in (args+path,path+args):
+            refuses(src,order)
+            refuses(src,["--print-interpreter","--print-rpath",*order],os.fsencode(old)+b"\n")
         relocate(broader,"broader",src,changed,slack)
+        path_then_interp = work/"public-path-then-interp"
+        package.run(broader,*args,"--output",path_then_interp,path_first)
+        reply = package.run(broader,"--print-interpreter",*args,"--output",dest,path_first)
+        assert reply.stdout == os.fsencode(old)+b"\n" and dest.read_bytes() == path_then_interp.read_bytes()
+        relocate(trial,"path-first-broader-interpreter",path_first,path_then_interp,slack)
         if lean:
             for original in (src,path_first):
                 supplied = work/"supplied"
@@ -233,6 +253,6 @@ if __name__ == "__main__":
     args=p.parse_args()
     with TemporaryDirectory(prefix="elf-interp-consumer.") as tmp:
         if args.long:
-            long_replay(Path(tmp),args.trial.resolve(),args.broader.resolve(),args.source_lean)
+            long_replay(Path(tmp),args.trial.resolve(),args.selected.resolve(),args.broader.resolve(),args.source_lean)
         else:
             replay(Path(tmp),args.trial.resolve(),args.selected.resolve(),args.broader.resolve())
