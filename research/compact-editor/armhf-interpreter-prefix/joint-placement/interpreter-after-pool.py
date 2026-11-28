@@ -86,6 +86,95 @@ def rename(selected, reference, file, ref_expected, selected_expected):
     print(file.name, file.stat().st_size, digest(file), ref_expected, selected_expected)
 
 
+def declared_object(source, dest, offset, size):
+    data, width, endian, _, _, _, rows = sections["table"](source)
+    symbols, strings = (rows[name][1] for name in (".symtab", ".strtab"))
+    assert (width, endian, symbols[9]) == (4, "<", 16)
+    pool = data[strings[4]:strings[4] + strings[5]]
+    for cell in range(symbols[4], symbols[4] + symbols[5], symbols[9]):
+        name, _, _, info, _, _ = struct.unpack_from("<IIIBBH", data, cell)
+        if info == 4 and pool[name:pool.index(0, name)] == b"no-rpath.c":
+            out = bytearray(data)
+            struct.pack_into("<IIBBH", out, cell + 4, 0x400000 + offset, size, 1, 0, 0xfff1)
+            dest.write_bytes(out)
+            return
+    raise AssertionError("original local STT_FILE entry not found")
+
+
+def singleton_cost(lean, directory, env):
+    original = run("git", "-C", ROOT, "show", "6da947964:theory/ElfTheory/FirstPathPublication.lean").stdout.decode()
+    pair = (HERE / "PairPlacement.lean").read_text()
+    shared = pair[pair.index("/-- Reading a complete concatenation"):pair.index("/-- Use the selected EOF")]
+    begin = original.index("  let pad :=", original.index("private theorem appended_parts"))
+    end = original.index("private theorem decoded_retained", begin)
+    replacement = """  let pad := ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8))
+  have start : src.size+pad.size = p.pos := by
+    have : pad.size = p.pos-src.size := Array.size_replicate
+    omega
+  obtain ⟨head,tail⟩ := PairProjection.split_stored out src.size (pad ++ p.payload) (p.tail.file.bytes src) installed
+  obtain ⟨_,body⟩ := PairProjection.split_stored _ _ pad p.payload head
+  exact ⟨by simpa [poolAt,start] using body,
+    by simpa only [ByteArray.size_append,←Nat.add_assoc,start,Plan.tailArea,full] using tail⟩
+
+"""
+    helper = "import ElfTheory.FirstPath\nnamespace PairProjection\nopen Editor.Header\n" + shared + "end PairProjection\n"
+    reduced = original[:begin] + replacement + original[end:]
+    separate = "import SplitOnly\n" + reduced
+    inline = reduced.replace("PairProjection.split_stored", "split_stored").replace(
+        "private theorem appended_parts", shared + "private theorem appended_parts")
+    for name, source in [("SplitOnly", helper), ("PublicationAblated", separate), ("PublicationInline", inline)]:
+        (directory / (name + ".lean")).write_text(source)
+        subprocess.run([lean, "-o", name + ".olean", name + ".lean"], cwd=directory, env=env, check=True)
+    totals = [(len(s.splitlines()), len(s.encode())) for s in (original, separate + helper, inline)]
+    assert totals == [(318, 20382), (323, 20521), (318, 20384)], totals
+    print("FirstPathPublication (lines, bytes): original, shared module, inline", totals)
+
+
+def paired_readings(lean, selected, broader, reference, directory):
+    libs = [directory, *(ROOT / project / ".lake/build/lib/lean" for project in ("theory", "editor"))]
+    env = {**ENV, "LEAN_PATH": ":".join(map(str, libs))}
+    for name in ("PairPlacement", "PairReaders"):
+        shutil.copy2(HERE / (name + ".lean"), directory)
+        subprocess.run([lean, "-o", name + ".olean", name + ".lean"], cwd=directory, env=env, check=True)
+    singleton_cost(lean, directory, env)
+    def read(source, dest, mode, offset, size, expected=0):
+        r = subprocess.run([lean, "--run", "PairReaders.lean", source, dest, mode, str(offset), str(size)],
+                           cwd=directory, env=env, capture_output=True)
+        assert r.returncode == expected, (source, mode, r.stderr)
+        if expected:
+            assert b"no jointly permitted offer" in r.stderr and not dest.exists()
+    stock = FIXTURES / "no-rpath-mipsel"
+    plain = directory / "stock-lean"
+    read(stock, plain, "tight", 100, 0)
+    assert plain.read_bytes() == (directory / "mipsel-after-pool").read_bytes()
+    for name, offset, size in [("high", 101, 1), ("low", 100, 1), ("word", 100, 4)]:
+        original = directory / name
+        declared_object(stock, original, offset, size)
+        first, reverse = (directory / (name + suffix) for suffix in ("-first", "-reverse"))
+        run(selected, "--set-rpath", RUNPATH, "--output", first, original)
+        assert original.read_bytes()[offset:offset+size] == first.read_bytes()[offset:offset+size]
+        for before in (original, first):
+            baseline = before.with_name(before.name + "-baseline-rename")
+            run(reference, "--replace-needed", OLD, NEW, "--output", baseline, before)
+            read(before, baseline, "baseline" if name == "high" else "baseline-lost", offset, size)
+        run(broader, "--page-size", "4096", "--set-interpreter", INTERP, "--output", reverse, first)
+        read(original, reverse, "existing", offset, size)
+        rename(selected, reference, reverse, 0, 1)
+        next_read = "renamed" if name == "high" else "renamed-lost"
+        read(original, reverse.with_name(reverse.name + "-by-" + reference.name), next_read, offset, size)
+        tight = directory / (name + "-tight")
+        read(original, tight, "tight", offset, size, 0 if name == "high" else 1)
+        if name != "high":
+            padded = directory / (name + "-padded")
+            read(original, padded, "low", offset, size, 0 if name == "low" else 1)
+        if name == "word":
+            continue
+        chosen = tight if name == "high" else padded
+        assert chosen.stat().st_size == (8975 if name == "high" else 9217)
+        rename(selected, reference, chosen, 0, 1)
+        read(original, chosen.with_name(chosen.name + "-by-" + reference.name), next_read, offset, size)
+
+
 def compare(selected, broader, reference, directory, save):
     files = sorted(FIXTURES.glob("no-rpath-*"))
     widths = []
@@ -153,8 +242,13 @@ if __name__ == "__main__":
     cli.add_argument("selected", type=Path)
     cli.add_argument("broader", type=Path)
     cli.add_argument("--output", type=Path, help="save the 8,975-byte MIPSel result here")
+    cli.add_argument("--lean", type=Path, help="check the joint Lean constructor and the original size-word subscribers")
     args = cli.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     with TemporaryDirectory(prefix="elf-interpreter-after-pool-") as tmp:
         print("Selected and broader", digest(args.selected), digest(args.broader))
-        compare(args.selected.resolve(), args.broader.resolve(), upstream(Path(tmp)), Path(tmp), args.output)
+        directory = Path(tmp)
+        selected, broader, reference = args.selected.resolve(), args.broader.resolve(), upstream(directory)
+        compare(selected, broader, reference, directory, args.output)
+        if args.lean:
+            paired_readings(args.lean.resolve(), selected, broader, reference, directory)
