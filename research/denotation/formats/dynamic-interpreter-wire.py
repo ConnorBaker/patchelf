@@ -13,7 +13,7 @@ shared = runpy.run_path(str(HERE/"fitting-package.py"))
 package, rows, interp = shared["package"],shared["rows"],shared["alias"]["interp"]
 
 
-def replay(work,args):
+def source(work):
     old = work/"original-long-interpreter"
     (_,_,_),(_,marked,slack) = shared["sources"](work,old,work/"B")
     data = bytearray(marked.read_bytes())
@@ -25,8 +25,18 @@ def replay(work,args):
     name = term(data,cell)
     assert name and b"/" not in name and b"\0" not in name and len(name)+1<width
     struct.pack_into("<QQ",data,ip+16,addr,addr)
-    src,head,alt = (work/n for n in ("split","first","alternate"))
+    src = work/"split"
     src.write_bytes(data)
+    return src,old,slack,dyn,cell
+
+
+def replay(work,args):
+    src,old,slack,dyn,cell = source(work)
+    data = src.read_bytes()
+    ip,nominal,addr,width = interp(data)
+    term = lambda b,i: bytes(b[i:b.index(0,i)])
+    name = term(data,cell)
+    head,alt = work/"first",work/"alternate"
     package.run(args.trial,"--set-interpreter",name,"--set-execstack","--output",head,src)
     assert interp(head.read_bytes())[2]==addr
     wire,request = work/"name",work/"path"
