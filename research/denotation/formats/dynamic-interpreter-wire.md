@@ -22,6 +22,25 @@ Which bytes can the prospective row supply? The same upstream AMD64 original, SH
 
 The first-path publication states exact elected program and section arrays. Changing even one PT_INTERP address or stack flag after that publication invalidates the program-array equality for the final file. A derivation for the combined command needs final directory equations with those authorized fields projected, plus the subscribers acquired on the original, including the bytes of an address that later selects an alias. The earlier MIPSel joint constructor handles an interpreter too long for the original slot by transporting a terminal section. The bounded chooser here still relies on the existing first-path writer and cannot replace that constructor or its source implication. [First-path result](../../../theory/ElfTheory/FirstPath.lean#L201) · [Earlier whole-command domain and measured cost](../../compact-editor/armhf-interpreter-prefix/joint-placement/separated-choice.md#can-the-ordinary-calculation-use-the-original-terminal-section)
 
+## Can the path edit itself retain the interpreter registration?
+
+On the same original executable, the historical-header trial `d6fb7b81` retains the registration when asked to clear an already-clear stack and set the first RUNPATH. Asking only for the same RUNPATH gives glibc a different name. Adding `--print-execstack` to the redundant clear prints the original flag and reproduces the loss. The original and all three outputs select the private zlib. After unlinking the kernel pathname, `RTLD_NOLOAD` distinguishes the names in both binding modes. Repeating the successful implicit stack/path edit also refuses. The trial totals 9,101 maintained lines. The matched historical header implementation on the same current sources totals 8,909. All 75 verdicts match the earlier 40-pass release. In 15 foreign scripts the first page-size query fails before the setters. The separate PowerPC PIE script reaches the compound and refuses. [Ordinary trial, assumptions and size](joint-launch.md) · [Exact suite](joint-launch-suite.json) · [Pinned upstream command phases](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2984-L3019)
+
+On this source the old size of the dynamic string table is also the index of the first new path spelling. The ordinary selected SET places the new size, 4,605, in the word glibc reads. Assigning the two rows in the opposite order keeps the original name at its original virtual address. The gABI allows this arrangement. It requires a final DT_NULL and preserves the relative order of DT_NEEDED entries. The two assignments preserve the ordered dependencies and the same RUNPATH. [System V dynamic array](https://gabi.xinuos.com/elf/08-dynamic.html#dynamic-section) · [Selected row assignment](../../../theory/ElfTheory/FirstPathSource.lean#L10)
+
+| Consumer or location | Original | Selected first RUNPATH | Exchanged rows |
+|---|---|---|---|
+| Original size row | STRSZ 275 | STRSZ 4,605 | RUNPATH 275 |
+| Original stop row | NULL | RUNPATH 275 | STRSZ 4,605 |
+| glibc's registered name | `13 01` | `fd 11` | `13 01` |
+| Private provider after relocation | Available with original search environment | Found via RUNPATH | Found via RUNPATH |
+
+The exchange changes six bytes of the selected output and leaves the complete PT_INTERP row intact. On a source with an absolute object at the low pointer byte, GDB read 216 at `main` in all three files. Moving that object to the original size *tag* instead gives 10, 10 and 29. That input rules out an unconditional exchange. Repeating the selected SET on the exchanged output returns identical bytes. A subsequent ordinary REPLACE-NEEDED, a move with only the renamed private provider installed, and withdrawal of that provider all give the expected process results. This is a byte construction tested independently of a Lean selector. A public derivation still needs to choose rows from original permissions and prove the requested and retained readings on the winning output. [Self-cleaning package and GDB replay](dynamic-interpreter-wire.py)
+
+```sh
+python3 -B research/denotation/formats/dynamic-interpreter-wire.py --exchange --selected theory/.lake/build/bin/patchelf-theory
+```
+
 Run the replay on AArch64 in the bounded trial's Lean build environment with its imported `HeaderRoles` module. An incremental source overlay can supply its module setup with `--setup`.
 
 ```sh

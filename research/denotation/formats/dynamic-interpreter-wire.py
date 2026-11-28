@@ -30,6 +30,101 @@ def source(work):
     return src,old,slack,dyn,cell
 
 
+def exchange(work, selected):
+    """Try assigning RUNPATH to the old STRSZ word and check both original subscribers."""
+    src, old, _, _, cell = source(work)
+    original = src.read_bytes()
+    ip, _, old_va, _ = interp(original)
+    programs, sections = rows(original)
+    load = next(p for _,p in programs if p[0] == 1 and p[2] <= ip < p[2]+p[5])
+    ptr = load[3]+ip+16-load[2]
+    sym = next(s for _,s in sections if s[1] == 2)
+    labels = sections[sym[6]][1][4]
+    anchor = next(i for i in range(sym[4],sym[4]+sym[5],sym[9])
+                  if original.startswith(b"_edata\0",labels+struct.unpack_from("<I",original,i)[0]))
+    providers = work/"p"
+    providers.mkdir()
+    shutil.copy2(work/"build"/package.OLD,providers/package.OLD)
+    kernel = os.fsencode(old)
+    name = original[cell:original.index(0,cell)]
+
+    def observe(file, provider, expected, *, missing=False):
+        file.chmod(0o755)
+        for bind in ({},{"LD_BIND_NOW":"1"}):
+            old.symlink_to("/lib/ld-linux-aarch64.so.1")
+            try:
+                proc = subprocess.run([file,name,b"\xfd\x11",kernel],cwd=file.parent,
+                                      env=package.ENV | bind,capture_output=True)
+            finally:
+                old.unlink(missing_ok=True)
+            if missing:
+                assert proc.returncode == 127 and provider.name.encode() in proc.stderr
+                continue
+            assert proc.returncode == 0,proc.stderr
+            z, actual, roles = proc.stdout.splitlines()
+            version, path = actual.split(b" ",1)
+            assert version == b"1.3.2" and Path(os.fsdecode(path)).samefile(provider)
+            assert Path(os.fsdecode(z)).samefile(package.ZLIB)
+            assert tuple(map(int,roles.split()[:2])) == expected
+
+    def guest_byte(file, va, env):
+        file.chmod(0o755)
+        old.symlink_to("/lib/ld-linux-aarch64.so.1")
+        try:
+            output = subprocess.run(["gdb","-nx","-q","-batch","-ex","set debuginfod enabled off",
+                "-ex","set startup-with-shell off","-ex","set disable-randomization off",
+                "-ex","break main","-ex","run","-ex",f'printf "CELL=%u\\n", *(unsigned char *){va}',
+                "--args",file],cwd=work,env=env,check=True,capture_output=True).stdout
+        finally:
+            old.unlink(missing_ok=True)
+        return int(next(line[5:] for line in output.splitlines() if line.startswith(b"CELL=")))
+
+    for label, watch in (("ordinary",None),("held-pointer",ptr),("held-tag",old_va-8)):
+        data = bytearray(original)
+        if watch is not None:
+            struct.pack_into("<BBHQQ",data,anchor+4,0x11,0,0xfff1,watch,1)
+        source_file, normal, assigned = (work/(label+suffix) for suffix in (".in",".normal",".assigned"))
+        source_file.write_bytes(data)
+        package.run(selected,"--set-rpath",package.RUNPATH,"--output",normal,source_file)
+        output = bytearray(normal.read_bytes())
+        dynamic, = [p for _,p in rows(output)[0] if p[0] == 2]
+        by_tag = {}
+        for at in range(dynamic[2],dynamic[2]+dynamic[5],16):
+            tag, value = struct.unpack_from("<QQ",output,at)
+            if tag == 0: break
+            if tag in (10,29):
+                assert tag not in by_tag
+                by_tag[tag] = (at,value)
+        (size, size_value), (path, path_value) = by_tag[10], by_tag[29]
+        assert size+8 == cell and (size_value,path_value) == (4605,275)
+        output[size:size+16],output[path:path+16] = output[path:path+16],output[size:size+16]
+        assigned.write_bytes(output)
+        assert interp(output) == interp(data) and package.path(assigned) == [package.RUNPATH.encode()]
+        assert shared["alias"]["named_interp"](output)[1] == shared["alias"]["named_interp"](data)[1]
+        assert package.tags(assigned)[0] == package.tags(source_file)[0]
+        observe(normal,providers/package.OLD,(0,1))
+        observe(assigned,providers/package.OLD,(1,0))
+        if watch is not None:
+            before = guest_byte(source_file,watch,package.ENV | {"LD_LIBRARY_PATH":str(providers)})
+            kept = guest_byte(normal,watch,package.ENV)
+            after = guest_byte(assigned,watch,package.ENV)
+            assert before == kept and (after == before if watch == ptr else (before,after) == (10,29))
+            print(label,before,kept,after)
+            continue
+        repeated = work/"repeated"
+        package.run(selected,"--set-rpath",package.RUNPATH,"--output",repeated,assigned)
+        assert repeated.read_bytes() == output
+        moved = work/"relocated"
+        (moved/"p").mkdir(parents=True)
+        new = moved/"p"/package.NEW
+        shutil.copy2(work/"build"/package.NEW,new)
+        final = moved/"program"
+        package.run(selected,"--replace-needed",package.OLD,package.NEW,"--output",final,assigned)
+        observe(final,new,(1,0))
+        new.unlink()
+        observe(final,new,(1,0),missing=True)
+
+
 def replay(work,args):
     src,old,slack,dyn,cell = source(work)
     data = src.read_bytes()
@@ -141,7 +236,14 @@ def replay(work,args):
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--exchange",action="store_true",help="check two assignments on the selected ordinary SET")
     for opt in ("trial","selected","lean","setup"):
-        cli.add_argument("--"+opt,type=lambda p:Path(p).resolve(),required=opt!="setup")
+        cli.add_argument("--"+opt,type=lambda p:Path(p).resolve(),required=opt=="selected")
+    args=cli.parse_args()
     with TemporaryDirectory(prefix="elf-interp-wire.") as d:
-        replay(Path(d),cli.parse_args())
+        if args.exchange:
+            exchange(Path(d),args.selected)
+        elif args.trial and args.lean:
+            replay(Path(d),args)
+        else:
+            cli.error("the bounded replay requires --trial and --lean")
