@@ -125,6 +125,11 @@ def terminal_cases(work,raw,alias,eligible,arg,rows,env,selected,broader,key,reg
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+static int opens_main(const char *name, struct link_map *main_map) {
+    struct link_map *found;
+    void *handle=dlopen(name,RTLD_NOW|RTLD_NOLOAD);
+    return handle && !dlinfo(handle,RTLD_DI_LINKMAP,&found) && found==main_map;
+}
 __attribute__((constructor)) static void observe(void) {
     struct link_map *m;
     if (dlinfo(dlopen(NULL,RTLD_NOW),RTLD_DI_LINKMAP,&m)) _exit(90);
@@ -136,6 +141,7 @@ __attribute__((constructor)) static void observe(void) {
         if(r->d_tag==DT_RUNPATH) runpath=r->d_un.d_val;
     }
     if(!strings || runpath<0) _exit(91);
+    if(!opens_main("",m) || opens_main(getenv("QUERY_NAME"),m)!=atoi(getenv("EXPECT_MAIN"))) _exit(93);
     fprintf(stderr,"%ld %ld %s\\n",runpath,soname,soname<0?"":strings+soname);
     const char *p=getenv("PIN_SONAME_INDEX");
     if(p && soname!=atol(p)) _exit(92);
@@ -164,7 +170,9 @@ __attribute__((constructor)) static void observe(void) {
         assert sp.check_output([selected,'--print-rpath',file])==path+b'\n'
         cmd = [file]
         for settings in ({},{'LD_BIND_NOW':'1'}):
-            environment = env|settings|{'LD_PRELOAD':str(probe)}
+            query=':'+arg
+            environment = env|settings|{'LD_PRELOAD':str(probe),'QUERY_NAME':query,
+                                        'EXPECT_MAIN':str(int(soname==query.encode()))}
             r = sp.run(cmd,cwd='/',env=environment,capture_output=True,check=True)
             assert r.stdout==str(value).encode()
             assert r.stderr.splitlines()==[f'{tags[29][1]} {ix} '.encode()+(soname or b'')]
