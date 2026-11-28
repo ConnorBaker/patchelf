@@ -2704,7 +2704,8 @@
     "source_verification": {
       "files": 58,
       "sha256": "1fe2ec14399e642a72c3047e451f6e5e8ad1c0613454a10ad3b68d8d9306033a",
-      "method": "Sorted relative maintained-closure paths, one space, SHA256 of the file, and LF. Each source matched both the cold build and the committed Git blob. The independently built executable matched the selected executable byte for byte."
+      "method": "Sorted relative maintained-closure paths, one space, SHA256 of the file, and LF. Each source matched both the cold build and the committed Git blob. The independently built executable matched the selected executable byte for byte.",
+      "cold_lean": "lake build patchelf-theory ElfTheory completed all 169 jobs. lake env leanchecker --fresh ElfTheory exited 0 on that independent source archive."
     },
     "measurement": {
       "local": {
