@@ -77,8 +77,10 @@ def run(work, args):
         target.parent.mkdir(exist_ok=True, parents=True)
         target.write_bytes(sp.check_output(["git", "show", f"{BASE}:{source}"], cwd=ROOT))
     patch(HERE.parent / f"version-retag-{flavor}.patch")
-    if args.frame in ("values", "roster"):
+    if args.frame in ("values", "roster", "relr"):
         patch(HERE.parent / "version-retag-frame-values.patch")
+    if args.frame == "relr":
+        patch(HERE.parent / "version-retag-frame-relr.patch")
     patch(HERE / "from-choice.patch")
     for module in ("Pivot.lean", "PivotFile.lean", "Check.lean"):
         shutil.copyfile(HERE / module, work / module)
@@ -96,8 +98,8 @@ def run(work, args):
                 HERE.parent / "version-retag-frame-roster.patch"], cwd=work, check=True)
         patch(HERE / "roster-source.patch")
     if args.issued:
-        if args.frame not in ("values", "roster"):
-            raise ValueError("--issued requires --frame-values or --frame-roster")
+        if args.frame not in ("values", "roster", "relr"):
+            raise ValueError("--issued requires --frame-values, --frame-roster or --frame-relr")
         patch(HERE / "issued-source.patch")
         for module in ("Issued", "NoteInput"):
             shutil.copyfile(HERE / (module + ".lean"), work / (module + ".lean"))
@@ -114,6 +116,7 @@ def run(work, args):
     if args.native:
         expected = {"pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
                     "roster": "d39f0a31b4fa6a83dccf197ea030a52d87b70a656380501299562a9ae80edd65",
+                    "relr": "794752bef91cd0c1d7c7e4c1fa0452a46362d2c30882d075c4619e892b26c9d6",
                     "values": "550d1f08759a905d9a66d2631b28ca7504aadd513353130ce78fa2b02ed3d89d",
                     "frame": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
                     "startup": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
@@ -165,6 +168,7 @@ if __name__ == "__main__":
     flavor.add_argument("--startup", action="store_true", help="bounded startup version semantics and fixed-size pivot theorem")
     flavor.add_argument("--frame", action="store_const", const="frame", help="version-frame source laws for the pivot, forced ADD, and forced SET")
     flavor.add_argument("--frame-values", dest="frame", action="store_const", const="values", help="preserve fully read non-path names through a relocated string pool")
+    flavor.add_argument("--frame-relr", dest="frame", action="store_const", const="relr", help="trace packed stores in the binding frame")
     flavor.add_argument("--frame-roster", dest="frame", action="store_const", const="roster",
                         help="share the original and fresh name acquisitions and retain their positive source proofs")
     parser.add_argument("--issued", action="store_true", help="derive the two cache drops and subsequent path assignments from their originals")

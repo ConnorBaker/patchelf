@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Run with the broader f484 command, the frozen 550d command and the Lean SDK bin/ directory.
+# Provide f484, 550d and the Lean SDK bin/. Optional arguments exercise the shared decoder.
 set -euo pipefail
 baseline=$(realpath "$1")
 frame=$(realpath "$2")
 sdk=$(realpath "$3")
+candidate=
+facets=
+if (( $# >= 4 )); then candidate=$(realpath "$4"); fi
+if (( $# >= 5 )); then facets=$(realpath "$5"); fi
 repo=$(git rev-parse --show-toplevel)
 recipe="$repo/research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/conda/build.sh"
 work=$(mktemp -d)
@@ -71,3 +75,11 @@ done
 readelf -rW pack | sed -n '/\.relr\.dyn/,/^$/p'
 LEAN_PATH="$repo/editor/.lake/build/lib/lean:$repo/theory/.lake/build/lib/lean:$HOME/Packages/mathlib4/.lake/packages/batteries/.lake/build/lib/lean" \
     "$sdk/lean" --run "$repo/research/denotation/package-binding/PackedRelative.lean" pack pack.baseline.bare
+if [[ -n $candidate ]]; then
+    python3 -B "$repo/research/denotation/package-binding/packed-fold.py" "$baseline" "$frame" "$candidate"
+fi
+if [[ -n $facets ]]; then
+    LEAN_PATH="$facets:$repo/editor/.lake/build/lib/lean:$repo/editor/proofs/.lake/packages/batteries/.lake/build/lib/lean" \
+        "$sdk/lean" -DwarningAsError=true --run "$repo/research/denotation/package-binding/PackedFold.lean" \
+        pack pack.candidate addend at-debug at-versym
+fi
