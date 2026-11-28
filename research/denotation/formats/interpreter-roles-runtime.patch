@@ -1,0 +1,253 @@
+--- a/theory/HeaderRoles.lean
++++ b/theory/HeaderRoles.lean
+@@ -64,71 +64,89 @@
+   pos : Nat
+   retained : List Area
+ 
+-/-- Independent file starts stay available even if their offset words are each observed.
+-    A named occurrence can also bind to the nominal occurrence or to a mapped extension. -/
++structure Original extends Task where
++  entries : Array Entry
++  namedRow : Option Entry
++
++def acquire (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option Original := do
++  let ((pt,ps),(st,ss)) ← (readDirectory src).toOption
++  let f := format src
++  let flags ← stackWrites src f (ps.toList.map (·.base)) bit
++  let ptr ← match ps.toList.filter (·.kind == 3) with
++    | [] => do guard interp.isNone; pure none
++    | [p] => do let (pos,n) ← wireAt src ps p.va; pure (some (p,interp.getD n,pos))
++    | _ => none
++  let q ← interp.mapM fun _ => do (← (Section.inSections src ss).toOption).lookup ".interp".toUTF8 |>.toOption
++  let held := [⟨0,f.headerSize⟩] ++ (ss.toList.filterMap fun s =>
++    if s.kind == 8 || (s.kind == 1 && q.any (·.base == s.base)) then none else some s.file) ++
++    (ps.toList.filterMap fun p => if p.kind == 1 || (p.kind == 6 && p.file == pt) ||
++      (p.kind == 3 && q.isSome) then none else some p.file)
++  let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++  return ⟨⟨flags,held,ptr,ps,[],pt,st,[],[],notes⟩,ss,q⟩
++
++/-- The coordinates of a counted section and the bounded Linux pathname are independent. -/
++structure Placement where
++  named : Nat × Nat := (0,0)
++  kernel : Area := ⟨0,0⟩
++  deriving BEq
++
++def Original.resident (o : Original) : List Placement := Id.run do
++  let some q := o.namedRow | return [{}]
++  let some (p,n,m) := o.pointer | return []
++  let origins := [(q.file.pos,q.va),(p.file.pos,p.va),(m,p.va)].eraseDups
++  let widths := [p.file.len,n.size+1,q.file.len].eraseDups
++  let choices := origins.flatMap fun s => origins.flatMap fun k =>
++    widths.map fun w => (⟨s,⟨k.1,w⟩⟩ : Placement)
++  return [⟨(q.file.pos,q.va),p.file⟩,⟨(p.file.pos,p.va),p.file⟩] ++ choices.eraseDups
++
++def Original.bind? (o : Original) (src : ByteArray) (a : Placement) (e : Option Extension := none) : Option Task := do
++  let f := format src
++  let mut t := o.toTask
++  if let some q := o.namedRow then
++    let (p,n,old) ← o.pointer
++    let len := n.size+1
++    let (wire,last) ← ElfTheory.Interpreter.wire? (a.kernel.len-1) n.data.toList
++    guard (!n.isEmpty && a.kernel.stop ≤ src.size && a.named.1+len ≤ src.size)
++    if let some x := e then
++      let loc ← ElfTheory.ExtendedLoad.offer? src o.ps x.index x.pos len
++      guard (a.named == (x.pos,loc.va) && a.kernel == ⟨x.pos,len⟩)
++      t := {t with ps := loc.programs, flags := loc.writes ++ t.flags, readers := x.retained ++ t.readers}
++    let moved := a.named != (q.file.pos,q.va)
++    if moved || len > q.file.len then
++      guard (q.kind == 1 && mapped t.ps a.named.1 a.named.2 len && a.named.2 % max 1 q.alignment == 0 &&
++        directoryFree src a.named.1 len && o.entries.all (fun r => r.base == q.base || r.kind == 8 || !r.file.overlaps ⟨a.named.1,len⟩))
++    let idx ← o.entries.findIdx? (·.base == q.base)
++    if a.named.2 != q.va then onlySectionSymbols src o.entries idx
++    let symbolHeld := [⟨0,f.headerSize⟩,o.table,o.sections] ++ (o.ps.toList.filter (·.kind != 1)).map (·.file)
++    let (fields,syms) ← (Dynamic.sectionBindingWith true src o.entries q idx a.named.1 a.named.2 len symbolHeld).toOption
++    let seg := [(f.rowOffset true,p.file.pos,a.kernel.pos),(f.rowSize true,p.file.len,a.kernel.len)] ++
++      (if e.isSome then [(f.memorySize,p.extent,a.kernel.len)] else [])
++    let fieldsP := seg.filterMap (fun (off,old,new) => if old == new then none else some (f.putWord p.base off new))
++    t := {t with
++          flags := t.flags ++ fieldsP
++          pointer := some ({p with file := a.kernel},n,old)
++          sizes := fields
++          symbols := syms
++          names := [(a.named.1,wire.toByteArray),(a.kernel.pos,wire.toByteArray),(a.kernel.stop-1,⟨#[last]⟩)].eraseDups}
++  let plain := t.flags ++ t.sizes ++ t.names
++  guard (preserves src t.held plain && preserves src t.readers (plain ++ t.symbols))
++  let cells := (plain ++ t.symbols).map (fun (i,b) => Area.mk i b.size) ++
++    t.pointer.toList.map (fun (p,_,_) => Area.mk (p.base+f.rowAddress true) f.width)
++  let obs ← ((ElfTheory.PoolUses.objectsFor cells src.size o.ps o.entries f []).run.run src).toOption
++  return {t with readers := t.readers ++ obs.flatMap (fun (_,xs) => xs.map Prod.fst)}
++
++def Original.extension (o : Original) (name : ByteArray) (e : Extension) : Option Placement := do
++  let l ← o.ps[e.index]?
++  return ⟨(e.pos,l.va+(e.pos-l.file.pos)),⟨e.pos,name.size+1⟩⟩
++
++/-- The earlier first-RUNPATH constructor retains its fixed source offer. -/
+ def prepare (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) (nominal := false)
+     (growth : Option Extension := none) : Option Task := do
+-  let (f,bases) ← (programRows (src.extract 0 64) src.size).toOption
+-  let mut flags ← stackWrites src f bases bit
+-  let (p,s) ← (readDirectory src).toOption
+-  let mut ps := p.2
+-  let ip := ps.toList.filter (·.kind == 3)
+-  let mut ptr ← match ip with
+-    | [] => do guard interp.isNone; pure none
+-    | [p] => do
+-      let (pos,name) ← wireAt src ps p.va
+-      pure (some (p,interp.getD name,pos))
+-    | _ => none
+-  let mut names : Writes := []
+-  let mut released := none
+-  let mut sizes := []
+-  let mut syms := []
+-  if let some name := interp then
+-    let (ph,_,old) ← ptr
+-    let scope ← (Section.inSections src s.2).toOption
+-    let q ← (scope.lookup ".interp".toUTF8).toOption
+-    let len := name.size+1
+-    guard (!name.isEmpty)
+-    let mut kernel := ph.file
+-    let mut va := ph.va
+-    if let some e := growth then
+-      let loc ← ElfTheory.ExtendedLoad.offer? src ps e.index e.pos len
+-      guard (e.pos+len ≤ src.size)
+-      kernel := ⟨e.pos,len⟩
+-      va := loc.va
+-      ps := loc.programs
+-      flags := flags ++ loc.writes ++ [f.putWord ph.base (f.rowOffset true) e.pos,
+-        f.putWord ph.base (f.rowSize true) len,f.putWord ph.base f.memorySize len]
+-      ptr := some ({ ph with file := kernel },name,old)
+-    let (wire,last) ← ElfTheory.Interpreter.wire? (kernel.len-1) name.data.toList
+-    let pos := if nominal then kernel.pos else q.file.pos
+-    if nominal then
+-      let dst : Area := ⟨pos,len⟩
+-      guard (q.kind == 1 && mapped ps pos va len && va % max 1 q.alignment == 0 &&
+-        directoryFree src pos len && s.2.all (fun r => r.base == q.base || r.kind == 8 || !r.file.overlaps dst))
+-      let idx ← s.2.findIdx? (·.base == q.base)
+-      if q.va != va then onlySectionSymbols src s.2 idx
+-      let symbolHeld := [⟨0,f.headerSize⟩,p.1,s.1] ++
+-        (p.2.toList.filter (·.kind != 1)).map (·.file)
+-      let (fields,values) ← (Dynamic.sectionBinding src s.2 q idx pos va len symbolHeld).toOption
+-      sizes := fields
+-      syms := values
+-    else
+-      guard (len ≤ q.file.len)
+-      sizes := if len == q.file.len then [] else [f.putWord q.base (f.rowSize false) len]
+-    let raw := wire.toByteArray
+-    names := [(pos,raw),(kernel.pos,raw),(kernel.stop-1,⟨#[last]⟩)].eraseDups
+-    released := some (ph.base,q.base)
+-  let held := [⟨0,f.headerSize⟩] ++
+-    ((s.2.toList.filter fun q => q.kind != 8 && !(q.kind == 1 && released.any (·.2 == q.base))).map (·.file)) ++
+-    ((p.2.toList.filter fun q => q.kind != 1 && !(q.kind == 6 && q.file == p.1) &&
+-      !(q.kind == 3 && released.any (·.1 == q.base))).map (·.file))
+-  guard (preserves src held (flags ++ names))
+-  let cells := (flags ++ sizes ++ names ++ syms).map (fun (i,bs) => Area.mk i bs.size) ++
+-    ptr.toList.map (fun (q,_,_) => Area.mk (q.base+f.rowAddress true) f.width)
+-  let objects ← ((ElfTheory.PoolUses.objectsFor cells src.size p.2 s.2 f []).run.run src).toOption
+-  let objects := objects.flatMap (fun (_,xs) => xs.map Prod.fst)
+-  return ⟨flags,held,ptr,ps,names,p.1,s.1,sizes,syms,objects ++ growth.toList.flatMap (·.retained)⟩
++  let o ← acquire src interp bit
++  let a ← match growth with
++    | some e => o.extension (← interp) e
++    | none => o.resident[if nominal && o.resident.length > 1 then 1 else 0]?
++  o.bind? src a growth
+ 
+ /-- Only elected header fields may differ in the directory. Each selected name
+     and flag must receive its own requested bytes even when the writes overlap. -/
+@@ -146,7 +164,8 @@
+     ws.all (fun (i,b) => view.read i (i+b.size) == b) &&
+     view.area t.table == (View.schedule src fields).area t.table &&
+     view.area t.sections == (View.schedule src t.sizes).area t.sections &&
+-    t.pointer.all (fun (_,name,_) => view.read pos (pos+name.size+1) == name.push 0))
++    t.pointer.all (fun (_,name,_) => view.read pos (pos+name.size+1) == name.push 0) &&
++    decide (ResolutionNote.state view = ResolutionNote.state src))
+   return ws
+ 
+ def Task.choose (t : Task) (src : ByteArray) : Option Writes := do
+@@ -166,18 +185,29 @@
+     let g := o.root
+     let held ← ElfTheory.Removal.subscribers? src g o.rows [⟨0,src.size⟩]
+     let q ← (Section.namedEntry src ".interp".toUTF8).toOption
+-    let reserved := unionAreas (held ++ (g.sections.toList.filter (·.kind != 8)).map (·.file) ++
+-      (g.programs.toList.filter (·.kind != 1)).map (·.file))
++    let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++    let reserved := unionAreas (notes ++ held ++ (g.sections.toList.filter (·.kind != 8)).map (·.file) ++
++      (g.programs.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file))
+     return (g.programs.toList.zipIdx.filter fun (p,_) => p.kind == 1 && p.info &&& 6 == 4).flatMap fun (p,i) =>
+-      [firstFree [] p.file.stop q.alignment (name.size+1),
+-        firstFree reserved p.file.stop q.alignment (name.size+1)].eraseDups.map (⟨i,·,held⟩)
+-
+-def edit (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option ByteArray :=
+-  let run := fun nominal growth => do
+-    let t ← prepare src interp bit nominal growth
+-    return emit src (← t.choose src)
+-  ([false,true].findSome? (run · none)).orElse fun _ => do
+-    let name ← interp
+-    (extensions src name).findSome? (run true <| some ·)
++      let width := name.size+1
++      let plain := firstFree [] p.file.stop q.alignment width
++      let free := firstFree reserved plain q.alignment width
++      let size := free+width-p.file.pos
++      let next := (List.range g.f.width).foldl (fun (v : Nat × Nat) j => Id.run do
++        let byte := if g.f.big then g.f.width-1-j else j
++        unless [g.f.rowSize true,g.f.memorySize].any (fun off => reserved.any (·.overlaps ⟨p.base+off+byte,1⟩)) do return v
++        let unit := 256^j
++        let want := p.file.len / unit % 256
++        let now := v.1 / unit % 256
++        let value := if now == want then v.1 else (v.1 / (256*unit) + (if now > want then 1 else 0))*256*unit + want*unit + v.2
++        return (value,v.2+want*unit)) (size,0)
++      [plain,free,p.file.pos+next.1-width].eraseDups.map (⟨i,·,held⟩)
++
++def edit (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option ByteArray := do
++  let o ← acquire src interp bit
++  let run := fun a e => do return emit src (← (← o.bind? src a e).choose src)
++  (o.resident.findSome? (run · none)).orElse fun _ => do
++    let n ← interp
++    (extensions src n).findSome? fun e => do run (← o.extension n e) (some e)
+ 
+ end HeaderRoles
+--- a/editor/Editor/SectionSymbols.lean
++++ b/editor/Editor/SectionSymbols.lean
+@@ -26,13 +26,13 @@
+     intro offset
+     omega
+ 
+-def sectionSymbolFields (src : ByteArray) (sections : Array Entry) (sec : Entry)
++def sectionSymbolFieldsWith (stationary : Bool) (src : ByteArray) (sections : Array Entry) (sec : Entry)
+     (sectionIndex va size : Nat) (held : List Area := []) (payload : Option ByteArray := none) : Except String Writes := do
+   let keepsPositions := va == sec.va && sec.file.len ≤ size
+   if keepsPositions && payload.isNone then return []
+   let f := Header.format src
+   let machine ← f.read src 18 2
+-  unless keepsPositions do
++  unless keepsPositions || (stationary && va == sec.va) do
+     let kind ← f.read src 16 2
+     require ((kind == 2 || kind == 3) && (← f.read src (sec.base+8) f.width) &&& 2 != 0)
+       "section-symbol transport requires allocated EXEC or DYN section"
+@@ -49,7 +49,7 @@
+       let owner ← f.read src (sym+f.pick 14 6) 2
+       require (owner != 0xffff) "extended section symbol owner"
+       if owner != sectionIndex then continue
+-      require (s.kind == 2) "untransported dynamic section symbol"
++      require (s.kind == 2 || (stationary && va == sec.va)) "untransported dynamic section symbol"
+       let field := sym+f.pick 4 8
+       let old ← f.read src field f.width
+       let some value := transported? sec.va sec.file.len old va size f.limit
+@@ -84,12 +84,16 @@
+             "changed implicit relocation addend"
+   return fields
+ 
++def sectionSymbolFields := sectionSymbolFieldsWith false
++
+ /-- Changed section coordinates and their original section-symbol subscribers. -/
+-def sectionBinding (src : ByteArray) (ss : Array Entry) (s : Entry) (idx pos va size : Nat)
++def sectionBindingWith (stationary : Bool) (src : ByteArray) (ss : Array Entry) (s : Entry) (idx pos va size : Nat)
+     (held : List Area := []) : Except String (Writes × Writes) := do
+   let f := Header.format src
+   let field off before after := if before == after then [] else [f.putWord s.base off after]
+   return (field (f.rowAddress false) s.va va ++ field (f.rowSize false) s.file.len size ++
+-    field (f.rowOffset false) s.file.pos pos, ← sectionSymbolFields src ss s idx va size held)
++    field (f.rowOffset false) s.file.pos pos, ← sectionSymbolFieldsWith stationary src ss s idx va size held)
++
++def sectionBinding := sectionBindingWith false
+ 
+ end Editor.Dynamic
