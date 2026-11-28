@@ -1,0 +1,35 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -75,6 +75,14 @@
+ private abbrev effectiveRead := visibleWith 4
+ 
+ private abbrev backing := Linkage.backing
++
++private def readableBacking (ps : Array Entry) (s : Entry) : E Unit := do
++  if let .error err := backing ps s then
++    let nominal := ps.any fun p => p.kind == 1 && p.info &&& 4 != 0 && p.file.len ≤ p.extent &&
++      p.va+p.extent ≤ 2^64 && (Area.mk p.va p.extent).overlaps ⟨s.va,s.file.len⟩ &&
++      (Area.mk p.va p.file.len).covers ⟨s.va,s.file.len⟩ && p.file.pos+(s.va-p.va) == s.file.pos
++    require (s.file.len != 0 && nominal && effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len) err
++
+ 
+ private def hasProgram (ps : Array Entry) := ps.any (·.kind == 2)
+ 
+@@ -103,7 +111,7 @@
+   let ((pht,ps),(sht,ss)) := tables
+   let metadata := [header,pht,sht]
+   let load ← backing ps st
+-  let _ ← backing ps dyn
++  readableBacking ps dyn
+   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
+     ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
+       effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
+@@ -851,7 +859,7 @@
+   let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind) && !linkEditorRelocs src ss s)
+   for p in ps do
+     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
+-    let _ ← (backing ps p).toOption
++    let _ ← (readableBacking ps p).toOption
+     let r ← (rows src p.file).toOption
+     guard (effectiveRead ps worlds p.file.pos p.va ((r.length+1)*2*f.width))
+     relocs := relocs || r.any (fun x => demands x || [4,6,11,0x6ffffef5].contains x.tag)

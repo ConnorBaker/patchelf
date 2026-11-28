@@ -1,0 +1,107 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -124,6 +124,21 @@
+     let some (flags,off) := filePage? ps page lo hi | return false
+     unless acceptFlags flags && off == pos+(lo-va) do return false
+   return true
++
++def touchingLoads (ps : List Entry) (va len : Nat) :=
++  ps.filter fun p => p.kind == 1 && (Area.mk p.va p.extent).overlaps ⟨va,len⟩
++
++def nominalFile? (p : Entry) (va len : Nat) : Option Area := do
++  guard (p.info &&& 4 != 0 && p.file.len ≤ p.extent && p.va+p.extent ≤ 2^64 &&
++    (Area.mk p.va p.file.len).covers ⟨va,len⟩)
++  return ⟨p.file.pos+(va-p.va),len⟩
++
++/-- A nominally enclosing readable LOAD proposes an origin. Every selected page
++    world must expose exactly these bytes, including through a later LOAD. -/
++def mappedRead? (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compatible ps)) : Option Area :=
++  let visible := fun (a : Area) => !pages.isEmpty &&
++    pages.all (fun q => filePagesWith ps q (fun flags => flags &&& 4 != 0) a.pos va len)
++  (touchingLoads ps.toList va len).findSome? (fun p => (nominalFile? p va len).filter visible)
+ 
+ /-- Unite occupied byte intervals in ascending address order. -/
+ def unionAreas (xs : List Area) : List Area := Id.run do
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -75,6 +75,12 @@
+ private abbrev effectiveRead := visibleWith 4
+ 
+ private abbrev backing := Linkage.backing
++
++/-- Validating a declared byte origin does not elect an owner for a write. -/
++private def readableBacking (ps : Array Entry) (s : Entry) : E Unit :=
++  match backing ps s with
++  | .ok _ => .ok ()
++  | .error err => if Header.mappedRead? ps s.va s.file.len == some s.file then .ok () else .error err
+ 
+ private def hasProgram (ps : Array Entry) := ps.any (·.kind == 2)
+ 
+@@ -103,7 +109,7 @@
+   let ((pht,ps),(sht,ss)) := tables
+   let metadata := [header,pht,sht]
+   let load ← backing ps st
+-  let _ ← backing ps dyn
++  readableBacking ps dyn
+   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
+     ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
+       effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
+@@ -851,7 +857,7 @@
+   let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind) && !linkEditorRelocs src ss s)
+   for p in ps do
+     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
+-    let _ ← (backing ps p).toOption
++    let _ ← (readableBacking ps p).toOption
+     let r ← (rows src p.file).toOption
+     guard (effectiveRead ps worlds p.file.pos p.va ((r.length+1)*2*f.width))
+     relocs := relocs || r.any (fun x => demands x || [4,6,11,0x6ffffef5].contains x.tag)
+--- a/theory/ElfTheory/NeededRead.lean
++++ b/theory/ElfTheory/NeededRead.lean
+@@ -66,28 +66,18 @@
+ private def only (xs : List α) : Reading α :=
+   match xs with | [x] => pure x | _ => throw "missing or ambiguous dynamic root"
+ 
+-private def touching (ps : List Entry) (va len : Nat) :=
+-  ps.filter fun p => p.kind == 1 && (Area.mk p.va p.extent).overlaps ⟨va,len⟩
+-
+-private def nominal (p : Entry) (va len : Nat) : Option Area := do
+-  guard (p.info &&& 4 != 0 && p.file.len ≤ p.extent && p.va+p.extent ≤ 2^64 &&
+-    (Area.mk p.va p.file.len).covers ⟨va,len⟩)
+-  return ⟨p.file.pos+(va-p.va),len⟩
+-
+ /-- A unique readable LOAD owns the entire interval with file backing. Even a partial
+     intersection with a second nominal LOAD makes this choice ambiguous. -/
+ def backing (ps : List Entry) (va len : Nat) : Reading Area := do
+-  let p ← only (touching ps va len)
+-  let some a := nominal p va len | throw "unreadable or unbacked dynamic interval"
++  let p ← only (touchingLoads ps va len)
++  let some a := nominalFile? p va len | throw "unreadable or unbacked dynamic interval"
+   return a
+ 
+ /-- The effective page owners must agree on one contiguous file interval. An
+     enclosing nominal LOAD supplies a candidate origin; other overlapping
+     declarations do not decide the effective origin. -/
+ def mapped (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compatible ps)) : Reading Area := do
+-  let visible := fun (a : Area) => !pages.isEmpty &&
+-    pages.all (fun q => filePagesWith ps q (fun flags => flags &&& 4 != 0) a.pos va len)
+-  let some a := (touching ps.toList va len).findSome? (fun p => (nominal p va len).filter visible)
++  let some a := mappedRead? ps va len pages
+     | throw "runtime page mapping selects different bytes"
+   return a
+ 
+@@ -98,12 +88,12 @@
+       (fun q => filePagesWith ps q (fun flags => flags &&& 4 != 0) a.pos va len)) :
+     (mapped ps va len pages).run = .done (.ok a) := by
+   unfold backing at selected
+-  rcases rows : touching ps.toList va len with _ | ⟨p, _ | ⟨_,_⟩⟩ <;> rw [rows] at selected <;> try contradiction
++  rcases rows : touchingLoads ps.toList va len with _ | ⟨p, _ | ⟨_,_⟩⟩ <;> rw [rows] at selected <;> try contradiction
+   dsimp [only,bind,ExceptT.bind,ExceptT.pure,ExceptT.run,ExceptT.mk,pure,Query.bind,ExceptT.bindCont] at selected
+-  cases hit : nominal p va len <;> rw [hit] at selected <;> try contradiction
++  cases hit : nominalFile? p va len <;> rw [hit] at selected <;> try contradiction
+   injection selected with same
+   subst a
+-  simp only [mapped,rows,List.findSome?_cons,hit,Option.filter_some,visible]
++  simp only [mapped,mappedRead?,rows,List.findSome?_cons,hit,Option.filter_some,visible]
+   rfl
+ 
+ abbrev Address := List Entry → Nat → Nat → Reading Area

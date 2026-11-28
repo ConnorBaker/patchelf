@@ -1,0 +1,84 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -97,6 +97,11 @@
+   info : Nat
+   alignment : Nat
+   nameIndex : Nat
++
++def nominalFile? (p : Entry) (va len : Nat) : Option Area := do
++  guard (p.info &&& 4 != 0 && p.file.len ≤ p.extent && p.va+p.extent ≤ 2^64 &&
++    (Area.mk p.va p.file.len).covers ⟨va,len⟩)
++  return ⟨p.file.pos+(va-p.va),len⟩
+ 
+ def pageSizes := [4096,8192,16384,32768,65536]
+ 
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -75,6 +75,11 @@
+ private abbrev effectiveRead := visibleWith 4
+ 
+ private abbrev backing := Linkage.backing
++
++private def readableBacking (ps : Array Entry) (s : Entry) : E Unit := do
++  if let .error err := backing ps s then
++    let nominal := ps.any fun p => p.kind == 1 && Header.nominalFile? p s.va s.file.len == some s.file
++    require (s.file.len != 0 && nominal && effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len) err
+ 
+ private def hasProgram (ps : Array Entry) := ps.any (·.kind == 2)
+ 
+@@ -103,7 +108,7 @@
+   let ((pht,ps),(sht,ss)) := tables
+   let metadata := [header,pht,sht]
+   let load ← backing ps st
+-  let _ ← backing ps dyn
++  readableBacking ps dyn
+   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
+     ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
+       effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
+@@ -851,7 +856,7 @@
+   let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind) && !linkEditorRelocs src ss s)
+   for p in ps do
+     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
+-    let _ ← (backing ps p).toOption
++    let _ ← (readableBacking ps p).toOption
+     let r ← (rows src p.file).toOption
+     guard (effectiveRead ps worlds p.file.pos p.va ((r.length+1)*2*f.width))
+     relocs := relocs || r.any (fun x => demands x || [4,6,11,0x6ffffef5].contains x.tag)
+--- a/theory/ElfTheory/NeededRead.lean
++++ b/theory/ElfTheory/NeededRead.lean
+@@ -69,16 +69,11 @@
+ private def touching (ps : List Entry) (va len : Nat) :=
+   ps.filter fun p => p.kind == 1 && (Area.mk p.va p.extent).overlaps ⟨va,len⟩
+ 
+-private def nominal (p : Entry) (va len : Nat) : Option Area := do
+-  guard (p.info &&& 4 != 0 && p.file.len ≤ p.extent && p.va+p.extent ≤ 2^64 &&
+-    (Area.mk p.va p.file.len).covers ⟨va,len⟩)
+-  return ⟨p.file.pos+(va-p.va),len⟩
+-
+ /-- A unique readable LOAD owns the entire interval with file backing. Even a partial
+     intersection with a second nominal LOAD makes this choice ambiguous. -/
+ def backing (ps : List Entry) (va len : Nat) : Reading Area := do
+   let p ← only (touching ps va len)
+-  let some a := nominal p va len | throw "unreadable or unbacked dynamic interval"
++  let some a := nominalFile? p va len | throw "unreadable or unbacked dynamic interval"
+   return a
+ 
+ /-- The effective page owners must agree on one contiguous file interval. An
+@@ -87,7 +82,7 @@
+ def mapped (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compatible ps)) : Reading Area := do
+   let visible := fun (a : Area) => !pages.isEmpty &&
+     pages.all (fun q => filePagesWith ps q (fun flags => flags &&& 4 != 0) a.pos va len)
+-  let some a := (touching ps.toList va len).findSome? (fun p => (nominal p va len).filter visible)
++  let some a := (touching ps.toList va len).findSome? (fun p => (nominalFile? p va len).filter visible)
+     | throw "runtime page mapping selects different bytes"
+   return a
+ 
+@@ -100,7 +95,7 @@
+   unfold backing at selected
+   rcases rows : touching ps.toList va len with _ | ⟨p, _ | ⟨_,_⟩⟩ <;> rw [rows] at selected <;> try contradiction
+   dsimp [only,bind,ExceptT.bind,ExceptT.pure,ExceptT.run,ExceptT.mk,pure,Query.bind,ExceptT.bindCont] at selected
+-  cases hit : nominal p va len <;> rw [hit] at selected <;> try contradiction
++  cases hit : nominalFile? p va len <;> rw [hit] at selected <;> try contradiction
+   injection selected with same
+   subst a
+   simp only [mapped,rows,List.findSome?_cons,hit,Option.filter_some,visible]

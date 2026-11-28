@@ -87,3 +87,29 @@ for m in live all; do
   done
 done
 ```
+
+## Which LOAD supplies the bytes of the existing DYNAMIC table?
+
+The compact full-map requester has two nominal file origins for virtual address 0x3bf18. The earlier RX LOAD proposes file offset 0x3bf18. The later RW LOAD supplies 0x2bf18 in every compatible page interpretation, as advertised by the DYNAMIC directory. The original broader editor failed the reverse rename because two callers demanded a unique LOAD and discarded the returned owner. Changing only `Dynamic.geometryLoad` repaired the public symbol reading (2,009 names) but the write still failed in `Dynamic.memorySupport`. Changing the two **read validations** admits the ordinary reverse rename. The pool-placement caller at `load ← backing ps st` still needs the owner. The unique-owner branch keeps its previous result or error priority. Only the fallback requires a nominal readable witness for the advertised whole extent plus the same effective byte origin in every compatible world. [Original linkage and backing](../../../editor/Editor/Linkage.lean) · [Both read validations and placement](../../../editor/Editor/Dynamic.lean) · [Selected byte-interval election](../../../theory/ElfTheory/NeededRead.lean)
+
+The broader trial returned a 511,399-byte requester (SHA-256 `2cb408cb1a55d8839274a8c2248cf368a9aa2609284bf6545e80fec920c20282` on the original build paths). The compact pair and the reversed pair both executed all 2,000 calls with lazy and immediate binding. The opposite provider exited 127. With and without original-phase `--print-needed`, both native editors also produced exactly the same status, stdout, stderr and file bytes on each of three formerly successful operations: forward provider, forward requester and reverse compact provider. The existing runtime support check covers the 448 bytes through the first stop. A source backing those 448 bytes but leaving the rest of the declared 512 bytes in BSS still executes on this host and fails the full-extent contract. Moving the file-backed boundary to 512 succeeds. Two other sources differ at a single LOAD offset byte. Both execute on the 4 KiB host but only one gives the declared DYNAMIC bytes across all five compatible page sizes. [Running scope controls](tests/load-origin-worlds.py)
+
+| Alternative from the same sources | Broader lines / bytes added | Selected lines / bytes added | Union lines / bytes added |
+|---|---:|---:|---:|
+| [Share the complete origin election](tests/effective-dynamic.patch), native tested | 21 / 1,187 | 5 / 336 | 11 / 640 |
+| [Validate the known origin directly](tests/declared-dynamic.patch), kernel compared | 8 / 526 | 0 / 0 | 8 / 526 |
+| [Share the nominal origin, validate the declared bytes](tests/nominal-dynamic.patch), kernel compared | 10 / 578 | 0 / 12 | 5 / 351 |
+
+These are complete maintained caller/proof-graph **deltas**. None retires a file operation. The last version moves the original five-line `nominal` interpretation into Header. Both products use it and the broader editor reuses its existing effective-page check. The native tested was `4f0ce681fb29f30f72d0b274c023df594b017fdf5cc846cb612073fb2aa968ae` from the first alternative. Its new predicate equals each other predicate on every directory and entry. The separately archived comparison is migration evidence (189 Lean lines). For the full election, the original selected reader including its failure and acquisition behavior is definitionally unchanged. For the declared origin, any successful positive-width read on a fixed page size fixes one physical origin at the first page; Lean's `List.findSome?` existence laws then make the first successful witness sufficient. The proof covers empty widths and absence of compatible page sizes. Rounded-page visibility alone admits bytes beyond every nominal LOAD. [All-input comparisons and missing-nominal control](tests/EffectiveDynamic.lean)
+
+To replay, use the compact pair and `$probe` built above. Each alternative applies independently to the source at `2cd39fa7d`. Use a private copy with the **first** patch for the comparison proof, as it exposes both source meanings under the same names. The default executable target named here is the broader editor.
+
+```sh
+(cd "$repo" && git apply "$probe/effective-dynamic.patch")
+(cd "$repo/editor" && lake build)
+(cd "$repo/theory" && lake build && lake env lean --run "$probe/EffectiveDynamic.lean" "$d/all-many-syms-main/out")
+awk '{print $2,$1}' "$d/all" > "$d/reverse"
+tool="$repo/editor/.lake/build/bin/patchelf"
+"$tool" --print-needed --rename-dynamic-symbols "$d/reverse" --output "$d/restored" "$d/all-many-syms-main/out"
+python3 -B "$probe/load-origin-worlds.py" "$tool" "$d/all-many-syms-main/out" "$d/all-libmany-syms.so/out"
+```
