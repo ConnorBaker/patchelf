@@ -18,18 +18,18 @@ def run(*argv, **options):
     return subprocess.run(argv,capture_output=True,**options)
 
 
-def build(directory, kind):
+def build(directory, kind, default="vAb"):
     directory.mkdir()
     versions = directory/"versions"
-    versions.write_text("V1 {global: vAb;}; V2 {global: vAb; spare_zzzz; extra_*; local: *;} V1;\n")
+    versions.write_text("V1 {global: vAb;}; V2 {global: "+default+"; spare_zzzz; extra_*; local: *;} V1;\n")
     padding = "\n".join(f"int extra_{i}(void) {{ return {i}; }}" for i in range(38))
     common = ["cc","-fPIC","-shared","-nostdlib","-Wl,--hash-style="+kind]
     run(*common,"-Wl,-soname,"+LIB,"-Wl,--version-script="+str(versions),"-o",directory/LIB,"-x","c","-",
         input=('''int old(void){return 11;} int next(void){return 22;} int spare_zzzz(void){return 0;}
-__asm__(".symver old,vAb@V1"); __asm__(".symver next,vAb@@V2");\n'''+padding).encode(),check=True)
+__asm__(".symver old,vAb@V1"); __asm__(".symver next,DEFAULT@@V2");\n'''.replace('DEFAULT',default)+padding).encode(),check=True)
     run(*common,"-Wl,-rpath,$ORIGIN","-Wl,--no-as-needed","-L"+str(directory),"-l:"+LIB,"-o",directory/"client.so",
-        "-x","c","-",input=b'''extern int vAb(void), explicit_v1(void); __asm__(".symver explicit_v1,vAb@V1");
-int read_both(void){return 100*vAb()+explicit_v1();} int spare_zzzz(void){return 0;}''',check=True)
+        "-x","c","-",input='''extern int DEFAULT(void), explicit_v1(void); __asm__(".symver explicit_v1,vAb@V1");
+int read_both(void){return 100*DEFAULT()+explicit_v1();} int spare_zzzz(void){return 0;}'''.replace('DEFAULT',default).encode(),check=True)
 
 
 def client(directory, name="client.so", eager=False):
@@ -85,6 +85,45 @@ def native_lookup(src, name, va, original_name):
     return (getattr(lib,name)(),version(b"V1"),version(b"V2"),ctypes.c_uint32.from_address(link[0]+va).value,ctypes.string_at(link[0]+original_name,4))
 
 
+def merged_versions(work, mapping):
+    src, out, stub = (work/k for k in ("merge-source","merge-target","unversioned-stub"))
+    build(src,"gnu",default="vBA")
+    out.mkdir()
+    stub.mkdir()
+    mapping.write_text("vAb vBA\n")
+    for file in (LIB,"client.so"):
+        public = run(BROAD,"--rename-dynamic-symbols",mapping,"--output",work/("ordinary-"+file),src/file)
+        if file == LIB:
+            assert public.returncode != 0 and b"distinct symbol definitions" in public.stderr
+        else:
+            assert public.returncode == 0, public.stderr
+        check = check_direct(src/file,"vBA",out/file)
+        assert check.returncode == 0 and b"original qualifier true, public observation true" in check.stdout, check.stderr
+    run("cc","-shared","-nostdlib","-fPIC","-Wl,-soname,"+LIB,"-x","c","-","-o",stub/LIB,
+        input=b"int vBA(void){return 0;} int vAb(void){return 0;}",check=True)
+    for name in ("vAb","vBA"):
+        proxy = "unversioned-"+name
+        run("cc","-shared","-nostdlib","-fPIC","-Wl,-rpath,$ORIGIN","-Wl,--no-as-needed","-L"+str(stub),
+            "-l:"+LIB,"-x","c","-","-o",src/proxy,input=("extern int "+name+
+            "(void); int read_both(void){return "+name+"();}").encode(),check=True)
+        assert b"No version information found" in run("readelf","-V",src/proxy,check=True).stdout
+        assert b"JUMP_SLOT" in run("readelf","-Wr",src/proxy,check=True).stdout
+    (out/"unversioned-vBA").write_bytes((src/"unversioned-vBA").read_bytes())
+    for eager in (False,True):
+        assert client(src,eager=eager).stdout == client(out,eager=eager).stdout == b"2211\n"
+        assert client(src,"unversioned-vAb",eager).stdout == client(out,"unversioned-vBA",eager).stdout == b"11\n"
+        assert client(src,"unversioned-vBA",eager).stdout == b"22\n"
+    loader = ctypes.CDLL(None)
+    loader.dlvsym.argtypes = [ctypes.c_void_p,ctypes.c_char_p,ctypes.c_char_p]
+    loader.dlvsym.restype = ctypes.c_void_p
+    for file,expected in ((src/LIB,[None,22]),(out/LIB,[11,22])):
+        provider = ctypes.CDLL(str(file))
+        assert provider.vBA() == 22
+        addresses = [loader.dlvsym(provider._handle,b"vBA",v) for v in (b"V1",b"V2")]
+        assert [ctypes.CFUNCTYPE(ctypes.c_int)(p)() if p else None for p in addresses] == expected
+    print("Two explicit relocations 2211 -> 2211, dlsym(vBA) 22 -> 22, unversioned JUMP_SLOT(vBA) 22 -> 11")
+
+
 def run_all(work):
     run("cc","-x","c","-","-o",work/"guest","-ldl",input=b"""#include <dlfcn.h>
 #include <stdio.h>
@@ -99,6 +138,7 @@ int main(int argc, char **argv) {
     original_law.write_bytes((EDITOR/"Editor/SymbolHash.lean").read_bytes() + (HERE/"GnuHash.lean.inc").read_bytes())
     run("lake","env","lean","-DwarningAsError=true",original_law,cwd=EDITOR,check=True)
     mapping = work/"map"
+    merged_versions(work,mapping)
     for kind in ("gnu","sysv","both"):
         src = work/kind
         build(src,kind)

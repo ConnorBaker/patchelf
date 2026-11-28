@@ -8,7 +8,7 @@ def direct (src old newName : ByteArray) : Except String (ByteArray × Bool × N
   let some ⟨idx,_⟩ := StringPool.stored (str.file.bytes src) newName | throw "absent target"
   let rows ← Dynamic.symbolRows src sym str version fun i _ n => pure (i,n)
   let names := rows.map Prod.snd
-  unless names.contains old && !names.contains newName do throw "old absent or occupied target"
+  unless names.contains old do throw "old absent"
   let wanted := names.map fun n => if n == old then newName else n
   let views ← hashes.mapM fun h => do
     let obs := SymbolHash.observe f (h.kind != 5) (h.file.bytes src)
