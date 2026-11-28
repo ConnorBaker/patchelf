@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Run from the repository root with built broader editor/proof facets and the matching SDK.
 set -euo pipefail
-root=$(pwd); lean=$(realpath "${1:?Lean executable}"); mathlib=$(realpath "${2:-../mathlib4}")
+root=$(pwd); save=
+if [[ ${1:-} == --prepare ]]; then
+    save=$(realpath -m "${2:?new output directory}")
+else
+    lean=$(realpath "${1:?Lean executable}"); mathlib=$(realpath "${2:-../mathlib4}")
+fi
 editor="$root/editor/.lake/build/bin/patchelf"; dir="$root/research/denotation/package-binding"
 tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
@@ -30,6 +35,11 @@ d0796417a4ea892f1a5dd4602b2786efcce911ca63342891c32bc2c54267a289  after
 38922684fd95b2ad14679acee94ecd298fbadc20996f04050ab53028eb2e4005  condaanswer
 a13680f4341431074910042794ef27b62a818adba590b5173a8f2071ac09cbd8  conda-final
 SHA
+if [[ -n $save ]]; then
+    mkdir -- "$save"
+    cp -- before after condaanswer conda-final "$save/"
+    exit
+fi
 export LEAN_PATH="$tmp:$root/editor/proofs/.lake/build/lib/lean:$root/editor/.lake/build/lib/lean:$root/theory/.lake/build/lib/lean:$mathlib/.lake/build/lib/lean"
 for dep in "$mathlib"/.lake/packages/*/.lake/build/lib/lean; do LEAN_PATH+=":$dep"; done
 cp "$root/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/primary/sources/FiniteNeed.lean" "$dir/../PackageBinding.lean" "$dir/ElfInput.lean" .
