@@ -220,12 +220,12 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
             print(measure(work,env,["DedicatedResources","SharedRealization","IndependentFile","SectionZero","ErasureTransport"]))
             run(["lean","-DwarningAsError=true","--run",HERE/"ErasureTransportCheck.lean",src,alias,work/"geometry"],env=env,check=True)
             watch = (ph[3]+len(prefix),packet[5])
-            raw = nominal[len(prefix):]
-            assert live_carriers(work,folder/"libsC",src,watch) == [raw]
+            original_record = nominal[len(prefix):]
+            assert live_carriers(work,folder/"libsC",src,watch) == [original_record]
             for label in ["stock","split"]:
                 for key in ["ordinary","shared","positive"]:
                     candidate_file = work/"geometry"/label/key
-                    assert live_carriers(work,folder/"libsC",candidate_file,watch) == [raw if key == "positive" else bytes(len(raw))]
+                    assert live_carriers(work,folder/"libsC",candidate_file,watch) == [original_record if key == "positive" else bytes(len(original_record))]
             print("original virtual address read in all six guests, all exit 46")
         if historical:
             historical_callers(historical,work,folder/"libsC",src,alias,nominal,prefix)
