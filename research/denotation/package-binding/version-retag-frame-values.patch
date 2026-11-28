@@ -1,0 +1,13 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1429,8 +1429,8 @@
+       "version lookup input outside read-only file mapping"
+     let bytes ← fetch ⟨off,a.len⟩
+     require (expected.all (· == bytes)) "runtime string differs from terminated spelling"
+-    return ((tag,a.pos),bytes)
+-  let controls := v.active.filterMap fun r => if [10,15,29,0x6ffffffd,0x6fffffff].contains r.tag then none
++    return ((tag,if expected.isSome then 0 else a.pos),bytes)
++  let controls := v.active.filterMap fun r => if [5,10,15,29,0x6ffffffd,0x6fffffff].contains r.tag then none
+     else some (r.tag,dyn.va+(r.operand-dyn.file.pos),r.value)
+   let flags := f.pick 36 48
+   return ((head.extract 0 20 ++ head.extract flags (flags+4),dyn.info,v.ps.any (·.kind == 3)),controls,values)
