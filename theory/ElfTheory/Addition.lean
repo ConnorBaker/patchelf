@@ -50,7 +50,7 @@ private def retag (old new : Nat) (rows : List Removal.Row) :=
 def Selection.rows (s : Selection) (rows : List Removal.Row) :=
   match s with | .rpath => retag 29 15 rows | .runpath => retag 15 29 rows | _ => rows
 
-def Selection.read (s : Selection) (o : Removal.Original src) :=
+def Selection.read (s : Selection) (o : Removal.Original src anyFormat) :=
   Removal.roleNames s.tag o.tables (s.rows o.rows)
 
 private theorem retag_filter (a b : Nat) (rows : List Removal.Row) (p : Removal.Row → Bool)
@@ -65,6 +65,15 @@ private theorem retag_filter (a b : Nat) (rows : List Removal.Row) (p : Removal.
 /-- One occurrence equation interpreted either as byte names or as table indices. -/
 def Selection.replace (s : Selection) (new old : List α) :=
   match s with | .needed => new ++ old | _ => old.dropLast ++ new
+
+/-- Compare every elected original reading with the meaning of the assignment. -/
+def Selection.fixed? (s : Selection) (o : Removal.Original src anyFormat) (name : ByteArray) := do
+  let views ← s.read o
+  return views.map (s.replace [name]) == views
+
+theorem Selection.fixed_of (o : Removal.Original src anyFormat) (s : Selection)
+    (read : s.read o = some views) (fixed : views.map (s.replace [name]) = views) :
+    s.fixed? o name = some true := by simp [fixed?,read,fixed]
 
 private def Selection.dependencies (s : Selection) (requests : List ByteArray) (old : List (List ByteArray)) :=
   match s with | .needed => old.map (ordered requests ++ ·) | _ => old
@@ -365,7 +374,10 @@ def soname (src : ByteArray) := do
 def changesSoname? (src name : ByteArray) : Option Bool := do
   let _ ← (Editor.Header.check src).toOption
   if (← ((format src).read src 16 2).toOption) != 3 then return false
-  return !(← soname src).all (fun lines => lines.getLast? == some name)
+  let o ← Removal.original? src (!editFormat src)
+  let same ← Selection.soname.fixed? o name
+  guard (same || editFormat src)
+  return !same
 
 def setSoname? (src name : ByteArray) : Option ByteArray := do
   if ← changesSoname? src name then
@@ -374,6 +386,12 @@ def setSoname? (src name : ByteArray) : Option ByteArray := do
 
 theorem soname_unchanged (same : changesSoname? src name = some false) :
     setSoname? src name = some src := by simp [setSoname?,same]
+
+theorem soname_fixed (o : Removal.Original src (!editFormat src)) (header : check src = .ok ())
+    (shared : (format src).read src 16 2 = .ok 3) (read : Selection.soname.read o = some views)
+    (fixed : views.map (Selection.soname.replace [name]) = views) : setSoname? src name = some src := by
+  apply soname_unchanged
+  simp [changesSoname?,header,shared,Except.toOption,guard,o.selected,Selection.soname.fixed_of o read fixed]
 
 theorem soname_from_source (changed : changesSoname? src name = some true) (capacity : Source src [name] .soname) :
     ∃ (p : Plan src [name] .soname) (out : ByteArray), prepare? src [name] .soname = some p ∧
@@ -407,20 +425,20 @@ inductive PathAction (src : ByteArray) where
   deriving DecidableEq
 
 def pathAction? (src name : ByteArray) (force : Bool) : Option (PathAction src) := do
-  let o ← Removal.original? src
+  let o ← Removal.original? src (!editFormat src)
   let s := pathSelection force
   let here := NeededRead.values o.rows s.tag
   let other := NeededRead.values o.rows (pathSelection (!force)).tag
   guard (other.isEmpty || (here.isEmpty && other.length == 1))
-  let fixed := fun _ : Unit => do return (← s.read o).all (fun xs => xs.getLast? == some name)
   if other.isEmpty && !here.isEmpty then
-    if ← fixed () then return .ordinary false (by simp)
+    if ← s.fixed? o name then return .ordinary false (by simp)
+  guard (editFormat src)
   let ⟨cache,read⟩ ← (ResolutionNote.inspect src).toOption.attach
   if here.isEmpty && other.isEmpty && name.isEmpty then
     return if cache = ⟨none,[]⟩ then .ordinary false (by simp) else .clear
   if free : cache = ⟨none,[]⟩ then
     return .ordinary true (fun _ => (ResolutionNote.state_fst _).trans (read.trans (congrArg some free)))
-  if ← fixed () then
+  if ← s.fixed? o name then
     guard (!other.isEmpty && (ResolutionNote.state src).2.isSome)
     return .keepNote
   guard ((!here.isEmpty || !other.isEmpty) && (← agreedPath? src) != name)
@@ -572,6 +590,14 @@ theorem path_unchanged (same : changesPath? src name force = some false) :
     setPath? src name force = some src := by
   obtain ⟨_,act⟩ := action_of_changes same
   simp [setPath?,act]
+
+theorem path_fixed (o : Removal.Original src (!editFormat src))
+    (here : NeededRead.values o.rows (pathSelection force).tag ≠ [])
+    (mode : NeededRead.values o.rows (pathSelection (!force)).tag = [])
+    (read : (pathSelection force).read o = some views)
+    (fixed : views.map ((pathSelection force).replace [name]) = views) : setPath? src name force = some src := by
+  apply path_unchanged
+  simp [changesPath?,pathAction?,guard,o.selected,here,mode,(pathSelection force).fixed_of o read fixed]
 
 def pathNames (src : ByteArray) (force : Bool) := do
   let o ← Removal.original? src
