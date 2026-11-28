@@ -3,6 +3,7 @@ import ctypes as c
 import argparse
 from hashlib import sha256
 import os
+import shutil
 from pathlib import Path
 import struct
 import subprocess
@@ -166,6 +167,42 @@ def check(tmp, args):
     assert subprocess.check_output([COMMAND, "--print-needed", dest]) == b"box\n"
     subprocess.run(["lake", "env", "lean", "--run", HERE / "EnrolledPool.lean", "--compare",
                     old, dest, "libold.so", "box"], cwd=THEORY, check=True)
+    if args.anchored:
+        # Re-elaborate every affected transitive dependency of the actual unmarked file entry.
+        build = tmp / "origin-build"
+        modules = build / "theory/ElfTheory"
+        modules.mkdir(parents=True)
+        names = ["PoolUses","Removal","Replacement","CacheEdit","TableReplacement","CachedReplacement"]
+        for path in (THEORY/".lake/build/lib/lean/ElfTheory").glob("*.olean"):
+            if path.stem not in names: (modules/path.name).symlink_to(path)
+        for name in names:
+            shutil.copyfile(THEORY/"ElfTheory"/(name+".lean"),modules/(name+".lean"))
+        with (HERE/"pool-origin-readers.patch").open("rb") as patch:
+            subprocess.run(["patch","--fuzz=0","-p1"],cwd=build,stdin=patch,check=True)
+        env = os.environ | {"LEAN_PATH":os.pathsep.join(map(str,[modules.parent,
+            THEORY/".lake/build/lib/lean",THEORY.parent/"editor/.lake/build/lib/lean"]))}
+        for name in names:
+            mod="ElfTheory/"+name
+            subprocess.run(["lean","-DwarningAsError=true","-o",mod+".olean",mod+".lean"],
+                           cwd=modules.parent,env=env,check=True)
+        for addr in [None,old_rela,new_rela+2]:
+            src = root / "declared-pair"
+            bs = bytearray(source)
+            if addr is not None:
+                row = sy[4]+14*sy[9]
+                assert bs[row+4]==4
+                struct.pack_into("<BBHQQ",bs,row+4,1,0,0xfff1,addr,1)
+            src.write_bytes(bs)
+            replace(src,dest,False)
+            run = subprocess.run(["lean","-DwarningAsError=true","--run",HERE/"ProjectedPoolCheck.lean",
+                                  src,dest,str(pool_va+1),str(old_rela)],cwd=modules.parent,env=env)
+            assert run.returncode==(1 if addr==new_rela+2 else 0)
+            if run.returncode:
+                assert dest.read_bytes()==b"unpublished"
+            else:
+                observe(dest,pool_va+1,[79,46,new_rela,len(pool)+4,0,"63",pool.hex(),old_rela,wire.hex()])
+                observe(dest,old_rela,[79,46,new_rela,len(pool)+4,0,"00",pool.hex(),old_rela,wire.hex()])
+        dest.write_bytes(both)
     for path, value, width, via in [(old, 31, len(pool), old_rela), (dest, 79, len(pool)+4, new_rela)]:
         for at, initial, final in [(pool_va+1, 99, 99), (old_rela, 0, 111), (new_rela+2, 0, 2)]:
             observe(path, at, [value, 46, pool_va, width, int(pool_va <= at < pool_va+width),
@@ -179,5 +216,6 @@ if __name__ == "__main__":
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--broader", type=Path)
         parser.add_argument("--upstream", type=Path)
+        parser.add_argument("--anchored", action="store_true", help="compile and test original-target acquisition")
         with TemporaryDirectory(prefix="elf-observation-") as tmp:
             check(Path(tmp), parser.parse_args())
