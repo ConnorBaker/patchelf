@@ -1,0 +1,79 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -84,21 +84,35 @@
+   | nil => rfl
+   | cons r rs ih => rcases r with ⟨k,v⟩; by_cases h : k = tag <;> simp_all [NeededRead.values]
+ 
+-private def occupants (tag : Nat) : List Removal.Row → List Nat → List Removal.Row
+-  | [], is => is.map (tag,·)
+-  | r :: rs, is =>
+-    if r.1 == tag then match is with
+-      | [] => occupants tag rs []
+-      | i::js => (tag,i) :: occupants tag rs js
+-    else r :: occupants tag rs is
++private def seat (tag : Nat) (r : Removal.Row) : StateM (List Nat) (Option Removal.Row) := fun is =>
++  if r.1 == tag then match is with
++    | [] => (none, [])
++    | i :: js => (some (tag,i), js)
++  else (some r, is)
++
++private def occupants (tag : Nat) (rs : List Removal.Row) (is : List Nat) : List Removal.Row :=
++  let (kept,left) := (rs.filterMapM (seat tag)).run is
++  kept ++ left.map (tag,·)
+ 
+ private theorem projections (tag : Nat) (rs : List Removal.Row) (indices : List Nat) (p : Removal.Row → Bool)
+     (other : ∀ i, p (tag,i) = false) :
+     NeededRead.values (occupants tag rs indices) tag = indices ∧
+     (occupants tag rs indices).filter p = rs.filter p := by
+-  fun_induction occupants tag rs indices <;> (try cases ‹Removal.Row›) <;>
+-    simp_all [NeededRead.values,List.filterMap_map,Function.comp_def,List.filter_cons]
+-  exact ‹_ ∧ _›.1
++  induction rs generalizing indices with
++  | nil => simp [occupants,StateT.run,pure,StateT.pure,NeededRead.values,List.filterMap_map,Function.comp_def,other]
++  | cons r rs ih =>
++    obtain ⟨k,v⟩ := r
++    by_cases h : k = tag
++    · subst k
++      cases indices with
++      | nil => simpa [occupants,seat,List.filterMapM_cons,StateT.run,bind,StateT.bind,pure,StateT.pure,other] using ih []
++      | cons i is =>
++        generalize e : rs.filterMapM (seat tag) is = result
++        obtain ⟨kept,left⟩ := result
++        simpa [occupants,seat,List.filterMapM_cons,StateT.run,bind,StateT.bind,pure,StateT.pure,NeededRead.values,other,e] using ih is
++    · generalize e : rs.filterMapM (seat tag) indices = result
++      obtain ⟨kept,left⟩ := result
++      cases hp : p (k,v) <;> simpa [hp,e,occupants,seat,List.filterMapM_cons,StateT.run,bind,StateT.bind,pure,StateT.pure,NeededRead.values,h,List.filter_cons] using ih indices
+ 
+ /-- Existing selected rows and then rows starting at the old stop hold the result. -/
+ def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
+@@ -729,3 +743,30 @@
+   · exact fun a m => OldStorage.emit_keeps src _ _ a paid m (bound a m)
+ 
+ end ElfTheory.Addition
++
++-- Comparison only: all-input equality with the frozen original.
++namespace ElfTheory.Addition
++private def beforeSeat (tag : Nat) : List Removal.Row → List Nat → List Removal.Row
++  | [], is => is.map (tag,·)
++  | r :: rs, is =>
++    if r.1 == tag then match is with
++      | [] => beforeSeat tag rs []
++      | i::js => (tag,i) :: beforeSeat tag rs js
++    else r :: beforeSeat tag rs is
++
++theorem same_seating (tag : Nat) (rs : List Removal.Row) (is : List Nat) :
++    occupants tag rs is = beforeSeat tag rs is := by
++  induction rs generalizing is with
++  | nil => rfl
++  | cons r rs ih =>
++    by_cases h : r.1 == tag
++    · cases is with
++      | nil => simpa [beforeSeat,occupants,seat,h,StateT.run,bind,StateT.bind,pure,StateT.pure] using ih []
++      | cons i is =>
++        generalize e : rs.filterMapM (seat tag) is = result
++        obtain ⟨kept,left⟩ := result
++        simpa [beforeSeat,occupants,seat,h,StateT.run,bind,StateT.bind,pure,StateT.pure,e] using ih is
++    · generalize e : rs.filterMapM (seat tag) is = result
++      obtain ⟨kept,left⟩ := result
++      simpa [beforeSeat,occupants,seat,h,StateT.run,bind,StateT.bind,pure,StateT.pure,e] using ih is
++end ElfTheory.Addition
