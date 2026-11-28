@@ -101,6 +101,7 @@ __attribute__((constructor)) static void watch(void) { dl_iterate_phdr(report,NU
             dst = work/(variant+"-"+tool.name)
             edit(tool,path,dst,ok)
             if ok: assert sp.check_output([dst],env=env) == b"42"
+    run_path(here/"gold-path-provider.py")["check"](work, selected, broader, app, provider, rows, env)
     print("original, published (DT_STRSZ, DT_STRTAB VA, RUNPATH index):", readings)
     print("sha256 original, broader:",*[hashlib.sha256(f.read_bytes()).hexdigest() for f in (app,out)])
 
