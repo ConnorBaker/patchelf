@@ -57,7 +57,16 @@ def resources(file):
     return rel,plt,old,stub
 
 
-def compare(tool, work, broad):
+def notes(file):
+    e = Elf(file.read_bytes())
+    named = []
+    for name in [b".note.ABI-tag", b".note.gnu.build-id"]:
+        _,s = e.section(name)
+        named.append(e.data[s[4]:s[4]+s[5]])
+    return named,[e.data[p[1]:p[1]+p[4]] for _,p in e.programs if p[0]==4]
+
+
+def compare(tool, work, broad, reference):
     qemu,guest = work/"qemu", work/"root"
     loader = guest/"lib/ld-linux.so.2"
     loader.parent.mkdir(parents=True)
@@ -76,14 +85,14 @@ def compare(tool, work, broad):
         assert f"[{libc}]".encode() in run("readelf","-dW",source)[0]
         _,err = run(*guest_run,source,status=255)
         assert path.encode() in err and b"No such file" in err
-    def execute(file, mode, search=None, missing=False):
+    def execute(file, mode, search=None, missing=False, needed="libc.so.6"):
         for eager in [[],["-E","LD_BIND_NOW=1"]]:
             expected = 127 if missing else -signal.SIGSEGV if mode=="alias" and not eager else 0
             output,err = run(*guest_run,*eager,*(["-E",f"LD_LIBRARY_PATH={search}"] if search else []),file,status=expected)
             if expected==0:
                 assert output==b"Hello world\n"
             if missing:
-                assert b"libc.so.6: cannot open shared object file" in err
+                assert (needed+": cannot open shared object file").encode() in err
 
     stock = FIXTURES/"no-rpath-i386"
     assert resources(stock)[0] == struct.pack("<II",0x8049634,0x206)
@@ -118,14 +127,48 @@ def compare(tool, work, broad):
         execute(client,mode)
         selected.unlink()
         execute(client,mode,missing=True)
+        if reference and mode=="stock":
+            named,carriers = notes(stock)
+            assert carriers==[b"".join(named)]
+            needed = "libprivate.so.7"
+            for before,search in [(stock,selected.parent),(client,None)]:
+                assert notes(before)==(named,carriers)
+                renamed = moved/("next-"+before.name)
+                edit = [reference,"--replace-needed","libc.so.6",needed,"--output",renamed]
+                if broad and before==client:
+                    _,err = run(*edit,before,status=-signal.SIGABRT)
+                    assert b"lastReplaced + 1 < shdrs.size()" in err and not renamed.exists()
+                    # Only move the unallocated static string table behind .dynstr.
+                    data = bytearray(before.read_bytes())
+                    row,s = Elf(data).section(b".strtab")
+                    assert (s[2],s[3],s[8])==(0,0,1)
+                    struct.pack_into("<I",data,row+16,len(data))
+                    data.extend(data[s[4]:s[4]+s[5]])
+                    before = moved/"later-static-table"
+                    before.write_bytes(data)
+                    before.chmod(0o755)
+                    assert notes(before)==(named,carriers) and resources(before)==rs
+                run(*edit,before)
+                assert notes(renamed)==(named,named) and resources(renamed)==rs
+                assert run(reference,"--print-needed",renamed)[0]==(needed+"\n").encode()
+                library = selected.with_name(needed)
+                library.symlink_to(provider)
+                execute(renamed,mode,search)
+                discovery = ["-E",f"LD_LIBRARY_PATH={search}"] if search else []
+                _,versions = run(*guest_run,*discovery,"-E","LD_DEBUG=versions",renamed)
+                assert (f"checking for version `GLIBC_2.0' in file {library} [0] "
+                        f"required by file {renamed}").encode() in versions
+                library.unlink()
+                execute(renamed,mode,search,missing=True,needed=needed)
     print(sha256(tool.read_bytes()).hexdigest(), "stock and neighbor relocated; earlier alias", "retained" if broad else "refused")
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tool",type=Path)
+    parser.add_argument("--reference",type=Path,help="exercise the following pinned upstream dependency rename")
     parser.add_argument("--broad",action="store_true",help="compare the broader preserved-success editor")
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     with TemporaryDirectory(prefix="elf-i386-startup-") as w:
-        compare(args.tool.resolve(),Path(w),args.broad)
+        compare(args.tool.resolve(),Path(w),args.broad,args.reference)
