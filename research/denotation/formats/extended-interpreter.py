@@ -111,7 +111,19 @@ def main():
         alias = bytearray(original)
         alias[tail:tail+len(foreign)] = foreign
         struct.pack_into("<QQQQ",alias,note+16,va,va,len(foreign),len(foreign))
-        check("a"*30,alias,True,tail,note_scope=True)
+        os.symlink(old,long)
+        check(long,alias,True,tail,note_scope=True)
+        # Use the same AT_PHDR and dlopen observer, electing the original NOTE.
+        probe = Path(__file__).with_name("interpreter-size-byte.c").read_bytes()
+        tag = b"p_type == 0x60000042"
+        assert probe.count(tag) == 1
+        observer = tmp/"note.so"
+        sp.run(["cc","-fPIC","-shared","-x","c","-","-o",observer,"-ldl"],
+               input=probe.replace(tag,b"p_type == PT_NOTE"),check=True)
+        for file,loader,byte in [(src,old,4),(out,long,ord("/"))]:
+            env = os.environ | {"LD_PRELOAD":str(observer),"TEST_INTERP":loader}
+            output = sp.check_output([file],env=env,text=True)
+            assert f"byte={byte} registered=1\nHello World" in output, output
         print("30- and 169-byte SET, repeat, actual exec/withdrawal, symbol low/neighbor and distinct mapped NOTE verified")
 
 
