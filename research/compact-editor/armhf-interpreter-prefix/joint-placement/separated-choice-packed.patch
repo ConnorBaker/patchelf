@@ -1,0 +1,19 @@
+--- a/theory/ElfTheory/PairExtent.lean
++++ b/theory/ElfTheory/PairExtent.lean
+@@ -67,12 +67,9 @@
+     else Removal.subscribers? src g o.rows words
+   let held := (explicit ++ fromFile).filter (fun a => words.any (a.overlaps ·))
+-  let first (pos lo cap : Nat) : Option Nat := Id.run do
+-    for n in [lo:cap+1] do
+-      if Addition.wordFits src held g.f pos n then return some n
+-    return none
+   let room := min src.size (2*g.pages.foldl max 0)
+-  let index ← first atIndex old (old+room)
+-  let size ← first atWord (index+wire) (old+wire+room)
+-  return (index-old,size-(index+wire))
++  for pad in [:room+1] do
++    if Addition.wordFits src held g.f atIndex (old+pad) &&
++        Addition.wordFits src held g.f atWord (old+wire+pad) then return (pad,0)
++  none
+ 
+ def choose? (src path requested : ByteArray) (extra : List Area := []) : Option (Solution src path requested) := do

@@ -28,14 +28,16 @@ def compatibility(trial, mapped=False):
     pairs = [("def Plan.payload", "def Plan.sections"),
              ("def Plan.appended", "private def pool?")]
     if mapped:
-        pairs = [("def Plan.after", "private def pool?")]
+        pairs = [("def Plan.raw", "private def pool?")]
     for start, end in pairs + [
                        ("private def pool?", "private def regions"),
                        ("def original?", "/-- The old DYNAMIC")]:
         assert between(new, start, end).replace("Plan src name c)", "Plan src name)") == between(old, start, end)
     text = "import ElfTheory.FirstPathPublication\nnamespace ElfTheory.FirstPath.Compatible\nopen Editor Editor.Header\n"
     if mapped:
-        text += """example (p : Plan src name) : p.payload = p.pool.file.bytes src ++ name.push 0 := rfl
+        text += """example (p : Plan src name) : p.after =
+    FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)] := rfl
+example (p : Plan src name) : p.payload = p.pool.file.bytes src ++ name.push 0 := rfl
 example (p : Plan src name) : p.tailArea = Area.mk (p.pos+p.payload.size) p.tail.file.len := rfl
 example (p : Plan src name) : p.labelArea =
     (if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file) := rfl
