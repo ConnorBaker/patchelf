@@ -1,0 +1,82 @@
+--- a/theory/ElfTheory/RelocationTargets.lean
++++ b/theory/ElfTheory/RelocationTargets.lean
+@@ -7,4 +7,28 @@
+ 
+ private def require (ok : Bool) : Reading Unit := unless ok do throw "unsupported or mutable relocation"
++
++/-- Map the selected relocation declaration to complete rows. The symbol roster
++    uses both REL and RELA; the startup client also elects a relative-count prefix. -/
++def records (f : Format) (ps : Array Entry) (vals : Nat → List Nat) (ptr : Nat)
++    (startup : Bool) : Reading (Option (Area × Nat × Nat × Nat)) := do
++  let main := f.pick 17 7
++  let size := if ptr == 23 then 2 else ptr+1
++  let ent := if ptr == 23 then 20 else ptr+2
++  let counts := if startup && ptr == main then vals (f.pick 0x6ffffffa 0x6ffffff9) else []
++  if (vals ptr).isEmpty && (vals size).isEmpty && (!startup || ((vals ent).isEmpty && counts.isEmpty)) then return none
++  let one := fun t => match vals t with
++    | [n] => pure n
++    | _ => throw (if startup then "ambiguous relocation field" else "ambiguous or absent ELF owner")
++  let va ← one ptr
++  let len ← one size
++  let prefixCount ← match counts with | [] => pure 0 | [n] => pure n | _ => throw "ambiguous relative count"
++  let entry ← one ent
++  let tag := if ptr == 23 then entry else ptr
++  let width := (if tag == 7 then 3 else 2) * f.width
++  unless (tag == 7 || tag == 17) && (ptr == 23 || entry == width) && len % width == 0 &&
++      (!startup || (tag == main && prefixCount ≤ len/width)) do
++    throw (if startup then "unsupported or mutable relocation" else "invalid relocation stride")
++  if len == 0 then return none
++  return some (← NeededRead.mapped ps va len, width, len/width, prefixCount)
+ 
+ /-- The original non-prelinked i386 lazy trampoline lies within a declared executable
+@@ -27,5 +51,4 @@
+   let w := f.width
+   let main := f.pick 17 7
+-  let stride := f.pick 8 24
+   let cut := f.pick 256 (2^32)
+   require (!f.big && if f.wide then [62,183].contains machine else machine == 3)
+@@ -50,16 +73,9 @@
+       require ((← field f control.pos w) == 0)
+     destinations := [⟨got+w,2*w⟩] -- The lazy resolver initializes GOT[1] and GOT[2].
+-  for (ptr,size,ent,expected) in [(main,main+1,main+2,stride),(23,2,20,main)] do
+-    let counts := if ptr == main then vals (f.pick 0x6ffffffa 0x6ffffff9) else []
+-    if [ptr,size,ent].all (fun t => (vals t).isEmpty) && counts.isEmpty then continue
+-    let va ← one ptr
+-    let len ← one size
+-    let relatives ← match counts with | [] => pure 0 | [n] => pure n | _ => throw "ambiguous relative count"
+-    require ((← one ent) == expected && len%stride == 0 && relatives ≤ len/stride)
+-    if len == 0 then continue
+-    let a ← NeededRead.mapped ps va len
++  for ptr in [main,23] do
++    let some (a,stride,count,relatives) ← records f ps vals ptr true | continue
+     require (a.stop ≤ fileSize && !a.overlaps dyn.file)
+     tables := a :: tables
+-    for i in [:len/stride] do
++    for i in [:count] do
+       let p := a.pos+stride*i
+       let info ← field f (p+w) w
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -52,19 +52,9 @@
+         (← mapped ps va h.file.len) == h.file do throw "symbol hash roots disagree"
+     discard <| liftExcept (Editor.SymbolHash.observe f (tag != 4) (← fetch h.file) names)
+-  for (ptr,sizeTag,strideTag) in [(7,8,9),(17,18,19),(23,2,20)] do
+-    if (vals ptr).isEmpty && (vals sizeTag).isEmpty then continue
+-    let va ← unique (vals ptr)
+-    let len ← unique (vals sizeTag)
+-    let entry ← unique (vals strideTag)
+-    let rel := f.pick 8 16
+-    let rela := f.pick 12 24
+-    let width := if ptr == 23 then (if entry == 7 then rela else if entry == 17 then rel else 0) else entry
+-    unless (width == rel || width == rela) && (ptr == 23 || width == (if ptr == 7 then rela else rel)) &&
+-        len % width == 0 do throw "invalid relocation stride"
+-    if len == 0 then continue
+-    let a ← mapped ps va len
++  for ptr in [7,17,23] do
++    let some (a,width,count,_) ← RelocationTargets.records f ps vals ptr false | continue
+     -- A relocation with symbol index zero can run without a symbol table.
+     let limit := if sym.isNone then 1 else names.size
+-    for i in [:len/width] do
++    for i in [:count] do
+       -- Read the high 24 or 32 bits of r_info, excluding the relocation type.
+       let ordinal := a.pos+i*width+f.width+(if f.big then 0 else f.pick 1 4)
