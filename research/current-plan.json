@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T16:35:20Z",
+  "updated_utc": "2026-11-28T16:42:45Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3931,6 +3931,30 @@
           "converse": "Confirmed on the ordinary interval setter. An ABS64 store at 0x1fe78 writes the key at the proposed VERSYM table 0x1fe7c. The original 0x1fe8c table reads 15 and the relocated original calls return 35/61. SET elects the copy, the new ordinal reads 4 and the calls return 35/99. Root independently reproduced both binding modes, bare versus printed SET, identical published bytes 741b569a6f0dd797, and the source 3693b830cf1f1c0e. Both the old and new binding addresses matter.",
           "fixed_address_choice": "The existing local-key transport is another feasible constructor. From each original, retaining VERSYM and its RELA and exchanging 15/29 in both five-word tables and Vernaux changes eight file bytes with the requested spelling. In both glibc modes it preserves both real calls: lost file 38289da22bb6650b gives 35/99, gained e1686e467faabfcd gives 35/61, adjacent 3b664ebdc52f78a4 gives 35/61. All three passed ordinary subsequent dependency replacement, relocated private provider, withdrawal and byte-identical repeat under the broader command. This refutes any need for a new DYNAMIC-placement rule on these inputs. The raw Vernaux subscriber on a different original rules out this assignment. The ordinary chooser has yet to elect it on either failing source.",
           "same_destination_other_value": "Varying only the colliding ABS64 addend from 4<<48 to 15<<48 reverses the viable choice under the actual process bias. Both original 1db6b060230802af and ordinary pivot 88c08532b990cccd yield 35/61. Fixed-address exchange 4741ffc125441d98 yields 35/99. Preserve the consumed version-slot identity after prior writes; overlap of destination extents alone cannot select the constructor. Any unbounded-bias claim remains open."
+        },
+        "executable_binding_phase": {
+          "source": "denotation/package-binding/startup-phase.md",
+          "result": "The same Lean re-election on each original and published GNU AArch64 DSO matched all 28 live halfword pairs across 14 files and both binding modes. It used the load bias returned by that process. The existing named-demand reader also matched both version demands in 26 runs. On the two remaining runs the saved slot was empty and glibc resolved the call without a version constraint. The model identifies that empty slot; its direct named importer declines it. Root reran the canonical cold build and all 28 controls.",
+          "domain": "File-backed GNU AArch64 ELF64 DSO, 4 KiB mappings and the admitted startup DYNAMIC/RELA kinds. Existing first-phase roster and raw symbol/string readings must supply the values used by their actual consumers. A BitVec theorem proves the high halfword identity at every bias below 2^48, a stronger claim than agreement at sampled biases. It does not choose worlds for an ordinary file editor.",
+          "cost": {
+            "original_package_reader_files_lines_bytes": [
+              16,
+              4009,
+              215892
+            ],
+            "phase_package_reader_files_lines_bytes": [
+              18,
+              4127,
+              222054
+            ],
+            "with_proof_and_Lean_driver": [
+              19,
+              4164,
+              224478
+            ],
+            "product_lines_retired": 0
+          },
+          "public_source_obligation": "The ordinary broader source still records each relocation destination both as a written address and a range of initial bytes to preserve. This blocks the fixed-address offer. An explicit RELA store does not consult the old value itself; independent source reads and storage placement/writability still constrain the destination. A qualifying public chooser and its success theorem remain open."
         }
       }
     }
