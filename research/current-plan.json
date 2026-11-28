@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T05:45:04Z",
+  "updated_utc": "2026-11-28T06:31:15Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/versioned_continuation_release",
+    "measurements": "../theory/tests/upstream-suite.json#/section_cursor_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -138,11 +138,11 @@
       "optional_historical_equivalence_lines": 90
     },
     "broader_working_checkout": {
-      "source": "51c4021c853dce71ba433c24a1452c8304aa5c19",
+      "source": "fe869f877d67d95dd3ffff032eaef66af9b65196",
       "entry": "../editor/Main.lean",
-      "binary": "4d6905eaab2d828e417291a1b97bb688fc9f50600412007e8e6723329bdd6b15",
-      "receipt": "../theory/tests/upstream-suite.json#/first_runpath_growth/broader_comparison",
-      "cost_with_registered_proofs_and_adapters": 7902,
+      "binary": "eeb3ae3e2844607cd3396f32956316488093177685fbcaa8eb0595e144ffb204",
+      "receipt": "../theory/tests/upstream-suite.json#/section_cursor_release/broader",
+      "cost_with_registered_proofs_and_adapters": 7952,
       "suite": [
         64,
         1,
@@ -163,8 +163,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected f17aa660e, native 1e5687b0. The ordinary Lean first RUNPATH and following Lean --replace-needed libold.so box work on both versioned AArch64 library inputs. SET retains a terminal section already later than the new pool. REPLACE enlarges the file-backed LOAD and linked pool into four unclaimed bytes. The versioned call changes from 31 to 79 in lazy and eager binding. The alias stays 46, the enrolled byte at VA 968 stays zero, and the original 35-byte pool stays at its old virtual address. Withdrawing only box breaks the renamed library and the preceding file still calls 31. The 16 prebuilt standalone first-path results match a874af743 and all seven successes repeat byte-identically. The upstream suite remains 29 pass, 37 fail, 9 skip. Pinned upstream passes 65, fails zero and skips ten. Current cost is 7,159 reachable and 7,890 maintained lines, +19 from a874af743 and +100 from 39c32eaf3. Earlier complete table writers remain. All 16 interpreter-plus-first-path scripts remain open. Public success from independent original resources and the small whole-editor objective remain open.",
-    "next_action": "Compare one interpretation of a string table and its referring fields with both actual public constructors on the existing two-command package. Start with the selected original file for each operation, its elected table lookups, its independently enrolled fixed virtual addresses, and the phase that observes each. SET changes the path and row inventory. REPLACE assigns ordered NEEDED and GNU version-file operands, preserving the path, unmodified alias, NOTE readings and original enrolled addresses. Use Dependent.Inverse.bind and models_both on one candidate file, and Acquisition.Query.locality for unchanged reads. Derive fresh table election from original placement grants. The present FirstPathPublication certificate reads a calculated metadata stage, and TableReplacement.Input.prepare? checks a projected layout. Compare a single construction and its original-resource proof with both existing callers. It must retain their qualified domains, including the three independent string-table bindings, an old-address MIPSel reader, the VA 968 pair and the second-call mapped alias. Measure the complete editor, proofs and adapters against 7,890 lines. If both previous publishers remain and no new public behavior is gained, close the experiment and return to the command inventory. The historical NOTE-row experiment is closed.",
+    "status": "Selected fe869f877, native bfb6f715. First RUNPATH and growing dependency replacement share one section binding. A bare versioned rename now moves the selected .dynstr and its admitted static section symbol together. Original process-byte aliases constrain placement. The complete maintained source totals 7,896 lines / 420,858 bytes, with 7,165 reachable lines including the adapter. The pinned upstream suite gives 29 passed, 37 failed and nine skipped. The broader editor from the same commit gives 64 passed, one failed and ten skipped. Upstream gives 65 passed and ten skipped. The whole goal remains open.",
+    "next_action": "Can an original ELF supply space for ordered DEBUG insertion while a moved MIPS row keeps its debugger destination, a registered process keeps reading its original byte and named and mapped NOTE carriers survive? Try keeping the relative row VA by deriving a new carrier for the conflicting ABI note. Compare that with encoding the inverse at a new row VA, and state what each implies for the existing raw-tape law. Apply the ordinary following dependency rename to the computed file. Adopt a construction only if it can retire a real encoder or publication obligation at matched guarantees, or deliver the missing public operation through its executable meaning. The supplied upstream-based file, the rejected terminal insertion and the preceding section experiment are recorded below.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2907,6 +2907,50 @@
           "proof_cost": "Compiled with warnings as errors. The complete migration proof and historical definitions add 411 Lean lines and 23,925 B to the 7,886-line editor, giving 8,297 lines and 444,186 B when distributed together. This comprises 252 lines of proof, 128 lines of generated historical definitions/wrappers and 31 of existing per-offer proof. The optional 30-line bounded-packet/winner comparison is separate (8,327 with both). The 116-line per-object LOAD review applies to the alternative broader publisher. The migration replay script is counted separately."
         }
       }
+    },
+    "section_binding_comparison": {
+      "question": "Can a section relocation satisfy all original cursors and raw byte readers in first RUNPATH and growing REPLACE, and retire duplicate construction or output checks?",
+      "status": "Selected. The prior product and the three corrections had identical statuses on all 74 distinct upstream scripts. The three corrected constructions agreed on the exercised static cursor and independent process-byte cases. A conflicting original process read excluded a former false success.",
+      "original": "A GNU-linked 67,728-byte DSO moved .dynstr from 608 to 932 on a bare versioned rename at f17aa660e. The versioned call changed 31 to 79 and its suffix export returned 46. The static section symbol still held 608.",
+      "reader": "Select SHT_STRTAB through the active SHT_DYNAMIC link. Select the static STT_SECTION by its own defining section index. Preserve the admitted displacement and each independently enrolled original process byte. The process reads at its explicitly chosen load bias plus virtual offset, including a rounded file page. Each GNU version section can independently choose a table for the same vn_file word.",
+      "scope": "The arithmetic theorem characterizes represented section displacements, including their endpoints. Source checks admit ordinary static section symbols and exclude unresolved dynamic or relocation consumers. An optional original-version-chain law derives the re-elected owner positions and extents. There is still no complete original-only source theorem for both public operations and all symbol subscribers.",
+      "evidence": [
+        "denotation/tests/growth/pool-section-binding.md",
+        "denotation/tests/growth/linked-owner-source.md",
+        "denotation/tests/growth/directory-ablation.py"
+      ],
+      "matched_cost": {
+        "previous": 7890,
+        "direct_correction": 7893,
+        "shared_section_binding": 7896,
+        "generic_directory_schema": 7913
+      },
+      "selection": "Use the shared binding across the three pool movers. The direct single-caller repair costs three fewer selected lines and repeats the section-coordinate calculation. Running the complete directory field reader as a writer costs 17 more selected lines and does not remove either whole-file publication check. Close the directory-schema experiment. The addressed DYNAMIC row decision is next.",
+      "source": "fe869f877d67d95dd3ffff032eaef66af9b65196",
+      "native": "bfb6f7151493ad96a7ffe61d501a7622efa536990275ed0aa656fc2532ed2b59",
+      "removed": "Three callers now share the sparse assignments for the selected section and its static cursors. FirstPathPublication.Plan.from_original and TableReplacement.Input.prepare? each still depend on their operation-specific metadata stage. The general StateM row experiment removes neither condition.",
+      "public_controls": "Bare and print-plus-REPLACE selected the same bytes on each success and preserved the sentinel destination on refusal. Both lazy and immediate native calls gave 79/46, with original provider 31. The subscriber cases retained 96, 2, or 0 as required or refused. Two ordinary SET outputs then passed a real versioned rename, repeat, inverse and provider withdrawal. Conda zstd round-tripped 35,256 bytes; in a local Nix store the 31-character residual dropped its old provider and the 32-character residual retained it.",
+      "comparison": [
+        "denotation/tests/growth/pool-section-direct.patch",
+        "denotation/tests/growth/pool-row-schema.md",
+        "denotation/tests/growth/directory-ablation.py"
+      ],
+      "receipt": "../theory/tests/upstream-suite.json#/section_cursor_release"
+    },
+    "addressed_dynamic_rows": {
+      "source": "compact-editor/mips-linkage/debug-rows.md",
+      "prior_art": [
+        "../editor/Editor/DynamicPrefixProof.lean",
+        "../editor/Editor/Linkage.lean",
+        "../theory/ElfTheory/DynamicRows.lean",
+        "compact-editor/mips-linkage/DebugRowMeaning.lean"
+      ],
+      "equations": "On an absent DEBUG, upstream puts (DEBUG,0) first. An elected MIPS relative row at VA a with operand d denotes the loader write target a+d modulo the word width. A published row at b must therefore encode a+d-b. Lean BitVec cancellation proves that preserving the old operand as well requires b=a. A registered program can independently retain a byte at the original VA after startup.",
+      "control": "The running original called the provider (46), observed glibc r_version 1, and read 124 at 0x400298. A raw prepend still called 46 but the debugger probe crashed. Correcting the displacement at a fixed table recovered r_version while the original byte became 16. Backshifting the directory eight bytes preserved the raw row VA but overwrote part of the ABI note.",
+      "rejected": "The terminal insertion trial shared the source cut and supported the MIPSel program, at six extra production and ten registered proof lines for the broader editor. It emitted DEBUG at ordinal 27. The upstream and existing broader order law require ordinal 0. No product writer or publication check retired.",
+      "supplied": "Reusing the pinned C++ movement, restoring the enrolled byte and reuniting the contiguous GNU NOTE carriers gave DEBUG first, the original debugger target, r_version 1, the fixed byte 124 and the original 68-byte note view. This representation uses upstream output as a resource. Its relative operand changed on moving the base. It therefore satisfies the loader and order equations while differing from the broader raw-prefix law.",
+      "following": "On the exact supplied file the selected subsequent libfoo.so to libmoo.so replacement refused with the destination intact. The broader editor kept the original note group, byte 124 and debugger version 1. The package returned 46, then exited 127 on provider withdrawal. Pinned C++ made the same package call and re-split the group into 36 and 32 bytes, with the original-VA guest returning 0.",
+      "remaining": "Find a resource derived solely from the original file and characterize which exported meanings survive a change of row address. Compare whole maintained cost and actual old-success guarantees against checkedWords, SourceCut and the existing stopped-row writer. The selected entry lacks this operation."
     }
   },
   "research_plan": {

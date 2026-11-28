@@ -1,0 +1,19 @@
+--- a/theory/ElfTheory/TableExtent.lean
++++ b/theory/ElfTheory/TableExtent.lean
+@@ -1,4 +1,5 @@
+ import Editor.Window
++import Editor.SectionSymbols
+ import ElfTheory.NeededRead
+ 
+ namespace ElfTheory.TableExtent
+@@ -80,7 +81,9 @@
+   if moved then
+     guard (dynamic.file.covers ⟨l.poolPointerWord,8⟩ &&
+       decide ([header,ph,sh,dynamic.file].Pairwise (fun a b => a.overlaps b = false)))
+-    words := words ++ [(l.poolPointerWord,le tail.va 8),f.putWord pool.base (f.rowAddress false) tail.va,
++    let held := [header,ph,sh] ++ ps.toList.filterMap fun p => if [1,6].contains p.kind then none else some p.file
++    let syms ← (Editor.Dynamic.sectionSymbolFields src ss pool declared.info tail.va n held).toOption
++    words := syms ++ words ++ [(l.poolPointerWord,le tail.va 8),f.putWord pool.base (f.rowAddress false) tail.va,
+       f.putWord pool.base (f.rowOffset false) tail.pos]
+   let fields := tail.writes ++ words
+   guard (!moved || decide (fields.Pairwise (fun (p,x) (q,y) => (Area.mk p x.size).overlaps ⟨q,y.size⟩ = false)))

@@ -74,15 +74,23 @@ def check(work, previous, candidate, upstream):
         if candidate:
             out = work/f"candidate-{delta}"
             res = subprocess.run([candidate,*rename,"--output",out,src],capture_output=True)
+            printed = work/"print-and-replace"
+            sentinel = b"previous destination"
+            printed.write_bytes(sentinel)
+            query = subprocess.run([candidate,"--print-needed",*rename,"--output",printed,src],capture_output=True)
+            assert not res.stdout and query.stdout == b"libold.so\n" and query.returncode == res.returncode
             if res.returncode:
                 assert res.returncode == 1 and delta in (0,1) and not out.exists(), res.stderr
+                assert printed.read_bytes() == sentinel
             else:
                 dest, val, _ = symbol(out)
                 assert val == dest
+                assert printed.read_bytes() == out.read_bytes() and symbol(printed) == symbol(out)
                 assert common["run"](candidate,"--print-needed",out).stdout == b"box\n"
                 assert b"File: box " in common["run"]("readelf","-VW",out).stdout
                 assert common["live"](out,src,79)
-                process(out,va+i,79,expected if delta is not None else None)
+                observed = process(out,va+i,79,expected if delta is not None else None)
+                process(printed,va+i,79,observed)
             print("candidate",delta,"return",res.returncode)
         if delta == 0:
             # This supplies an alternative location. The ordinary RENAME on the
