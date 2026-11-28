@@ -38,6 +38,25 @@ def source(seed, hit):
     return b
 
 
+def gained(seed):
+    """Move the equal named array into writable storage hit by the preexisting ABS64."""
+    b = source(seed,False)
+    u,put = CASE["get"],CASE["put"]
+    pos = 0xfe7c
+    va = pos+0x10000
+    b[pos:pos+10] = b[ROOT-0x10000:ROOT-0x10000+10]
+    sec = u(b,40)+6*64  # .gnu.version
+    assert u(b,sec+16)==NOMINAL
+    put(b,sec+16,va)
+    put(b,sec+24,pos)
+    put(b,0x460,va-4)
+    for field in (8,16,24):
+        put(b,120+field,u(b,120+field)-4)
+    for field in (32,40):
+        put(b,120+field,u(b,120+field)+4)
+    return b
+
+
 def separate(src):
     b = bytearray(src)
     u,put = CASE["get"],CASE["put"]
@@ -65,10 +84,10 @@ def separate(src):
 
 def check(work, tool, historical):
     seed,_ = CASE["prepare"](work)
-    for name,hit in [("overlap",True),("neighbor",False),("separate",True)]:
+    for name,hit in [("overlap",True),("neighbor",False),("separate",True),("gained",False)]:
         src = work/name
         raw = source(seed,hit)
-        src.write_bytes(separate(raw) if name=="separate" else raw)
+        src.write_bytes(separate(raw) if name=="separate" else gained(seed) if name=="gained" else raw)
         def observe(file, expected):
             b = file.read_bytes()
             table = CASE["get"](b,64+2*56+8)
@@ -88,12 +107,14 @@ def check(work, tool, historical):
         q=sp.run([tool,"--print-rpath","--set-rpath","$ORIGIN/new","--output",out,src],capture_output=True)
         assert q.stdout==b"$ORIGIN/old\n",q
         if q.returncode:
-            assert not historical and name=="overlap" and not out.exists(),q
+            assert not historical and name in ("overlap","gained") and not out.exists(),q
             print(name,"refused"); continue
         assert sp.check_output([tool,"--print-rpath",out])==b"$ORIGIN/new\n"
-        expected=(4,15,61,35) if historical and name=="overlap" else before
+        expected=before
+        if historical and name=="overlap": expected=(4,15,61,35)
+        if historical and name=="gained": expected=(15,4,99,35)
         ptr=observe(out,expected)
-        if historical: assert ptr==(ROOT if name=="separate" else NOMINAL)
+        if historical: assert ptr=={"separate":ROOT, "gained":0x1fe7c}.get(name,NOMINAL)
         print(name,hex(ptr),expected)
 
 
