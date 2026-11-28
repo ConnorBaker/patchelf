@@ -176,6 +176,7 @@ def Selection.pathFrame (s : Selection) (orig : Removal.Original src) (ts : List
 /-- Source reads, new spellings and the stopped row encoding, before publication. -/
 structure Input (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) where
   original : Removal.Original src
+  startup : (Removal.protected? src original.root original.rows original.rows (!which.isPath)).isSome
   before : List (List ByteArray)
   readBefore : which.read original = some before
   stage : Writes
@@ -203,7 +204,7 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
   let tag := which.tag
   let ⟨before,known⟩ ← (which.read orig).attach
   let ns := ordered requests
-  let held ← Removal.protected? src orig.root orig.rows orig.rows (!which.isPath)
+  let ⟨held,startup⟩ ← (Removal.protected? src orig.root orig.rows orig.rows (!which.isPath)).attach
   let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values (which.rows rows) tag).map Sum.inl)
   let solve := fun {file : ByteArray} (o : Removal.Original file) =>
     assign src held orig.root.f (which.word orig) o.tables 0 (goals o.rows)
@@ -265,14 +266,14 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
             unfold Removal.roleNames; rw [vals,←source.2.2.2.1]
             exact o.nameRead
         if frame : which.pathFrame orig o.tables after then
-          return ⟨orig,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2,_,after,encoded,
+          return ⟨orig,Option.isSome_of_eq_some startup,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2,_,after,encoded,
             keys,selected,needed,frame⟩
         else none
       else none
     else none
   else none
 
-private def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
+def Input.writes (i : Input src ns which) := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
 
 /-- The row transform retains the original path NOTE observations. -/
 def enrolled? (o : Removal.Original src) (after : List Removal.Row) (ws : Writes) (dynamic := false) (path := dynamic) (legacyNotes := true) := do
@@ -542,7 +543,9 @@ def writePath? (src name : ByteArray) (force : Bool)
 
 def targets (ws : Writes) := ws.map fun (pos,raw) => (⟨pos,raw.size⟩ : Area)
 
-def invalidated? (src name : ByteArray) (force : Bool) : Option ByteArray := do
+abbrev RetainedSchedule (mid : ByteArray) := {ws : Writes // ResolutionNote.state (emit mid ws) = ResolutionNote.state mid}
+
+def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (RetainedSchedule mid)) : Option ByteArray := do
   let o ← Removal.original? src
   let (erase,_) ← (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption
   let mid := emit src erase
@@ -552,11 +555,27 @@ def invalidated? (src name : ByteArray) (force : Bool) : Option ByteArray := do
   guard (o.rows == f.rows && o.tables == f.tables && o.lines == f.lines &&
     o.root.named.file == f.root.named.file && o.root.runtime.va == f.root.runtime.va &&
     LoadMapping.agrees o.root.programs f.root.programs)
-  let edit ← pathSchedule? mid name force (direct? mid name force)
+  let edit ← schedule mid
   let ws := erase ++ edit.val
   let spans ← Removal.subscribers? src o.root o.rows (targets ws)
   guard (spans.all (·.stop ≤ src.size) && preserves src spans ws)
   return emit src ws
+
+def invalidated? (src name : ByteArray) (force : Bool) :=
+  invalidateWith? src fun mid => (pathSchedule? mid name force (direct? mid name force)).map
+    fun ws => ⟨ws.val,ws.property.notes⟩
+
+def dependencySchedule? (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
+  let p ← prepare? mid ns
+  let ws := p.input.writes
+  if h : ResolutionNote.state (View.schedule mid ws) = ResolutionNote.state mid then
+    return ⟨ws,by simpa only [View.schedule_eq] using h⟩
+  else none
+
+def addWithCache? (src : ByteArray) (ns : List ByteArray) :=
+  if ns.isEmpty || (ResolutionNote.inspect src).toOption.all (fun v => v.named.isNone && v.runtime.isEmpty) then
+    add? src ns
+  else invalidateWith? src (dependencySchedule? · ns)
 
 def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
   match ← pathAction? src name force with
@@ -635,7 +654,7 @@ theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
     simp [OccurrenceErase.remaining,meaning]
   have notes := next.notes.trans (by simpa only [View.schedule_eq] using residual)
   refine ⟨?_,notes ▸ target,fun a m => joined ▸ OldStorage.emit_keeps src _ _ a frame m (bound a m),?_⟩
-  · simp [setPath?,gate,invalidated?,o.selected,plan,target,residual,f.selected,
+  · simp [setPath?,gate,invalidated?,invalidateWith?,o.selected,plan,target,residual,f.selected,
       picked,held,frame,joined,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
     rfl
@@ -646,19 +665,76 @@ theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
       by simpa only [Selection.pathFrame,rows,tables] using other,
       deps.trans lines.symm,dyn.trans named.symm,va.trans runtime.symm,LoadMapping.agrees_trans mapping layers⟩
 
-/-- Includes the prepared-row winner when the spelling does not fit the old slot. -/
-theorem invalidated_notes (selected : invalidated? src name force = some out) :
+theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedSchedule mid)}
+    (selected : invalidateWith? src schedule = some out) :
     OccurrenceErase.remaining src = some (ResolutionNote.state out) := by
-  unfold invalidated? at selected
+  unfold invalidateWith? at selected
   simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at selected
-  obtain ⟨_,_,⟨⟨e,_⟩,_,⟨t,orig,⟨_,he,⟨_,_,⟨_,_,⟨ws,choice,⟨_,_,⟨_,_,ho⟩⟩⟩⟩⟩⟩⟩⟩⟩ := selected
+  obtain ⟨_,_,⟨⟨e,_⟩,_,⟨t,orig,⟨_,he,⟨_,_,⟨_,_,⟨ws,_,⟨_,_,⟨_,_,ho⟩⟩⟩⟩⟩⟩⟩⟩⟩ := selected
   have eq : ResolutionNote.state (View.schedule src e) = t := by
     by_cases bad : ResolutionNote.state (View.schedule src e) = t
     · exact bad
     · simp [guard,bad] at he
   cases Option.some.inj ho
   have after : ResolutionNote.state (emit (emit src e) ws.val) = t :=
-    ws.property.notes.trans (by simpa only [View.schedule_eq] using eq)
+    ws.property.trans (by simpa only [View.schedule_eq] using eq)
   simpa only [emit,List.foldl_append] using orig.trans (congrArg some after.symm)
+
+theorem invalidated_notes (selected : invalidated? src name force = some out) :
+    OccurrenceErase.remaining src = some (ResolutionNote.state out) := invalidateWith_notes selected
+
+private theorem marked_startup {s : Removal.Original src} (read : ResolutionNote.inspect src = .ok v)
+    (live : ¬ (v.named = none ∧ v.runtime = [])) :
+    Removal.protected? src s.root s.rows s.rows true = none := by
+  simp [Removal.protected?,Removal.licensesStartup?,read,live,guard,bind,Option.bind,
+    Except.toOption]
+  split <;> first | rfl | split <;> rfl
+
+theorem addWithCache_prior (first : add? src ns = some out) : addWithCache? src ns = some out := by
+  cases h : prepare? src ns with
+  | none => simp [add?,h] at first
+  | some p =>
+    cases read : ResolutionNote.inspect src with
+    | error e => simpa [addWithCache?,read,Except.toOption] using first
+    | ok v =>
+      by_cases absent : v.named = none ∧ v.runtime = []
+      · simpa [addWithCache?,read,Except.toOption,absent.1,absent.2] using first
+      · have seen := p.input.startup
+        change (Removal.protected? src p.input.original.root p.input.original.rows p.input.original.rows true).isSome = true at seen
+        simp [marked_startup read absent] at seen
+
+/-- On the projected erasure, any winning plan must satisfy the original subscribers and
+    preserve the residual NOTE observation. Its dependency readings come from the row inverse. -/
+theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
+    (inspected : ResolutionNote.inspect src = .ok cache) (present : ¬ (cache.named = none ∧ cache.runtime = []))
+    (erase : Writes) (plan : (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption = some (erase,ignored))
+    (target : OccurrenceErase.remaining src = some (ResolutionNote.state (View.schedule src erase)))
+    (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
+    (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
+    (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
+    (capacity : Source (emit src erase) ns)
+    (resources : ∀ p : Plan (emit src erase) ns, prepare? (emit src erase) ns = some p →
+      ResolutionNote.state (View.schedule (emit src erase) p.input.writes) = ResolutionNote.state (emit src erase) ∧
+      ∃ areas, Removal.subscribers? src o.root o.rows (targets (erase ++ p.input.writes)) = some areas ∧
+        (∀ a ∈ areas, a.stop ≤ src.size) ∧ preserves src areas (erase ++ p.input.writes)) :
+    ∃ out areas ws r, addWithCache? src ns = some out ∧ out = emit src (erase ++ ws) ∧
+      Removal.observe out = some (r,o.lines.map (ordered ns ++ ·)) ∧
+      OccurrenceErase.remaining src = some (ResolutionNote.state out) ∧
+      Removal.subscribers? src o.root o.rows (targets (erase ++ ws)) = some areas ∧
+      ∀ a ∈ areas, a.bytes out = a.bytes src := by
+  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
+  obtain ⟨agree,areas,sites,bound,paid⟩ := resources p hp
+  have combined : invalidateWith? src (dependencySchedule? · ns) = some (emit src (erase ++ p.input.writes)) := by
+    simp [invalidateWith?,dependencySchedule?,o.selected,plan,target,f.selected,hp,agree,sites,paid,guard]
+    rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
+    rfl
+  have equal : emit src (erase ++ p.input.writes) = p.rows.output := by
+    simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
+  have same : p.input.original = f := Option.some.inj (p.input.original.selected.symm.trans f.selected)
+  refine ⟨_,areas,p.input.writes,p.rows.after,?_,rfl,?_,invalidateWith_notes combined,sites,?_⟩
+  · simp [addWithCache?,active,inspected,Except.toOption,present,combined]
+  · rw [equal,p.rows.realizes.2.2.1,p.lines,same,← lines]
+    rfl
+  · exact fun a m => OldStorage.emit_keeps src _ _ a paid m (bound a m)
 
 end ElfTheory.Addition

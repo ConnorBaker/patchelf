@@ -142,7 +142,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
       let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) b
       let renamed ← step "replacement" req.pairs.isEmpty
         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
-      let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed
+      let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.addWithCache? · req.add) renamed
       let out ← if req.buildCache then ElfTheory.CacheBuild.build added else pure added
       if req.output.isSome || out != src then
         let dest := req.output.getD file
