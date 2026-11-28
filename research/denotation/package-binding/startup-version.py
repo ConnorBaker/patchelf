@@ -110,7 +110,7 @@ def exchange_labels(src):
     return out
 
 
-def check(work, tool, historical, follow=None):
+def check(work, tool, historical, follow=None, require_candidate=False):
     seed,_ = CASE["prepare"](work)
     for name,hit in [("overlap",True),("neighbor",False),("separate",True),("gained",False),("writes15",True)]:
         src = work/name
@@ -156,7 +156,7 @@ def check(work, tool, historical, follow=None):
         q=sp.run([tool,"--print-rpath","--set-rpath","$ORIGIN/new","--output",out,src],capture_output=True)
         assert q.stdout==b"$ORIGIN/old\n",q
         if q.returncode:
-            assert not historical and name in ("overlap","gained") and not out.exists(),q
+            assert not historical and not require_candidate and name in ("overlap","gained") and not out.exists(),q
             print(name,"refused"); continue
         assert sp.check_output([tool,"--print-rpath",out])==b"$ORIGIN/new\n"
         expected=before
@@ -172,13 +172,14 @@ def check(work, tool, historical, follow=None):
 
 
 if __name__=="__main__":
-    if sys.argv[1]=="guest":
+    if sys.argv[1:2]==["guest"]:
         guest(sys.argv[2],*map(int,sys.argv[3:]))
     else:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("editor",type=Path)
         parser.add_argument("--historical",action="store_true")
+        parser.add_argument("--require-candidate",action="store_true",help="require a successful edit on each working source")
         parser.add_argument("--follow-up",type=Path,help="editor for the subsequent moved dependency")
         args = parser.parse_args()
         with tempfile.TemporaryDirectory(prefix="elf-startup-version-") as d:
-            check(Path(d),args.editor.resolve(),args.historical,args.follow_up.resolve() if args.follow_up else None)
+            check(Path(d),args.editor.resolve(),args.historical,args.follow_up.resolve() if args.follow_up else None,args.require_candidate)
