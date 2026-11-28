@@ -1,0 +1,286 @@
+{
+  "subject": "Independent ordinary broader relational version-frame comparison. The five recovered scripts, three remaining regressions, independently recreated intermediate bytes, and GNU version controls cover the frozen candidate only.",
+  "base": "cea3ba766a7ee1d2b52b8eba3eb4a977f9c5782f",
+  "full_patch": "research/denotation/package-binding/version-retag-frame.patch",
+  "patch_sha256": "0bccaf13b478c470cc70b8451f5de9ff16e433a441f59a51f2baeb9fa6dcccaf",
+  "changed_sources_sha256": {
+    "editor/Editor/Dynamic.lean": "7d7df52ff4222b1876efc22869f2b3186535f19693a2c3cbc0eec71e3a27981e",
+    "editor/proofs/FileRealization.lean": "c319f4f84757ec69ecba22bfea24678f57cd0fbaf17cc841289d9332155ac6cd",
+    "editor/proofs/WheelStage.lean": "7287de3390170acabb6dcd0ffdeb78f6a64aa4f461886451cea875586bb57a01"
+  },
+  "candidate_native": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
+  "candidate_bytes": 9244768,
+  "comparators": {
+    "broader": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+    "interval": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142",
+    "bounded_startup": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
+    "previous_receipts": [
+      "8dc32223a:research/denotation/package-binding/version-retag-interval-suite.json",
+      "0cf982209:research/denotation/package-binding/version-retag-startup-suite.json"
+    ]
+  },
+  "official": {
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "setup": "Restore pristine fixed tests tree at /tmp/elf-format-suite.CSK8BBKA/up/tests, replace ../src/patchelf with the SHA-verified candidate and run make -j1 -C tests check. CPU 11, nice 10, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25, AArch64. Only this candidate ran the full suite here. Compared complete stored vectors and verified matching fixture hashes.",
+    "result": {
+      "TOTAL": 75,
+      "PASS": 61,
+      "SKIP": 10,
+      "FAIL": 4,
+      "ERROR": 0
+    },
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "map_sha256": "89a46e2ae10bc995c247db23f7b38cf1b4bde577ba483204587df25b868d24a6",
+    "inventory": "Apply the changes above to research/denotation/symbols/effective-dynamic-suite.json#entries. The list has 75 entries and 74 distinct scripts; empty-note.sh is listed twice.",
+    "changes_vs_64_1_10": {
+      "build-resolution-cache-edits.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "build-resolution-cache-symtab.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "property-rewrite.sh": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "changes_vs_56_9_10": {
+      "add-rpath.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "set-rpath-library.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "shrink-rpath-with-allowed-prefixes.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache-stale.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "preexisting_failure": "invalid-elf.sh on scratch/invalid-elf/invalid-shrstrtab-idx, unchanged",
+    "five_official_rename_outputs_match": true,
+    "property": {
+      "first_failed_argv": "--set-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr:/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.vZo4eh/c4",
+      "source": "cc -fuse-ld=bfd -pie -fPIE -Wl,--enable-new-dtags -Wl,-z,relro,-z,now; first edit in case 4",
+      "failed_cases": [
+        4,
+        8,
+        9,
+        13,
+        14,
+        16,
+        18,
+        21,
+        24,
+        25,
+        29
+      ],
+      "result": "done: 14 passed, 11 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "previous_good": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)"
+    },
+    "first_remaining_failures": {
+      "build-resolution-cache-edits.sh": "Line 53 ADD, past the now successful line 48 SET.",
+      "build-resolution-cache-symtab.sh": "Line 38 long SET after cache creation.",
+      "property-rewrite.sh": "Case 4 long SET."
+    },
+    "common_diagnostic": "patchelf: no forced local-key transposition",
+    "elapsed_seconds": 16.14,
+    "load_average_at_suite_start": [
+      33.96728515625,
+      37.130859375,
+      37.7734375
+    ]
+  },
+  "cache_intermediates": {
+    "method": "At exact fixed tests path, rerun each pinned script through line 52 (edits) or 36 (symtab) using candidate on pristine main or main-emit-relocs. Actual original cacheMarker is true. Run Editor.ResolutionCache.edit src (fun _ => pure true) pure on candidate facets and check equality to Editor.ResolutionNote.drop src. Independent baseline operation after drop produces byte-identical output to its normal CLI on pre-drop input, while the candidate independently refuses both paths after drop and preserves sentinel output.",
+    "ADD": {
+      "before": "b2d6100082f14230c114fcc36171d46817848c9f4533ba4786037eb22b559cf5",
+      "actual_ResolutionNote_drop": "1dd823b2511606539695251e788d6681d3c65f9a613534570c219e1f78d2f2ca",
+      "f484_published": "e060e1602471276c30de8b7cf36015af17383e638c77f3e58daac00a857fc06a",
+      "bytes": 134024,
+      "argv": [
+        "--add-rpath",
+        "/tmp/elf-format-suite.CSK8BBKA/up/tests/scratch/build-resolution-cache-edits/libsC",
+        "scratch/build-resolution-cache-edits/main-addr"
+      ]
+    },
+    "SET": {
+      "before": "666e4a91ecb118b86e0283c4966ae4b000fbdc89c6975c30a877232ed7dc3a79",
+      "actual_ResolutionNote_drop": "5efa776a8c2910bfbf7fc318e5e5577fdc922f484dc2fad5c333c2967b18c3e0",
+      "f484_published": "df29f531a1c56addb9442c693c8c48124d60082769720fb65b870b6f740d2cdb",
+      "bytes": 134864,
+      "argv": [
+        "--set-rpath",
+        "/tmp/elf-format-suite.CSK8BBKA/up/tests/scratch/build-resolution-cache-symtab/libs:/tmp/elf-format-suite.CSK8BBKA/up/tests/scratch/build-resolution-cache-symtab/libs-padding-to-grow-dynstr-xxxxxxxxxxxxxxxxxxxx",
+        "scratch/build-resolution-cache-symtab/main"
+      ]
+    },
+    "observers": "For each erased input vs its f484 public output, readelf --dyn-syms -W and -VW matched byte-for-byte. Dynamic SYMTAB, VERSYM and VERNEED stay at 0x2b8, 0x486 and 0x4a0. readelf -dW changed only RUNPATH, STRTAB (0x9d0 to 0xd00) and STRSZ (256 to 422 for ADD, 466 for SET). With LD_LIBRARY_PATH set to the complete libsC (ADD) or libs (SET), both lazy and NOW executions returned 46 on each original, drop and f484 output. libsA holds libfoo alone."
+  },
+  "foreign_follow_on": {
+    "method": "Use canonical broader to set $ORIGIN/old on original upstream no-rpath-prebuild/no-rpath-{amd64,i386,armhf}, verify prepared and original digests against bounded startup receipt. On prepared, candidate --print-rpath --set-rpath $ORIGIN/new --output DEST prints old and publishes exact prior working f484 bytes; fresh print returns new.",
+    "results": {
+      "amd64": {
+        "status": 0,
+        "stderr": "",
+        "source": "508736c6e930bd64e6ac03ed6e0fe7fd7198f60c38c326b8765583248ae1cc09",
+        "published": "c3153c2fb0d8be7e629bf732059bdfe984aaf06c2357bbf7cf12cbffcea52eac",
+        "identical_to_working_baseline": true
+      },
+      "i386": {
+        "status": 0,
+        "stderr": "",
+        "source": "4645f0c0f4a5caf911c90ca36084131ceddede967b0618e7a13aa0331e4ac626",
+        "published": "d59bba9f38c2b7ad3d47e5a9f155354e3ff0af86bbda4ecd97635cca6aa8fa9f",
+        "identical_to_working_baseline": true
+      },
+      "armhf": {
+        "status": 0,
+        "stderr": "",
+        "source": "51aa17d8de8afa2960e6c7276f6101acf46e9c37e0297a5c76511c00f9216c01",
+        "published": "72877c782b84d6c19efd3439c6f833ec579c1158aaa75953a61db99c466a872a",
+        "identical_to_working_baseline": true
+      }
+    }
+  },
+  "cost": {
+    "inventory": "research/denotation/symbols/gnu-order-suite.json#whole_source.broader_full_paths",
+    "format": "project files, newline count, bytes, SHA256 of sorted (path,NUL,contents,NUL)",
+    "scopes": {
+      "broad_runtime": [
+        24,
+        4962,
+        273528,
+        "b2d3aa7eea525ef6e133723b756bed27813c8c40c6149bd7aa75f4f2e568939e"
+      ],
+      "broad_registered": [
+        72,
+        8133,
+        464471,
+        "1d01079e5a889bc3f636fc043b0b524e2668078f69201db6c7994b3330b7a6a4"
+      ],
+      "broad_with_adapters": [
+        77,
+        8321,
+        471633,
+        "adf05a1316e3266e7e2259b479573930e998411d6f03f0bccdaf6655dda93580"
+      ]
+    },
+    "vs_broader": [
+      367,
+      23361
+    ],
+    "vs_interval": [
+      191,
+      11641
+    ],
+    "vs_bounded_startup": [
+      41,
+      2226
+    ],
+    "contract": "For a changed enrolled path and VERSYM, VersionState.agrees requires raw readings to agree. It then tries equality of two independently qualified version frames or two available bounded phase readings. The frame includes original absolute storage sites and DYNAMIC controls. FileRealization.Fit.fromAssignment and WheelStage have the same code as the interval adapters; direct-schedule sufficiency requires versionOriginal on the original and versionAccepts on a projected publication. An additional source-to-argv proof needs its own count on the candidate."
+  },
+  "kernel": {
+    "compiler": "Lean 4.36.0-rc2, -DwarningAsError=true -DmaxHeartbeats=1500000; one thread.",
+    "source": "Git archive of base + SHA-verified patch; parsed imports and compared every full-inventory source against pinned Git. Unchanged facets from the source-identical broad build; all transitive changed Main, proof and Audit clients independently elaborated to a private overlay.",
+    "strict_modules": 47,
+    "strict_paths": [
+      "editor/Editor/Dynamic.lean",
+      "editor/Editor/DynamicPrefixProof.lean",
+      "editor/Editor/Interpreter.lean",
+      "editor/Editor/ResolutionCache.lean",
+      "editor/Editor/ResolutionNote.lean",
+      "editor/Editor/SymbolRename.lean",
+      "editor/Editor/SymbolVersion.lean",
+      "editor/Editor/TerminalRow.lean",
+      "editor/Main.lean",
+      "editor/proofs/AbiFile.lean",
+      "editor/proofs/Audit.lean",
+      "editor/proofs/ClearFile.lean",
+      "editor/proofs/ClearedWord.lean",
+      "editor/proofs/Compound.lean",
+      "editor/proofs/FileReading.lean",
+      "editor/proofs/FileRealization.lean",
+      "editor/proofs/FirstPath.lean",
+      "editor/proofs/FittingNames.lean",
+      "editor/proofs/FlagFile.lean",
+      "editor/proofs/ForceStage.lean",
+      "editor/proofs/ForcedGeometry.lean",
+      "editor/proofs/Local.lean",
+      "editor/proofs/Named.lean",
+      "editor/proofs/NeededGeometry.lean",
+      "editor/proofs/NixFixup.lean",
+      "editor/proofs/NixPackage.lean",
+      "editor/proofs/NoSort.lean",
+      "editor/proofs/OneInput.lean",
+      "editor/proofs/PathConstruction.lean",
+      "editor/proofs/ProjectedPath.lean",
+      "editor/proofs/Provider.lean",
+      "editor/proofs/Public.lean",
+      "editor/proofs/Published.lean",
+      "editor/proofs/RemoveFile.lean",
+      "editor/proofs/RemoveSource.lean",
+      "editor/proofs/Resident.lean",
+      "editor/proofs/Roster.lean",
+      "editor/proofs/Slot.lean",
+      "editor/proofs/SonameFile.lean",
+      "editor/proofs/SourceFile.lean",
+      "editor/proofs/VersionFields.lean",
+      "editor/proofs/Warning.lean",
+      "editor/proofs/WheelDirectory.lean",
+      "editor/proofs/WheelFile.lean",
+      "editor/proofs/WheelStage.lean",
+      "editor/proofs/Window.lean",
+      "editor/proofs/Winner.lean"
+    ],
+    "fresh_command": "leanchecker --fresh Audit",
+    "exit": 0,
+    "seconds_including_strict_source": "485.85 0",
+    "facets_sha256": {
+      "editor/Editor/Dynamic.olean": "a55448026f066ce8919a74bdd3fb10bfe30a961138fb1179f3d1b986332ff95c",
+      "editor/Main.olean": "3cd794d1625cf7482779ffff9c92bbbe81a1935d409cc6a5501d988cf705c15b",
+      "proofs/Audit.olean": "dbbdb3de04fa82114d8d821ee7774f9b02c55eb1d848cebd5c5c86c2d1629cc7"
+    }
+  },
+  "cleanup": {
+    "suite_fixed_path_bytes": 45494272,
+    "targeted_reproduction_fixed_path_bytes": 10375168,
+    "private_verifier_bytes": 133349376,
+    "private_verifier_bytes_comment": "Allocated before handoff. The authenticated source/olean subtrees were reused in one sequential successor verification, then removed under the successor receipt. The remaining first-trial workspace was removed separately. The fixed fixture paths were both already absent at handoff."
+  },
+  "source_patch_revision": "5ad2f4587",
+  "independent_additional_source_scope": {
+    "reference": "06f7e1475:research/denotation/package-binding/version-pivot-source/README.md",
+    "registered_scope": [
+      77,
+      8321,
+      471633
+    ],
+    "complete_with_two_public_source_proofs": [
+      8811,
+      503148
+    ],
+    "two_argv_imports_only": [
+      46,
+      6811,
+      385444
+    ],
+    "verification": "Source-proof author separately checked leanchecker --fresh PublicAudit importing Forced and PivotFile on a265e756, all eight prior cases and both recovered native files. The independently rerun product Audit below covers the registered graph."
+  }
+}
