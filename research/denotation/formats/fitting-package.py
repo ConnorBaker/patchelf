@@ -50,9 +50,11 @@ def sources(work, old, new):
         yield marked, source, data[pos+section_byte]
 
 
-def replay(work, trial, selected, broader):
-    old,new = work/"original-long-interpreter",work/"B"
-    wire = lambda path: os.fsencode(path)+b"\0"
+def wire(path):
+    return os.fsencode(path)+b"\0"
+
+
+def observer(work, old, new):
     def observe(file, name, provider, slack, width, search=None, missing=False):
         data = file.read_bytes()
         _,pos,va,size = alias["interp"](data)
@@ -82,6 +84,12 @@ def replay(work, trial, selected, broader):
                 ver,path = lib.split(" ",1)
                 assert Path(z).samefile(package.ZLIB) and ver=="1.3.2" and Path(path).samefile(provider)
                 assert tuple(map(int,seen.split())) == (int(name==old),int(name==new),slack,width)
+    return observe
+
+
+def replay(work, trial, selected, broader):
+    old,new = work/"original-long-interpreter",work/"B"
+    observe = observer(work,old,new)
     lib = work/"build"
     old_width,new_width = len(wire(old)),len(wire(new))
     for marked,src,slack in sources(work,old,new):
@@ -142,11 +150,89 @@ def replay(work, trial, selected, broader):
                 assert mixed.read_bytes()==b"previous"
 
 
+def long_replay(work, trial, broader, lean):
+    old,short,new = work/"original-long-interpreter",work/"B",work/("i"*104)
+    observe = observer(work,old,new)
+    lib = work/"build"
+    dest = work/"attempt"
+
+    def refuses(src, args, stdout=b"", tool=trial):
+        dest.write_bytes(b"previous")
+        result = subprocess.run([tool,*args,"--output",dest,src],env=package.ENV,capture_output=True)
+        assert result.returncode == 1 and result.stdout == stdout and dest.read_bytes() == b"previous"
+
+    path = ["--set-rpath",package.RUNPATH]
+
+    def relocate(tool, label, src, changed, slack):
+        pkg = work/("package-"+label)
+        (pkg/"p").mkdir(parents=True)
+        shutil.copy2(lib/package.OLD,pkg/"p")
+        package.run(tool,*path,"--output",pkg/"run",changed)
+        pkg = pkg.rename(work/("relocated-"+label))
+        first,renamed = pkg/"run",pkg/"renamed"
+        observe(first,new,pkg/"p"/package.OLD,slack,len(wire(new)))
+        package.run(tool,"--replace-needed",package.OLD,package.NEW,"--output",renamed,first)
+        assert package.tags(renamed)[0] == [package.NEW.encode() if n==package.OLD.encode() else n for n in package.tags(src)[0]]
+        assert package.path(renamed) == package.path(first) == [package.RUNPATH.encode()]
+        provider = pkg/"p"/package.NEW
+        observe(renamed,new,provider,slack,len(wire(new)),missing=True)
+        shutil.copy2(lib/package.NEW,provider)
+        observe(renamed,new,provider,slack,len(wire(new)))
+        provider.unlink()
+        observe(renamed,new,provider,slack,len(wire(new)),missing=True)
+        print(label,"original, long, relocated and renamed sizes",*[p.stat().st_size for p in (src,changed,first,renamed)])
+
+    for marked,src,slack in sources(work,old,short):
+        observe(src,old,lib/package.OLD,slack,len(wire(old)),lib)
+        refuses(src,["--set-interpreter",new])
+        refuses(src,["--print-interpreter","--set-interpreter",new],os.fsencode(old)+b"\n")
+        if not marked:
+            continue
+        changed = work/"long"
+        args = ["--set-interpreter",new]
+        package.run(broader,*args,"--output",changed,src)
+        assert package.run(broader,"--print-interpreter",*args,"--output",dest,src).stdout == os.fsencode(old)+b"\n"
+        assert changed.read_bytes() == dest.read_bytes()
+        package.run(broader,*args,"--output",dest,changed)
+        assert changed.read_bytes() == dest.read_bytes()
+        observe(changed,new,lib/package.OLD,slack,len(wire(new)),lib)
+        try:
+            subprocess.run([changed,old,new,new],cwd="/",env=package.ENV,capture_output=True)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError("kernel opened the withdrawn interpreter")
+        refuses(changed,path)
+        path_first = work/"path-first"
+        package.run(trial,*path,"--output",path_first,src)
+        refuses(path_first,args)
+        relocate(broader,"broader",src,changed,slack)
+        if lean:
+            for original in (src,path_first):
+                supplied = work/"supplied"
+                subprocess.run([lean,"-DwarningAsError=true","--run",HERE/"ExtendedInterpreterSource.lean",
+                                original,new,supplied],check=True)
+                assert supplied.stat().st_size == original.stat().st_size+len(wire(new))
+                observe(supplied,new,lib/package.OLD,slack,len(wire(new)),lib)
+                package.run(trial,*args,"--output",dest,supplied)
+                assert dest.read_bytes() == supplied.read_bytes()
+                if original == src:
+                    refuses(supplied,path)
+                    refuses(supplied,path,tool=broader)
+                else:
+                    relocate(trial,"supplied",original,supplied,slack)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("trial",type=Path)
     p.add_argument("--selected",type=Path,default=package.COMMAND)
     p.add_argument("--broader",type=Path,default=ROOT/"editor/.lake/build/bin/patchelf")
+    p.add_argument("--long",action="store_true",help="compare the extension trial on a longer loader")
+    p.add_argument("--source-lean",type=Path,help="also exercise the supplied file suffix on the long request")
     args=p.parse_args()
     with TemporaryDirectory(prefix="elf-interp-consumer.") as tmp:
-        replay(Path(tmp),args.trial.resolve(),args.selected.resolve(),args.broader.resolve())
+        if args.long:
+            long_replay(Path(tmp),args.trial.resolve(),args.broader.resolve(),args.source_lean)
+        else:
+            replay(Path(tmp),args.trial.resolve(),args.selected.resolve(),args.broader.resolve())
