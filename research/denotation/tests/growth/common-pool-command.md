@@ -54,7 +54,7 @@ On the selected `7a6c9795e` source inventory the proposal adds **40 lines / 3,48
 
 ### Which index realizes an occupied SONAME for both readers?
 
-The ordinary SONAME controls start with index 42, two resident occurrences of `libnew.so` at 91 and 298, and an unrelated earlier SONAME at index 319. The symbol and directory-linked readers share one pool. A separate nonallocated string table named `.dynstr` initially agrees on both original SONAMEs. A one-byte object is read through its exported symbol at a fixed byte of the last SONAME operand. An index must select the requested spelling in both pools **and** encode the original value of that byte. The earlier SONAME and original path are unchanged. [Selected joint index choice](../../../../theory/ElfTheory/Addition.lean#L129) · [Original fixture and live alias lookup](../../../../theory/tests/soname_choice.py)
+The ordinary SONAME controls start with index 42, two resident occurrences of `libnew.so` at 91 and 298, and an unrelated earlier SONAME at index 319. The loader and the DYNAMIC section’s sh_link select the same string pool. A separate nonallocated string table named `.dynstr` initially agrees on both original SONAMEs. A one-byte object is read through its exported symbol at a fixed byte of the last SONAME operand. An index must select the requested spelling in both pools **and** encode the original value of that byte. The earlier SONAME and original path are unchanged. [Selected joint index choice](../../../../theory/ElfTheory/Addition.lean#L129) · [Original fixture and live alias lookup](../../../../theory/tests/soname_choice.py)
 
 | Named copy differs at | Held operand byte | Selected ordinary SET | Broader ordinary SET |
 |---|---|---|---|

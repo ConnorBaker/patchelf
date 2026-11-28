@@ -70,6 +70,8 @@ def roles(work, selected, broader):
                 indices = [i for k,i in struct.iter_unpack("<QQ",raw[dyn[4]:dyn[4]+dyn[5]]) if k == 14]
                 assert indices == [319,298 if spoiled == 91 else 91]
                 choice.observe(tool,out,choice.NEW,held)
+                assert sp.check_output([tool,"--print-rpath",out],env=choice.ENV) == sp.check_output(
+                    [tool,"--print-rpath",source],env=choice.ENV)
                 repeat = root/"again"
                 sp.run([tool,"--set-soname",choice.NEW,"--output",repeat,out],env=choice.ENV,check=True)
                 assert repeat.read_bytes() == raw
