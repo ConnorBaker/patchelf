@@ -1,0 +1,184 @@
+--- a/theory/HeaderRoles.lean
++++ b/theory/HeaderRoles.lean
+@@ -1,5 +1,5 @@
+ import Editor.Stack
+-import Editor.Frame
++import Editor.Window
+ import ElfTheory.PoolUses
+ 
+ namespace HeaderRoles
+@@ -22,11 +22,6 @@
+   guard (mapped ps pos va (name.size+1) && va+name.size < (format src).limit)
+   return (pos,name)
+ 
+-def kernel (src : ByteArray) (p : Entry) : Option ByteArray := do
+-  let bytes := p.file.bytes src
+-  guard (2 ≤ bytes.size && bytes.size ≤ 4096 && bytes.data.back? == some 0)
+-  (StringPool.lookup bytes 0).toOption
+-
+ def stackWrites (src : ByteArray) (f : Format) (bases : List Nat) (want : Option Bool) : Option Writes := do
+   let some bit := want | return []
+   let markers := withProgramTag src f bases 0x6474e551
+@@ -42,40 +37,57 @@
+   held : List Area
+   pointer : Option (Entry × ByteArray × Nat)
+   ps : Array Entry
++  names : Writes
++  table : Area
+ 
+ def prepare (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option Task := do
+   let (f,bases) ← (programRows (src.extract 0 64) src.size).toOption
+   let flags ← stackWrites src f bases bit
+   let (p,s) ← (readDirectory src).toOption
+   let ps := p.2
++  let ip := ps.toList.filter (·.kind == 3)
++  let ptr ← match ip with
++    | [] => do guard interp.isNone; pure none
++    | [p] => do
++      let (pos,name) ← wireAt src ps p.va
++      pure (some (p,interp.getD name,pos))
++    | _ => none
++  let mut names : Writes := []
++  let mut released := none
++  if let some name := interp then
++    let (p,_,_) ← ptr
++    let scope ← (Section.inSections src s.2).toOption
++    let namedRow ← (scope.lookup ".interp".toUTF8).toOption
++    let raw := name.push 0
++    guard (!name.isEmpty && !name.data.contains 0 && raw.size ≤ 4096 &&
++      p.file.len == raw.size && namedRow.file.len == raw.size)
++    names := [(namedRow.file.pos,raw),(p.file.pos,raw)].eraseDups
++    released := some (p.base,namedRow.base)
+   let held := [⟨0,f.headerSize⟩,s.1] ++
+-    ((s.2.toList.filter (·.kind != 8)).map (·.file)) ++
+-    ((ps.toList.filter fun e => e.kind != 1 && !(e.kind == 6 && e.file == p.1)).map (·.file))
+-  guard (preserves src held flags)
+-  let ptr ← match ps.toList.filter (·.kind == 3) with
+-    | [] => do guard interp.isNone; pure none
+-    | [ip] => do
+-      let (pos,name) ← wireAt src ps ip.va
+-      if let some path := interp then
+-        guard (!path.isEmpty && (named src).toOption == some path && kernel src ip == some path)
+-      pure (some (ip,interp.getD name,pos))
+-    | _ => none
+-  let cells := flags.map (fun (i,bs) => Area.mk i bs.size) ++
+-    ptr.toList.map (fun (ip,_,_) => Area.mk (ip.base+f.rowAddress true) f.width)
++    ((s.2.toList.filter fun q => q.kind != 8 && !(q.kind == 1 && released.any (·.2 == q.base))).map (·.file)) ++
++    ((ps.toList.filter fun q => q.kind != 1 && !(q.kind == 6 && q.file == p.1) &&
++      !(q.kind == 3 && released.any (·.1 == q.base))).map (·.file))
++  guard (preserves src held (flags ++ names))
++  let cells := (flags ++ names).map (fun (i,bs) => Area.mk i bs.size) ++
++    ptr.toList.map (fun (q,_,_) => Area.mk (q.base+f.rowAddress true) f.width)
+   let objects ← ((ElfTheory.PoolUses.objectsFor cells src.size ps s.2 f []).run.run src).toOption
+-  return ⟨flags,held ++ objects.flatMap (fun (_,xs) => xs.map Prod.fst),ptr,ps⟩
++  return ⟨flags,held ++ objects.flatMap (fun (_,xs) => xs.map Prod.fst),ptr,ps,names,p.1⟩
+ 
++/-- Only elected header fields may differ in the directory. Each selected name
++    and flag must receive its own requested bytes even when the writes overlap. -/
+ def Task.offer (t : Task) (src : ByteArray) (pos va : Nat) : Option Writes := do
+-  let mut ws := t.flags
+-  let mut held := t.held
++  let mut fields := t.flags
+   if let some (p,name,_) := t.pointer then
+     let len := name.size+1
+-    guard (va+len ≤ (format src).limit && pos+len ≤ src.size &&
+-      src.extract pos (pos+len) == name.push 0 && mapped t.ps pos va len &&
++    guard (va+len ≤ (format src).limit && pos+len ≤ src.size && mapped t.ps pos va len &&
+       va % max 1 p.alignment == p.file.pos % max 1 p.alignment)
+-    held := ⟨pos,len⟩ :: held
+-    ws := (format src).putWord p.base ((format src).rowAddress true) va :: ws
+-  guard (preserves src held ws)
++    fields := (format src).putWord p.base ((format src).rowAddress true) va :: fields
++  let ws := fields ++ t.names
++  let view := View.schedule src ws
++  guard (preserves src t.held ws &&
++    ws.all (fun (i,b) => view.read i (i+b.size) == b) &&
++    view.area t.table == (View.schedule src fields).area t.table &&
++    t.pointer.all (fun (_,name,_) => view.read pos (pos+name.size+1) == name.push 0))
+   return ws
+ 
+ /-- A bounded search does not materialize the bytes of a LOAD as a list of offsets. -/
+--- a/theory/HeaderRolesSource.lean
++++ b/theory/HeaderRolesSource.lean
+@@ -28,15 +28,19 @@
+     {t : Task} {p l : Entry} {oldPos i : Nat}
+     (parsed : prepare src interp bit = some t) (interpRow : t.pointer = some (p,name,oldPos))
+     (load : l ∈ t.ps.toList) (readable : l.kind = 1 ∧ l.info &&& 4 ≠ 0)
+-    (within : l.file.pos ≤ i ∧ i < l.file.stop) (first : src[i]? = some (name[0]?.getD 0))
++    (within : l.file.pos ≤ i ∧ i < l.file.stop) (source : src[i]? = some (name[0]?.getD 0) ∨ i = p.file.pos ∧ l.file.covers ⟨i,name.size+1⟩)
+     (offered : (t.offer src i (l.va+(i-l.file.pos))).isSome) :
+     ∃ out, edit src interp bit = some out := by
+   have avail : (t.choose src).isSome := by
+     simp only [Task.choose,interpRow,possible,List.findSome?_isSome_iff]
+-    right; right
+-    refine ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,?_⟩
+-    apply (scan_iff ..).mpr
+-    exact ⟨i,within.1,within.2,by simpa [first] using offered⟩
++    right
++    rcases source with first | ⟨rfl,covers⟩
++    · right
++      refine ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,?_⟩
++      apply (scan_iff ..).mpr
++      exact ⟨i,within.1,within.2,by simpa [first] using offered⟩
++    · left
++      exact ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,by simpa [covers] using offered⟩
+   obtain ⟨ws,h⟩ := Option.isSome_iff_exists.mp avail
+   exact ⟨emit src ws,by simp [edit,parsed,h]⟩
+ 
+@@ -44,19 +48,22 @@
+     coordinates. Its entire wire, including the terminator, survives emitting the offer. -/
+ theorem offered_wire {src : ByteArray} {t : Task} {p : Entry} {name : ByteArray} {oldPos pos va : Nat}
+     {ws : Writes} (ptr : t.pointer = some (p,name,oldPos)) (offer : t.offer src pos va = some ws) :
+-    (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 := by
+-  simp only [Task.offer,ptr] at offer
++    (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 ∧
++    ∀ (q : Nat × ByteArray), q ∈ ws → (emit src ws).extract q.1 (q.1+q.2.size) = q.2 := by
++  simp only [Task.offer,ptr,Option.all_some] at offer
+   simp only [guard] at offer
+   split at offer <;> try contradiction
+-  next good =>
++  next =>
+     change (if _ then some () else none).bind _ = some ws at offer
+     split at offer <;> try contradiction
+     next license =>
+       change some _ = some ws at offer
+       injection offer with eq
+       subst ws
+-      simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at good
+-      exact (OldStorage.emit_keeps _ _ _ _ license (List.mem_cons_self ..) good.1.1.1.2).trans good.1.1.2
++      simp only [Bool.and_eq_true,beq_iff_eq] at license
++      constructor
++      · simpa only [View.schedule_eq,View.read_source,Area.bytes,Area.stop,Nat.add_assoc] using license.2
++      · simpa only [List.all_eq_true,Prod.forall,beq_iff_eq,View.schedule_eq,View.read_source] using license.1.1.2
+ 
+ private theorem picked {a : Option α} {b : Unit → Option α} (hit : a.orElse b = some x) :
+     a = some x ∨ b () = some x := by cases a <;> simp_all [Option.orElse]
+@@ -75,7 +82,8 @@
+ theorem chosen_wire {src : ByteArray} {t : Task} {p : Entry} {name : ByteArray} {oldPos : Nat}
+     {ws : Writes} (ptr : t.pointer = some (p,name,oldPos)) (hit : t.choose src = some ws) :
+     ∃ pos va, t.offer src pos va = some ws ∧
+-      (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 := by
++      (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 ∧
++      ∀ (q : Nat × ByteArray), q ∈ ws → (emit src ws).extract q.1 (q.1+q.2.size) = q.2 := by
+   suffices h : ∃ i a, t.offer src i a = some ws by
+     obtain ⟨i,a,ok⟩ := h
+     exact ⟨i,a,ok,offered_wire ptr ok⟩
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -106,7 +106,7 @@
+       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
+     let stack := if req.printStack then none else req.stack
+     let headerEdit := req.interp.isSome || stack.isSome
+-    let otherEdit := req.addDebug || req.buildCache || req.soname.isSome || req.shrink || req.removePath ||
++    let otherEdit := req.buildCache || req.soname.isSome || req.shrink || req.removePath ||
+       pathArg.isSome || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty
+     unless (headerEdit || req.printStack || req.printInterp || req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+       throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--output FILE] INPUT"
+@@ -172,6 +172,7 @@
+         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
+       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.addWithCache? · req.add) renamed
+       let tagged ← if req.addDebug then IO.ofExcept (ElfTheory.FixedDebug.edit added) else pure added
++      if headerEdit && tagged != added then throw <| IO.userError "changed DEBUG after program-header edit"
+       let out ← if req.buildCache then ElfTheory.CacheBuild.build tagged else pure tagged
+       if req.output.isSome || out != src then
+         let dest := req.output.getD file
