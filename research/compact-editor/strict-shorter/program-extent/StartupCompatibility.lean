@@ -11,7 +11,7 @@ theorem old_relocation_query (n m : Nat) (ps : Array Entry) (rs : List (Nat × N
     RelocationTargets.reading n ⟨true,false⟩ m ps rs d = Legacy.reading n ⟨true,false⟩ m ps rs d := by
   rcases abi with rfl | rfl <;> rfl
 
-private def check (name : String) (now : Bool) : IO Unit := do
+private def check (name : String) (now boundedCode : Bool) : IO Unit := do
   let src ← IO.FS.readBinFile name
   let some o := Removal.original? src true | throw <| IO.userError name
   let g := o.root
@@ -21,10 +21,10 @@ private def check (name : String) (now : Bool) : IO Unit := do
   let cut := Editor.Header.emit src [(32,g.f.encode 0 4),(48,g.f.encode 0 2)]
   let q := (RelocationTargets.reading src.size g.f g.machine g.programs rows g.runtime).run
   let blank := q.run cut
-  unless blank.isOk == now do throw <| IO.userError "wrong section dependency"
+  unless blank.isOk == (now || !boundedCode) do throw <| IO.userError "wrong section dependency"
   let header := Area.mk 0 52
   let hits := (q.spans src).countP (· == header)
-  unless (if now then hits == 0 else hits == 3) do throw <| IO.userError s!"header reads {hits}"
+  unless (if now || !boundedCode then hits == 0 else hits == 3) do throw <| IO.userError s!"header reads {hits}"
   -- A zero-length PLT demands no executable section, even if lazy binding is possible.
   let empty := o.rows.map fun (k,v) => (k, if k == 2 then 0 else v)
   let absent := (RelocationTargets.reading src.size g.f g.machine g.programs empty g.runtime).run
@@ -33,6 +33,9 @@ private def check (name : String) (now : Bool) : IO Unit := do
   IO.println s!"forced eager {now}, sectionless {blank.isOk}, directory acquisitions {hits}"
 
 def main (args : List String) : IO Unit := do
-  let [stock] := args | throw <| IO.userError "pass the original no-rpath-i386 fixture"
-  check stock false
-  check stock true
+  let (stock,boundedCode) ← match args with
+    | [stock] => pure (stock,true)
+    | [stock,"pointer"] => pure (stock,false)
+    | _ => throw <| IO.userError "pass the original no-rpath-i386 fixture, optionally followed by pointer"
+  check stock false boundedCode
+  check stock true boundedCode

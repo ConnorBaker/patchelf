@@ -1,0 +1,31 @@
+--- a/theory/ElfTheory/RelocationTargets.lean
++++ b/theory/ElfTheory/RelocationTargets.lean
+@@ -16 +16,2 @@
+-def reading (fileSize : Nat) (f : Format) (machine : Nat) (ps : Array Entry)
++private def scan {Input : Type} (input : Nat → Area → Input)
++    (finish : List Input → List Area → List Area → Bool × List Area) (fileSize : Nat) (f : Format) (machine : Nat) (ps : Array Entry)
+@@ -54,2 +55,2 @@
+-    require (a.stop ≤ fileSize && !a.overlaps dyn.file)
+-    tables := a :: tables
++    require (a.stop ≤ fileSize && (!f.wide || !a.overlaps dyn.file))
++    tables := input va a :: tables
+@@ -75 +76 @@
+-          tables := row :: tables
++          tables := input (sym+entry*ordinal) row :: tables
+@@ -97,2 +98,14 @@
+-  require (slots.all fun s => !s.overlaps dyn.file && tables.all (!s.overlaps ·))
+-  return (tables ++ slots ++ fileReaders ps referents,symbols)
++  let (stable,inputs) := finish tables destinations slots
++  require stable
++  return (inputs ++ slots ++ fileReaders ps referents,symbols)
++
++def reading (fileSize : Nat) (f : Format) (machine : Nat) (ps : Array Entry)
++    (rows : List (Nat × Nat)) (dyn : Entry) : Reading (List Area × List (Area × List Area)) :=
++  let stable := fun (dyn : Area) (tables writes : List Area) =>
++    writes.all fun s => !s.overlaps dyn && tables.all (!s.overlaps ·)
++  if f.wide then
++    scan (fun _ file => file) (fun ts _ slots => (stable dyn.file ts slots,ts)) fileSize f machine ps rows dyn
++  else
++    scan (fun va file => (Area.mk va file.len,file))
++      (fun ts writes _ => (stable ⟨dyn.va,dyn.file.len⟩ (ts.map Prod.fst) writes,ts.map Prod.snd))
++      fileSize f machine ps rows dyn

@@ -89,3 +89,5 @@ python3 -B "$evidence/startup-bindings.py" check "$scratch/theory/.lake/build/bi
 ```
 
 The same preparation accepts `initial`, `section`, `recognized` and `mode`. The two-argument public comparison accepts `--initial` pointing at the initial normal executable to reproduce the malformed-input regression.
+
+The subsequent virtual-coordinate comparison admits overlapping fixed-bias updates and privately mapped table copies. It checks which original words glibc can change before the relocation is read and retains the legacy ELF64 query equality. [Ordered i386 reader and complete cost](../../armhf-interpreter-prefix/joint-placement/i386-private-plt.md#which-original-bytes-can-a-preceding-relocation-change)

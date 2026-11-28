@@ -1,0 +1,11 @@
+--- a/theory/ElfTheory/RelocationTargets.lean
++++ b/theory/ElfTheory/RelocationTargets.lean
+@@ -89 +89,2 @@
+-        require (cell.stop ≤ fileSize && destinations.all (!(Area.mk dest w).overlaps ·))
++        let location := Area.mk dest w
++        require (cell.stop ≤ fileSize && !location.overlaps ⟨dyn.va,dyn.file.len⟩ && destinations.all (!location.overlaps ·))
+@@ -108,0 +110 @@
++    let active := Area.mk dyn.va dyn.file.len
+@@ -110 +112 @@
+-      (fun ts writes _ => (stable ⟨dyn.va,dyn.file.len⟩ (ts.map Prod.fst) writes,ts.map Prod.snd))
++      (fun ts writes _ => ((ts.map Prod.fst).all (!active.overlaps ·) && stable active (ts.map Prod.fst) writes,ts.map Prod.snd))

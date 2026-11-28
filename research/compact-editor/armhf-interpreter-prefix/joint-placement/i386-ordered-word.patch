@@ -1,0 +1,17 @@
+--- a/theory/ElfTheory/RelocationTargets.lean
++++ b/theory/ElfTheory/RelocationTargets.lean
+@@ -8,0 +9,4 @@
++
++/-- The load bias for a fixed main executable in the ordinary Linux i386 world.
++    A position-independent image can be placed at a runtime-selected address. -/
++def bias (kind : Nat) : Option (BitVec 32) := if kind == 2 then some 0 else none
+@@ -84 +88 @@
+-        require (cell.stop ≤ fileSize && (fileReaders ps destinations).all (!cell.overlaps ·))
++        require (cell.stop ≤ fileSize && destinations.all (!(Area.mk dest w).overlaps ·))
+@@ -86 +90,5 @@
+-        if k == relative then referents := ⟨old,1⟩ :: referents
++        if k == relative then
++          referents := ⟨old,1⟩ :: referents
++          if bias (← field f 16 2) == some 0 then
++            referents := ⟨dest,w⟩ :: referents
++            continue
