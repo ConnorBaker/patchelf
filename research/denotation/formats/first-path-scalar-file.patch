@@ -1,0 +1,253 @@
+--- a/theory/ElfTheory/FirstPathSource.lean
++++ b/theory/ElfTheory/FirstPathSource.lean
+@@ -5,30 +5,42 @@
+ 
+ private def rebind (va size tag old : Nat) := if tag == 5 then va else if tag == 10 then size else old
+ 
+-/-- The original order of DYNAMIC declarations survives the rebind. The
+-    first RUNPATH occupies the original terminating slot. -/
+-def active (rows : List Removal.Row) (va size index : Nat) : List Removal.Row :=
+-  rows.dropLast.map (fun (tag,old) => (tag,rebind va size tag old)) ++
+-    [(29,index)]
+-
+-/-- Selecting a tag after rebinding reads just the transformation for that tag. -/
+-private theorem projection {rs : List Removal.Row} (shape : rs = xs ++ [(0,origTerm)]) (va size index term k : Nat) (hz : k ≠ 0) :
+-    NeededRead.values (active rs va size index ++ [(0,term)]) k =
+-      (NeededRead.values rs k).map (rebind va size k) ++ (if k = 29 then [index] else []) := by
++/-- A single STRSZ declaration and the inserted RUNPATH may use either physical row. -/
++private def role (exchange : Bool) (k : Nat) :=
++  if exchange && k == 10 then 29 else if exchange && k == 29 then 10 else k
++
++private def operand (va size index k v : Nat) :=
++  if k == 29 then index else rebind va size k v
++
++def active (rows : List Removal.Row) (va size index : Nat) (exchange := false) : List Removal.Row :=
++  (rows.dropLast ++ [(29,index)]).map fun (tag,old) =>
++    let k := role exchange tag
++    (k,operand va size index k old)
++
++private theorem role_eq (e : Bool) (a b : Nat) : role e a = b ↔ a = role e b := by
++  cases e <;> by_cases x : a = 10 <;> by_cases y : a = 29 <;>
++    by_cases u : b = 10 <;> by_cases v : b = 29 <;> simp_all [role] <;> omega
++
++private theorem projection {rs : List Removal.Row} (shape : rs = xs ++ [(0,origTerm)])
++    (va size index term k : Nat) (hz : k ≠ 0) (e : Bool) :
++    NeededRead.values (active rs va size index e ++ [(0,term)]) k =
++      ((NeededRead.values rs (role e k)) ++ (if 29 = role e k then [index] else [])).map
++        (operand va size index k) := by
+   subst rs
+-  simp only [active, List.dropLast_concat, NeededRead.values, List.filterMap_append,
++  have nonzero : 0 ≠ role e k := fun h => hz (by simpa [role] using ((role_eq e 0 k).2 h).symm)
++  simp only [active,List.dropLast_concat,List.map_append,NeededRead.values,List.filterMap_append,
+     List.filterMap_map,List.map_append,List.map_filterMap]
+-  by_cases h : k = 29
+-  · subst k; simp +contextual [Function.comp_def]
+-  · simp +contextual [Function.comp_def,Ne.symm h,Ne.symm hz,h]
++  have inv : role e (role e k) = k := (role_eq e _ _).mpr rfl
++  simp +contextual [Function.comp_def,role_eq,BEq.beq,nonzero,Ne.symm hz,inv]
++  split <;> simp_all
+ 
+ /-- One more complete cell in the original table is enough for the format's
+     ordinary encoder and strict reader. Its former operand survives at the stop. -/
+ theorem row_bytes {f : Header.Format} {raw : ByteArray} {rows : List Removal.Row}
+     (read : DynamicRows.scan f raw = .ok rows) (room : rows.length < raw.size / (2*f.width))
+     (next : Named.cellAt f raw rows.length = .ok (oldTag,term))
+-    (bounds : va < 256^f.width ∧ size < 256^f.width ∧ index < 256^f.width) :
+-    let after := active rows va size index ++ [(0,term)]
++    (bounds : va < 256^f.width ∧ size < 256^f.width ∧ index < 256^f.width) (e := false) :
++    let after := active rows va size index e ++ [(0,term)]
+     (DynamicRows.write f raw after).size = raw.size ∧
+       DynamicRows.scan f (DynamicRows.write f raw after) = .ok after := by
+   obtain ⟨xs,t,rfl,_,live,cells⟩ := scanned read
+@@ -38,18 +50,23 @@
+     rw [List.getElem_append_left h] at cell
+     exact Named.cellAt_bounded cell
+   have tag : 29 < 256^f.width := by rcases f with ⟨w,b⟩; cases w <;> cases b <;> decide
++  have roleBound (k : Nat) (h : k < 256^f.width) : role e k < 256^f.width := by
++    unfold role; split <;> first | omega | split <;> omega
++  have operandBound (k v : Nat) (h : v < 256^f.width) : operand va size index k v < 256^f.width := by
++    unfold operand rebind; split <;> first | omega | split <;> first | omega | split <;> omega
+   apply DynamicRows.write_reads
+   · intro r hr
+-    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+-    rcases hr with ⟨⟨k,v⟩,mem,rfl⟩ | rfl
+-    · exact live (k,v) mem
+-    · exact (by decide : (29 : Nat) ≠ 0)
++    simp only [active,List.dropLast_concat,List.mem_map,List.mem_append,List.mem_singleton] at hr
++    obtain ⟨⟨k,v⟩,mem,rfl⟩ := hr
++    have nonzero : k ≠ 0 := by rcases mem with mem | h; exact live _ mem; grind
++    exact fun h => nonzero ((role_eq e k 0).mp h |>.trans (by simp [role]))
+   · simpa [active] using room
+   · intro r hr
+     simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+-    rcases hr with (⟨⟨k,v⟩,mem,rfl⟩ | rfl) | rfl
+-    · exact ⟨(bounded _ mem).1,by unfold rebind; split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact (bounded _ mem).2⟩
+-    · exact ⟨tag,bounds.2.2⟩
++    rcases hr with ⟨⟨k,v⟩,mem,rfl⟩ | rfl
++    · have b : k < 256^f.width ∧ v < 256^f.width := by
++        rcases mem with mem | h; exact bounded _ mem; cases h; exact ⟨tag,bounds.2.2⟩
++      exact ⟨roleBound _ b.1,operandBound _ _ b.2⟩
+     · exact ⟨Nat.pow_pos (by decide),(Named.cellAt_bounded next).2⟩
+ 
+ /-- Under a common original table the same old indices return the same NEEDED
+@@ -57,15 +74,18 @@
+ theorem names {rows : List Removal.Row} {pool name : ByteArray} {lines : List (List ByteArray)}
+     (scan : DynamicRows.scan f raw = .ok rows)
+     (old : Removal.names [pool,pool,pool] rows = some lines)
+-    (absent : NeededRead.values rows 29 = []) (clean : 0 ∉ name.data) (va size term : Nat) :
++    (absent : NeededRead.values rows 29 = []) (clean : 0 ∉ name.data) (va size term : Nat) (e : Bool)
++    (length : NeededRead.values rows 10 = [oldLength]) :
+     let payload := pool ++ name.push 0
+-    let rs := active rows va size pool.size ++ [(0,term)]
++    let rs := active rows va size pool.size e ++ [(0,term)]
+     Removal.names [payload,payload,payload] rs = some lines ∧
+       Removal.roleNames 29 [payload,payload,payload] rs = some [[name],[name],[name]] := by
+   obtain ⟨xs,t,shape,_⟩ := scanned scan
+-  have need := projection shape va size pool.size term 1 (by decide)
+-  have path := projection shape va size pool.size term 29 (by decide)
+-  simp [show rebind va size 1 = id by rfl,show rebind va size 29 = id by rfl] at need path
++  have need := projection shape va size pool.size term 1 (by decide) e
++  have path := projection shape va size pool.size term 29 (by decide) e
++  simp [role,show operand va size pool.size 1 = id by rfl] at need
++  have paths : NeededRead.values (active rows va size pool.size e ++ [(0,term)]) 29 = [pool.size] := by
++    rw [path]; cases e <;> simp [role,absent,length,operand]
+   have fresh : Indirect.spelling (pool ++ name.push 0) pool.size = some name :=
+     congrArg Except.toOption (StringPool.allocated pool name clean)
+   cases ns : (NeededRead.values rows 1).mapM (Indirect.spelling pool) with
+@@ -89,16 +109,16 @@
+     (named : g.strings = a) (linked : g.linked = a)
+     (mapping : (NeededRead.mapped g.programs va a.len g.pages).run.run file = .ok a)
+     (width : a.len = (pool ++ name.push 0).size)
+-    (stored : a.bytes file = pool ++ name.push 0) :
+-    (Removal.pools g (Removal.key (active rows va a.len index ++ [(0,term)]))).run.run file =
++    (stored : a.bytes file = pool ++ name.push 0) (e : Bool) (absent : NeededRead.values rows 29 = []) :
++    (Removal.pools g (Removal.key (active rows va a.len index e ++ [(0,term)]))).run.run file =
+       .ok [pool ++ name.push 0,pool ++ name.push 0,pool ++ name.push 0] := by
+   subst rows
+-  have pointer := projection (xs := xs) (origTerm := t) rfl va a.len index term 5 (by decide)
+-  have length := projection (xs := xs) (origTerm := t) rfl va a.len index term 10 (by decide)
+-  rw [oneVa] at pointer
+-  rw [oneLen] at length
+-  simp [rebind] at pointer length
+-  simp only [Removal.pools,metadata _ _ (Or.inl rfl),metadata _ _ (Or.inr rfl),pointer,length,named,linked]
++  have pointer := projection (xs := xs) (origTerm := t) rfl va a.len index term 5 (by decide) e
++  have length := projection (xs := xs) (origTerm := t) rfl va a.len index term 10 (by decide) e
++  simp [role,oneVa,operand,rebind] at pointer
++  have lengths : NeededRead.values (active (xs ++ [(0,t)]) va a.len index e ++ [(0,term)]) 10 = [a.len] := by
++    rw [length]; cases e <;> simp [role,absent,oneLen,operand,rebind]
++  simp only [Removal.pools,metadata _ _ (Or.inl rfl),metadata _ _ (Or.inr rfl),pointer,lengths,named,linked]
+   let take (r : Header.Area) : Acquisition.Reading ByteArray := do
+     let b ← Acquisition.fetch r
+     unless b.size == r.len && r.len > 0 && b[r.len-1]? == some 0 do throw "invalid bounded string table"
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -22,6 +22,18 @@
+   let bytes ← Acquisition.fetch a
+   liftExcept (decoded (ss.toList.map (·.nameIndex)) bytes)
+ 
++/-- File-backed interpreter C strings under the original admitted page mappings.
++    The nominal PT_INTERP extent is a separate reader. -/
++def registeredAreas? (src : ByteArray) (g : Removal.Roots) : Option (List Area) := do
++  let paths := g.programs.toList.filter (·.kind == 3)
++  let areas ← paths.mapM fun p => g.pages.mapM fun q => do
++    let (_,pos) ← filePage? g.programs q p.va (p.va+1)
++    let n ← (StringPool.lookup src pos).toOption
++    guard (filePagesWith g.programs q (fun f => f &&& 4 != 0) pos p.va (n.size+1) &&
++      p.va+n.size < g.f.limit)
++    return Area.mk pos (n.size+1)
++  return areas.flatten.eraseDups
++
+ /-- A new spelling and one new occurrence in the original DYNAMIC table. The chosen
+     LOAD supplies the virtual address of the retained pool and its appended name. -/
+ structure Plan (src name : ByteArray) where
+@@ -38,7 +50,11 @@
+   loc : ExtendedLoad.Offer src original.root.programs ordinal pos (pool.file.len+name.size+1)
+   term : Nat
+   metadata : Writes
+-  held : List Area
++  extraHeld : List Area
++  registered : {areas // registeredAreas? src original.root = some areas}
++  exchange : Bool := false
++
++def Plan.held (p : Plan src name) := p.extraHeld ++ p.registered.val
+ 
+ theorem Plan.last_offset (p : Plan src name) (row : Entry)
+     (inside : row ∈ p.original.root.sections.toList.drop 1) (kept : row.base ≠ p.pool.base) :
+@@ -77,7 +93,7 @@
+   (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tailData
+ 
+ def Plan.after (p : Plan src name) :=
+-  FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)]
++  FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len p.exchange ++ [(0,p.term)]
+ 
+ def Plan.raw (p : Plan src name) :=
+   DynamicRows.write p.original.root.f (p.original.root.named.file.bytes src) p.after
+@@ -123,6 +139,14 @@
+   obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp paid).2
+   exact OldStorage.emit_keeps _ _ _ _ allowed mem (of_decide_eq_true <| List.all_eq_true.mp bounds _ mem)
+ 
++/-- The original first-NUL wire survives as a C string at its elected backing. -/
++theorem Plan.registered_name (p : Plan src name) {pos : Nat} (paid : p.permitted)
++    (old : StringPool.lookup src pos = .ok n)
++    (wire : Area.mk pos (n.size+1) ∈ p.registered.val) : StringPool.lookup p.output pos = .ok n := by
++  have kept := p.retains paid (List.mem_append_right _ wire)
++  exact StringPool.lookup_iff_wire.mpr ⟨(StringPool.lookup_iff_wire.mp old).1,
++    kept.trans (StringPool.lookup_iff_wire.mp old).2⟩
++
+ private def pool? (o : Removal.Original src true) := do
+   let g := o.root
+   let p ← g.sections[g.named.info]?
+@@ -170,21 +194,23 @@
+   guard (preserves src [tail.file] syms)
+   let head := loc.writes ++ fields ++ [f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
+   let writes := head ++ syms
+-  let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
+   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
+-  let targets := regions writes ++ [g.named.file,⟨p.installAt,pos-src.size+width+(if pos+width ≤ tail.file.pos then 0 else tail.file.len)⟩]
++  let targets := regions writes ++ [g.named.file,⟨min src.size pos,pos-src.size+width+(if pos+width ≤ tail.file.pos then 0 else tail.file.len)⟩]
+   let mips := g.machine == 8
+   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
+     else Removal.subscribers? src g o.rows targets
+-  let rowReads ← Removal.licensesStartup? src g o.rows p.after (explicit ++ enrolled)
+-    (processorTag := fun t => mips && Dynamic.Linkage.o32Tag t)
++  let registered ← (registeredAreas? src g).attach
++  let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,explicit ++ enrolled,registered,false⟩
+   let foreignSections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
+   guard (preserves src (foreignSections ++ foreignSegments) head &&
+-    preserves src rowReads [(g.named.file.pos,p.raw)] &&
+     (regions writes ++ [g.named.file]).Pairwise (fun x y => !x.overlaps y) &&
+     (regions writes).all (·.stop ≤ src.size))
+-  let p := {p with held := explicit ++ enrolled}
+-  return p
++  [false,true].findSome? fun exchange => do
++    let p := {p with exchange}
++    let rowReads ← Removal.licensesStartup? src g o.rows p.after p.held
++      (processorTag := fun t => mips && Dynamic.Linkage.o32Tag t)
++    guard (preserves src rowReads [(g.named.file.pos,p.raw)] && p.permitted)
++    return p
+ 
+ /-- Every original pathname reader must have been absent before assigning the stop. -/
+ def original? (src name : ByteArray) := do
+--- a/theory/ElfTheory/FirstPathPublication.lean
++++ b/theory/ElfTheory/FirstPathPublication.lean
+@@ -129,7 +129,7 @@
+   have eqFmt := format_eq wide big
+   have srcSize (r : Area) (h : r.stop ≤ src.size) : (r.bytes src).size = r.len := by
+     unfold Area.stop at h; simp [Area.bytes,Area.stop,ByteArray.size_extract,Nat.min_eq_left h]
+-  have ⟨width,scan⟩ := FirstPathSource.row_bytes p.original.scan spare (ok_of_some next) ⟨vaBound,sizeBound,indexBound⟩
++  have ⟨width,scan⟩ := FirstPathSource.row_bytes p.original.scan spare (ok_of_some next) ⟨vaBound,sizeBound,indexBound⟩ p.exchange
+   change p.raw.size = ((table p).bytes src).size at width
+   change DynamicRows.scan p.original.root.f p.raw = .ok p.after at scan
+   rw [srcSize _ dynRoom] at width
+@@ -169,9 +169,9 @@
+         exact oldNames
+   have routes := FirstPathSource.pools (g:=g) p.original.rows shape p.pool.file.len p.term oneVa oneLen
+     strings linked (a:=poolAt p)
+-    (((mapping p g).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans (ok_of_some mapped)) rfl pay
++    (((mapping p g).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans (ok_of_some mapped)) rfl pay p.exchange absent
+   have oldWidth := srcSize _ poolRoom
+-  have ⟨lines,newPath⟩ := FirstPathSource.names p.original.scan (oldTables ▸ p.original.nameRead) absent clean p.va p.payload.size p.term
++  have ⟨lines,newPath⟩ := FirstPathSource.names p.original.scan (oldTables ▸ p.original.nameRead) absent clean p.va p.payload.size p.term p.exchange oneLen
+   rw [oldWidth] at lines newPath
+   have root : (Removal.roots p.output.size true).run.run p.output = .ok g := by
+     rw [show p.output.size = extent p from outSize]
