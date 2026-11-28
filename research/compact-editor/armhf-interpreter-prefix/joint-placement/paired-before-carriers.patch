@@ -1,0 +1,44 @@
+--- a/ElfPairExtent.lean
++++ b/ElfPairExtent.lean
+@@ -33,2 +33 @@
+-  let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
+-  return ⟨o,pool,interpSection,ordinal,ph,tail,term,(held++notes).eraseDups⟩
++  return ⟨o,pool,interpSection,ordinal,ph,tail,term,held⟩
+@@ -57,6 +55,0 @@
+-
+-/-- Each surviving zero ending the nominal field gives a different writable layout.
+-    The final alternative puts the last byte in padding before the retained table. -/
+-def fillings (tail : ByteArray) (wire n : Nat) :=
+-  let slack := n-wire
+-  ((prefixes tail wire).filterMap fun k => if k ≤ slack then some (slack-k) else none) ++ [slack]
+@@ -115 +108 @@
+-def offer (src path interp : ByteArray) (s : Source src) (choice : Extent) (directory : Option (Area × Entry)) (idx pad : Nat) : Option (Proposal path interp) := do
++def offer (src path interp : ByteArray) (s : Source src) (choice : Extent) (directory : Option (Area × Entry)) (idx : Nat) : Option (Proposal path interp) := do
+@@ -122,0 +116,2 @@
++  let afterInterp := ByteArray.mk (Array.replicate choice.added 0) ++ tail
++  let payload := pool ++ (raw ++ afterInterp)
+@@ -125,0 +121 @@
++  guard (raw.size ≤ choice.nominal && choice.nominal ≤ 4096 && nominal ≤ payload.size && payload[nominal-1]? == some 0)
+@@ -131,6 +127 @@
+-  let first := pos+pool.size+raw.size
+-  let added := if pad == choice.nominal-raw.size then firstFree [] (first+pad) s.tail.alignment 0 - first else pad
+-  let afterInterp := ByteArray.mk (Array.replicate added 0) ++ tail
+-  let payload := pool ++ (raw ++ afterInterp)
+-  guard (raw.size ≤ choice.nominal && choice.nominal ≤ 4096 && nominal ≤ payload.size && payload[nominal-1]? == some 0)
+-  let tailPos := first+added
++  let tailPos := pos+pool.size+raw.size+choice.added
+@@ -179,3 +170 @@
+-  let pads := fillings (s.tail.file.bytes src) (interp.size+1) c.nominal
+-  (List.range s.original.root.programs.size).findSome? fun i => pads.findSome? fun pad =>
+-    (offer src path interp s c dir i pad).bind (qualify src s)
++  (List.range s.original.root.programs.size).findSome? fun i => (offer src path interp s c dir i).bind (qualify src s)
+--- a/ElfPairExtentProof.lean
++++ b/ElfPairExtentProof.lean
+@@ -69,2 +69 @@
+-    (fill : pad ∈ fillings (s.tail.file.bytes src) (interp.size+1) c.nominal)
+-    (geometry : offer src path interp s c d idx pad = some p)
++    (geometry : offer src path interp s c d idx = some p)
+@@ -80,2 +79 @@
+-    refine ⟨idx,List.mem_range.mpr inside,List.findSome?_isSome_iff.mpr ⟨pad,fill,?_⟩⟩
+-    simpa [geometry] using paid
++    exact ⟨idx,List.mem_range.mpr inside,by simpa [geometry] using paid⟩
