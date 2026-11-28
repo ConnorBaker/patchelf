@@ -1,5 +1,6 @@
 """Repeat actual fixed setters on the seven first-insertion outputs and an i386 DSO."""
 import argparse
+import json
 from pathlib import Path
 import runpy
 import struct
@@ -121,10 +122,44 @@ def library(work, before, after, cpp, clang):
     trial(after, ["--force-rpath", *both], src, out, False, b"libfixed.so\nA\n")
 
 
+def pin_proof_sources(theory, proof):
+    revision = "39c32eaf35b52f76f648102bc8feba7f15c28e96"
+
+    def check(path, relative):
+        expected = subprocess.run(["git", "-C", ROOT, "show", f"{revision}:{relative}"], capture_output=True)
+        if expected.returncode or expected.stdout != path.read_bytes():
+            raise SystemExit(f"Historical proof requires {relative} from {revision[:9]}")
+
+    check(proof, proof.relative_to(ROOT))
+    packages = {"ElfTheory": ("theory", theory), "Editor": ("editor", theory.parent / "editor")}
+    for project, base in packages.values():
+        config = "lakefile.toml" if project == "theory" else "lakefile.lean"
+        for name in [config, "lake-manifest.json", "lean-toolchain"]:
+            relative = Path(project) / name
+            check(base / name, relative)
+    compiler = subprocess.check_output(["lake", "env", "lean", "--githash"], cwd=theory, text=True).strip()
+    if compiler != "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a":
+        raise SystemExit("Historical proof requires Lean 4.36.0-rc2")
+    target = "ElfTheory.FirstPathPublication"
+    subprocess.run(["lake", "build", target], cwd=theory, check=True)
+    setup = json.loads((theory / ".lake/build/ir/ElfTheory/FirstPathPublication.setup.json").read_text())
+    imports = setup["importArts"]
+    for module in sorted({target, *imports}):
+        package = packages.get(module.partition(".")[0])
+        if package:
+            project, base = package
+            stem = Path(*module.split("."))
+            if module in imports and Path(imports[module][0][0]).resolve() != (
+                    base / ".lake/build/lib/lean" / stem.with_suffix(".olean")).resolve():
+                raise SystemExit(f"Historical proof imports {module} from a different build")
+            check(base / stem.with_suffix(".lean"), Path(project) / stem.with_suffix(".lean"))
+
+
 def compare_programs(theory):
     old = subprocess.check_output(["git","-C",ROOT,"show","5b49dbd56:theory/ElfTheory/Addition.lean"],text=True)
     old_first = subprocess.check_output(["git","-C",ROOT,"show","5b49dbd56:theory/ElfTheory/FirstPath.lean"],text=True)
     proof = ROOT / "research/compact-editor/armhf-interpreter-prefix/joint-placement/FixedAssignmentCompat.lean"
+    pin_proof_sources(theory, proof)
     code = proof.read_text()
     for start, end in [("def changesSoname?","def setSoname?"), ("def setSoname?","theorem soname_unchanged"),
                        ("def pathAction?","def changesPath?"), ("def setPath?","theorem writePath_from")]:
@@ -135,13 +170,14 @@ def compare_programs(theory):
         "Plan.output","FirstPath.Plan.output") == code.split("def oldFirst? (",1)[1].split(
         "private theorem",1)[0].split(":=",1)[1].strip()
     subprocess.run(["lake","env","lean","-DwarningAsError=true",proof],cwd=theory,check=True)
+    print("Kernel-checked the 39c32eaf3 file setters against 5b49dbd56.")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     for arg in ("before","candidate","reference"):
         ap.add_argument(arg,type=Path)
-    ap.add_argument("--proof",type=Path, help="built theory directory for all-input comparison against the old sources")
+    ap.add_argument("--proof",type=Path, help="theory directory with the 39c32eaf3 sources for the historical all-input comparison")
     ap.add_argument("--clang",default="clang",help="clang and sibling lld supporting target i386-linux-gnu")
     ap.add_argument("--mipsel-runtime", type=Path, help="directory containing qemu-mipsel, ld.so.1 and libc.so.6")
     args = ap.parse_args()
