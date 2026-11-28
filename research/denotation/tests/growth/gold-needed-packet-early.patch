@@ -1,0 +1,164 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -21,14 +21,14 @@
+ 
+ /-- Project the requested spellings onto the existing table binding. The new tail
+     may be written only where all originally enlisted object and name reads agree. -/
+-private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List ByteArray) (moved : Bool) (tag : Nat) (packet := false) : Option Writes := do
++private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List ByteArray) (moved : Bool) (tag : Nat) : Option Writes := do
+   let ⟨l,el⟩ ← (VersionOwners.Runtime.route src).attach
+   let ⟨roles,er⟩ ← (VersionOwners.observeWith (some l) (·.name src)).attach
+   let base := TableExtent.original l
+   let (_,packed) ← (names.mapM intern).run (base.bytes src)
+   if packed.size == base.len then return []
+   let i : TableReplacement.Input src := ⟨l,el,roles,by simpa only [VersionOwners.Runtime.observe, VersionOwners.observeAt,el] using er,packed.size⟩
+-  let p ← i.prepare? moved packet
++  let p ← i.prepare? moved
+   let file := p.fields.materialize src i.length
+   let ws := [(p.fields.target.pos+base.len,packed.extract base.len packed.size)]
+   let keep := p.layout.frame ++ ((PoolUses.queryWith p.sites file.size p.layout).spans file) ++
+@@ -212,13 +212,13 @@
+   pathFrame : which.pathFrame original bound.tables after
+ 
+ /-- Ways to supply a requested spelling before assigning the DYNAMIC operands. -/
+-inductive Binding where | inPlace | relocated | fitting | packet
++inductive Binding where | inPlace | relocated | fitting
+   deriving DecidableEq
+ 
+ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
+     Option (Input src requests which) := do
+   let opposite := match which with | .runpath => some 15 | .rpath => some 29 | _ => none
+-  guard ((how != .fitting || opposite.isSome) && (how != .packet || which == .needed))
++  guard (how != .fitting || opposite.isSome)
+   let orig ← Removal.original? src
+   let tag := which.tag
+   let ⟨before,known⟩ ← (which.read orig).attach
+@@ -235,7 +235,7 @@
+       let [n] := ns | none
+       let slot ← PathFitting.acquire? src orig (← opposite) n
+       binding slot.writes
+-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src orig ns (how == .relocated) tag (how == .packet)).bind binding)
++    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src orig ns (how == .relocated) tag).bind binding)
+   let file := emit src stage
+   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
+       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
+@@ -340,7 +340,7 @@
+   else none
+ 
+ def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
+-  [.fitting,.inPlace,.relocated,.packet].findSome? fun how => (input? src requests how which).bind qualify?
++  [.fitting,.inPlace,.relocated].findSome? fun how => (input? src requests how which).bind qualify?
+ 
+ def add? (src : ByteArray) (requests : List ByteArray) :=
+   (prepare? src requests).map (fun p => p.rows.output)
+--- a/theory/ElfTheory/TableExtent.lean
++++ b/theory/ElfTheory/TableExtent.lean
+@@ -112,18 +112,19 @@
+   let pos := firstFree (unionAreas occupied) load.file.pos s.alignment s.file.len
+   let va := load.va+(pos-load.file.pos)
+   let dest : Area := ⟨pos,s.file.len⟩
+-  let mapped := fun addr => ((NeededRead.mapped g.programs addr s.file.len).run.run src).toOption
++  let read := fun off addr => g.pages.all fun q => filePagesWith g.programs q (fun flags => flags &&& 4 != 0) off addr s.file.len
+   guard (load.file.covers dest && dest.stop ≤ src.size && va % max 1 s.alignment == 0 &&
+-    mapped s.va == some s.file && mapped va == some dest)
+-  let held ← Removal.subscribers? src g o.rows [⟨0,src.size⟩]
++    read s.file.pos s.va && read pos va)
++  let fixed ← RelocationTargets.protect? src g.f g.machine g.programs o.rows g.runtime
++  let fixed := if tag == 23 then fixed.eraseP (· == s.file) else fixed
++  let objects ← ((PoolUses.objectsAt (some g.named) true [⟨0,src.size⟩] src.size g.programs g.sections g.f o.rows).run.run src).toOption
+   let notes ← ((Editor.ResolutionNote.carrierAreas src.size).run.run src).toOption
+-  let held := (if tag == 23 then held.eraseP (· == s.file) else held) ++ notes
++  let held := fixed ++ (objects.flatMap fun (_,reads) => reads.map Prod.fst) ++ notes
+   let (fields,syms) ← (Editor.Dynamic.sectionBinding src g.sections s index pos va s.file.len headers).toOption
+   let terminator := (more.stop-1,ByteArray.mk #[0])
+   let writes := fields ++ syms ++ [(pos,s.file.bytes src),g.f.putWord g.named.file.pos ((2*i+1)*g.f.width) va,terminator]
+   guard (held.all (!more.overlaps ·) && preserves src held writes)
+-  let (lo,hi) := (max more.pos s.file.pos,min more.stop s.file.stop)
+-  let projected := emit src (writes ++ [(lo,⟨Array.replicate (hi-lo) 0⟩)])
++  let projected := emit src (writes ++ [(more.pos,⟨Array.replicate more.len 0⟩)])
+   let target ← pool? projected l n false
+   let rows ← (DynamicRows.scan g.f (g.named.file.bytes (emit src (writes ++ target.declarations)))).toOption
+   discard <| Removal.licensesStartup? src g o.rows rows held false
+@@ -131,17 +132,20 @@
+   guard (preserves src held target.declarations)
+   return {target with declarations := writes ++ target.declarations}
+ 
++private def room? (src : ByteArray) (l : NeededRead.Layout) (n : Nat) (moved : Bool) : Option Location :=
++  pool? src l n moved <|> (if moved then none else rebind? src l n)
++
+ private def bind (src : ByteArray) (old : Area) (loc : Location) : Bounds :=
+   ⟨loc,if loc.target.pos = old.pos then none else some (old.bytes src)⟩
+ 
+ /-- Bind an original pool either to its enlarged interval or to a fresh readable
+     location. Its original bytes and the destination payload frame the declarations. -/
+-def acquire? (src : ByteArray) (l : NeededRead.Layout) (n : Nat) (moved := false) (packet := false) : Option Bounds :=
+-  ((if packet then rebind? src l n else pool? src l n moved).map (bind src (original l))).filter fun b =>
++def acquire? (src : ByteArray) (l : NeededRead.Layout) (n : Nat) (moved := false) : Option Bounds :=
++  ((room? src l n moved).map (bind src (original l))).filter fun b =>
+     fits src.size b.writes && decide ((original l).stop ≤ src.size ∧ (∀ w ∈ b.writes, away (original l) w) ∧
+       ∀ w ∈ b.declarations, away b.target w ∨ w = (b.target.stop-1,ByteArray.mk #[0]))
+ 
+-private theorem acquired (h : acquire? src l n moved packet = some b) :
++private theorem acquired (h : acquire? src l n moved = some b) :
+     fits src.size b.writes ∧ (original l).stop ≤ src.size ∧ (∀ w ∈ b.writes, away (original l) w) ∧
+       b.copy = (if b.target.pos = (original l).pos then none else some ((original l).bytes src)) := by
+   obtain ⟨choice,ok⟩ := Option.filter_eq_some_iff.mp h
+@@ -149,13 +153,13 @@
+   simp only [Bool.and_eq_true,decide_eq_true_eq] at ok
+   exact ⟨ok.1,ok.2.1,ok.2.2.1,rfl⟩
+ 
+-theorem acquire_pool (h : acquire? src l n moved packet = some b) :
++theorem acquire_pool (h : acquire? src l n moved = some b) :
+     (b.view src n).area (original l) = (original l).bytes src := by
+   obtain ⟨room,_,apart,_⟩ := acquired h
+   rw [Bounds.view_eq,View.area_source]
+   simpa only [Bounds.materialize,Bounds.schedule,room,ite_true] using (frame src b.writes room).2 (original l) apart
+ 
+-theorem acquire_copy (h : acquire? src l n moved packet = some b) :
++theorem acquire_copy (h : acquire? src l n moved = some b) :
+     (b.view src n).area ⟨b.target.pos,(original l).len⟩ = (original l).bytes src := by
+   by_cases fixed : b.target.pos = (original l).pos
+   · simpa only [fixed] using acquire_pool h
+--- a/theory/ElfTheory/TableReplacement.lean
++++ b/theory/ElfTheory/TableReplacement.lean
+@@ -37,9 +37,8 @@
+ 
+ structure Plan (src : ByteArray) extends Input src where
+   moved : Bool
+-  packet : Bool
+   fields : TableExtent.Bounds
+-  acquired : TableExtent.acquire? src original length moved packet = some fields
++  acquired : TableExtent.acquire? src original length moved = some fields
+   layout : NeededRead.Layout
+   elected : VersionOwners.Runtime.routeView (fields.view src length) = some layout
+   target : layout.pool = fields.target
+@@ -49,15 +48,15 @@
+   auxOnExtent : readings (targets fields original) (fields.view src length) layout = some aux
+ 
+ /-- Compare original consumers under one proposed binding before solving any name demand. -/
+-def Input.prepare? (i : Input src) (moved : Bool) (packet := false) : Option (Plan src) := do
+-  let ⟨fields,found⟩ ← (TableExtent.acquire? src i.original i.length moved packet).attach
++def Input.prepare? (i : Input src) (moved : Bool) : Option (Plan src) := do
++  let ⟨fields,found⟩ ← (TableExtent.acquire? src i.original i.length moved).attach
+   let v := fields.view src i.length
+   let ⟨layout,elected⟩ ← (VersionOwners.Runtime.routeView v).attach
+   let sites := targets fields i.original
+   let ⟨aux,auxBefore⟩ ← (readings sites src i.original).attach
+   if h : layout.pool = fields.target ∧ VersionOwners.observeWith (some layout) (·.nameView v) = some i.roles ∧ readings sites v layout = some aux then
+     have roles : VersionOwners.Runtime.observeView v = some i.roles := by simpa only [VersionOwners.Runtime.observeView, VersionOwners.observeViewAt,elected] using h.2.1
+-    return ⟨i,moved,packet,fields,found,layout,elected,h.1,roles,aux,auxBefore,h.2.2⟩
++    return ⟨i,moved,fields,found,layout,elected,h.1,roles,aux,auxBefore,h.2.2⟩
+   else none
+ 
+ private abbrev Plan.view (p : Plan src) := p.fields.view src p.length
+@@ -91,8 +90,8 @@
+ /-- Retain original carrier bytes while choosing either supported extent. -/
+ def growWith? (src : ByteArray) (op : Operation) (held : List Area) (accept : ByteArray → Option α) := do
+   let i ← acquire? src op
+-  [(false,false),(true,false),(false,true)].findSome? fun (moved,packet) => do
+-    let p ← i.prepare? moved packet
++  [false,true].findSome? fun moved => do
++    let p ← i.prepare? moved
+     accept (← p.solve op held)
+ 
+ def edit? (src : ByteArray) (sub : ByteArray → ByteArray) :=
