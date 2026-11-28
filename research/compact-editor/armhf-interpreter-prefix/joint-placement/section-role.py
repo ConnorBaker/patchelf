@@ -71,6 +71,13 @@ def transfer(src, pair):
     return data + b"".join(rows)
 
 
+def build_assignment(lean, work, env, lib):
+    for module in ["ElfPairExtentProof", "CarrierEvaluation", "SectionAssignment", "SectionPublication"]:
+        src = (ROOT/"research/production-resolution-cache" if module == "CarrierEvaluation" else HERE)/(module+".lean")
+        shutil.copyfile(src, work/src.name)
+        run(lean, "-DwarningAsError=true", "-o", lib/(module+".olean"), src.name, cwd=work, env=env)
+
+
 def check(work, args):
     src, pair, extra, fixed, reordered, changed = [work/n for n in
         ("original", "paired", "transferred", "singleton", "reordered", "changed-note")]
@@ -89,6 +96,13 @@ def check(work, args):
     run(args.paired, "--set-interpreter", interp, "--set-rpath", path, "--output", pair, src)
     extra.write_bytes(transfer(src.read_bytes(), pair.read_bytes()))
     named = work/"named-carrier"
+    shutil.copyfile(HERE/"ElfPairExtent.lean", work/"ElfPairExtent.lean")
+    env = os.environ | {"LEAN_PATH": os.pathsep.join(map(str, [work, ROOT/"theory/.lake/build/lib/lean",
+                                                              ROOT/"editor/.lake/build/lib/lean"]))}
+    run(args.lean, "-DwarningAsError=true", "-o", "ElfPairExtent.olean", "ElfPairExtent.lean", cwd=work, env=env)
+    build_assignment(args.lean, work, env, work)
+    run(args.lean, "-DwarningAsError=true", "--run", HERE/"SectionAssignmentCheck.lean",
+        src, named, path, interp, "4096", "-", cwd=work, env=env)
     data = bytearray(extra.read_bytes())
     original = src.read_bytes()
     original_rows = headings(original)[1]
@@ -104,7 +118,7 @@ def check(work, args):
     assert pool == data[pos:pos+size]
     struct.pack_into("<I", data, head+40, index)
     print("Previously unused section name", index, spelling(index))
-    named.write_bytes(data)
+    assert named.read_bytes() == data  # Independent byte construction of this keyed transfer.
     assert sum(a != b for a,b in zip(data, extra.read_bytes())) == 1
 
     tool = args.upstream
@@ -125,10 +139,6 @@ def check(work, args):
         assert run(tool, "--print-needed", dest) == b"libc-priv.so.6\n"
         dest.chmod(0o755)
         next_files.append(dest)
-    shutil.copyfile(HERE/"ElfPairExtent.lean", work/"ElfPairExtent.lean")
-    env = os.environ | {"LEAN_PATH": os.pathsep.join(map(str, [work, ROOT/"theory/.lake/build/lib/lean",
-                                                              ROOT/"editor/.lake/build/lib/lean"]))}
-    run(args.lean, "-DwarningAsError=true", "-o", "ElfPairExtent.olean", "ElfPairExtent.lean", cwd=work, env=env)
     print(run(args.lean, "-DwarningAsError=true", "--run", HERE/"DirectoryElection.lean",
               src, pair, extra, named, fixed, reordered, changed, *next_files, cwd=work, env=env).decode(), end="")
     guest = work/"guest"

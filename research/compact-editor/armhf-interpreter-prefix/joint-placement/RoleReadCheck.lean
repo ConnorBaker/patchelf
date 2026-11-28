@@ -28,6 +28,10 @@ private def proofAt (src : ByteArray) (va : Nat) (name : ByteArray) : Bool := Id
   return false
 
 def main (args : List String) : IO Unit := do
+  if let ["fresh",src,out,name] := args then
+    unless answers (← IO.FS.readBinFile src) (← IO.FS.readBinFile out) (some (same name.toUTF8)) == some true do
+      throw (IO.userError "expected all enrolled fresh answers")
+    return
   if args == ["emit"] then
     for src in ["stock","word","roles"] do
       let some out := ElfPairExtent.edit? (← IO.FS.readBinFile src) path interp

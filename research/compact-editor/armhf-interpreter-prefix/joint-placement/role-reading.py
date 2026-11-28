@@ -40,8 +40,9 @@ def build_readers(work, lean):
     return run, env
 
 
-def check(work, lean, selected):
+def check(work, lean, selected, upstream=None):
     run, env = build_readers(work, lean)
+    roles["build_assignment"](lean, work, env, work/"lib")
     shutil.copyfile(stock, work/"stock")
     inputs["declared_object"](stock, work/"word", 100, 4)
     (work/"roles").write_bytes(roles["source"]())
@@ -67,11 +68,48 @@ def check(work, lean, selected):
         run(selected, "--set-rpath", roles["path"], "--output", dest, name)
     run(*checker, env=env)
 
+    counted = bytearray(stock.read_bytes())
+    table, _ = roles["headings"](counted)
+    struct.pack_into("<I", counted, table+44, 7)
+    counted[352] = 0xf1
+    (work/"counted").write_bytes(counted)
+    if upstream is None:
+        import sys
+        sys.path.insert(0, str(root/"theory/tests"))
+        from needed_version import upstream as build_upstream
+        (work/"ref").mkdir()
+        upstream = build_upstream(work/"ref")
+    from hashlib import sha256
+    split = "4598056b151a19a6fae18bad22cbddaf44b200872e14edab0f1446cdd9c5a06b"
+    shared = "08661eecf2aebc6d49d54f268e2c8447ef10b8c24c1e2411047c6091d280c212"
+    size = len((work/"roles.pair").read_bytes())
+    _, rows = roles["headings"]((work/"roles").read_bytes())
+    room = -size%4+(len(rows)+1)*40
+    invoke = [lean, "-DwarningAsError=true", "--run", here/"SectionAssignmentCheck.lean"]
+    for src, name, budget, field, digest in [
+            ("roles", roles["interp"], room, "-", split), ("roles", roles["interp"], room-1, "-", None),
+            ("roles", roles["interp"], room, "6270", None), ("roles", roles["interp"], room, "6271", split),
+            ("counted", "/lib/ld.so.1", 0, "-", shared)]:
+        dest = work/(src+"-"+field+"-"+str(budget))
+        result = subprocess.run([*invoke, src, dest, roles["path"], name, str(budget), field], env=env, cwd=work,
+                                capture_output=True)
+        if digest is None:
+            assert result.returncode != 0 and b"assignment refused" in result.stderr and not dest.exists(), result
+            continue
+        assert result.returncode == 0 and sha256(dest.read_bytes()).hexdigest() == digest, result
+        run(*checker, "fresh", src, dest, name, env=env)
+        if field == "-":
+            successor = str(dest)+".renamed"
+            run(upstream, "--replace-needed", "libc.so.6", "libc-priv.so.6", "--output", successor, dest)
+            assert roles["run"](upstream, "--print-interpreter", "--print-rpath", "--print-needed",
+                                successor).splitlines() == [name.encode(), roles["path"].encode(), b"libc-priv.so.6"]
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", default="lean")
     parser.add_argument("--selected", type=Path, default=root/"theory/.lake/build/bin/patchelf-theory")
+    parser.add_argument("--upstream", type=Path, help="optional pinned 2b4b49d36 native")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="patchelf-role-read-") as directory:
-        check(Path(directory), args.lean, args.selected.resolve())
+        check(Path(directory), args.lean, args.selected.resolve(), args.upstream.resolve() if args.upstream else None)
