@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T17:55:22Z",
+  "updated_utc": "2026-11-28T17:58:52Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -4128,13 +4128,16 @@
       "evidence": [
         "denotation/symbols/gnu-order-suite.json",
         "../tests/property-rewrite.sh",
+        "denotation/tests/growth/needed-row-reader.c",
         "../theory/tests/add_needed.py",
         "../theory/ElfTheory/RelocationTargets.lean",
         "../theory/ElfTheory/PoolUses.lean",
         "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
         "https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/aarch64/dl-machine.h#L102-L108",
         "https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/aarch64/dl-machine.h#L169-L190"
-      ]
+      ],
+      "mapped_rows": "In property case 3 the original RUNPATH tag byte at VA 0x11050 and second byte of the old DT_NULL operand at 0x111f9 read 29 and 0 in the running main image. Selected trial insertion gives 29 and 1. Broader insertion gives 1 and 0. Each program catches the C++ exception, prints exactly 42, and exits 0 in both binding modes. An original one-byte object at the tag admits only the former layout of these two; an object at the old stop byte admits only the latter. Both silently dropping the requested prefix and requiring all original raw rows would miss the actual contracts.",
+      "reuse_counterexample": "Treating every AArch64 ABS64 like GLOB_DAT in both consumers lost an existing public --replace-needed. A self-pointer formerly encoded as RELATIVE remains the same address when expressed as a defined .data symbol plus eight. The forced whole relocation scan rejects its addend. The old selected, narrower 7f72072a and broader editor rename the versioned dependency and run the program successfully. The unrestricted shared classifier refuses. The narrow comparison applies the existing symbol and destination observation only to ordinary nonzero undefined imports with zero addend. It costs two net program lines and 116 bytes. The full proof and adoption gate is tracked here."
     }
   },
   "research_plan": {
