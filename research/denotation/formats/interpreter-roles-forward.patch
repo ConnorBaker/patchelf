@@ -1,0 +1,23 @@
+--- a/editor/Editor/SectionSymbols.lean
++++ b/editor/Editor/SectionSymbols.lean
+@@ -84,7 +84,9 @@
+             "changed implicit relocation addend"
+   return fields
+ 
+-def sectionSymbolFields := sectionSymbolFieldsWith false
++def sectionSymbolFields (src : ByteArray) (sections : Array Entry) (sec : Entry) (sectionIndex va size : Nat)
++    (held : List Area := []) (payload : Option ByteArray := none) : Except String Writes :=
++  sectionSymbolFieldsWith false src sections sec sectionIndex va size held payload
+ 
+ /-- Changed section coordinates and their original section-symbol subscribers. -/
+ def sectionBindingWith (stationary : Bool) (src : ByteArray) (ss : Array Entry) (s : Entry) (idx pos va size : Nat)
+@@ -94,6 +96,8 @@
+   return (field (f.rowAddress false) s.va va ++ field (f.rowSize false) s.file.len size ++
+     field (f.rowOffset false) s.file.pos pos, ← sectionSymbolFieldsWith stationary src ss s idx va size held)
+ 
+-def sectionBinding := sectionBindingWith false
++def sectionBinding (src : ByteArray) (ss : Array Entry) (s : Entry) (idx pos va size : Nat)
++    (held : List Area := []) : Except String (Writes × Writes) :=
++  sectionBindingWith false src ss s idx pos va size held
+ 
+ end Editor.Dynamic

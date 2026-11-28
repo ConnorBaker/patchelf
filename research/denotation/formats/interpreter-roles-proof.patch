@@ -1,0 +1,153 @@
+--- a/theory/HeaderRolesSource.lean
++++ b/theory/HeaderRolesSource.lean
+@@ -20,26 +20,25 @@
+   · left
+     exact ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,by simpa [covers] using offered⟩
+ 
+-/-- An original offered representation suffices for the file operation. The original
+-    subscriber-based interval choice precedes solving the byte assignments. -/
+-theorem from_placement {src name : ByteArray} {interp : Option ByteArray} {bit : Option Bool}
+-    {t : Task} {p l : Entry} {oldPos i : Nat} {nominal : Bool} {growth : Option Extension}
+-    (representation : growth = none ∨ ∃ e n, growth = some e ∧ nominal = true ∧ interp = some n ∧ e ∈ extensions src n)
+-    (parsed : prepare src interp bit nominal growth = some t) (interpRow : t.pointer = some (p,name,oldPos))
++/-- Membership in the source's actual role assignments, including a supplied
++    LOAD topology, suffices at the ordinary file operation. -/
++theorem from_placement {o : Original} {a : Placement} {e : Option Extension} {t : Task}
++    (source : acquire src interp bit = some o)
++    (rep : (e = none ∧ a ∈ o.resident) ∨ ∃ n x, interp = some n ∧ e = some x ∧
++      x ∈ extensions src n ∧ o.extension n x = some a)
++    (parsed : o.bind? src a e = some t) (ptr : t.pointer = some (p,name,oldPos))
+     (load : l ∈ t.ps.toList) (readable : l.kind = 1 ∧ l.info &&& 4 ≠ 0)
+-    (within : l.file.pos ≤ i ∧ i < l.file.stop) (source : src[i]? = some (name[0]?.getD 0) ∨ i = p.file.pos ∧ l.file.covers ⟨i,name.size+1⟩)
+-    (offered : (t.offer src i (l.va+(i-l.file.pos))).isSome) :
++    (within : l.file.pos ≤ i ∧ i < l.file.stop) (start : src[i]? = some (name[0]?.getD 0) ∨ i = p.file.pos ∧ l.file.covers ⟨i,name.size+1⟩)
++    (paid : (t.offer src i (l.va+(i-l.file.pos))).isSome) :
+     ∃ out, edit src interp bit = some out := by
+-  obtain ⟨ws,h⟩ := Option.isSome_iff_exists.mp (t.source_available interpRow load readable within source offered)
++  obtain ⟨ws,h⟩ := Option.isSome_iff_exists.mp (t.source_available ptr load readable within start paid)
+   apply Option.isSome_iff_exists.mp
+-  simp only [edit,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true]
+-  rcases representation with rfl | ⟨e,n,rfl,rfl,rfl,member⟩
+-  · left
+-    apply List.findSome?_isSome_iff.mpr
+-    exact ⟨nominal,by cases nominal <;> simp,by simp [parsed,h]⟩
+-  · right
+-    apply List.findSome?_isSome_iff.mpr
+-    exact ⟨e,member,by simp [parsed,h]⟩
++  simp only [edit,source,Option.orElse_eq_or]
++  change ((Option.or _ _).isSome = true)
++  rw [Option.isSome_or,Bool.or_eq_true]
++  rcases rep with ⟨rfl,mem⟩ | ⟨n,x,rfl,rfl,mem,loc⟩
++  · exact Or.inl (List.findSome?_isSome_iff.mpr ⟨a,mem,by simp [parsed,h]⟩)
++  · exact Or.inr (List.findSome?_isSome_iff.mpr ⟨x,mem,by simp [loc,parsed,h]⟩)
+ 
+ theorem from_original {src name : ByteArray} {interp : Option ByteArray} {bit : Option Bool}
+     {t : Task} {p l : Entry} {oldPos i : Nat} {nominal : Bool}
+@@ -47,43 +46,50 @@
+     (load : l ∈ t.ps.toList) (readable : l.kind = 1 ∧ l.info &&& 4 ≠ 0)
+     (within : l.file.pos ≤ i ∧ i < l.file.stop) (source : src[i]? = some (name[0]?.getD 0) ∨ i = p.file.pos ∧ l.file.covers ⟨i,name.size+1⟩)
+     (offered : (t.offer src i (l.va+(i-l.file.pos))).isSome) :
+-    ∃ out, edit src interp bit = some out :=
+-  from_placement (Or.inl rfl) parsed interpRow load readable within source offered
++    ∃ out, edit src interp bit = some out := by
++  obtain ⟨o,ho,rest⟩ := Option.bind_eq_some_iff.mp parsed
++  obtain ⟨a,ha,bind⟩ := Option.bind_eq_some_iff.mp rest
++  exact from_placement ho (Or.inl ⟨rfl,List.mem_of_getElem? ha⟩) bind
++    interpRow load readable within source offered
+ 
+ /- The chosen mapping's spelling is licensed independently of the old name's
+     coordinates. Its entire wire, including the terminator, survives emitting the offer. -/
++set_option linter.unusedSimpArgs false in
++theorem offer_frame {src : ByteArray} {t : Task} (h : t.offer src i v = some ws) :
++    preserves src t.readers ws ∧ ResolutionNote.state (emit src ws) = ResolutionNote.state src ∧
++    t.pointer.all (fun (_,name,_) => (Area.mk i (name.size+1)).bytes (emit src ws) == name.push 0) ∧
++    ∀ (q : Nat × ByteArray), q ∈ ws → (emit src ws).extract q.1 (q.1+q.2.size) = q.2 := by
++  cases ptr : t.pointer <;> try { rename_i val; obtain ⟨p,n,j⟩ := val }
++  all_goals simp only [Task.offer,ptr,guard,Option.all_some,Option.all_none] at h ⊢
++  all_goals
++    repeat' (split at h <;> try contradiction)
++    change some _ = some ws at h
++    injection h with h
++    subst ws
++    simp_all only [Bool.and_eq_true,beq_iff_eq,View.schedule_eq,View.read_source,Area.bytes,Area.stop,
++      decide_eq_true_eq,List.all_eq_true,Prod.forall,Nat.add_assoc,true_and,and_true] <;> simp
++
+ section
+ variable {src : ByteArray} {t : Task} {p : Entry} {name : ByteArray} {oldPos pos va : Nat}
+     {ws : Writes}
+ 
+-private theorem offer_reads (ptr : t.pointer = some (p,name,oldPos)) (offer : t.offer src pos va = some ws) :
+-    preserves src t.readers ws ∧
++theorem offered_wire (ptr : t.pointer = some (p,name,oldPos)) (offer : t.offer src pos va = some ws) :
+     (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 ∧
+     ∀ (q : Nat × ByteArray), q ∈ ws → (emit src ws).extract q.1 (q.1+q.2.size) = q.2 := by
+-  simp only [Task.offer,ptr,Option.all_some] at offer
+-  simp only [guard] at offer
+-  split at offer <;> try contradiction
+-  next =>
+-    change (if _ then some () else none).bind _ = some ws at offer
+-    split at offer <;> try contradiction
+-    next license =>
+-      change some _ = some ws at offer
+-      injection offer with eq
+-      subst ws
+-      simp only [Bool.and_eq_true,beq_iff_eq] at license
+-      refine ⟨license.1.1.1.1.1,?_,?_⟩
+-      · simpa only [View.schedule_eq,View.read_source,Area.bytes,Area.stop,Nat.add_assoc] using license.2
+-      · simpa only [List.all_eq_true,Prod.forall,beq_iff_eq,View.schedule_eq,View.read_source] using license.1.1.1.2
++  simpa only [ptr,Option.all_some,beq_iff_eq] using (offer_frame offer).2.2
+ 
+-theorem offered_wire (ptr : t.pointer = some (p,name,oldPos)) (offer : t.offer src pos va = some ws) :
+-    (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 ∧
+-    ∀ (q : Nat × ByteArray), q ∈ ws → (emit src ws).extract q.1 (q.1+q.2.size) = q.2 :=
+-  (offer_reads ptr offer).2
++theorem offered_retains (_ptr : t.pointer = some (p,name,oldPos)) (offer : t.offer src pos va = some ws)
++    (mem : a ∈ t.readers) (bound : a.stop ≤ src.size) : a.bytes (emit src ws) = a.bytes src :=
++  OldStorage.emit_keeps _ _ _ _ (offer_frame offer).1 mem bound
++end
+ 
+-theorem offered_retains (ptr : t.pointer = some (p,name,oldPos)) (offer : t.offer src pos va = some ws)
+-    (mem : a ∈ t.readers) (bound : a.stop ≤ src.size) : a.bytes (emit src ws) = a.bytes src :=
+-  OldStorage.emit_keeps _ _ _ _ (offer_reads ptr offer).1 mem bound
+-end
++private theorem choice (hit : Task.choose t src = some ws) : ∃ i va, t.offer src i va = some ws := by
++  unfold Task.choose at hit
++  split at hit
++  · simp only [Option.orElse_eq_or,Option.or_eq_some_iff,← Std.Iter.findSome?_toList,
++      List.findSome?_eq_some_iff] at hit
++    grind
++  · exact ⟨0,0,hit⟩
+ 
+ /-- The actual winner, including an earlier one than the given source witness,
+     retains the complete wire at its elected source. -/
+@@ -92,18 +98,18 @@
+     ∃ pos va, t.offer src pos va = some ws ∧
+       (Area.mk pos (name.size+1)).bytes (emit src ws) = name.push 0 ∧
+       ∀ (q : Nat × ByteArray), q ∈ ws → (emit src ws).extract q.1 (q.1+q.2.size) = q.2 := by
+-  suffices h : ∃ i a, t.offer src i a = some ws by
+-    obtain ⟨i,a,ok⟩ := h
+-    exact ⟨i,a,ok,offered_wire ptr ok⟩
+-  simp only [Task.choose,ptr,Option.orElse_eq_or,Option.or_eq_some_iff] at hit
+-  rcases hit with ok | ⟨_,more⟩
+-  · exact ⟨_,_,ok⟩
+-  rcases more with nominal | ⟨_,later⟩
+-  · obtain ⟨l,_,hl⟩ := List.exists_of_findSome?_eq_some nominal
+-    split at hl <;> first | exact ⟨_,_,hl⟩ | contradiction
+-  · obtain ⟨l,_,hl⟩ := List.exists_of_findSome?_eq_some later
+-    obtain ⟨j,_,hj⟩ := List.exists_of_findSome?_eq_some (Std.Iter.findSome?_toList.trans hl)
+-    split at hj <;> first | exact ⟨_,_,hj⟩ | contradiction
++  obtain ⟨i,a,ok⟩ := choice hit
++  exact ⟨i,a,ok,offered_wire ptr ok⟩
++
++theorem result_notes (hit : HeaderRoles.edit src interp bit = some out) :
++    ResolutionNote.state out = ResolutionNote.state src := by
++  have path : ∃ (t : Task) (ws : Writes), t.choose src = some ws ∧ emit src ws = out := by
++    simp only [edit,Option.orElse_eq_or,bind,Option.bind_eq_some_iff,Option.or_eq_some_iff,
++      List.findSome?_eq_some_iff,pure,Option.some.injEq] at hit
++    grind
++  obtain ⟨t,ws,h,rfl⟩ := path
++  obtain ⟨_,_,ok⟩ := choice h
++  exact (offer_frame ok).2.1
+ 
+ end HeaderRoles
+ 
