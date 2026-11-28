@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T10:03:13Z",
+  "updated_utc": "2026-11-28T10:05:37Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3273,7 +3273,8 @@
             "denotation/formats/fitting-package.md#can-the-longer-interpreter-and-the-next-path-edit-share-a-realization",
             "../theory/ElfTheory/FirstPath.lean#L201"
           ],
-          "housekeeping": "After native, proof, package and independent-suite users released their copies, verified absence of the extension build, its suite tree and native-copy tree (53,166,080 allocated bytes total). The header-size control removed 425,984 allocated bytes and the preceding occurrence comparison removed 2,498,560. Private-store, proof overlays and package directories were self-removing. Git shows two canonical worktrees, no stale worktree metadata and three local branches; integration/lean-elf still contains 150 commits unique against the active research branch. The separate historical /tmp review is checking byte-exact reconstruction before removing identified finished outputs. The five binaries still needed by tracked replays are retained."
+          "housekeeping": "After native, proof, package and independent-suite users released their copies, verified absence of the extension build, its suite tree and native-copy tree (53,166,080 allocated bytes total). The header-size control removed 425,984 allocated bytes and the preceding occurrence comparison removed 2,498,560. Private-store, proof overlays and package directories were self-removing. Git shows two canonical worktrees, no stale worktree metadata and three local branches; integration/lean-elf still contains 150 commits unique against the active research branch. The separate historical /tmp review is checking byte-exact reconstruction before removing identified finished outputs. The five binaries still needed by tracked replays are retained.",
+          "housekeeping_followup": "Removed eleven historical POSIX ABI test ELFs and two generated C files after all thirteen were verified byte-reconstructible. The old files occupied 942,080 allocated bytes; a private 8,192-byte recovery receipt leaves 933,888 bytes reclaimed. Checked the receipt digest 31eef73e9aca5738f0b8584857c074761b1ab7d31b3b44db4a6ed238076abd91, absence of the 13 output files and the 5 retained donor ELFs. Sixteen service processes restricted direct map/fd checks; their visible command lines were checked. Receipt: ~/.cache/patchelf-research/cleanup/20261128-closed-posix-ffi.json. No source branch was deleted; none was disposable."
         },
         "previous_reviews": [
           {
