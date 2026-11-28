@@ -29,5 +29,6 @@
     "candidate": 20.58
   },
   "sampled_property_result": "Candidate 9 passed, 16 failed, 8 skipped in 33 attempts. First failure for both commands was case 3, --add-needed libextra.so.0.",
-  "effect": "No official test changed status. The independently observed version-symbol slot protection is outside the fixed-suite verdict delta."
+  "effect": "No official test changed status. The independently observed version-symbol slot protection is outside the fixed-suite verdict delta.",
+  "qualification": "This is the original requester-slot-only ec1700f4 native. A separately tested provider-only version association can still change on this binary; this receipt makes no universal safety claim and does not extend to a later corrected source."
 }

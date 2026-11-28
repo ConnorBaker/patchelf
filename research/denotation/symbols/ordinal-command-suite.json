@@ -1,0 +1,102 @@
+{
+  "source": {
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "ordinary_base": "0fd63f70c",
+    "patch_commit": "7b6de255d",
+    "v1": {
+      "patch": "tests/ordinal-command.patch",
+      "sha256": "7b320d22cfee7f7c2102d65cec21ae8f4c986b20bafa3e2dcd889f56efcaf128"
+    },
+    "v2_additional": {
+      "patch": "tests/resident-backing.patch",
+      "sha256": "119d82560e0efcaeb642a77d6049d77ef7a00e968da195c35a917e0c5fece74e"
+    }
+  },
+  "build": {
+    "sdk": "Lean 4.36.0-rc2",
+    "parallelism": "LEAN_NUM_THREADS=1, nice 15, CPU 11",
+    "v1": "Pristine archive of 0fd63f70c theory/ and editor/ plus v1 patch. Both project .lake directories absent; LEAN_PATH and LEAN_SRC_PATH unset. lake -KwarningAsError=true --fail-fast build ElfTheory patchelf-theory completed 186 Lake jobs in 175 seconds (1-minute load 31.05 start, 24.91 end). Also compiled the modified broader Main from the same source with lake --dir ../editor -KwarningAsError=true build +Main:olean (50 jobs).",
+    "v2": "Applied v2_additional to the complete cold v1 tree. Same target and settings. Lake rebuilt ExtendedLoad, RenamePlacement, FirstPath and the ordinary command along with dependent interface/proof or C facets and linked a new native. 43 seconds. This successor build reused unchanged facets; it was not a second cold build."
+  },
+  "method": "Same inputs and make -C tests -j4 check method as ../formats/assigned-header-suite.json. For each subject independently restored the entire pristine fixture tree (symlinks preserved) at /tmp/elf-format-suite.CSK8BBKA/up/tests, checked four input hashes before and after, and installed and verified its actual native in src/patchelf. Forced LC_ALL=C PATH=/usr/bin:/bin SEED=2085591 ITERS=25, nice 10 confined to one CPU. 75 Automake entries, 74 distinct scripts; empty-note.sh counted twice.",
+  "fixture_sha256": {
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+  },
+  "runs": {
+    "selected": {
+      "native_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+      "native_bytes": 8741216,
+      "tests": {
+        "TOTAL": 75,
+        "PASS": 30,
+        "SKIP": 9,
+        "FAIL": 36,
+        "ERROR": 0
+      },
+      "elapsed_seconds": 16.84
+    },
+    "ordinal": {
+      "native_sha256": "86bde2ef011c0049b6418fb7655a82040993fc3d00e6d408974a94d5f9ae23c7",
+      "native_bytes": 8938264,
+      "tests": {
+        "TOTAL": 75,
+        "PASS": 31,
+        "SKIP": 9,
+        "FAIL": 35,
+        "ERROR": 0
+      },
+      "elapsed_seconds": 9.15
+    },
+    "resident": {
+      "native_sha256": "c8f45e5c85cbeac534b0fd696eb481b2e34f1f911185234f8e8a1ac7151cb3a7",
+      "native_bytes": 8943024,
+      "tests": {
+        "TOTAL": 75,
+        "PASS": 31,
+        "SKIP": 9,
+        "FAIL": 35,
+        "ERROR": 0
+      },
+      "elapsed_seconds": 14.0
+    }
+  },
+  "all_statuses": "All selected entries exactly match the selected column of ../formats/assigned-header-suite.json. Applying the single change below yields both complete experimental maps. All 74 distinct statuses directly compared on all three binaries.",
+  "changes_from_selected": {
+    "rename-dynamic-symbols.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "v2_changes_from_v1": {},
+  "official": "The original selected argv prints usage on the first --rename-dynamic-symbols map --output libmapped.so. Both successors pass the complete official forward/reverse exported names, ordered relocation names, live map on both originals with LD_BIND_NOW=1, and absent map plus SET on the original. Five physical outputs match byte for byte across the two revisions.",
+  "official_output_sha256": {
+    "libmapped.so": "a3212b104c82aab30eb485f974200f62784dda52c52a996bae4fe4b8e585cd05",
+    "libreversed.so": "7266961267b131bfba0b262802224db677e33733c59361f03b4917cc316e3609",
+    "env/libmany-syms.so": "a1fe99c9a456c48899b1cc636f99e7d9306d617664f26fb6d2a2bdb6f74a7a49",
+    "env/many-syms-main": "f95c41bdc96a25ed640dbe7cc596cfaf1882ab580e68eb46376d32a209e43784",
+    "env/libnewrpath.so": "3c26c569bf31218c5d208608e03e6dd1dbfda01facf632dbb60fd306288f9f61"
+  },
+  "property": "Stays FAIL in all three. First failing operation is --add-needed libextra.so.0 at case 3. Final v2 summary: 9 passed, 16 failed, 8 skipped, 33 attempts.",
+  "matched_map_after_SET": {
+    "original_sha256": "400c52970f774a279e2586c5b0a15b5bd59e05e63e59d900d0a6f1e319c0a33c",
+    "arguments": "--print-rpath --set-rpath '$ORIGIN/nix-private' --rename-dynamic-symbols LIVE --output F ORIGINAL; also interchange lexical order of the two editing flags.",
+    "path_only_sha256": "baab0403f86bcf336ac18548ddd19938ea93dc2dbde82a130bde812d9f4186e4",
+    "v1": "Both variants emitted the old empty line, refused the symbol phase and left the sentinel intact.",
+    "v2": "Both published the same bytes, emitted the old empty line, retained the new RUNPATH, exported 2,000 renamed functions, and the independently renamed requester made all calls with LD_BIND_NOW=1. VA 0x23c84 in both path-only and joint file.",
+    "v2_sha256": "4d6c089e5c0079564ec05ea6f5e33129f742561304c2d78eec24533e6948f6cb",
+    "test_isolation": "The v2 package test was run from separate source copies, outside the suite restore path. An earlier run sharing that path lost an input during restoration and was discarded."
+  },
+  "scope": "The no-match SET in the official script first passes in v1. The subsequent change extends the active-map domain on a separately verified real input with no new official script pass. The fixed public suite does not prove arbitrary maps, all inputs or all composed stages.",
+  "proof_check": {
+    "v2": "lake env leanchecker --fresh ElfTheory.RenamePlacement; exit 0. Same isolated graph as V2 normal command.",
+    "olean_sha256": "fdf3f77c28a82be93d93c2efb85f0c45a0326ca5601e15f3f020011376cf8a7a"
+  },
+  "cleanup": {
+    "suite_allocated_bytes_removed": 45899776,
+    "experiment_root_allocated_bytes_removed": 133836800,
+    "note": "Both private trees were removed and verified absent after all loans. The latter included one external reviewer hardlink (8,937,472 allocated bytes) to V2 at deletion. This allocation remains with the borrower until they release it."
+  }
+}
