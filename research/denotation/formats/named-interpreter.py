@@ -174,9 +174,17 @@ def check(binary, temp, counted_only, source_lean=None, kernel_at_named=False, c
             assert answer.strip() == admitted, answer
             destination.chmod(0o755)
             assert observe(destination, name) == os.fsencode(name)
+            if candidate:
+                ordinary = temp / "ordinary"
+                subprocess.run([candidate, "--set-interpreter", name, "--output", ordinary, source],
+                               check=True, env=env)
+                ordinary.chmod(0o755)
+                assert observe(ordinary, name) == os.fsencode(name)
 
         run(src, new, out, b"[true, true]")
-        run(out, old, corrected, b"[false, true]")
+        # At the stationary original origin the newer binder can grow the named
+        # extent through available source bytes, even with Linux's old extent.
+        run(out, old, corrected, b"[true, true]" if candidate else b"[false, true]")
         # Retain each original offset word as an independent raw file section.
         pinned = bytearray(data)
         for shdr, offset in ((sec[b".comment"][0], named+24), (second, p+8)):
