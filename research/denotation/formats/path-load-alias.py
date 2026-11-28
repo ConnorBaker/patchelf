@@ -49,11 +49,20 @@ def main (args : List String) : IO Unit := do
 def cells(data):
     ph,_=rows(data)
     dyn,=[p for _,p in ph if p[0]==2]
-    entries={struct.unpack_from("<Q",data,i)[0]:i+8 for i in range(dyn[2],dyn[2]+dyn[5],16)}
-    slot=entries[5]
+    entries={}
+    end=dyn[2]+dyn[5]
+    for i in range(dyn[2],end,16):
+        tag,=struct.unpack_from("<Q",data,i)
+        if tag==0: break
+        if tag in (5,21):
+            assert tag not in entries, "fixture must have a unique active tag"
+            entries[tag]=i+8
+    else:
+        raise AssertionError("unterminated DYNAMIC array")
+    assert set(entries)=={5,21}
     loads=[p for _,p in ph if p[0]==1]
-    assert [p[1] for p in loads]==[5,6] and all(p[2]<=slot<slot+8<=p[2]+p[5] for p in loads)
-    return entries,loads
+    assert [p[1] for p in loads]==[5,6] and all(p[2]<=slot<slot+8<=p[2]+p[5] for p in loads for slot in entries.values())
+    return entries,loads,i,end
 
 
 def run(work,lean,tool):
@@ -63,7 +72,13 @@ def run(work,lean,tool):
     subprocess.run([lean,"--run",HERE/"ExtendedInterpreterSource.lean",src,new,supplied],check=True)
     fixture["restore_terminal"](src,supplied,terminal)
     raw=terminal.read_bytes()
-    slots,loads=cells(raw)
+    slots,loads,stop,end=cells(raw)
+    assert stop+48<=end
+    decoy=bytearray(raw)
+    struct.pack_into("<QQQQ",decoy,stop+16,5,0x1234,21,0x5678)
+    assert cells(decoy)==cells(raw)
+    dead=work/"after-stop"
+    dead.write_bytes(decoy)
     _,ss=rows(raw)
     sym=next(s for _,s in ss if s[1]==2)
     labels=ss[sym[6]][1][4]
@@ -99,21 +114,21 @@ def run(work,lean,tool):
     subprocess.run(["cc","-shared","-fPIC",HERE/"path-load-alias.c","-o",probe],check=True)
     report=work/"probe.log"
     observe=fixture["observer"](work,old,new)
-    for file in (terminal,out,renamed):
+    for file in (terminal,dead,out,renamed):
         b=file.read_bytes()
-        lookup,views=cells(b)
+        lookup,views,_,_=cells(b)
         provider=package.NEW if file==renamed else package.OLD
-        path=work/"build" if file==terminal else lib
+        path=work/"build" if file in (terminal,dead) else lib
         # Run the existing guest/provider checks in each binding mode and inspect
         # the two addresses while that same process is alive.
         previous=package.ENV
         try:
             package.ENV=previous|{"LD_PRELOAD":str(probe),"ELF_PROBE_OUTPUT":str(report)}
-            observe(file,new,path/provider,slack,len(os.fsencode(new))+1,path if file==terminal else None)
+            observe(file,new,path/provider,slack,len(os.fsencode(new))+1,path if file in (terminal,dead) else None)
             lines=report.read_text().splitlines()
-            assert sorted(int(line.split()[0]) for line in lines)==[5,5,21,21]
+            assert sorted(tuple(map(int,line.split()[:2])) for line in lines)==[(0,5),(0,21),(1,5),(1,21)]
             for line in lines:
-                k,a,x,h,y=line.split()
+                _,k,a,x,h,y=line.split()
                 k=int(k); addr,rx,hi,rw=(int(n,16) for n in (a,x,h,y))
                 off=lookup[k]; disk=struct.unpack_from("<Q",b,off)[0]
                 assert (addr,hi)==tuple(p[3]+off-p[2] for p in views) and rx==disk

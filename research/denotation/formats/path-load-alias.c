@@ -22,7 +22,7 @@ __attribute__((constructor)) static void observe_dynamic(void) {
         if (rows[i].d_tag != DT_DEBUG && rows[i].d_tag != DT_STRTAB) continue;
         uintptr_t off = dyn->p_offset + ((uintptr_t)&rows[i].d_un.d_val - dyn->p_vaddr);
         const ElfW(Phdr) *views[] = {rx,rw};
-        fprintf(report,"%ld",rows[i].d_tag);
+        fprintf(report,"%d %ld",getenv("LD_BIND_NOW") != NULL,rows[i].d_tag);
         for (size_t j=0; j<2; ++j) {
             const ElfW(Phdr) *p = views[j];
             if (off<p->p_offset || off+sizeof(uintptr_t)>p->p_offset+p->p_filesz) _exit(96);
