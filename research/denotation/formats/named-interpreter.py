@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
 """
 
 
-def check(binary, temp, counted_only):
+def check(binary, temp, counted_only, source_lean=None):
     env = os.environ | {"LC_ALL": "C"}
     host = Path("/usr/bin/true").read_bytes()
     _, seg = directories(host)[0]
@@ -74,6 +74,37 @@ def check(binary, temp, counted_only):
         return stored
 
     assert observe(src, old) == os.fsencode(old)
+    if source_lean:
+        probe = Path(__file__).resolve().with_name("PathOccurrenceCheck.lean")
+
+        def run(source, name, destination, admitted):
+            answer = subprocess.check_output([source_lean, "--run", probe, source, name, destination])
+            assert answer.strip() == admitted, answer
+            destination.chmod(0o755)
+            assert observe(destination, name) == os.fsencode(name)
+
+        run(src, new, out, b"[true, true]")
+        run(out, old, corrected, b"[false, true]")
+        # Retain each original offset word as an independent raw file section.
+        pinned = bytearray(data)
+        for shdr, offset in ((sec[b".comment"][0], named+24), (second, p+8)):
+            struct.pack_into("<Q", pinned, shdr+8, 0)
+            struct.pack_into("<3Q", pinned, shdr+16, 0, offset, 8)
+        src.write_bytes(pinned)
+        run(src, new, shared, b"[true, false]")
+        # Retain the former named 'n' as a separate original program payload.
+        phoff = struct.unpack_from("<Q", data, 32)[0]
+        stride, count = struct.unpack_from("<HH", data, 54)
+        row = next(i for i in range(phoff, phoff+stride*count, stride)
+                   if struct.unpack_from("<I", data, i)[0] == 0x6474e550)
+        i = len(os.fsencode(new))
+        assert data[label[4]+i] == ord("n")
+        struct.pack_into("<II6Q", data, row, 0x6f123456, 4, label[4]+i, label[3]+i, label[3]+i, 1, 1, 1)
+        src.write_bytes(data)
+        run(src, new, shared, b"[false, true]")
+        assert shared.read_bytes()[label[4]+i] == ord("n")
+        print("source branch restored the longer name and selected opposite layouts for the two grants")
+        return
     subprocess.run([binary, "--set-interpreter", new, "--output", out, src], check=True, env=env)
     out.chmod(0o755)
     actual = observe(out, new)
@@ -132,6 +163,7 @@ if __name__ == "__main__":
     parser.add_argument("binary", type=Path)
     parser.add_argument("--counted-only", action="store_true",
                         help="verify the historical trial whose section ends in 'n'")
+    parser.add_argument("--source-lean", type=Path, help="exercise the patched source in its Lean environment")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="i", dir="/tmp") as t:
-        check(args.binary.resolve(), Path(t), args.counted_only)
+        check(args.binary.resolve(), Path(t), args.counted_only, args.source_lean)

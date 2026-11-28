@@ -1,0 +1,69 @@
+--- a/theory/HeaderRoles.lean
++++ b/theory/HeaderRoles.lean
+@@ -1,2 +1,3 @@
++import Editor.SectionSymbols
+ import Editor.Stack
+ import Editor.Window
+@@ -44,5 +45,5 @@
+   sizes : Writes
+ 
+-def prepare (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option Task := do
++def prepare (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) (nominal := false) : Option Task := do
+   let (f,bases) ← (programRows (src.extract 0 64) src.size).toOption
+   let flags ← stackWrites src f bases bit
+@@ -65,8 +66,19 @@
+     let (wire,last) ← ElfTheory.Interpreter.wire? (p.file.len-1) name.data.toList
+     let len := name.size+1
+-    guard (!name.isEmpty && len ≤ namedRow.file.len)
+-    sizes := if len == namedRow.file.len then [] else [f.putWord namedRow.base (f.rowSize false) len]
++    guard (!name.isEmpty)
++    let atFile := if nominal then p.file.pos else namedRow.file.pos
++    if nominal then
++      let dst : Area := ⟨atFile,len⟩
++      guard (namedRow.kind == 1 && mapped ps atFile p.va len && p.va % max 1 namedRow.alignment == 0 &&
++        directoryFree src atFile len && s.2.all (fun r => r.base == namedRow.base || r.kind == 8 || !r.file.overlaps dst))
++      let i ← s.2.findIdx? (·.base == namedRow.base)
++      let (fields,syms) ← (Dynamic.sectionBinding src s.2 namedRow i atFile p.va len).toOption
++      guard (syms.all fun (i,b) => src.extract i (i+b.size) == b)
++      sizes := fields
++    else
++      guard (len ≤ namedRow.file.len)
++      sizes := if len == namedRow.file.len then [] else [f.putWord namedRow.base (f.rowSize false) len]
+     let raw := wire.toByteArray
+-    names := [(namedRow.file.pos,raw),(p.file.pos,raw),(p.file.stop-1,⟨#[last]⟩)].eraseDups
++    names := [(atFile,raw),(p.file.pos,raw),(p.file.stop-1,⟨#[last]⟩)].eraseDups
+     released := some (p.base,namedRow.base)
+   let held := [⟨0,f.headerSize⟩] ++
+@@ -112,7 +124,8 @@
+   (t.offer src oldPos p.va).orElse fun _ => (loads.findSome? nominal).orElse fun _ => loads.findSome? search
+ 
+-def edit (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option ByteArray := do
+-  let t ← prepare src interp bit
+-  return emit src (← t.choose src)
++def edit (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option ByteArray :=
++  [false,true].findSome? fun nominal => do
++    let t ← prepare src interp bit nominal
++    return emit src (← t.choose src)
+ 
+ end HeaderRoles
+--- a/theory/HeaderRolesSource.lean
++++ b/theory/HeaderRolesSource.lean
+@@ -26,6 +26,6 @@
+     retained intersection, suffices for the actual public file operation. -/
+ theorem from_original {src name : ByteArray} {interp : Option ByteArray} {bit : Option Bool}
+-    {t : Task} {p l : Entry} {oldPos i : Nat}
+-    (parsed : prepare src interp bit = some t) (interpRow : t.pointer = some (p,name,oldPos))
++    {t : Task} {p l : Entry} {oldPos i : Nat} {nominal : Bool}
++    (parsed : prepare src interp bit nominal = some t) (interpRow : t.pointer = some (p,name,oldPos))
+     (load : l ∈ t.ps.toList) (readable : l.kind = 1 ∧ l.info &&& 4 ≠ 0)
+     (within : l.file.pos ≤ i ∧ i < l.file.stop) (source : src[i]? = some (name[0]?.getD 0) ∨ i = p.file.pos ∧ l.file.covers ⟨i,name.size+1⟩)
+@@ -43,5 +43,8 @@
+       exact ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,by simpa [covers] using offered⟩
+   obtain ⟨ws,h⟩ := Option.isSome_iff_exists.mp avail
+-  exact ⟨emit src ws,by simp [edit,parsed,h]⟩
++  apply Option.isSome_iff_exists.mp
++  apply List.findSome?_isSome_iff.mpr
++  refine ⟨nominal,by cases nominal <;> simp,?_⟩
++  simp [parsed,h]
+ 
+ /-- The chosen mapping's spelling is licensed independently of the old name's
