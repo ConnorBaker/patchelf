@@ -1,0 +1,156 @@
+--- a/editor/Editor/NamedDynamic.lean
++++ b/editor/Editor/NamedDynamic.lean
+@@ -1,4 +1,5 @@
+ import Editor.Section
++import Editor.AreaQuery
+ 
+ namespace Editor.ActiveRows
+ 
+@@ -192,4 +193,21 @@
+ 
+ def Named.path? (src : ByteArray) := Named.withPath src fun _ _ path => pure path
+ 
++private def dynamicName (area : Header.Area) (i : Nat) : Acquisition.Reading Bool := do
++  let wanted := "_DYNAMIC".toUTF8.push 0
++  if i+wanted.size > area.len then return false
++  for c in wanted.data, p in [:wanted.size] do
++    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
++  return true
++
++/-- GNU gold's local hidden symbol declares the complete stopped DYNAMIC array. -/
++def Named.dynamicSymbol (f : Header.Format) (ss : Array Entry) (table root : Entry)
++    (row info owner : Nat) (object : Header.Area) : Acquisition.Reading Bool := do
++  unless info == 1 && object.pos == root.va && object.len == root.file.len &&
++      (ss[owner]?.map (·.base)) == some root.base do return false
++  unless (← Acquisition.field f (row+f.pick 13 5) 1) % 4 == 2 do return false
++  let some names := ss[table.info]? | return false
++  unless names.kind == 3 do return false
++  dynamicName names.file (← Acquisition.field f row 4)
++
+ end Editor.Dynamic
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -677,15 +677,6 @@
+     let some i := licensedWord src pool (request (r.role,r.name)).2 spans w.1 r.width | throw err
+     return (w.1,(Header.format src).encode i r.width)
+ 
+-/-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
+-    can subscribe to its parsed table instead of all its representation bytes. -/
+-private def dynamicName (area : Area) (i : Nat) : Acquisition.Reading Bool := do
+-  let wanted := "_DYNAMIC".toUTF8.push 0
+-  if i+wanted.size > area.len then return false
+-  for c in wanted.data, p in [:wanted.size] do
+-    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
+-  return true
+-
+ private def objectQuery (ss : Array Entry) (memory : Area)
+     (dynamicRoot : Option Entry) : Acquisition.Reading (List (Nat × Nat × Area)) := do
+   let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
+@@ -706,11 +697,7 @@
+         -- GNU gold declares the DYNAMIC root itself as a hidden local object.
+         -- Its value is the interpreted table, including the requested edits.
+         if let some d := dynamicRoot then
+-          if info == 1 && va == d.va && size == d.file.len && (ss[owner]?.map (·.base)) == some d.base &&
+-              (← Acquisition.field f (recPos+f.pick 13 5) 1) % 4 == 2 then
+-            if let some strings := ss[s.info]? then
+-              if strings.kind == 3 && (← dynamicName strings.file (← Acquisition.field f recPos 4)) then
+-                continue
++          if ← Named.dynamicSymbol f ss s d recPos info owner ⟨va,size⟩ then continue
+         reads := (s.base,i,⟨lo-memory.pos,hi-lo⟩) :: reads
+   return reads
+ 
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -116,9 +116,23 @@
+   if (← field f (p-4) 4) != glob then return false
+   return (← field f (s.file.pos+24*index+6) 2) != 0
+ 
++/-- At a reserved DYNAMIC label, an existing path and the table needed to read
++    it may take new operands. Keep every other byte, including stop and tail. -/
++private def dynamicFieldBytes (f : Format) (root : Area) : Reading (List Area) := do
++  let mut cursor := root.pos
++  let mut kept := []
++  for i in [:root.len/(2*f.width)] do
++    let pos := root.pos+2*f.width*i
++    let tag ← field f pos f.width
++    if tag == 0 then return (⟨cursor,root.stop-cursor⟩ :: kept).reverse
++    if [5,10,15,29].contains tag then
++      kept := ⟨cursor,pos+f.width-cursor⟩ :: kept
++      cursor := pos+2*f.width
++  return [root]
++
+ /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
+     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
+-private def objectAt (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (row : Nat) :
++private def objectAt (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (table : Entry) (row : Nat) :
+     Reading (Option (Area × List (Area × ByteArray))) := do
+   let info ← field f (row+f.pick 12 4) 1
+   unless info % 16 == 1 do
+@@ -134,14 +148,19 @@
+     let some sec := ss[idx]? | throw "unknown object section"
+     unless (← field f (sec.base+8) f.width) &&& 2 != 0 do return none
+     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+-  return some (obj,← spans.mapM fun a => return (a,← fetch a))
++  let mut observed := spans
++  if let some d := root then
++    if spans == [d.file] then
++      if ← Editor.Dynamic.Named.dynamicSymbol f ss table d row info idx obj then
++        observed ← dynamicFieldBytes f d.file
++  return some (obj,← observed.mapM fun a => return (a,← fetch a))
+ 
+-private def symbolObjects (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
++private def symbolObjects (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+     Reading (Array Nat × Array Object) := do
+   let stride := f.pick 16 24
+   unless s.file.len % stride == 0 && (← field f (s.base+f.pick 36 56) f.width) == stride do throw "invalid symbol table"
+   let rows := (Array.range (s.file.len/stride)).map fun i => s.file.pos+stride*i
+-  return (rows,← rows.filterMapM (objectAt untyped f ps ss targets))
++  return (rows,← rows.filterMapM (objectAt root untyped f ps ss targets s))
+ 
+ private def symbolNames (f : Format) (pool : Area) (rows : Array Nat) :=
+   rows.mapM fun p => do spelling f pool (← field f p 4)
+@@ -149,7 +168,7 @@
+ /-- Enroll sized objects and, when selected, visible global or weak untyped symbols. The loader's hash tables
+     and relocations must stay within the enrolled dynamic symbol table. Its names
+     use the runtime string pool, which can have a different section-linked origin. -/
+-def objectsWith (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
++def objectsAt (root : Option Entry) (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
+     (entries : List (Nat × Nat)) : Reading (List Object) := do
+   let vals := NeededRead.values entries
+   let runtime ← match vals 6, vals 11 with
+@@ -165,13 +184,14 @@
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+       unless s.file.stop ≤ size do throw "symbol table outside file"
+-      let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
++      let (rows,subscriptions) ← symbolObjects root untyped f ps ss targets s
+       if runtime.map (·.base) == some s.base then
+         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
+         objects := objects ++ (← symbolDomain size f ps ss runtime vals (← symbolNames f pool rows)).2
+       objects := objects ++ subscriptions
+   return objects.toList
+ 
++abbrev objectsWith := objectsAt none
+ abbrev objectsFor := objectsWith true
+ 
+ /-- Compose a visible dynamic definition's address with the elected string-table
+@@ -241,7 +261,7 @@
+     else unless (← field f (s.base+44) 4) == n do throw "version counts disagree"
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+-      let (rows,subscriptions) ← symbolObjects true f ps ss targets s
++      let (rows,subscriptions) ← symbolObjects (some ds) true f ps ss targets s
+       objects := objects ++ subscriptions
+       if s.info == poolIndex then
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+--- a/theory/ElfTheory/Removal.lean
++++ b/theory/ElfTheory/Removal.lean
+@@ -97,7 +97,7 @@
+ /-- Original protected file origins and startup locations. The effective PHT mapping
+     and every foreign declared section, including both symbol tables, stay fixed. -/
+ def subscribers? (src : ByteArray) (g : Roots) (old : List Row) (targets : List Area) : Option (List Area) := do
+-  let objects ← ((PoolUses.objectsFor targets src.size g.programs g.sections g.f old).run.run src).toOption
++  let objects ← ((PoolUses.objectsAt (some g.named) true targets src.size g.programs g.sections g.f old).run.run src).toOption
+   let relocs ← RelocationTargets.protect? src g.f g.machine g.programs old g.runtime
+   return relocs ++ objects.flatMap (fun (_,reads) => reads.map Prod.fst)
+ 
