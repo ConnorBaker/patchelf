@@ -1,0 +1,275 @@
+diff --git a/theory/HeaderRoles.lean b/theory/HeaderRoles.lean
+--- a/theory/HeaderRoles.lean
++++ b/theory/HeaderRoles.lean
+@@ -150,7 +150,7 @@
+ 
+ /-- Only elected header fields may differ in the directory. Each selected name
+     and flag must receive its own requested bytes even when the writes overlap. -/
+-def Task.offer (t : Task) (src : ByteArray) (pos va : Nat) : Option Writes := do
++def Task.offer (t : Task) (src : ByteArray) (pos va : Nat) (assigned : Option ByteArray := none) : Option Writes := do
+   let mut fields := t.flags
+   if let some (p,name,_) := t.pointer then
+     let len := name.size+1
+@@ -164,7 +164,7 @@
+     ws.all (fun (i,b) => view.read i (i+b.size) == b) &&
+     view.area t.table == (View.schedule src fields).area t.table &&
+     view.area t.sections == (View.schedule src t.sizes).area t.sections &&
+-    t.pointer.all (fun (_,name,_) => view.read pos (pos+name.size+1) == name.push 0) &&
++    t.pointer.all (fun (_,name,_) => assigned.getD (view.read pos (pos+name.size+1)) == name.push 0) &&
+     decide (ResolutionNote.state view = ResolutionNote.state src))
+   return ws
+ 
+diff --git a/theory/HeaderRolesSource.lean b/theory/HeaderRolesSource.lean
+--- a/theory/HeaderRolesSource.lean
++++ b/theory/HeaderRolesSource.lean
+@@ -66,7 +66,7 @@
+     change some _ = some ws at h
+     injection h with h
+     subst ws
+-    simp_all only [Bool.and_eq_true,beq_iff_eq,View.schedule_eq,View.read_source,Area.bytes,Area.stop,
++    simp_all only [Bool.and_eq_true,beq_iff_eq,View.schedule_eq,View.read_source,Option.getD_none,Area.bytes,Area.stop,
+       decide_eq_true_eq,List.all_eq_true,Prod.forall,Nat.add_assoc,true_and,and_true] <;> simp
+ 
+ section
+diff --git a/theory/ReplacementCmd.lean b/theory/ReplacementCmd.lean
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1,4 +1,5 @@
+ import JointRepeat
++import Launch
+ import ElfTheory.FirstPath
+ import ElfTheory.PathOperation
+ import ElfTheory.CachedReplacement
+@@ -108,7 +109,7 @@
+     let headerEdit := req.interp.isSome || stack.isSome
+     let unrelated := req.buildCache || req.soname.isSome || req.shrink || req.removePath ||
+       req.addPath.isSome || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty
+-    let joint := req.interp.isSome && req.setPath.isSome && !req.forcePath && !unrelated
++    let joint := headerEdit && req.setPath.isSome && !req.forcePath && !unrelated
+     let otherEdit := unrelated || req.setPath.isSome
+     unless (headerEdit || req.printStack || req.printInterp || req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+       throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--output FILE] INPUT"
+@@ -143,7 +144,8 @@
+           if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? phase) then
+             (← IO.getStdout).write (old.push 10)
+         b ← step "interpreter and first RUNPATH" false
+-          (fun input => JointRepeat.edit input (req.interp.getD .empty) (req.setPath.getD .empty) stack) b
++          (fun input => (req.interp.bind fun n => JointRepeat.edit input n (req.setPath.getD .empty) stack).orElse fun _ =>
++            stack.bind fun bit => Launch.solve input (req.setPath.getD .empty) req.interp bit) b
+       else if req.interp.isSome then b ← applyHeaders b
+       if readsPath && !joint then
+         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
+diff --git a/theory/Launch.lean b/theory/Launch.lean
+--- /dev/null
++++ b/theory/Launch.lean
+@@ -0,0 +1,107 @@
++import JointGrowth
++import Editor.InterpreterField
++import ElfTheory.FirstPathPublication
++
++namespace Launch
++open Editor Editor.Header ElfTheory
++
++structure Names where
++  named : ByteArray
++  kernel : ByteArray
++  registered : ByteArray
++  deriving BEq, DecidableEq
++
++structure Reading where
++  names : Names
++  stack : Bool × Bool
++  paths : List (List ByteArray)
++  deriving BEq, DecidableEq
++
++def atRoot (o : Removal.Original src true) (dynamicVA : Nat) : Option Reading := do
++  let g := o.root
++  let [p] := g.programs.toList.filter (·.kind == 3) | none
++  let (_,registered) ← HeaderRoles.wireAt src g.programs p.va
++  let names := Names.mk (← (HeaderRoles.named src).toOption) (← (Editor.Interpreter.kernelReading (p.file.bytes src)).toOption) registered
++  let bits := (g.programs.toList.filter (·.kind == 0x6474e551)).map (fun r => r.info &&& 1 != 0)
++  let area ← ((NeededRead.mapped g.programs dynamicVA g.runtime.file.len g.pages).run.run src).toOption
++  let rows ← (DynamicRows.scan g.f (area.bytes src)).toOption
++  guard (rows == o.rows)
++  return ⟨names,(← bits.head?, ← bits.getLast?),← Removal.roleNames 29 o.tables rows⟩
++
++def read (src : ByteArray) (dynamicVA : Nat) := (Removal.original? src true).bind (atRoot · dynamicVA)
++
++def target (before : Reading) (name : Option ByteArray) (bit : Bool) (path : ByteArray) : Reading :=
++  ⟨name.elim before.names (fun n => ⟨n,n,n⟩),(bit,bit),[[path],[path],[path]]⟩
++
++/-- All independent nominal/named clauses are checked on the header stage and
++    licensed through the computed writes. Only the registered wire may be assigned
++    by new DYNAMIC data. The published directory supplies both final roots. -/
++def granted (p : FirstPath.Plan src path) (wanted : Reading) (va : Nat) : Bool := Id.run do
++  let [k] := p.programs.toList.filter (·.kind == 3) | return false
++  let some (_,s) := (p.names.zip p.sections.toList).find? (·.1 == ".interp".toUTF8) | return false
++  let bits := (p.programs.toList.filter (·.kind == 0x6474e551)).map (fun r => r.info &&& 1 != 0)
++  let kPrefix : Area := ⟨k.file.pos,wanted.names.kernel.size+1⟩
++  let kLast : Area := ⟨k.file.stop-1,1⟩
++  let kept := [s.file,kPrefix,kLast]
++  return bits.head? == some wanted.stack.1 && bits.getLast? == some wanted.stack.2 &&
++    k.va == va && 2 ≤ k.file.len && k.file.len ≤ 4096 && k.file.covers kPrefix &&
++    s.file.bytes src == wanted.names.named.push 0 && kPrefix.bytes src == wanted.names.kernel.push 0 &&
++    kLast.bytes src == ⟨#[0]⟩ && kept.all (·.stop ≤ src.size) && preserves src kept p.writes
++
++/-- A scalar supplied by the plan for the first path. Each other observer still
++    reads its original address. The format, row and address come from the source. -/
++def operand (o : Removal.Original src true) (pool : Entry) : Nat × ByteArray :=
++  let f := o.root.f
++  let requested := (FirstPathSource.active o.rows 0 0 pool.file.len).getLastD (0,0)
++  (o.root.named.file.pos + (2*o.rows.dropLast.length+1)*f.width, f.encode requested.2 f.width)
++
++abbrev Site := JointGrowth.Origin × Bool
++
++def choices (t : HeaderRoles.Task) (d : Nat × ByteArray) (name : ByteArray) : List Site :=
++  let held := (JointGrowth.origins t).map (·,false)
++  let supplied := if d.2.extract 0 (name.size+1) == name.push 0 then t.ps.toList.filterMap fun l =>
++    if l.kind == 1 && l.info &&& 4 != 0 && l.file.covers ⟨d.1,name.size+1⟩ then
++      some ((d.1,l.va+(d.1-l.file.pos)),true) else none else []
++  (held ++ supplied).eraseDups
++
++/-- Use the existing original/staged-directory publication certificate. -/
++def capacity (o : Removal.Original src true) (pool : Entry) (path : ByteArray) (extra : List Area)
++    (i : Nat) (inFile : Bool) : Option (FirstPath.Result src path) := do
++  let len := pool.file.len+path.size+1
++  let pos ← FirstPath.position? o pool len i extra inFile
++  let loc ← ExtendedLoad.offer? src o.root.programs i pos len
++  let p ← FirstPath.bind? src path o pool loc extra
++  if paid : p.permitted then
++    let c ← p.certificate?
++    return ⟨p,paid,c.property⟩
++  else none
++
++def attempt (old : Removal.Original src true) (t : HeaderRoles.Task) (d : Nat × ByteArray)
++    (wanted : Reading) (path : ByteArray) (site : Site) : Option ByteArray := do
++  let ((pos,va),supplied) := site
++  let name := wanted.names.registered
++  let wire := if supplied then some (d.2.extract 0 (name.size+1)) else none
++  let ws ← t.offer src pos va wire
++  let mid := emit src ws
++  let (o,pool) ← FirstPath.original? mid path
++  guard (JointGrowth.sameSource old o && o.root.runtime.va == old.root.runtime.va)
++  let extra := if supplied then [] else [⟨va,name.size+1⟩]
++  [false,true].findSome? fun inFile => (List.range o.root.programs.size).findSome? fun i => do
++    let r ← capacity o pool path extra i inFile
++    let p := r.val
++    guard (granted p wanted va && JointGrowth.license old ws p && HeaderRoles.mapped p.programs pos va (name.size+1))
++    if supplied then
++      let offset := pos-p.original.root.named.file.pos
++      guard (p.original.root.named.file.pos ≤ pos && offset+name.size+1 ≤ p.raw.size &&
++        p.raw.extract offset (offset+name.size+1) == name.push 0)
++    return p.output
++
++def solve (src path : ByteArray) (name : Option ByteArray) (bit : Bool) (dynamicVA : Option Nat := none) := do
++  let (o,pool) ← FirstPath.original? src path
++  let before ← atRoot o (dynamicVA.getD o.root.runtime.va)
++  let wanted := target before name bit path
++  let t ← HeaderRoles.prepare src name (some bit)
++  let d := operand o pool
++  (choices t d wanted.names.registered).findSome? (attempt o t d wanted path)
++
++end Launch
+diff --git a/theory/LaunchSource.lean b/theory/LaunchSource.lean
+--- /dev/null
++++ b/theory/LaunchSource.lean
+@@ -0,0 +1,73 @@
++import Launch
++
++namespace Launch
++open Editor Editor.Header ElfTheory
++
++/-- The assigned field is a bounded C spelling on the emitted file. No original
++    or intermediate byte at the new spelling is required to have that value. -/
++theorem supplied_registration (p : FirstPath.Plan src path) (offset va : Nat) (name : ByteArray)
++    (clean : 0 ∉ name.data) (fits : offset+name.size+1 ≤ p.raw.size)
++    (bytes : p.raw.extract offset (offset+name.size+1) = name.push 0)
++    (room : p.original.root.named.file.pos+p.raw.size ≤ src.size)
++    (separate : p.original.root.named.file.pos+p.raw.size ≤ p.installAt ∨
++      p.installAt+p.appended.size ≤ p.original.root.named.file.pos)
++    (bounded : ∀ w ∈ p.metadata, w.1+w.2.size ≤ src.size) :
++    ∀ (flags : Nat), filePage? p.programs 4096 va (va+1) = some (flags,p.original.root.named.file.pos+offset) →
++      HeaderRoles.mapped p.programs (p.original.root.named.file.pos+offset) va (name.size+1) →
++      va+name.size < 256^4 → HeaderRoles.wireAt p.output p.programs va = some (p.original.root.named.file.pos+offset,name) := by
++  have installed := (FirstPathSource.installed src p.raw p.appended p.original.root.named.file.pos
++    p.installAt p.metadata room (Nat.min_le_left ..) separate bounded).1
++  change (Area.mk p.original.root.named.file.pos p.raw.size).bytes p.output = p.raw at installed
++  have cut := congrArg (fun b : ByteArray => b.extract offset (offset+name.size+1)) installed
++  simp only [Area.bytes,Area.stop,ByteArray.extract_extract,bytes] at cut
++  rw [Nat.min_eq_left (by omega)] at cut
++  have lookup : StringPool.lookup p.output (p.original.root.named.file.pos+offset) = .ok name :=
++    StringPool.lookup_iff_wire.mpr ⟨clean,by simpa [Nat.add_assoc] using cut⟩
++  intro flags root mapped small
++  have fitsVA : va+name.size < (format p.output).limit := by
++    unfold Format.limit Format.width Format.pick
++    split <;> omega
++  simp [HeaderRoles.wireAt,root,lookup,mapped,fitsVA,guard,Except.toOption]
++
++/-- A single source candidate suffices in the new implicit/explicit branch, even
++    if another original LOAD wins. The staged certificate examines the projected
++    directories and NOTE before the last DYNAMIC write. -/
++theorem from_assignment {src path : ByteArray} {name : Option ByteArray} {bit : Bool}
++    {old : Removal.Original src true} {before : Reading} {t : HeaderRoles.Task}
++    {originalPool pool : Entry} {pos va i start : Nat} {mode : Bool} {ws : Writes}
++    {o : Removal.Original (emit src ws) true}
++    {loc : ExtendedLoad.Offer (emit src ws) o.root.programs i start (pool.file.len+path.size+1)}
++    {p : FirstPath.Plan (emit src ws) path}
++    (origin : FirstPath.original? src path = some (old,originalPool))
++    (observed : atRoot old old.root.runtime.va = some before)
++    (headers : HeaderRoles.prepare src name (some bit) = some t)
++    (wanted : Reading) (meaning : target before name bit path = wanted)
++    (d : Nat × ByteArray) (assignment : operand old originalPool = d)
++    (site : ((pos,va),true) ∈ choices t d wanted.names.registered)
++    (header : t.offer src pos va (some (d.2.extract 0 (wanted.names.registered.size+1))) = some ws)
++    (stage : FirstPath.original? (emit src ws) path = some (o,pool))
++    (same : JointGrowth.sameSource old o && o.root.runtime.va == old.root.runtime.va)
++    (index : i < o.root.programs.size)
++    (placement : FirstPath.position? o pool (pool.file.len+path.size+1) i [] mode = some start)
++    (resource : ExtendedLoad.offer? (emit src ws) o.root.programs i start (pool.file.len+path.size+1) = some loc)
++    (binding : FirstPath.bind? (emit src ws) path o pool loc [] = some p)
++    (paid : p.permitted) (capacityOnStage : p.certificate?.isSome)
++    (fields : granted p wanted va) (foreignReads : JointGrowth.license old ws p)
++    (mapped : HeaderRoles.mapped p.programs pos va (wanted.names.registered.size+1))
++    (lo : p.original.root.named.file.pos ≤ pos)
++    (hi : pos-p.original.root.named.file.pos+wanted.names.registered.size+1 ≤ p.raw.size)
++    (word : p.raw.extract (pos-p.original.root.named.file.pos)
++        (pos-p.original.root.named.file.pos+wanted.names.registered.size+1) = wanted.names.registered.push 0) :
++    (solve src path name bit).isSome := by
++  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp capacityOnStage
++  have chosen : capacity o pool path [] i mode = some ⟨p,paid,c.property⟩ := by
++    simp [capacity,placement,resource,binding,paid,hc]
++  simp [solve,origin,observed,meaning,headers,assignment]
++  refine ⟨pos,va,Or.inr ⟨site,?_⟩⟩
++  have h : JointGrowth.sameSource old o ∧ o.root.runtime.va = old.root.runtime.va := by simpa using same
++  simp [attempt,header,stage,guard,h]
++  cases mode with
++  | false => exact Or.inl ⟨i,index,by simp [chosen,fields,foreignReads,mapped,lo,hi,word]⟩
++  | true => exact Or.inr ⟨i,index,by simp [chosen,fields,foreignReads,mapped,lo,hi,word]⟩
++
++end Launch
+diff --git a/theory/lakefile.toml b/theory/lakefile.toml
+--- a/theory/lakefile.toml
++++ b/theory/lakefile.toml
+@@ -8,7 +8,7 @@
+ 
+ [[lean_lib]]
+ name = "ElfTheory"
+-roots = ["ElfTheory", "HeaderRoles", "HeaderRolesSource", "JointGrowth", "JointGrowthSource", "JointRepeat"]
++roots = ["ElfTheory", "HeaderRoles", "HeaderRolesSource", "JointGrowth", "JointGrowthSource", "JointRepeat", "Launch", "LaunchSource"]
+ 
+ [[lean_exe]]
+ name = "patchelf-theory"
+diff --git a/editor/Editor/InterpreterField.lean b/editor/Editor/InterpreterField.lean
+--- /dev/null
++++ b/editor/Editor/InterpreterField.lean
+@@ -0,0 +1,10 @@
++import Editor.StringPool
++
++namespace Editor.Interpreter
++
++@[simp] def kernelReading (bytes : ByteArray) : Except String ByteArray := do
++  unless 2 ≤ bytes.size && bytes.size ≤ 4096 && bytes.data.back? == some 0 do
++    throw "invalid Linux interpreter pathname"
++  StringPool.lookup bytes 0
++
++end Editor.Interpreter
