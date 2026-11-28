@@ -1,0 +1,25 @@
+--- a/theory/ElfTheory/LinkedOwners.lean
++++ b/theory/ElfTheory/LinkedOwners.lean
+@@ -59,2 +59,2 @@
+-def sites (size : Nat) (head : ByteArray) (wanted : List {p : Nat // p+4 ≤ size}) :
+-    Reading (List (Site size)) := do
++def recordLinks (size : Nat) (head : ByteArray) (wanted : List {p : Nat // p+4 ≤ size}) :
++    Reading (List (Nat × List {p : Nat // p+4 ≤ size})) := do
+@@ -84,3 +84,14 @@
+-    let pool ← extent (row link)
+-    if h : pool.stop ≤ size then return owners.map (fun p => (⟨pool,h⟩,p))
+-    else throw "linked string table outside file"
++    return [(row link,owners)]
++
++def checkedPool (f : Format) (size row : Nat) : Reading {a : Area // a.stop ≤ size} := do
++  let pos ← field f (row+f.rowOffset false) f.width
++  let len ← field f (row+f.rowSize false) f.width
++  let pool := Area.mk pos len
++  if h : pool.stop ≤ size then return ⟨pool,h⟩ else throw "linked string table outside file"
++
++def sites (size : Nat) (head : ByteArray) (wanted : List {p : Nat // p+4 ≤ size}) :
++    Reading (List (Site size)) := do
++  let groups ← recordLinks size head wanted
++  groups.flatMapM fun (row,owners) => do
++    let pool ← checkedPool (format head) size row
++    return owners.map (pool,·)
