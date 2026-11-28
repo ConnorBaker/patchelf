@@ -1,0 +1,276 @@
+--- a/theory/ElfTheory/NeededPool.lean
++++ b/theory/ElfTheory/NeededPool.lean
+@@ -43,7 +43,7 @@
+     simp only [visit,List.findSome?_isSome_iff]
+     exact ⟨a,mem,by simp [checked next ok,hr]⟩
+ 
+-private theorem compatible_of_model (hs : Satisfies q f) (all : ∀ g ∈ gs, Models g f) : Compatible gs q := by
++theorem compatible_of_model (hs : Satisfies q f) (all : ∀ g ∈ gs, Models g f) : Compatible gs q := by
+   induction gs generalizing q with
+   | nil => exact ⟨q,consistent_of_satisfies hs,List.Subset.refl _,by simp⟩
+   | cons g gs ih =>
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -160,7 +160,8 @@
+ /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
+     tables must match the nominal mapped roots. Symbol names are read for every
+     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
+-private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
++def readingWith (dynNames : Bool → Format → Area → Array Nat → Reading (Array ByteArray))
++    (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
+   let head ← fetch ⟨0,64⟩
+   let f := format head
+   let machine ← liftExcept (f.read head 18 2)
+@@ -211,7 +212,7 @@
+       objects := objects ++ subscriptions
+       if s.info == poolIndex then
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+-        let names ← symbolNames f bound rows
++        let names ← dynNames (s.kind == 11) f bound rows
+         if s.kind == 11 then
+           if ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names then
+             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
+@@ -236,8 +237,11 @@
+     else if s.info == poolIndex && s.base != ds.base then throw "uninterpreted section linked to the dynamic pool"
+   return (result.toList,objects.toList)
+ 
++def withNames (names : Array ByteArray) := readingWith fun active f pool rows =>
++  if active then pure names else symbolNames f pool rows
++
+ def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
+-  (reading additionalTargets size l).run
++  (readingWith (fun _ => symbolNames) additionalTargets size l).run
+ 
+ abbrev query := queryWith []
+ 
+--- /dev/null
++++ b/theory/ElfTheory/OrdinalRename.lean
+@@ -0,0 +1,102 @@
++import ElfTheory.NeededPool
++import ElfTheory.Removal
++
++namespace ElfTheory.OrdinalRename
++open Editor Editor.Header Acquisition NeededPool
++
++def directory (size : Nat) : Reading (Removal.Roots × Entry) := do
++  let g ← Removal.roots size
++  let sym ← LinkedOwners.label (← fetch ⟨0,64⟩) g.sections ".dynsym"
++  unless (g.sections.toList.filter (·.kind == 11)).map (·.base) == [sym.base] &&
++    sym.file.stop ≤ size do throw "ambiguous dynamic symbol owner"
++  return (g,sym)
++
++def positions (sym : Entry) :=
++  (List.range (sym.file.len/24)).map fun i => sym.file.pos+24*i
++
++def names? (src : ByteArray) := do
++  let (_,sym) ← ((directory src.size).run.run src).toOption
++  let l ← VersionOwners.Runtime.route src
++  (positions sym).mapM fun p => readName src l.dynamicPool (p,4)
++
++structure Offer (src : ByteArray) where
++  original : NeededRead.Layout
++  sym : Entry
++  root : Removal.Roots
++  routed : VersionOwners.Runtime.route src = some original
++  elected : ((directory src.size).run.run src).toOption = some (root,sym)
++  sites : List Nat
++  window : Area
++  retained : Query (Except String PoolUses.Observation)
++  fixed : List Area
++
++def Offer.layout (o : Offer src) : NeededRead.Layout :=
++  {o.original with frame := o.original.frame ++ (directory src.size).run.spans src ++
++    o.retained.spans src ++ o.fixed}
++
++def demand (pool : Area) (old target : ByteArray) (p : Nat) : Family.Demand :=
++  ⟨(p,4),pool,fun n => if n == old then target else n⟩
++
++/-- Match the version-selector array to both its runtime tag and its declared
++    dynsym owner. A retained directory and array preserve each original ordinal. -/
++def version? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (sym : Entry) : Option Unit := do
++  let ss := g.sections
++  match ss.toList.filter (·.kind == 0x6fffffff), NeededRead.values rows 0x6ffffff0 with
++  | [], [] => pure ()
++  | [v], [va] =>
++    guard (v.va == va && (ss[v.info]?.map (·.base)) == some sym.base &&
++      v.file.len == sym.file.len / 24 * 2 && Word.readAt src (v.base+56) 8 == some 2 &&
++      ((NeededRead.mapped g.programs va v.file.len).run.run src).toOption == some v.file)
++  | _, _ => none
++
++def offer? (src old target : ByteArray) : Option (Offer src) := do
++  guard (!old.isEmpty && old.size == target.size && !target.data.contains 0)
++  let ⟨(g,sym),hd⟩ ← ((directory src.size).run.run src).toOption.attach
++  let ⟨l,hl⟩ ← (VersionOwners.Runtime.route src).attach
++  let dynamic ← (DynamicRows.scan g.f (g.named.file.bytes src)).toOption
++  guard (l.pool == g.strings && l.pool == g.linked && l.dynamicPool == l.pool)
++  version? src g dynamic sym
++  let rows := positions sym
++  let names ← rows.mapM fun p => readName src l.dynamicPool (p,4)
++  guard (!names.contains target)
++  let sites := (rows.zip names).filterMap fun (p,n) => if n == old then some p else none
++  let first ← sites.head?
++  let idx ← Word.readAt src first 4
++  guard (sites.all fun p => Word.readAt src p 4 == some idx)
++  let slots := sites.map fun p => Area.mk p 4
++  let win : Area := ⟨idx,old.size+1⟩
++  let targets := {win with pos := l.pool.pos+idx} :: slots
++  let wanted := (names.map fun n => if n == old then target else n).toArray
++  let query := (PoolUses.withNames wanted targets src.size l).run
++  let _ ← (query.run src).toOption
++  let objects ← Removal.subscribers? src g dynamic targets
++  let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++  let others ← l.refs.mapM fun r => do
++    let n ← r.name src
++    let i ← Word.readAt src r.word.pos r.word.len
++    return Area.mk (r.pool.pos+i) (n.size+1)
++  let sentinels : List Area := [⟨sym.file.pos,24⟩,⟨l.pool.pos,1⟩,⟨l.pool.stop-1,1⟩]
++  let sections := (g.sections.toList.filter fun s => s.kind != 8 && s.base != sym.base &&
++    (s.kind != 3 || s.file != l.pool)).map (·.file)
++  let segments := (g.programs.toList.filter fun p => ![1,0x6474e552].contains p.kind).map (·.file)
++  -- Both hash observations use the same physical bytes, before assigning coordinates.
++  for h in g.sections do
++    if [5,0x6ffffff6].contains h.kind then
++      let read := fun ns => (SymbolHash.observe g.f (h.kind != 5) (h.file.bytes src) ns).toOption
++      let original ← read names.toArray
++      guard (read wanted == some original)
++  return ⟨l,sym,g,hl,hd,sites,win,query,sentinels ++ objects ++ notes ++ others ++ sections ++ segments⟩
++
++def edit? (src old target : ByteArray) : Option ByteArray := do
++  let o ← offer? src old target
++  Family.realize? src o.layout (positions o.sym) (demand o.layout.dynamicPool old target) o.window []
++
++def apply? (src : ByteArray) : List (ByteArray × ByteArray) → Option ByteArray
++  | [] => some src
++  | [(old,target)] => edit? src old target <|> do
++      let ns ← names? src
++      guard (old == target || !ns.contains old)
++      return src
++  | _ => none
++
++end ElfTheory.OrdinalRename
+--- /dev/null
++++ b/theory/ElfTheory/OrdinalRenameSource.lean
+@@ -0,0 +1,45 @@
++import ElfTheory.OrdinalRename
++namespace ElfTheory.OrdinalRename
++open Editor.Header Acquisition NeededPool
++variable {src old target : ByteArray}
++
++def supported (src old target : ByteArray) (o : Offer src) (cell : Nat → UInt8) :=
++  o.window.stop ≤ o.layout.pool.len && (positions o.sym).all fun p =>
++    (Family.options src o.layout (positions o.sym) (demand o.layout.dynamicPool old target) o.window [] p).any
++      fun q => q.all fun (c,b) => c.read cell == b
++
++theorem resource_of_supported {o : Offer src} {cell : Nat → UInt8} (h : supported src old target o cell) :
++    Family.Source src o.layout (positions o.sym) (demand o.layout.dynamicPool old target) o.window [] := by
++  simp only [supported,Bool.and_eq_true,decide_eq_true_eq] at h
++  obtain ⟨room,all⟩ := h
++  refine ⟨room,compatible_of_model (f := cell) (by simp [Coordinates.Satisfies]) ?_⟩
++  intro g mem
++  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp mem
++  obtain ⟨q,hq,model⟩ := List.any_eq_true.mp (List.all_eq_true.mp all p hp)
++  exact ⟨q,hq,fun c hc => eq_of_beq (List.all_eq_true.mp model c hc)⟩
++
++theorem from_original {o : Offer src} (acquired : offer? src old target = some o)
++    (capacity : Family.Source src o.layout (positions o.sym)
++      (demand o.layout.dynamicPool old target) o.window [])
++    (bounds : ∀ p ∈ positions o.sym, (demand o.layout.dynamicPool old target p).InBounds src.size) :
++    ∃ out ns, apply? src [(old,target)] = some out ∧ names? src = some ns ∧
++      names? out = some (ns.map (fun n => if n == old then target else n)) ∧ out.size = src.size ∧
++      o.retained.run out = o.retained.run src ∧ ∀ a ∈ o.fixed, a.bytes out = a.bytes src := by
++  obtain ⟨out,built,sz,frame,_,changed⟩ := Family.from_layout src capacity bounds
++  have same := (directory src.size).run.locality src out (fun a m => frame a (by simp [Offer.layout,m]))
++  have chosen : ((directory out.size).run.run out).toOption = some (o.root,o.sym) := by
++    rw [sz,same,o.elected]
++  have fresh : VersionOwners.Runtime.route out = some o.original :=
++    NeededRead.routeWith_stable o.routed sz (fun a m => frame a (by simp [Offer.layout,m]))
++  obtain ⟨ns,before,after⟩ := mappedNames (ps := positions o.sym)
++    (old := fun p => readName src o.original.dynamicPool (p,4))
++    (new := fun p => readName out o.original.dynamicPool (p,4))
++    (sub := fun n => if n == old then target else n) (fun p m => changed p m)
++  have success : edit? src old target = some out := by simpa [edit?,acquired] using built
++  refine ⟨out,ns,by simp [apply?,success],?_,?_,sz,?_,?_⟩
++  · simpa [names?,o.elected,o.routed] using before
++  · simpa [names?,chosen,fresh] using after
++  · exact o.retained.locality src out (fun a m => frame a (by simp [Offer.layout,m]))
++  · exact fun a m => frame a (by simp [Offer.layout,m])
++
++end ElfTheory.OrdinalRename
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -4,6 +4,7 @@
+ import ElfTheory.CacheBuild
+ import Editor.SearchPath
+ import ElfTheory.FixedDebug
++import ElfTheory.OrdinalRename
+ 
+ private abbrev Bytes := ByteArray
+ 
+@@ -16,7 +17,26 @@
+ private def argument (name : Bytes) : IO Bytes :=
+   if name[0]? == some 64 then readFile (name.extract 1 name.size) else pure name
+ 
++@[extern "editor_read_map_line"]
++private opaque mapLine (input : @& IO.FS.Handle) : BaseIO Bytes
++
++private def readMap (path : Bytes) (prior : List (Bytes × Bytes)) : IO (List (Bytes × Bytes)) := do
++  let file ← Editor.SearchPath.openBytes path
++  let space := fun (b : UInt8) => b == 32 || (9 ≤ b && b ≤ 13)
++  let mut pairs := prior
++  repeat
++    let line ← mapLine file
++    let (word,tail) := (line.toList.dropWhile space).span (!space ·)
++    if word.isEmpty then break
++    let old : Bytes := ⟨word.toArray⟩
++    let target : Bytes := ⟨((tail.dropWhile space).takeWhile (!space ·)).toArray⟩
++    if target.isEmpty || (pairs.lookup old).isSome || old.data.contains 64 || target.data.contains 64 then
++      throw <| IO.userError "invalid symbol name map"
++    pairs := (old,target) :: pairs
++  return pairs
++
+ private structure Request where
++  symbols : Option (List (Bytes × Bytes)) := none
+   addDebug : Bool := false
+   buildCache : Bool := false
+   printPath : Bool := false
+@@ -38,7 +58,10 @@
+ private def parse (req : Request) : List Bytes → IO Request
+   | [] => pure req
+   | word :: rest => do
+-    if word == "--remove-needed".toUTF8 || word == "--add-needed".toUTF8 then
++    if word == "--rename-dynamic-symbols".toUTF8 then
++      let path :: tail := rest | throw <| IO.userError "missing symbol map"
++      parse {req with symbols := some (← readMap path (req.symbols.getD []))} tail
++    else if word == "--remove-needed".toUTF8 || word == "--add-needed".toUTF8 then
+       let name :: tail := rest | throw <| IO.userError "missing dependency name"
+       let lib ← argument name
+       if word == "--add-needed".toUTF8 then parse {req with add := lib :: req.add} tail
+@@ -91,8 +114,8 @@
+       throw <| IO.userError "--output option only allowed with single input file"
+     if req.setPath.isSome && req.addPath.isSome then
+       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
+-    unless (req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+-      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--output FILE] INPUT"
++    unless (req.symbols.isSome || req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
++      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--rename-dynamic-symbols MAP] [--output FILE] INPUT"
+     for file in req.files.reverse do
+       let src ← readFile file
+       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
+@@ -147,7 +170,9 @@
+         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
+       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.addWithCache? · req.add) renamed
+       let tagged ← if req.addDebug then IO.ofExcept (ElfTheory.FixedDebug.edit added) else pure added
+-      let out ← if req.buildCache then ElfTheory.CacheBuild.build tagged else pure tagged
++      let cached ← if req.buildCache then ElfTheory.CacheBuild.build tagged else pure tagged
++      let out ← step "dynamic-symbol rename" req.symbols.isNone
++        (ElfTheory.OrdinalRename.apply? · (req.symbols.getD [])) cached
+       if req.output.isSome || out != src then
+         let dest := req.output.getD file
+         publish (dest.push 0) out
+--- a/theory/ElfTheory.lean
++++ b/theory/ElfTheory.lean
+@@ -7,3 +7,4 @@
+ import ElfTheory.Addition
+ import ElfTheory.FirstPathPublication
+ import ElfTheory.FixedDebugProof
++import ElfTheory.OrdinalRenameSource
