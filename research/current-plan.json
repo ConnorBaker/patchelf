@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T13:46:37Z",
+  "updated_utc": "2026-11-28T13:50:04Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3543,7 +3543,44 @@
           "denotation/symbols/ordinal-command.md",
           "compact-editor/rename-lookup/unchanged-index/selected-ordinal.md"
         ],
-        "symbol_map_falsifier": "The original one-bucket SysV table [1,3,1,0,2,0] serializes identically when indexed names alpha,beta both become target, yet its actual same-name ranks change from [0,0] to [0,1]. The distinct-target control retains both zeroes; an unindexed ordinal has no rank. This matters for the V2 rank promise. A caller observing only eligible external definitions can have a weaker demand. V2 also requires the section and runtime VERSYM roots to coincide before deciding that an unmatched map is an identity. The selected SET already preserves separate roots and several page answers. The source-code mismatch is identified; the exact combined V2 binary on that split SET output has not been run."
+        "symbol_map_falsifier": "The original one-bucket SysV table [1,3,1,0,2,0] serializes identically when indexed names alpha,beta both become target, yet its actual same-name ranks change from [0,0] to [0,1]. The distinct-target control retains both zeroes; an unindexed ordinal has no rank. This matters for the V2 rank promise. A caller observing only eligible external definitions can have a weaker demand. V2 also requires the section and runtime VERSYM roots to coincide before deciding that an unmatched map is an identity. The selected SET already preserves separate roots and several page answers. The source-code mismatch is identified; the exact combined V2 binary on that split SET output has not been run.",
+        "split_set_source": {
+          "selected_native": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0",
+          "before": "cf4245938b21d4e4a1108f2b293ab1818a969fb594f0fbd0726afbdf48b595ce",
+          "after": "2951942a569e7c9e6e97f8f5985cd5949f482bf330a2afab588b95fd22424aea",
+          "bytes": 217088,
+          "runtime_versym_va": 196608,
+          "named_versym_va": 726,
+          "ordinal_1_by_page": [
+            [
+              4096,
+              131074,
+              15
+            ],
+            [
+              8192,
+              131074,
+              15
+            ],
+            [
+              16384,
+              196610,
+              29
+            ],
+            [
+              32768,
+              196610,
+              29
+            ],
+            [
+              65536,
+              196610,
+              29
+            ]
+          ],
+          "control": "Same before and after version reads. Adding --print-rpath gave the original path and byte-identical output. Fresh path new. Native default and V1 api calls both returned 35, V2 absent, separate versioned external client returned 35. Disposable independent input/output generation removed (1,552,384 allocated bytes).",
+          "pending": "Ordinary V2 on this exact selected output, matched and unmatched map, and scoped candidate comparing the named and independently mapped readings."
+        }
       }
     }
   },
