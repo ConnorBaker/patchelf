@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T05:15:04Z",
+  "updated_utc": "2026-11-28T05:28:17Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/fixed_assignment_release",
+    "measurements": "../theory/tests/upstream-suite.json#/shared_table_file_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -163,8 +163,8 @@
     }
   },
   "current_gate": {
-    "status": "The selected editor has a newly reproduced dlopen regression on a long first RUNPATH for an original versioned AArch64 DSO. The emitted RUNPATH and dependencies reopen correctly and glibc 2.39 refuses to load the file. Selected 39c32eaf3, native 9da62279, has 7,067 reachable and 7,790 maintained lines, up 26. SET-RUNPATH and SET-SONAME use the same original occurrence fixed-point equation. All seven of the 16 pristine executables that accept first RUNPATH now accept repetition with identical bytes. Five ELF32 repeats previously refused. All old successful path and SONAME file results are preserved for every input. A relocated MIPSel program runs before and after a later upstream dependency rename. The AArch64 suite stays at 28 of 75 (38 fail, 9 skip), with all six cache scripts passing. Pinned upstream passes 65 (0 fail, 10 skip). The 16 official interpreter/first-path combinations remain open in the selected editor. The separated string-table experiment passes 36 (30 fail, 9 skip) at 8,074 maintained lines. Its width, index and legal section footprints expand the source domain. Its pool-first restriction excludes working aligned layouts. The separate later broader editor passes 64 at 7,945 lines with different guarantees. The small whole-editor goal and a general changed-file source construction remain open.",
-    "next_action": "Require preservation of glibc’s original DSO mapping admission while solving the shared table substitution below. The 3128/3129-byte request boundary on the same versioned library separates an in-file success from an unloadable EOF placement. Price an offer in the original file gap and check existing successful ET_EXEC and ET_DYN consumers under their own loading roles. Compare the two complete operations that move the dynamic string table: setting a first RUNPATH and replacing a versioned dependency. Interpret a requested table together with the section links, DYNAMIC address and size words, string offsets, and independently retained original reads. Ask whether a single substitution derived from these readers can replace both growth constructions. The four candidate modules contain 904 lines. FirstPathPublication lines 225–318 serve existing fitting, SHRINK and retag guarantees. This leaves at most 810 lines exposed before charging other clients and all new code; eliminating all 810 could leave no fewer than 6,980 maintained lines. The existing setters already share TableExtent preparation for some placements. Measure actual retirements and every replacement proof. The earlier two-operation construction used sectionless, unversioned inputs. Exercise named/linked and runtime roots, a genuinely versioned provider, the old-address MIPSel reader and a following package operation. Preserve each qualified original success and its requested observations. Different legal representations may satisfy this contract. Close the experiment if it only shares an index or a record, moves verification onto the proposed file, or leaves the maintained editor larger without a newly covered public behavior. Revisit the full command inventory at that point.",
+    "status": "Selected a874af743, native 8211a8f2, derives a first RUNPATH for a working versioned AArch64 DSO that 39c32eaf3 made unloadable. It reads the original and proposed program headers for glibc admission and post-close page bounds. Existing resident offers and licensed EOF offers precede placements inside the original file. The 4,335-byte edit retains all 35 original string-table bytes at their virtual address and the versioned call. An explicit subscriber at VA 968 changes the chosen file offset from 932 to 969 and retains its zero. The complete editor is 7,147 reachable and 7,871 maintained lines, up 81. On the pinned upstream suite it passes 29, fails 37 and skips 9. Upstream passes 65 and skips 10. grow-file.sh is the single gain. All seven previously successful standalone first paths in the 16-fixture corpus retain their bytes, including on repetition. All 16 scripts combining interpreter and path remain open. Pinned upstream replaces the versioned dependency on both long outputs. The selected Lean command refuses. The broader historical editor passes 64 at 7,945 maintained lines under different guarantees. Whole-editor concision, general source sufficiency and upstream parity remain open.",
+    "next_action": "Can the two operations that move a referenced string table share a construction that also supports ordinary --replace-needed libold.so box on the actual files produced by a874af743? Start with ordered NEEDED and the GNU version-owner readings, the three potentially distinct tables, the original virtual address retained by a running consumer, and ELF section ownership. Reopen the selected 932 and 969 outputs as the originals of the second operation. Both elect a 153-byte .shstrtab immediately after .dynstr, starting with 00 2e 73 79. The four bytes needed by box plus NUL belong to a live section. Trace CachedReplacement.edit? through the fixed and TableReplacement growth offers. Compare a valid placement keeping that section and its name lookups with one that releases or moves it. Check private providers with the old provider present, then withdraw only box after the rename. Include independent linked/mapped names and the old-address MIPSel reader. Measure retirements in both public constructors, proof/adapters included, against 7,871 maintained lines. A local placement variant earns adoption only with a new public behavior or a smaller complete editor at matched guarantees. Return to the full inventory if neither occurs.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1050,7 +1050,7 @@
       "next_decision": "/current_gate/next_action",
       "previous_review": "6da947964:research/current-plan.json#/current_gate/review_at_pause",
       "current_alignment": {
-        "baseline": "39c32eaf3 adds 26 maintained lines and admits five previously failed repeated path setters plus a fixed SONAME on ELF32. Every previous successful file output is preserved. Zero official scripts changed. The change advances the original-source requirement for fixed assignments. Whole-editor concision and upstream parity remain unmet.",
+        "baseline": "Selected a874af743, native 8211a8f2, derives a first RUNPATH for a working versioned AArch64 DSO that 39c32eaf3 made unloadable. It reads the original and proposed program headers for glibc admission and post-close page bounds. Existing resident offers and licensed EOF offers precede placements inside the original file. The 4,335-byte edit retains all 35 original string-table bytes at their virtual address and the versioned call. An explicit subscriber at VA 968 changes the chosen file offset from 932 to 969 and retains its zero. The complete editor is 7,147 reachable and 7,871 maintained lines, up 81. On the pinned upstream suite it passes 29, fails 37 and skips 9. Upstream passes 65 and skips 10. grow-file.sh is the single gain. All seven previously successful standalone first paths in the 16-fixture corpus retain their bytes, including on repetition. All 16 scripts combining interpreter and path remain open. Pinned upstream replaces the versioned dependency on both long outputs. The selected Lean command refuses. The broader historical editor passes 64 at 7,945 maintained lines under different guarantees. Whole-editor concision, general source sufficiency and upstream parity remain open.",
         "corrections": "Stopped the i386 lane, ruled out normalized Entry arrays with real GNU flags, distinguished library LOAD ownership from process mappings with device and inode, and checked the actual compiled 120-line relocation baseline when pricing the two cache constructions. Replacing one grant lost three working packages; the combined 122-line extension retained them at higher whole-editor cost.",
         "source": "/current_gate/detached_first_build/directory_ablation/combined_public",
         "prior": "a6fec8e11:research/current-plan.json#/current_gate/review_at_pause",
@@ -1095,7 +1095,7 @@
             "https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-map-segments.h#L90-L113",
             "https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c"
           ],
-          "open": "Recover a usable file from the original while retaining the glibc loading role, other enrolled mappings, and named and versioned dependency observations. The earlier table-movement proofs cover their stated directory, page, and name readers.",
+          "open": "The previously observed unloadable SET is corrected on both tested originals at a874af743. The next selected dependency replacement and the general source-only sufficiency result remain open. See /current_gate/next_action and the selected receipt.",
           "independent_replay": "Built the source again from C and a versioned linker script. The original and all three selected output hashes matched. With a C dlopen harness the 3128-byte path called (31,46,7), the 3129- and 4335-byte files failed in dlopen under RTLD_LAZY and RTLD_NOW, and the ordinary versioned replacement called (79,46,7). Pinned upstream and broader Lean both published working 4335-byte results, with and without print. Each still called (79,46,7) after the next upstream replacement and failed to find box when that private provider was withdrawn.",
           "evidence": [
             "denotation/tests/growth/needed-prefix.md#when-do-the-loader-and-the-section-consumers-accept-a-rebound-string-table",
@@ -1110,6 +1110,20 @@
             "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Order/Basic.lean#L870",
             "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Data/Part.lean#L356"
           ]
+        },
+        "shared_table_file_release": {
+          "source": "a874af7432d338ed98b6bf2a16ec5fa1a2d1bf4d",
+          "comparison": "The boolean-only admission allowed four extra residual pages. The quantitative bound reuses Area.covers and Lean Option.all/any. The in-file and EOF cases use identical binding, row installation, fresh file readers and the generalized FirstPath.set_from_original. The earlier 810-line gross retirement estimate applied before these changes. No whole-editor source reduction was realized.",
+          "source_boundary": "One admitted original LOAD and storage interval plus permitted writes and a successful check on the constructed metadata stage imply that the ordinary setter publishes a file with the elected readings. This last stage check is still a hypothesis. With a nonzero byte at 932 the first proposed start is rejected although a working representative at 4096 retains the byte.",
+          "evidence": [
+            "../theory/ElfTheory/FirstPath.lean",
+            "../theory/ElfTheory/FirstPathPublication.lean",
+            "denotation/tests/growth/pool-mapper.md",
+            "denotation/tests/growth/needed-prefix.md",
+            "denotation/tests/growth/GapSource.lean",
+            "../theory/tests/upstream-suite.json#/shared_table_file_release"
+          ],
+          "terminal_symbol": "At a874af743 an originally consistent static symbol table placed at EOF can become the raw terminal that the writer copies. On the 4336-byte AArch64 request, a fresh STT_SECTION for .dynstr still denotes 608 while the new table begins at 932. The DSO returns 31,46,7. Check the elected symbol and raw reader independently on both in-file and EOF library/package representatives."
         }
       }
     },
@@ -2983,6 +2997,11 @@
       "binary": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
       "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
       "retrieve": "git show 617fead6c:research/current-plan.json"
+    },
+    "preceding_shared_table_plan": {
+      "commit": "28218867a",
+      "path": "research/current-plan.json",
+      "decision": "Original 39c32eaf3 mapping regression, fixed-assignment result, predecessor source counts and prior whole-table retirement estimate."
     }
   },
   "first_runpath_design": {

@@ -1,6 +1,6 @@
 {
-  "theory_source": "39c32eaf35b52f76f648102bc8feba7f15c28e96",
-  "theory_native_sha256": "9da622796c29a037c90585d64fd88cdd30fb182113602b3b6b6676c977b34e8a",
+  "theory_source": "a874af7432d338ed98b6bf2a16ec5fa1a2d1bf4d",
+  "theory_native_sha256": "8211a8f28123a85bedf9df2ef82db1773b7e7dbbc926031441a85b074a426823",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
@@ -17,22 +17,22 @@
   "upstream": {
     "TOTAL": 75,
     "PASS": 65,
-    "FAIL": 0,
     "SKIP": 10,
+    "FAIL": 0,
     "ERROR": 0
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 28,
-    "FAIL": 38,
+    "PASS": 29,
     "SKIP": 9,
+    "FAIL": 37,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 36,
-    "C++ PASS / Lean PASS": 28,
+    "C++ PASS / Lean FAIL": 35,
+    "C++ PASS / Lean PASS": 29,
     "C++ SKIP / Lean FAIL": 1,
     "C++ SKIP / Lean SKIP": 9
   },
@@ -45,7 +45,6 @@
       "contiguous-note-sections.sh",
       "empty-note.sh",
       "endianness.sh",
-      "grow-file.sh",
       "invalid-elf.sh",
       "modify-execstack.sh",
       "no-gnu-hash.sh",
@@ -86,6 +85,7 @@
       "build-resolution-cache-symtab.sh",
       "build-resolution-cache.sh",
       "force-rpath.sh",
+      "grow-file.sh",
       "no-dynamic-section.sh",
       "output-flag.sh",
       "overlapping-segments-after-rounding.sh",
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "Original-occurrence fixed assignments for SET-RUNPATH and SET-SONAME. All previous successful file-setter outputs retain their exact bytes. Five previously refused ELF32 path repetitions now succeed. First-RUNPATH admission stays at seven of 16 originals. All 74 distinct Automake script results match the preceding selected editor.",
+  "scope": "First RUNPATH with a retained ordinary glibc admission and residual-page bound, using an admitted EOF or in-file LOAD and the original and freshly reopened ELF readers. grow-file.sh now passes. All 16 standalone first-path results on the upstream prebuilt files agree with 39c32eaf3, as do the bytes of its seven successes. The two 4,335-byte versioned DSO outputs illustrate the eligible in-file construction and the remaining next-replacement refusal.",
   "upstream_head_check": "2026-11-28 UTC. git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned 2b4b49d36b62690860414dd127f567be4f1f3208 for master and no unstable head.",
-  "previous_receipt": "34c75f205:theory/tests/upstream-suite.json",
+  "previous_receipt": "040080419:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -3073,6 +3073,327 @@
       "source_scope": "The index/width proof prices the actual compound binder. Mixed success still tests original-to-proposed section separation and the freshly interpreted path. A source-wide theorem that a feasible file is selected remains open.",
       "evidence": "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/separated-choice.md",
       "cold_build": "A separate reconstruction from 61bba291543c1733892bcf045bc08300dac908d2 and the five archived patches built 179 Lake jobs and reproduced the full native digest."
+    }
+  },
+  "shared_table_file_release": {
+    "source": "a874af7432d338ed98b6bf2a16ec5fa1a2d1bf4d",
+    "binary": "8211a8f28123a85bedf9df2ef82db1773b7e7dbbc926031441a85b074a426823",
+    "binary_bytes": 8702712,
+    "previous_source": "39c32eaf35b52f76f648102bc8feba7f15c28e96",
+    "source_verification": {
+      "files": 58,
+      "sha256": "d4fbc487618aff7febf436566e954c0992f319ef47380c1ffc73929c8a183697",
+      "previous_sha256": "a943d8e75d8ea814a42d7a0323d0432511e5e4a11dee02aabd14540d00f870e8",
+      "method": "Sort repository-relative path strings lexicographically. Hash the concatenation of each path, one space, lowercase SHA256 of its contents and LF. All files matched the source commit, an independently archived build and the ordinary worktree. The old checksum was recomputed by the same method. The 169-job cold build and ordinary Lake build gave the same AArch64 native.",
+      "cold_build": "Both default Lake targets built from a fresh git archive with 169 jobs. The independently archived, ordinary checkout and suite executable SHA-256 values match.",
+      "axioms": "Plan.published_mapper, set_from_original, Plan.published_read and FirstPath.prior each report exactly propext, Classical.choice and Quot.sound.",
+      "fresh_kernel": "The independent source-archive build passed lake env leanchecker --fresh ElfTheory.FirstPathPublication and lake env leanchecker --fresh ReplacementCmd under Lean 4.36.0-rc2."
+    },
+    "modules": {
+      "FirstPath.lean": "22b42fbe89f22152ef7dbb5946913180f66ccad49b3e3632df6033ae22b7cb8e",
+      "FirstPathSource.lean": "97d91fa2520651cfb20fda23545315fb1e96ad0498388bb5d2f7ac54a8146f99",
+      "FirstPathPublication.lean": "c68d135d6c11146aa3e1a914ba1eeb34d11b1442a49751aba7c0c6a51989c27e",
+      "ExtendedLoad.lean": "d9824fc023c4e587accdb6ac6b0bdb2d1420872e046fd59ee328915d129487ac"
+    },
+    "measurement_at_product_source": {
+      "local": {
+        "files": 32,
+        "lines": 5076,
+        "bytes": 275456
+      },
+      "shared": {
+        "files": 18,
+        "lines": 1951,
+        "bytes": 97831
+      },
+      "all_local": {
+        "files": 39,
+        "lines": 5800,
+        "bytes": 316242
+      },
+      "reachable": {
+        "files": 51,
+        "lines": 7147,
+        "bytes": 378253
+      },
+      "maintained": {
+        "files": 58,
+        "lines": 7871,
+        "bytes": 419039
+      },
+      "replays": {
+        "files": 44,
+        "lines": 4412,
+        "bytes": 222434
+      },
+      "both_products_and_proofs": {
+        "files": 112,
+        "lines": 13677,
+        "bytes": 761635
+      }
+    },
+    "increment_from_39c32eaf3": {
+      "reachable_lines": 80,
+      "reachable_bytes": 3767,
+      "maintained_lines": 81,
+      "maintained_bytes": 3887
+    },
+    "quantitative_only": {
+      "maintained_lines": 7825,
+      "maintained_bytes": 417028,
+      "additional_in_file_lines": 46,
+      "additional_in_file_bytes": 2011
+    },
+    "proof_scope": "FirstPath.set_from_original takes an original LOAD and an EOF or in-file storage interval, an admitted bound plan with permitted writes, a successful calculated directory and capacity check, and refusal of the earlier resident setter. Some actual winning plan then has freshly published readings. Plan.published_mapper transfers original successful admission and the bound on the residual page interval to the directory re-read from that output. The theorem need not identify which feasible plan wins. GapSource.lean separately evaluated the qualifying resource and the process replay independently identified the winner on each original.",
+    "official": {
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "SKIP": 10,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "previous": {
+        "TOTAL": 75,
+        "PASS": 28,
+        "SKIP": 9,
+        "FAIL": 38,
+        "ERROR": 0
+      },
+      "boolean_only": {
+        "TOTAL": 75,
+        "PASS": 28,
+        "SKIP": 9,
+        "FAIL": 38,
+        "ERROR": 0
+      },
+      "quantitative_only": {
+        "TOTAL": 75,
+        "PASS": 28,
+        "SKIP": 9,
+        "FAIL": 38,
+        "ERROR": 0
+      },
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 29,
+        "SKIP": 9,
+        "FAIL": 37,
+        "ERROR": 0
+      },
+      "changed_scripts": {
+        "grow-file.sh": [
+          "FAIL",
+          "PASS"
+        ]
+      },
+      "fixture_sha256_on_each_run": {
+        "main": "3f4062ccdc7cb09001bb3c280130b137d555af89817fe5890073a14573074b7a",
+        "main-no-pie-rpath": "ead777c74163be6a7d1d523b00be10b24aaa5f594ed38c686257f1f6f7f028ec",
+        "libfoo.so": "df33cd69cd2ab4b8c87cd97809f7419d869a19421896c33ac1264d0999288fb8",
+        "libbar.so": "cd82204cd8d614b8938a02b433dde6cebb95d6f51df61529fb244bae99301832"
+      },
+      "status_sha256": {
+        "upstream": "8c99a1b0500d675276d6e21e8ff59319a7d96f9c53b7f98a51095edebdecfc82",
+        "selected": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
+        "licensed": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
+        "quantitative": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
+        "gap": "d02497e2bce6a67daf95fc678f73f3db19490d9bcf88bdc5380d93142992f781"
+      },
+      "native_sha256": {
+        "upstream": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+        "selected": "9da622796c29a037c90585d64fd88cdd30fb182113602b3b6b6676c977b34e8a",
+        "licensed": "05448ba03f3702c8f73819527c9cf7ae67fc35102a2cda54e5797e02f0691faf",
+        "quantitative": "f2b099fe72602b8668d9cc649c8819cbaf469ed04583f2a9a7ece9a8635cdc94",
+        "gap": "8211a8f28123a85bedf9df2ef82db1773b7e7dbbc926031441a85b074a426823"
+      },
+      "runner": "research/production-resolution-cache/independent-argv-suite.py::suite, pristine configured tree restored at the same absolute path for each run",
+      "seed": 2085591,
+      "iters": 25,
+      "locale": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "glibc": {
+      "source": "ET_DYN without the effective DF_1_PIE bit. Five enrolled page sizes. On AArch64 glibc 2.39 a library with PT_INTERP can also load into a new dlmopen namespace.",
+      "meaning": "For each original congruent LOAD world, preserve an initially passing glibc first/last LOAD protection-bound check and restrict the possible residual interval beyond the reserved end to a subset of the original. Read all earlier enrolled byte ranges through their own selectors. Actual dlclose observations use the mapped file device and inode on the native 4 KiB host.",
+      "role_controls": [
+        "A grouped implication hid a new first-LOAD protection failure on an originally loadable object.",
+        "A pair of booleans allowed pages 33 through 38 to remain after dlclose where the original left only 33 and 34.",
+        "Quantitative checking accepted the neighbor retaining pages 33 through 36 and a later read-only LOAD. A marked PIE executed directly before and after SET."
+      ],
+      "sources": [
+        "https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-map-segments.h#L76-L150",
+        "https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L1124-L1158",
+        "https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-unmap-segments.h#L24-L33"
+      ],
+      "actual_new_command": "On the quantitative EOF-only trial the two-LOAD input and the masked middle-LOAD input refused. The released in-file offer also publishes retained-page results on both. The initially escaped 33–34 pages still rule out the four-page increase. The unchanged 33–36 neighbor, later LOAD and marked PIE still run."
+    },
+    "package": {
+      "source_sha256": "6232de97bfd5f8e0f2e9da8eb613449f7b9a80ead62e28762f78ee9597bcd48f",
+      "source_and_result_bytes": 67728,
+      "request_bytes": 4335,
+      "first_path": {
+        "source": [
+          {
+            "emitted": "c8c1abacf70f5d68e59092724841148911b83c791bf6c902fe33c1a4c005413f",
+            "pool_pos": 932,
+            "live": [
+              31,
+              46,
+              79
+            ],
+            "following_cpp": [
+              79,
+              46,
+              90
+            ],
+            "following_selected": 1
+          },
+          {
+            "emitted": "c8c1abacf70f5d68e59092724841148911b83c791bf6c902fe33c1a4c005413f",
+            "pool_pos": 932,
+            "live": [
+              31,
+              46,
+              79
+            ],
+            "following_cpp": [
+              79,
+              46,
+              90
+            ],
+            "following_selected": 1
+          }
+        ],
+        "observer": [
+          {
+            "emitted": "6eb75a613e5bbc4c5b797c9c1c08b36d421d6e09ada4a98d84702025ff2fc0d7",
+            "pool_pos": 969,
+            "live": [
+              31,
+              46,
+              0
+            ],
+            "following_cpp": [
+              79,
+              46,
+              0
+            ],
+            "following_selected": 1
+          },
+          {
+            "emitted": "6eb75a613e5bbc4c5b797c9c1c08b36d421d6e09ada4a98d84702025ff2fc0d7",
+            "pool_pos": 969,
+            "live": [
+              31,
+              46,
+              0
+            ],
+            "following_cpp": [
+              79,
+              46,
+              0
+            ],
+            "following_selected": 1
+          }
+        ]
+      },
+      "cold_binding": "With the printed result LOADED via direct dlopen using RTLD_LAZY and RTLD_NOW in separate processes, the original provider, independent alias and x return 31, 46 and 7. The old pool contains the original 35 bytes at VA 608.",
+      "continuation": "Pinned upstream --replace-needed libold.so box on both actual SET outputs loads the new GNU-versioned provider, yielding 79,46,7 in both modes. Withdrawing only box makes both loads fail naming box. Reinstating it restores them. The selected Lean command refuses on both and preserves its output destination.",
+      "adversarial": "A nonzero, otherwise unenrolled byte at the first offer (932) causes refusal. An alternative at 4096 retains that byte and the original process result. On the ordinary accepted outputs the 153-byte .shstrtab begins at 5303 and 5340 respectively. Both start 00 2e 73 79."
+    },
+    "prebuilt_path_only": {
+      "no-rpath-alpha": {
+        "exit": 1
+      },
+      "no-rpath-amd64": {
+        "exit": 0,
+        "sha256": "57ccfbecbdd938ac4bf3ecf77f31a11b9690458cecf39897455b760eb022a12d"
+      },
+      "no-rpath-armel": {
+        "exit": 1
+      },
+      "no-rpath-armhf": {
+        "exit": 1
+      },
+      "no-rpath-hurd-i386": {
+        "exit": 0,
+        "sha256": "2ad312448e5856d71ed5a94a8fdb5e444beb4d927daa9f4138b8680af026b18a"
+      },
+      "no-rpath-i386": {
+        "exit": 0,
+        "sha256": "021d7214f37a01d4749e28a0f0a5169e78f1f377f5b78643cabd13c292091237"
+      },
+      "no-rpath-ia64": {
+        "exit": 1
+      },
+      "no-rpath-kfreebsd-amd64": {
+        "exit": 0,
+        "sha256": "267d6d4e440feaafe6242506e5bfc087a966d9a06dd537808d22ba5f4457bcd8"
+      },
+      "no-rpath-kfreebsd-i386": {
+        "exit": 0,
+        "sha256": "463e81319ae3152ad6491b23221d25b2d3c9a993318af425d4e6d86dc0353461"
+      },
+      "no-rpath-mips": {
+        "exit": 0,
+        "sha256": "586f7d4c42d98cd6b25678638e5b0184f8f279f5da0ffc168a468eb7822d95b2"
+      },
+      "no-rpath-mipsel": {
+        "exit": 0,
+        "sha256": "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88"
+      },
+      "no-rpath-pie-powerpc": {
+        "exit": 1
+      },
+      "no-rpath-powerpc": {
+        "exit": 1
+      },
+      "no-rpath-s390": {
+        "exit": 1
+      },
+      "no-rpath-sh4": {
+        "exit": 1
+      },
+      "no-rpath-sparc": {
+        "exit": 1
+      }
+    },
+    "library_reuse": "Area.covers, Option.all/any, List.foldl and the existing byte-installation and frame results express the residual relation and both placements. The Mathlib Part order and Set.EqOn distinguish different preservation promises but did not retire a complete constructor or proof.",
+    "replay": [
+      "research/denotation/tests/growth/pool-gap.py",
+      "research/denotation/tests/growth/GapSource.lean",
+      "research/denotation/tests/growth/pool-mapper.py",
+      "research/denotation/tests/growth/pool-mapper.md",
+      "research/denotation/tests/growth/needed-prefix.md"
+    ],
+    "remaining": "The geometry proof is partly staged. The new interval search is incomplete. The public second rename on these libraries refuses, as do the 16 official interpreter-plus-path scripts. Complete editor size increased.",
+    "following_test_change": {
+      "commit": "21d2fdcc1e11226f66750949ac3424ece7cbb646",
+      "why": "The historical fixed-assignment proof imported FirstPath.choose? from its environment. Its helper now verifies the pinned Lean and project sources before interpreting that old-output theorem. The 39c32eaf3 guarantee remains about those frozen file setters.",
+      "replays_after_pin": {
+        "files": 44,
+        "lines": 4448,
+        "bytes": 224447
+      },
+      "maintained_product_lines": 7871
+    },
+    "terminal_symbol_counterexample": {
+      "original_sha256": "24eb29d49017d2779a903685301c797160b514f0f7fb10eb369e13f3677925c5",
+      "ordinary_output": {
+        "exit": 0,
+        "live": "31 46 7",
+        "elected": [
+          932,
+          [
+            608
+          ],
+          5304
+        ],
+        "sha256": "fb619c3d89d953b68fb2ca5fb78fbaf9cac456dfd97b13a7e8324a940b1f417a"
+      },
+      "input": "Move only the original static symbol table to aligned EOF and update its section header. With a 4336-byte first RUNPATH the AArch64 versioned DSO still calls 31, 46 and 7. Its elected static STT_SECTION for .dynstr still denotes 608 although the elected .dynstr is at 932. The original was consistent.",
+      "status": "The fresh RUNPATH, NOTE and enrolled byte theorems retain their scope. Static symbol transport across a terminal raw-section copy is a separate outstanding condition on this release."
     }
   }
 }
