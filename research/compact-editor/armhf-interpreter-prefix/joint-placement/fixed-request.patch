@@ -1,0 +1,112 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -357,6 +357,19 @@
+     rw [same,p.rows.input.directory,p.located]
+   · exact p.keeps
+ 
++/-- The fixed points of assigning the last occurrence in every elected spelling table. -/
++def lastIs [BEq α] (name : α) (views : List (List α)) : Bool :=
++  views.all fun xs => xs.getLast? == some name
++
++theorem lastIs_iff [BEq α] [LawfulBEq α] {name : α} {views : List (List α)} :
++    lastIs name views ↔ views.map (fun xs => xs.dropLast ++ [name]) = views := by
++  have one (xs : List α) : xs.getLast? = some name ↔ xs.dropLast ++ [name] = xs := by
++    rw [List.getLast?_eq_some_iff]
++    exact ⟨fun ⟨ys,h⟩ => by simp [h], fun h => ⟨_,h.symm⟩⟩
++  induction views with
++  | nil => simp [lastIs]
++  | cons x xs ih => simpa [lastIs,one] using and_congr (one x) ih
++
+ /-- All SONAME occurrences through the named, linked and mapped pool, in order. -/
+ def soname (src : ByteArray) := do
+   let o ← Removal.original? src
+@@ -365,7 +378,7 @@
+ def changesSoname? (src name : ByteArray) : Option Bool := do
+   let _ ← (Editor.Header.check src).toOption
+   if (← ((format src).read src 16 2).toOption) != 3 then return false
+-  return !(← soname src).all (fun lines => lines.getLast? == some name)
++  return !lastIs name (← soname src)
+ 
+ def setSoname? (src name : ByteArray) : Option ByteArray := do
+   if ← changesSoname? src name then
+@@ -412,7 +425,7 @@
+   let here := NeededRead.values o.rows s.tag
+   let other := NeededRead.values o.rows (pathSelection (!force)).tag
+   guard (other.isEmpty || (here.isEmpty && other.length == 1))
+-  let fixed := fun _ : Unit => do return (← s.read o).all (fun xs => xs.getLast? == some name)
++  let fixed := fun _ : Unit => do return lastIs name (← s.read o)
+   if other.isEmpty && !here.isEmpty then
+     if ← fixed () then return .ordinary false (by simp)
+   let ⟨cache,read⟩ ← (ResolutionNote.inspect src).toOption.attach
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -198,14 +198,17 @@
+   return p
+ 
+ /-- Every original pathname reader must have been absent before assigning the stop. -/
+-def original? (src name : ByteArray) := do
+-  let o ← Removal.original? src true
++def firstPool? (o : Removal.Original src true) (name : ByteArray) := do
+   guard (!name.isEmpty && !name.data.contains 0 && o.rows.all (fun r => r.1 != 15 && r.1 != 29))
+   let views ← (ResolutionNote.inspect src).toOption
+   guard (views.named.isNone && views.runtime.isEmpty)
+   let pool ← pool? o
+   guard ((StringPool.stored (pool.file.bytes src) name).isNone)
+-  return (o,pool)
++  return pool
++
++def original? (src name : ByteArray) := do
++  let o ← Removal.original? src true
++  return (o,← firstPool? o name)
+ 
+ /-- The old DYNAMIC root, all three enlarged tables, ordered dependencies, new
+     RUNPATH and NOTE payloads are observations of the newly interpreted file. -/
+--- a/theory/ElfTheory/PairExtent.lean
++++ b/theory/ElfTheory/PairExtent.lean
+@@ -44,17 +44,27 @@
+   ((Editor.Section.rows file true).toOption.bind fun (_,ps) =>
+     (ps.findRev? (·.kind == 3)).bind fun ph => Editor.Interpreter.registered file ps ph.va) == some name
+ 
++/-- A realized RUNPATH assignment fixes the last occurrence in all three spelling
++    views. A live RPATH still requests a change of mode. Enroll each explicit read. -/
++def present (o : Removal.Original src true) (path : ByteArray) (extra : List Area) :=
++  (NeededRead.values o.rows 15).isEmpty &&
++    (Removal.roleNames 29 o.tables o.rows).any (Addition.lastIs path) &&
++    (LoadMapping.originalFiles? src o.root.programs o.root.pages extra).isSome
++
+ /-- One chosen source-qualified plan, including each independently elected live answer. -/
+-abbrev Solution (src path requested : ByteArray) :=
+-  {b : ByteArray // reads b requested ∧ ∃ (c : Option Rebind) (p : Plan src path c),
+-    p.output = b ∧ p.permitted ∧ p.Published}
++abbrev Solution (src path requested : ByteArray) (extra : List Area := []) :=
++  {b : ByteArray // reads b requested ∧ ((b = src ∧ ∃ o : Removal.Original src true, present o path extra) ∨
++    ∃ (c : Option Rebind) (p : Plan src path c), p.output = b ∧ p.permitted ∧ p.Published)}
+ 
+-def choose? (src path requested : ByteArray) (extra : List Area := []) : Option (Solution src path requested) := do
+-  let (o,pool) ← FirstPath.original? src path
++def choose? (src path requested : ByteArray) (extra : List Area := []) : Option (Solution src path requested extra) := do
++  let o ← Removal.original? src true
++  if same : present o path extra ∧ reads src requested then
++    return ⟨src,same.2,.inl ⟨rfl,o,same.1⟩⟩
++  let pool ← FirstPath.firstPool? o path
+   let run (v : Option Rebind) := (List.range o.root.programs.size).findSome? fun idx => do
+     let ⟨p,paid,published⟩ ← candidate? o pool path extra idx v
+     if h : reads p.output requested then
+-      return (⟨p.output,h,v,p,rfl,paid,published⟩ : Solution src path requested)
++      return (⟨p.output,h,.inr ⟨v,p,rfl,paid,published⟩⟩ : Solution src path requested extra)
+     none
+   run none <|> do
+     (List.range (pool.file.len-requested.size)).findSome? fun i => do
+@@ -64,4 +74,12 @@
+ def edit? (src path requested : ByteArray) (extra : List Area := []) :=
+   (choose? src path requested extra).map Subtype.val
+ 
++theorem fixed {o : Removal.Original src true} (old : Removal.roleNames 29 o.tables o.rows = some views)
++    (mode : (NeededRead.values o.rows 15).isEmpty) (value : views.map (fun xs => xs.dropLast ++ [path]) = views)
++    (granted : (LoadMapping.originalFiles? src o.root.programs o.root.pages extra).isSome)
++    (interp : reads src requested) : edit? src path requested extra = some src := by
++  have same : present o path extra := by
++    simp [present,mode,old,Addition.lastIs_iff.mpr value,granted]
++  simp [edit?,choose?,o.selected,same,interp]
++
+ end ElfPairExtent
