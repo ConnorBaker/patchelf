@@ -1,4 +1,5 @@
 """A GNU AArch64 relocation writes a version word before the corresponding PLT call."""
+import argparse
 import ctypes as c
 import os
 from pathlib import Path
@@ -82,25 +83,61 @@ def separate(src):
     return b
 
 
-def check(work, tool, historical):
+def exchange_labels(src):
+    """Solve the fixed-address alternative on this dual-import requester."""
+    get, put = CASE["get"], CASE["put"]
+    tags = {get(src, p): get(src, p+8) for p in range(ROW, ROW+15*16, 16)}
+    assert tags[0x6ffffff0] == ROOT
+    section = get(src, 40) + 6*64
+    declared, size = get(src, section+24), get(src, section+32)
+    assert size == 10
+    other = tags[0x6ffffffe] + 22
+    positions = {other, other+16}
+    for start in (declared, ROOT-0x10000):
+        positions.update(range(start, start+size, 2))
+    out = bytearray(src)
+    for pos in positions:
+        word = get(src, pos, 2)
+        low = word & 0x7fff
+        put(out, pos, (word & 0x8000) | {15:29, 29:15}.get(low, low), 2)
+    path = tags[5] + tags[15]
+    assert src[path:path+12] == b"$ORIGIN/old\0" and get(out, ROW) == 29
+    out[path:path+12] = b"$ORIGIN/new\0"
+    return out
+
+
+def check(work, tool, historical, follow=None):
     seed,_ = CASE["prepare"](work)
     for name,hit in [("overlap",True),("neighbor",False),("separate",True),("gained",False)]:
         src = work/name
         raw = source(seed,hit)
-        src.write_bytes(separate(raw) if name=="separate" else gained(seed) if name=="gained" else raw)
-        def observe(file, expected):
+        if name == "separate":
+            raw = separate(raw)
+        elif name == "gained":
+            raw = gained(seed)
+        src.write_bytes(raw)
+        def observe(file):
             b = file.read_bytes()
             table = CASE["get"](b,64+2*56+8)
             assert CASE["get"](b,table+14*16)==0x6ffffff0
             ptr = CASE["get"](b,table+14*16+8)
+            readings = []
             for mode in (os.RTLD_LAZY,os.RTLD_NOW):
                 r = sp.check_output([sys.executable,"-B",__file__,"guest",file,str(mode),str(ROOT),str(ptr)],text=True,
                                     env={k:v for k,v in os.environ.items() if not k.startswith("LD_")})
-                assert tuple(map(int,r.split()))==expected,(name,mode,r,expected)
-            return ptr
+                readings.append(tuple(map(int,r.split())))
+            assert readings[0] == readings[1], (name,readings)
+            return ptr,readings[0]
         old = 4 if hit else 15
         before = (old,old,99 if hit else 61,35)
-        assert observe(src,before)==ROOT
+        assert observe(src) == (ROOT,before)
+        if name != "separate":
+            changed = work/(name+".exchange")
+            changed.write_bytes(exchange_labels(raw))
+            assert sp.check_output([tool,"--print-rpath",changed]) == b"$ORIGIN/new\n"
+            key = 4 if hit else 29
+            assert observe(changed) == (ROOT,(key,key,before[2],35))
+            CASE["moved_dependency"](follow,changed,ROOT+2,(35,before[2],key))
         dump = sp.check_output(["readelf","-rDW",src],text=True)
         assert "R_AARCH64_ABS64" in dump and "4000000000000" in dump
         out = work/(name+".out")
@@ -113,14 +150,21 @@ def check(work, tool, historical):
         expected=before
         if historical and name=="overlap": expected=(4,15,61,35)
         if historical and name=="gained": expected=(15,4,99,35)
-        ptr=observe(out,expected)
-        if historical: assert ptr=={"separate":ROOT, "gained":0x1fe7c}.get(name,NOMINAL)
-        print(name,hex(ptr),expected)
+        ptr,actual = observe(out)
+        assert actual[2:] == expected[2:], (name,actual,expected)
+        if historical:
+            assert actual == expected and ptr == {"separate":ROOT, "gained":0x1fe7c}.get(name,NOMINAL)
+        print(name,hex(ptr),actual)
 
 
 if __name__=="__main__":
     if sys.argv[1]=="guest":
         guest(sys.argv[2],*map(int,sys.argv[3:]))
     else:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("editor",type=Path)
+        parser.add_argument("--historical",action="store_true")
+        parser.add_argument("--follow-up",type=Path,help="editor for the subsequent moved dependency")
+        args = parser.parse_args()
         with tempfile.TemporaryDirectory(prefix="elf-startup-version-") as d:
-            check(Path(d),Path(sys.argv[1]).resolve(),"--historical" in sys.argv[2:])
+            check(Path(d),args.editor.resolve(),args.historical,args.follow_up.resolve() if args.follow_up else None)
