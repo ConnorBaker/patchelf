@@ -85,14 +85,40 @@ def check(a,w):
         return path
     for name in ('libfoo','libbar'):
         save('lib/'+name+'.so',gzip.decompress((packet/(name+'.gz')).read_bytes()))
-    def guest(data,code):
-        run(a.qemu,'-L',a.sysroot,'-E','LD_LIBRARY_PATH='+str(lib),save('guest',data),rc=code)
+    def guest(data,code,eager=False):
+        binding = ['-E','LD_BIND_NOW=1'] if eager else []
+        run(a.qemu,'-L',a.sysroot,'-E','LD_LIBRARY_PATH='+str(lib),*binding,save('guest',data),rc=code)
     def edit(tool,source,args,ok=True):
         target = save('output',b'keep')
         run(tool,*args,'--output',target,save('input',source),rc=0 if ok else 1)
         if not ok:
             assert target.read_bytes()==b'keep'
         return target.read_bytes()
+    def following(moved,registered,upstream_byte,tail=False):
+        for tool in (a.broader,a.upstream,a.selected):
+            rename = ['--replace-needed','libfoo.so','libmoo.so']
+            changed = edit(tool,moved,rename,tool!=a.selected)
+            if tool==a.selected:
+                continue
+            assert run(tool,'--print-needed',save('after',changed))[0] == b'libmoo.so\nlibc.so.6\n'
+            assert list(map(len,notes(changed))) == ([68] if tool==a.broader else [36,32])
+            alias = lib/'libmoo.so'
+            guest(changed,127)
+            guest(monitor(changed,CELL,pointer=True),127)
+            guest(monitor(changed,WATCH),127)
+            alias.symlink_to('libfoo.so')
+            guest(changed,(124 if tool==a.broader else upstream_byte) if registered else 46)
+            guest(monitor(changed,CELL,pointer=True),1)
+            guest(monitor(changed,WATCH),124 if tool==a.broader else upstream_byte)
+            if tail:
+                if tool==a.broader:
+                    assert owned(changed,6)[:2]==owned(moved,6)[:2]
+                    assert owned(changed,53)[:2]==owned(moved,53)[:2]
+                    if registered:
+                        assert owned(changed,45)[:2]==(WATCH,0xfff1)
+                abi = monitor(changed,0x400214)  # A byte inside the original __abi_tag.
+                guest(abi,2 if tool==a.broader else 167,True)
+            alias.unlink()
     source = bytearray(gzip.decompress((packet/'source.gz').read_bytes()))
     add = ['--add-debug-tag']
     assert edit(a.broader,source,add) == source
@@ -177,26 +203,68 @@ def check(a,w):
                 return data[at:at+word(data,row+20)]
             assert named(original)==named(moved)
         assert edit(a.upstream,moved,add)==moved
-        for tool in (a.broader,a.upstream,a.selected):
-            rename = ['--replace-needed','libfoo.so','libmoo.so']
-            changed = edit(tool,moved,rename,tool!=a.selected)
-            if tool==a.selected:
-                continue
-            assert run(tool,'--print-needed',save('after',changed))[0] == b'libmoo.so\nlibc.so.6\n'
-            assert list(map(len,notes(changed))) == ([68] if tool==a.broader else [36,32])
-            alias = lib/'libmoo.so'
-            guest(changed,127)
-            guest(monitor(changed,CELL,pointer=True),127)
-            guest(monitor(changed,WATCH),127)
-            alias.symlink_to('libfoo.so')
-            guest(changed,(124 if tool==a.broader else 0) if registered else 46)
-            guest(monitor(changed,CELL,pointer=True),1)
-            guest(monitor(changed,WATCH),124 if tool==a.broader else 0)
-            alias.unlink()
+        following(moved,registered,0)
         for image in (original,moved):
             guest(image,124 if registered else 46)
             guest(monitor(image,CELL,pointer=True),1)
             guest(monitor(image,WATCH),124)
+    if a.tail_lean:
+        def trial(original,error=None):
+            target = save('trial',b'keep')
+            _, err = run('env','LEAN_PATH='+str(HERE.parents[2]/'editor/.lake/build/lib/lean'),
+                         a.tail_lean,'--run',HERE/'DynamicTail.lean',save('input',original),target,
+                         rc=1 if error else 0)
+            if error:
+                assert error in err and target.read_bytes()==b'keep'
+            return target.read_bytes()
+        def owned(data,symbol):
+            tab, = [s for s in directory(data,False) if word(data,s+4)==2]
+            at = word(data,tab+16)+symbol*16
+            return word(data,at+4), HALF.unpack_from(data,at+14)[0], at
+        section_owned = monitor(source,WATCH,enroll=True)
+        _,_,sym = owned(section_owned,45)
+        assert owned(section_owned,45)[:2]==(WATCH,6)
+        guest(section_owned,124)
+        trial(section_owned,b'additional symbol belongs to the moved section')
+        absolute = section_owned.copy()
+        HALF.pack_into(absolute,sym+14,0xfff1)
+        guest(absolute,124)
+        for original,registered in ((source,False),(absolute,True),(dormant,False)):
+            moved = trial(original)
+            newpos, newva, newrows, newtail = dynamic(moved)
+            _, _, previous, oldtail = dynamic(original)
+            assert (newpos,newva,len(moved)) == (0x7d8,0x4007d8,len(original))
+            target = base+15*8+previous[15][1]
+            assert previous[15]==(REL,0x1fd7c) and newrows[16]==(REL,0x1f7b8)
+            assert target==newva+16*8+newrows[16][1]==CELL
+            assert newrows == [(DEBUG,0)]+previous[:15]+[newrows[16]]+previous[16:] and newtail==oldtail
+            assert notes(moved)==notes(original) and moved[pos:pos+272]==original[pos:pos+272]
+            for sym in (6,53):  # The static section symbol and named _DYNAMIC object.
+                assert owned(original,sym)[:2]==(base,6) and owned(moved,sym)[:2]==(newva,6)
+            if registered:
+                assert owned(moved,45)[:2]==(WATCH,0xfff1) and WATCH < newva
+            for page in PAGES:
+                start = backing(moved,0x4001fc,page)
+                assert moved[start:start+32] == original[0x1fc:0x21c]
+            for eager in (False,True):
+                for data,code in ((moved,124 if registered else 46),(monitor(moved,CELL,True),1),
+                                  (monitor(moved,WATCH),124),(monitor(moved,0x400214),2)):
+                    guest(data,code,eager)
+            assert edit(a.broader,moved,add)==moved and edit(a.upstream,moved,add)==moved
+            if original!=dormant:
+                following(moved,registered,19,True)
+        # A live subscriber to the proposed file-backed RX page distinguishes a
+        # geometry offer from a grant. Adjacent unmodified padding may be shared.
+        for delta in (0,1):
+            addr = 0x4007d8+delta
+            original = monitor(source,addr,enroll=True)
+            _,_,sym = owned(original,45)
+            HALF.pack_into(original,sym+14,0xfff1)  # fixed absolute address in the page
+            guest(original,0)
+            out = trial(original,None if delta else b'original subscriber changes')
+            if delta:
+                guest(out,0)
+        print('Original RX tail, both fixed-address subscribers, distinct symbol roles and later rename verified.')
     print('Ordered DEBUG, original byte, r_debug, NOTE grouping and later three-editor rename verified.')
 
 
@@ -204,6 +272,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for option in ('selected','broader','upstream','qemu','sysroot','trial'):
         parser.add_argument('--'+option,type=lambda p: Path(p).resolve(),required=option!='trial')
+    parser.add_argument('--tail-lean',type=lambda p: Path(p).resolve())
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     with TemporaryDirectory(prefix='elf-debug-rows-') as directory_name:
         check(parser.parse_args(),Path(directory_name))

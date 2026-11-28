@@ -35,10 +35,11 @@ The trial publishes the terminal result on the original with absent DEBUG, and w
 | Selected command and output adapter | 7,165 / 379,436 | same |
 | Selected with maintained proofs | 7,896 / 420,858 | same |
 | Broader command and output adapter | 4,721 / 255,758 | 4,727 / 256,314 |
-| Broader with registered proofs | 7,884 / 445,807 | 7,900 / 447,018 |
+| Broader audit sources and C++ output adapter | 7,884 / 445,807 | 7,900 / 447,018 |
+| Broader registered-with-adapters inventory (77 files) | 7,952 / 448,003 | 7,968 / 449,214 |
 | Union with both sets of proofs | 13,701 / 763,313 | 13,717 / 764,524 |
 
-The trial adds 6 production and 10 proof lines and retires neither constructor. Its new input domain realizes weaker order precisely where an ordered layout is feasible. Keep the existing numeric meaning and original grant. A future solver must jointly choose the published slot coordinates, derived relative operand and backing of independently subscribed original addresses. [Selected source cost convention](../../measure-theory.py) · [Frozen two-module change](debug-cut.patch) · [Upstream branch comparison](../../../theory/README.md)
+The trial adds 6 production and 10 proof lines and retires neither constructor. Its new input domain realizes weaker order precisely where an ordered layout is feasible. Keep the existing numeric meaning and original grant. A future solver must jointly choose the published slot coordinates, derived relative operand and backing of independently subscribed original addresses. [Selected source cost convention](../../measure-theory.py) · [Broader registered inventory](../../../theory/tests/upstream-suite.json) · [Frozen two-module change](debug-cut.patch) · [Upstream branch comparison](../../../theory/README.md)
 
 ## Whose value ends an inserted sequence?
 
