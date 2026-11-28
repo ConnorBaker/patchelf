@@ -1,0 +1,40 @@
+--- a/theory/ElfTheory/LoadMapping.lean
++++ b/theory/ElfTheory/LoadMapping.lean
+@@ -1,3 +1,5 @@
++import Batteries.Data.List.Lemmas
++import Mathlib.Data.List.Forall2
+ import Editor.Header
+ 
+ namespace ElfTheory.LoadMapping
+@@ -101,18 +103,6 @@
+     (flagsMask := 4) : Option (List Area) :=
+   (pieces pages areas).mapM (sourceFile? src.size before flagsMask)
+ 
+-private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = some ys) (m : x ∈ xs) :
+-    ∃ y ∈ ys, f x = some y := by
+-  induction xs generalizing ys with
+-  | nil => simp at m
+-  | cons a as ih =>
+-    simp only [List.mapM_cons,bind,Option.bind_eq_some_iff,pure,Option.some.injEq] at h
+-    obtain ⟨b,head,bs,tail,rfl⟩ := h
+-    rcases List.mem_cons.mp m with rfl | m
+-    · exact ⟨b,.head _,head⟩
+-    · obtain ⟨y,hy,eq⟩ := ih tail m
+-      exact ⟨y,.tail _ hy,eq⟩
+-
+ /-- The original reader supplies each piece’s effective permission and bounded
+     file origin. Keeping the corresponding physical span retains its bytes. -/
+ theorem original_read (ok : originalFiles? src before pages areas mask = some fs)
+@@ -120,7 +110,11 @@
+     ∃ flags pos, (flags &&& mask) = mask ∧ filePage? before q lo hi = some (flags,pos) ∧
+       pos+(hi-lo) ≤ src.size ∧
+       (Area.mk pos (hi-lo)).bytes out = (Area.mk pos (hi-lo)).bytes src := by
+-  obtain ⟨a,mem,h⟩ := member ok atPage
++  obtain ⟨i,index,eq⟩ := List.getElem_of_mem atPage
++  have rel := List.mapM_eq_some_iff_forall₂.mp ok
++  have bound : i < fs.length := rel.length_eq ▸ index
++  obtain ⟨a,mem,h⟩ : ∃ a ∈ fs, sourceFile? src.size before mask (q,lo,hi) = some a :=
++    ⟨_,List.getElem_mem bound, by simpa only [List.get_eq_getElem,eq] using rel.get index bound⟩
+   cases e : filePage? before q lo hi with
+   | none => simp [sourceFile?,e] at h
+   | some v =>
