@@ -1,0 +1,32 @@
+--- a/editor/Editor/Linkage.lean
++++ b/editor/Editor/Linkage.lean
+@@ -58,14 +58,22 @@
+   let entries := localCount+(total-first)
+   let g ← words ps worlds got (4*entries)
+   require ((← f.read b g 4) == 0 && (← f.read b (g+4) 4) == 0x80000000) "requires GNU primary GOT"
+-  let debug ← value 0x70000016
+-  for (operand,delta) in relative do
+-    require ((dyn.va + (operand-4-dyn.file.pos) + delta)%f.limit == debug) "MIPS debugger roots differ"
+-  let _ ← words ps worlds debug 4
++  let absolute ← if tags.contains 0x70000016 then some <$> value 0x70000016 else pure none
++  let offsets := relative.map fun (operand,delta) => (dyn.va + (operand-4-dyn.file.pos) + delta)%f.limit
++  let all := (absolute.toList ++ offsets).eraseDups
++  -- Musl stores into every tag's target. A known read-only original page excludes
++  -- that startup; a missing mapping or a possible text relocation grants no such fact.
++  let tape : Area := ⟨dyn.va,dyn.file.len⟩
++  let musl := tags.contains 22 || all.any (fun va => tape.overlaps ⟨va,4⟩) || worlds.any fun q => all.all fun va =>
++    (Header.pageOwner ps q va).all fun p => p.info &&& 2 != 0
++  let debug := if musl then all else (offsets.getLast? <|> absolute).toList
+   let primary : Area := ⟨got,4*entries⟩
+-  let rdebug : Area := ⟨debug,4⟩
+-  require (!primary.overlaps rdebug) "overlapping MIPS linkage tables"
+-  let mut writes := [primary,rdebug]
++  let mut writes := [primary]
++  for va in debug do
++    let _ ← words ps worlds va 4
++    let cell : Area := ⟨va,4⟩
++    require (!primary.overlaps cell) "overlapping MIPS linkage tables"
++    writes := writes ++ [cell]
+   let mut roots := []
+   for i in [2:entries] do roots := (← f.read b (g+4*i) 4) :: roots
+   for i in [first:total] do
