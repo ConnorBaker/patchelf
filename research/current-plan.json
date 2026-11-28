@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T19:33:43Z",
+  "updated_utc": "2026-11-28T19:38:58Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -4223,7 +4223,19 @@
           "../theory/ElfTheory/TableExtent.lean",
           "../theory/ElfTheory/TableReplacement.lean"
         ],
-        "housekeeping": "All verifier and native-package loans were released. The integration replay removed its owned /tmp/elf-root-path-preference-a8pgt2l3 (21,954,560 allocated bytes, zero external file links). No experiment branch or disposable worktree remains."
+        "housekeeping": "All verifier and native-package loans were released. The integration replay removed its owned /tmp/elf-root-path-preference-a8pgt2l3 (21,954,560 allocated bytes, zero external file links). No experiment branch or disposable worktree remains.",
+        "two_original_name_readings": {
+          "comparison": "5c877d6d2",
+          "input": "afd0c0f98c4be5c217ac8d1a08720be74adc60536f1e68118a5c7da92eb4f6c7 (separate integration reproduction)",
+          "replay": "denotation/tests/growth/gold-path-retirement.md#what-does-an-empty-soname-at-the-old-path-terminator-retain",
+          "result": "The original glibc table read an empty SONAME at 437 and RUNPATH at 363. One terminal layout preserves the path index and retargets SONAME to 0. The ordinary broader ADD preserves the SONAME index and rebinds RUNPATH at 438. Each still admits the selected following SET and releases the unshared provider. Pinning both original indices in the same table would require the same byte to be both NUL and colon. A third layout kept both numbers but gave the program a new colon-prefixed alias, verified by dlopen with RTLD_NOLOAD. All three still loaded the requested providers. On these PIEs the original already requests eager binding.",
+          "scope": "Only the broader ADD and selected subsequent SET are normal editor calls for these layouts. General source conditions for constructing the terminal alternative from the initial ELF remain open. GABI defines the string-table offsets. The PIE alias and numeric-subscription results refer to glibc 2.39.",
+          "sources": [
+            "https://gabi.xinuos.com/elf/04-strtab.html",
+            "https://gabi.xinuos.com/elf/08-dynamic.html#dynamic-section",
+            "https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L1824-L1850"
+          ]
+        }
       }
     }
   },
