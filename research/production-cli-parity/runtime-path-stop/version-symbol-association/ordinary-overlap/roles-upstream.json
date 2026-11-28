@@ -1,0 +1,87 @@
+{
+  "test": "Ordinary path SET with original requester and provider version readers, before and after permitting independent file origins in each page world.",
+  "upstream_fixture_revision": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "source_base": "77c86fdd6df9ba3c5c2aaeead3e09600272aaff8",
+  "source_variants": {
+    "selected": "Unmodified base.",
+    "successor": "selected-version-slots.patch in this directory; maps original version-word ranges per page world.",
+    "two-role": "Apply single-version-origin.patch over the successor to recover the candidate requiring uniform origins."
+  },
+  "replay": {
+    "runner": "research/production-resolution-cache/independent-argv-suite.py::suite",
+    "runner_sha256": "b28fa7edd55e706a0eb108e9caf05a974dccb6d406d6155106ec4beaece31c07",
+    "working_directory": "/tmp/elf-format-suite.CSK8BBKA/up",
+    "fixture_setup": [
+      "git archive of upstream_fixture_revision into working_directory",
+      "sh bootstrap.sh",
+      "./configure CXXFLAGS=\"-g -O2 -ffile-prefix-map=$PWD=.\"",
+      "make -C src -j1",
+      "make -C tests -j1 check-am TESTS=",
+      "tar cf pristine.tar tests; restore tests at its original absolute path before each invocation of suite"
+    ],
+    "env": {
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin",
+      "SEED": "2085591",
+      "ITERS": "25"
+    },
+    "execution": "AArch64, nice 10, affinity CPU 11. Sequential commands; Automake -j4 children inherit the single-CPU affinity. One-minute host load sampled during runs ranged from 59.48 to 65.03 on 20 available CPUs."
+  },
+  "measured": {
+    "selected": {
+      "native_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+      "suite_elapsed_seconds": 23.4,
+      "ElfTheory_source_sha256": {
+        "PoolUses.lean": "5b9db2e0c60a144bf51908fa0c9468d22e85ef6ef54da077565f552a613a193e",
+        "FirstPath.lean": "c3aaf6c2e26504ba7a300d662fa4ba248a16b9b5731b82bd329ead530841b02d",
+        "LoadMapping.lean": "8c40e4840c5118c1b257bafe7b8bc99797b374a6c3ae9eb9bfa976e01f69c935"
+      }
+    },
+    "two-role": {
+      "native_sha256": "df02112768262d25f2f2239e287c25b79a0b10f1cb65003f1ceee5471d339192",
+      "suite_elapsed_seconds": 24.56,
+      "ElfTheory_source_sha256": {
+        "PoolUses.lean": "5e9eb8bf1dda0c6e1ac3863e81ccf9943fd24a1d1a03a41106d62eee8f7ca2fd",
+        "FirstPath.lean": "705ee17ab23582d7b6a2f239d97027af039829bf97eaa9faa06fbe19e8728b8b",
+        "LoadMapping.lean": "8c40e4840c5118c1b257bafe7b8bc99797b374a6c3ae9eb9bfa976e01f69c935"
+      }
+    },
+    "successor": {
+      "native_sha256": "07771d606d7a78ecf00e03ef4ede48343f4d3b471dca78af2b533f642aeb6ccd",
+      "suite_elapsed_seconds": 18.53,
+      "ElfTheory_source_sha256": {
+        "PoolUses.lean": "b7dbf9a3c6d90284353e540c3c989d251bccf08a7f4401cd85a28134003264ab",
+        "FirstPath.lean": "705ee17ab23582d7b6a2f239d97027af039829bf97eaa9faa06fbe19e8728b8b",
+        "LoadMapping.lean": "b5e29ba209d862d1b210a1caed3c28290bdfe957491d3cd251d0aa87d230428f"
+      }
+    }
+  },
+  "fixture_sha256_before_and_after_each": {
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+  },
+  "totals_each": {
+    "TOTAL": 75,
+    "PASS": 30,
+    "SKIP": 9,
+    "FAIL": 36,
+    "ERROR": 0
+  },
+  "named_results": {
+    "distinct_scripts": 74,
+    "duplicate_entry": "empty-note.sh",
+    "deltas_against_selected": {
+      "two-role": {},
+      "successor": {}
+    },
+    "complete_map": "research/denotation/formats/assigned-header-suite.json (selected column, verified for all three fresh runs)",
+    "sorted_compact_json_map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+  },
+  "property_each": [
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "interpretation": "These scripts did not distinguish the uniform-origin restriction from the per-world reader. The running package that distinguishes them is separate evidence in this directory. This run establishes no new upstream script pass."
+}
