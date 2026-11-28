@@ -872,9 +872,8 @@ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Optio
 
 private def poolFields (v : Image) (src : ByteArray) (pos va size : Nat) : E Writes := do
   let f := Header.format src
-  let fields := [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
-    f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
-  return (← sectionSymbolFields src v.ss v.strtab v.dynamic.info va size) ++ fields
+  let (fields,syms) ← sectionBinding src v.ss v.strtab v.dynamic.info pos va size
+  return syms ++ fields ++ [f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
 
 private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
   let append := !stay && l.info == 4 && l.file.stop == src.size

@@ -84,4 +84,12 @@ def sectionSymbolFields (src : ByteArray) (sections : Array Entry) (sec : Entry)
             "changed implicit relocation addend"
   return fields
 
+/-- Changed section coordinates and their original section-symbol subscribers. -/
+def sectionBinding (src : ByteArray) (ss : Array Entry) (s : Entry) (idx pos va size : Nat)
+    (held : List Area := []) : Except String (Writes × Writes) := do
+  let f := Header.format src
+  let field off before after := if before == after then [] else [f.putWord s.base off after]
+  return (field (f.rowAddress false) s.va va ++ field (f.rowSize false) s.file.len size ++
+    field (f.rowOffset false) s.file.pos pos, ← sectionSymbolFields src ss s idx va size held)
+
 end Editor.Dynamic

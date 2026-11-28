@@ -1,4 +1,5 @@
 import Editor.Window
+import Editor.SectionSymbols
 import ElfTheory.NeededRead
 
 namespace ElfTheory.TableExtent
@@ -76,13 +77,12 @@ private def room? (src : ByteArray) (l : NeededRead.Layout) (n : Nat) (moved : B
   let tail ← ps.toList.findSome? fun load => do
     readableTail? src ps ss [header,ph,sh] {pool with file := original l, extent := (original l).len}
       load n (!moved) (sameFlags := moved) (withinLoad := !moved)
-  let mut words := [(d.pos,le n 8),(s.pos,le n 8)]
-  if moved then
-    guard (dynamic.file.covers ⟨l.poolPointerWord,8⟩ &&
-      decide ([header,ph,sh,dynamic.file].Pairwise (fun a b => a.overlaps b = false)))
-    words := words ++ [(l.poolPointerWord,le tail.va 8),f.putWord pool.base (f.rowAddress false) tail.va,
-      f.putWord pool.base (f.rowOffset false) tail.pos]
-  let fields := tail.writes ++ words
+  guard (!moved || (dynamic.file.covers ⟨l.poolPointerWord,8⟩ &&
+    decide ([header,ph,sh,dynamic.file].Pairwise (fun a b => a.overlaps b = false))))
+  let held := [header,ph,sh] ++ ps.toList.filterMap fun p => if [1,6].contains p.kind then none else some p.file
+  let (decls,syms) ← (Editor.Dynamic.sectionBinding src ss pool declared.info tail.pos tail.va n held).toOption
+  let pointer := if moved then [f.putWord l.poolPointerWord 0 tail.va] else []
+  let fields := tail.writes ++ pointer ++ [f.putWord d.pos 0 n] ++ decls ++ syms
   guard (!moved || decide (fields.Pairwise (fun (p,x) (q,y) => (Area.mk p x.size).overlaps ⟨q,y.size⟩ = false)))
   return ⟨⟨tail.pos,n⟩,fields,fileReaders ps [tail.memory]⟩
 

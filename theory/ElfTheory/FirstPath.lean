@@ -166,11 +166,9 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let directories ← directories? src
   guard ((g.named.file::directories).Pairwise fun x y => !x.overlaps y)
   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
-  let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
+  let (fields,syms) ← (Dynamic.sectionBinding src g.sections pool g.named.info pos va width (directories ++ foreignSegments)).toOption
   guard (preserves src [tail.file] syms)
-  let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
-    f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
-    f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
+  let head := loc.writes ++ fields ++ [f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
   let writes := head ++ syms
   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
