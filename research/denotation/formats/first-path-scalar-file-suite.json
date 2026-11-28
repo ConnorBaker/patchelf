@@ -1,0 +1,108 @@
+{
+  "revision": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd selected sources plus research/denotation/formats/first-path-scalar-file.patch, which applies at 14fb07821; paper base and tested sources have identical selected code. No historical interpreter/CLI overlays.",
+  "patch_sha256": "61d870ab285710884566d9d561e7e6118506a4d8e4b9c4a2307559c5528c5bc2",
+  "native_sha256": "f449b708ceeb3a2bb123b211cd97b319f2c64114096b7e5ae676d0ec32b76fdf",
+  "bytes": 8833176,
+  "source_sha256": {
+    "FirstPathSource.lean": "86542a5e2daa79a621a1144ad0619d6343ea6b77cc823ac2a59153a8127f9c0c",
+    "FirstPathPublication.lean": "2a25f63969bd3340872dab61d2cfc4b80ac9b7b43e344c150f3fc72386d1fd5a",
+    "FirstPath.lean": "f291770e54a004ed672dbc3d1d57382b04a767c06eb0c51207f860c73808dfe2"
+  },
+  "construction": "The frozen native supplied by row_substitution relinked the changed source against the ordinary selected project objects. Independent audit below rebuilt every affected source and both public roots using the canonical unaffected interfaces. No second native was built for this measurement.",
+  "census": {
+    "selected_with_adapter": {
+      "before": [
+        52,
+        7367,
+        391468,
+        "cf2144c3a2826f452d1485daa8abcc9cc033c873502ec7a88243cad0190158fd"
+      ],
+      "after": [
+        52,
+        7413,
+        394345,
+        "647636c7007f177b1dd71627f906875ff62f1afb446e55f923f0e096ed54d216"
+      ]
+    },
+    "selected_maintained_with_adapter": {
+      "before": [
+        60,
+        8229,
+        440119,
+        "0e78ae957f901eed780df380bf2bc1abfe84a43a75a354383400f233992ca54c"
+      ],
+      "after": [
+        60,
+        8275,
+        443043,
+        "3a99320e29f9ad571f092199d4e0d9104217b4c2b95d761f584e8966d002cf9c"
+      ]
+    }
+  },
+  "census_method": "Same import traversal, path/NUL/source/NUL manifest digests and explicit source lists as 1451fe265:research/denotation/symbols/gnu-order-suite.json. Includes Editor/output.cpp. Only FirstPath, FirstPathSource and FirstPathPublication changed in the registered source graph.",
+  "verification": {
+    "sdk": "Lean 4.36.0-rc2. Strict isolated re-elaboration of ElfTheory.FirstPathSource, FirstPath, FirstPathPublication, ReplacementCmd, ElfTheory on the original dependency graph; fresh leanchecker --fresh ElfTheory exited 0.",
+    "sha256": {
+      "ElfTheory.olean": "2f005fd9c067448036d603b23cdd67a4b9bec6c0e19e85245de23895bd06f960",
+      "ReplacementCmd.olean": "f964f47d9ea90f406f2a1b96ae24d1676d1f2fc3fe6dfdbbe1b78aee9d8291d5",
+      "ElfTheory/FirstPathPublication.olean": "f1ae0c94ca289b1a12dae49872d8c98c8b16061db781db9d7e20656ad09c2e07"
+    }
+  },
+  "suite": {
+    "reference": "1451fe265:research/denotation/symbols/gnu-order-suite.json (selected-new 02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab)",
+    "method": "Pinned 2b4b49d36b62690860414dd127f567be4f1f3208 restored at /tmp/elf-format-suite.CSK8BBKA/up under the same single-CPU protocol as joint-launch-suite.json. research/production-resolution-cache/independent-argv-suite.py::suite, PATH=/usr/bin:/bin, LC_ALL=C, SEED=2085591, ITERS=25, nice 10, one CPU 11. One fresh suite on f449. All 74 names match the reference; the 75 entries include empty-note.sh twice.",
+    "fixture_sha256_before_after": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+    },
+    "totals": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "elapsed_s": 16.08,
+    "map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+    "named_deltas": {},
+    "property": [
+      "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+      "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ]
+  },
+  "public_controls": {
+    "raw_argv": "independent-argv-suite.py::raw_arguments on selected and trial. Print-only, identity SET, changed non-UTF8 pathname, @file, unsupported large request and ADD conflict agreed on status, stdout, stderr and destination bytes.",
+    "versioned": "python3 -B research/denotation/tests/growth/pool-gap-next.py /absolute/trial passed. Two different original addresses elected for pool (932, 969), following normal REPLACE re-elected DT_NEEDED and GNU vn_file at file byte 660, requested box, original exported alias 46, actual 79, provider withdrawal, distinct VA968=79/0, direct compound, pre-edit prints, allocated extent and neighboring LOAD controls."
+  },
+  "registered_loader": {
+    "replay": "python3 -B research/denotation/formats/interpreter-zero-edge.py /fixed/path/up/tests/no-rpath /absolute/selected /absolute/trial (AArch64 + GNU libc). The ordinary source builder and fixed path are in joint-launch-suite.json. The script checks the actual process, fresh public printer, held sentinel, glibc link map at AT_BASE, program header and LD_BIND_NOW/RTLD_NOLOAD lookups.",
+    "source_sha256": "c3f9ea25c220656aeaba12eacda4b49349a244b1ef6ab1a3ea2676d313b20963",
+    "change": "Original PT_INTERP nominal pathname at offset 568 stays /lib/ld-linux-aarch64.so.1. Modify only p_vaddr to the last declared file byte of the final RW LOAD (VA 0x2000f, file offset 65551), or its first BSS byte (VA 0x20010). These are functioning glibc inputs whose nominal executable interpreter and registered loader name can differ.",
+    "empty": "Both registered names are empty. Both programs print Hello world. In the true rtld link_map l_name is empty, a NOLOAD lookup by full nominal interpreter path does not find that object, its basename does. In the stock source full path and basename both identify it. On both original marked sources and the old editor outputs all five modeled filePage? elect (flags=6,pos=65551) for the neighboring byte and none for first BSS. registeredAreas? returns [(65551,1)] or none respectively.",
+    "terminator": "Put Z in the last initialized byte and leave the following BSS zero. R_AARCH64_RELATIVE at VA 0x20008 normally overwrites the high byte at startup, giving a live empty l_name. Also setting its addend high byte (file 0x4df) to Z keeps Z through relocation. Actual l_name and RTLD_NOLOAD then identify the loader by Z; the first BSS byte terminates the name. The prior selected output preserves these comparisons. The trial refuses both spanning cases.",
+    "originals_sha256": {
+      "no-rpath-lastfile": "608a2224cce9e1fe38acfde692630d42d442823af4cc62d059d34d4eb1816bf2",
+      "no-rpath-firstzero": "1a0aa56b57fd2282742302ba0ae589ba035d9b0949fe8dc4de06426bb64abfae",
+      "spanning": "3d1b8dfb2f6a541cf1ebef90829d28fe458704dc44741f42fa64ffe7801bae17",
+      "spanning-relocated": "556f8e206a8806f1a4b6b266bbf92b9d568f26e619b613fcce1e954a2d744d6f"
+    },
+    "ordinary_result_lines": [
+      "last_file 0x2000f selected 0 536292e0a89d730a01168b4b43c055fbe89a13dd9f2453777e097539d43affe6",
+      "last_file 0x2000f trial 0 536292e0a89d730a01168b4b43c055fbe89a13dd9f2453777e097539d43affe6",
+      "first_zero 0x20010 selected 0 9716fb00bc4b58f42b1a41d2ea3c1a5f9e105a90f774b0ecf6fb0e737b5c6a36",
+      "first_zero 0x20010 trial 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "initial_Z 0x2000f selected 0 74593722cfa6ebfb5e8b12ada584be400e9b198d2d0b0cf6f5970867fbb868f0",
+      "initial_Z 0x2000f trial 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "relocated_Z 0x2000f selected 0 3d54d2d47beabe497570f0a8402f8a7b38d2708246f1dc893377db14dfe79af2",
+      "relocated_Z 0x2000f trial 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ],
+    "decision": "Unchanged script verdicts and correct old-file retention on admitted source do not imply old successful SET coverage. A total initial-memory C-string reader must account for file and zero-filled pieces, including a terminator on the other side of this boundary. File-only qualification excludes an earlier working first-path edit."
+  },
+  "cleanup": {
+    "fixed_suite_allocated_removed": 27742208,
+    "private_proof_and_control_allocated_removed": 27332608,
+    "next_trial": "Held only the 72,320-byte pristine no-rpath separately for an independent successor check; all trial f449 binaries, generated shared libraries, marked files, proof and suite scratch reclaimed."
+  }
+}
