@@ -16,15 +16,19 @@ open private mapped unique from Editor.Dynamic
 private abbrev E := Except String
 
 /-- Read a complete file-backed virtual interval in the 4 KiB runtime mapping. -/
-private def region (ps : Array Entry) (va size : Nat) : E Area := do
+def region (ps : Array Entry) (va size : Nat) : E Area := do
   let (_,off) ← mapped ps ⟨va,size⟩
   unless filePagesWith ps 4096 (fun flags => flags &&& 4 != 0) off va size do throw "unreadable mapped interval"
   return ⟨off,size⟩
 
 /-- Interpret each field demanded by the existing version-chain query at its runtime address. -/
-private def fetchMapped (b : ByteArray) (ps : Array Entry) : Acquisition.Query α → E α
+def fetchMapped (b : ByteArray) (ps : Array Entry) : Acquisition.Query α → E α
   | .done x => pure x
   | .bytes a k => do fetchMapped b ps (k ((← region ps a.pos a.len).bytes b))
+
+/-- DT_VERSYM supplies one raw halfword per dynamic-symbol ordinal in this 4 KiB process. -/
+def versionWord (b : ByteArray) (f : Format) (ps : Array Entry) (base ordinal : Nat) : E Nat := do
+  f.read b (← region ps (base+2*ordinal) 2).pos 2
 
 /-- The ordered strong checks retain each header's vn_file. vna_other joins a symbol's VERSYM to its demand. -/
 private def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := do
@@ -46,7 +50,7 @@ private def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := 
 private abbrev Tags := Nat → List Nat
 private abbrev FromStrings (α : Type) := Format → Array Entry → Tags → (Nat → E Nat) → ByteArray → E α
 
-private def withStrings (b : ByteArray) (use : FromStrings α) : E α := do
+def withStrings (b : ByteArray) (use : FromStrings α) : E α := do
   let f := format b
   let (_,ps) ← Section.rows b true
   unless f.wide && !f.big && (← f.read b 18 2) == 183 && compatible ps 4096 do throw "outside AArch64 ELF64 profile"
@@ -97,7 +101,7 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
     if watched.contains query then
       unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
       unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
-      let slot := (← f.read b (← region ps (vers+2*ordinal) 2).pos 2) &&& 0x7fff
+      let slot := (← versionWord b f ps vers ordinal) &&& 0x7fff
       let (_,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
       unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
       imports := imports.push (query, Import.mk owner symbol name)

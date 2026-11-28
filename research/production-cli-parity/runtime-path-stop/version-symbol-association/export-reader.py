@@ -8,7 +8,13 @@ import sys
 from tempfile import TemporaryDirectory
 
 
-def observe():
+def consumer_slot():
+    got, = (row.split()[0] for row in subprocess.check_output(["readelf","-Wr","consumer.so"],text=True).splitlines()
+            if "R_AARCH64_JUMP_SLOT" in row and "api@V1" in row)
+    return int(got,16)
+
+
+def observe(lazy=False):
     lib = ctypes.CDLL(str(Path("provider.so").resolve()))
     ld = ctypes.CDLL(None)
     ld.dlvsym.argtypes = [ctypes.c_void_p,ctypes.c_char_p,ctypes.c_char_p]
@@ -17,15 +23,20 @@ def observe():
     for version in (b"V1",b"V2"):
         p = ld.dlvsym(lib._handle,b"api",version)
         values.append(ctypes.CFUNCTYPE(ctypes.c_int)(p)() if p else None)
-    print(lib.api(),*values)
+    print(lib.api(),*values,flush=True)
     try:
-        print(ctypes.CDLL(str(Path("consumer.so").resolve())).call())
+        client = ctypes.CDLL(str(Path("consumer.so").resolve()), mode=os.RTLD_LAZY if lazy else os.RTLD_NOW)
+        print(client.call())
+        info = (ctypes.c_void_p*4)()
+        assert ld.dladdr(ctypes.cast(client.call,ctypes.c_void_p),ctypes.byref(info))
+        offset = consumer_slot()
+        assert ctypes.c_void_p.from_address(info[1]+offset).value == ld.dlvsym(lib._handle,b"api",b"V1")
     except OSError as exc:
         assert "undefined symbol: api, version V1" in str(exc)
         print("missing api@V1")
 
 
-def main(work, tools):
+def main(work, tools, inspect=None):
     os.chdir(work)
     def cc(code, out, *args):
         subprocess.run(["cc","-shared","-nostdlib","-fPIC","-Wl,--hash-style=gnu",*args,
@@ -41,7 +52,6 @@ def main(work, tools):
        "-Wl,-rpath,$ORIGIN,--no-as-needed","-L.","-l:provider.so")
     src = bytearray(Path("provider.so").read_bytes())
     assert b"There are no relocations" in subprocess.check_output(["readelf","-Wr","provider.so"])
-    assert b"api@V1" in subprocess.check_output(["readelf","-Wr","consumer.so"])
     rows = lambda fmt,offset,size,count: [struct.unpack_from(fmt,src,offset+i*size) for i in range(count)]
     u = lambda fmt,offset: struct.unpack_from(fmt,src,offset)[0]
     ps = rows("<IIQQQQQQ",u("<Q",32),56,u("<H",56))
@@ -74,8 +84,15 @@ def main(work, tools):
             env = {k:v for k,v in os.environ.items() if k not in ("LD_PRELOAD","LD_LIBRARY_PATH","LD_BIND_NOW")}
             if eager:
                 env["LD_BIND_NOW"] = "1"
-            result = subprocess.check_output([sys.executable,script,"--observe"],text=True,env=env)
-            assert result == ("35 None 35\nmissing api@V1\n" if changed else "35 35 None\n35\n"), result
+            result = subprocess.run([sys.executable,script,"--observe",*([] if eager else ["lazy"])],capture_output=True,text=True,env=env)
+            if changed and not eager:
+                assert result.returncode == 127 and result.stdout == "35 None 35\n",result
+                assert "undefined symbol: api, version V1" in result.stderr,result
+            else:
+                assert result.returncode == 0,result
+                assert result.stdout == ("35 None 35\nmissing api@V1\n" if changed else "35 35 None\n35\n"),result
+        if inspect:
+            inspect(Path(file).resolve(),changed)
     for tool in tools:
         def edit(src, dst, *flags):
             subprocess.run([tool,*flags,"--set-rpath","$ORIGIN/new","--output",dst,src],check=True)
@@ -100,8 +117,8 @@ def main(work, tools):
 
 if __name__ == "__main__":
     script = Path(__file__).resolve()
-    if sys.argv[1:] == ["--observe"]:
-        observe()
+    if sys.argv[1:] in (["--observe"], ["--observe","lazy"]):
+        observe(len(sys.argv)>2)
     else:
         assert sys.argv[1:], "supply the ordinary editor executable"
         tools = [Path(arg).resolve() for arg in sys.argv[1:]]

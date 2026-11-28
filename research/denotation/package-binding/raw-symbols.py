@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import runpy
 import subprocess as sp
+import struct
+import sys
 import tempfile
 
 from compare import HERE, SDK
@@ -11,7 +13,7 @@ from metadata import functions
 LINKED = HERE.parents[1] / "compact-editor/rename-lookup"
 
 
-def check(root):
+def check(root, prior=None):
     native = runpy.run_path(str(LINKED / "unchanged-index/replay.py"))
     earlier = runpy.run_path(str(LINKED / "replay.py"))
     env = runpy.run_path(str(HERE / "symbol-rename.py"))["compile_cached"](root)
@@ -47,7 +49,32 @@ def check(root):
         assert observed == expected, (file, spelling, observed, expected)
         print(file.parent.name, file.name, spelling, *observed)
 
+    if prior:
+        gen = HERE.parents[1]/"production-cli-parity/runtime-path-stop/version-symbol-association/export-reader.py"
+        visit = runpy.run_path(str(gen))["main"]
+        visit.__globals__["script"] = gen
+        def reader(file,changed):
+            result = sp.check_output([*lean,file,"api"],cwd=root,env=env,text=True).split()
+            assert result == ("1 1 - 1" if changed else "1 1 1 -").split(), (file,result)
+        case = root/"provider-roles"
+        case.mkdir()
+        visit(case,[prior],reader)
+        # Erase only the GNU bloom filter. Both the true lookup and fixed-point reader lose api.
+        raw=bytearray((case/"disjoint").read_bytes())
+        shoff=struct.unpack_from("<Q",raw,40)[0]
+        countsh=struct.unpack_from("<H",raw,60)[0]
+        h,=(struct.unpack_from("<Q",raw,shoff+64*i+24)[0] for i in range(countsh)
+            if struct.unpack_from("<I",raw,shoff+64*i+4)[0]==0x6ffffff6)
+        count=struct.unpack_from("<I",raw,h+8)[0]
+        raw[h+16:h+16+8*count]=bytes(8*count)
+        stale=case/"stale.so"; stale.write_bytes(raw)
+        p=sp.run([*lean,stale,"api"],cwd=root,env=env,capture_output=True,text=True)
+        assert p.returncode and "hash" in p.stderr,p
+        q=sp.run([sys.executable,"-c","import ctypes,sys; ctypes.CDLL(sys.argv[1]).api()",stale],capture_output=True,text=True)
+        assert q.returncode and "undefined symbol: api" in q.stderr,q
+        print("Runtime export version and actual GOT agree on all five states; stale GNU bloom rejected")
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="elf-package-raw-symbols-") as directory:
-        check(Path(directory))
+        check(Path(directory),Path(sys.argv[1]).resolve() if len(sys.argv)==2 else None)

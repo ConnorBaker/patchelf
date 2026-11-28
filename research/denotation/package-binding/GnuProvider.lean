@@ -1,8 +1,7 @@
 import ElfInput
-import Editor.SymbolRename
+import Editor.SymbolHash
 
-open Editor
-open private Editor.Dynamic.image Editor.Dynamic.Image.operandTable Editor.Dynamic.Image.pool from Editor.Dynamic
+open Editor Header
 
 namespace PackageBinding.GnuProvider
 
@@ -28,37 +27,46 @@ def winner (rows : List Definition) (demand : Demand) : Option Definition :=
       match rows.filter (·.word < 32768) with | [r] => some r | _ => none
 
 /-- Recover the provider's actual VERDEF index, hash and primary name. -/
-def labels (src : ByteArray) : Except String (List (Nat × ByteArray)) := do
-  let f := Header.format src
-  let v ← Editor.Dynamic.image src
-  let some (s,n) ← (Editor.Dynamic.Image.operandTable v src f 0x6ffffffd 0x6ffffffc 0x6ffffffd).run.run src | throw "missing VERDEF"
-  (Versions.chain f s.file.pos s.file.stop n 20 fun base limit => do
+private def definitions (src : ByteArray) (f : Format) (ps : Array Entry) (pool : ByteArray) (base count : Nat) := do
+  (← ElfInput.fetchMapped src ps (Versions.chain f base (2^64) count 20 fun base limit => do
     unless (← Acquisition.field f base 2) == 1 do throw "invalid VERDEF revision"
     if (← Acquisition.field f (base+2) 2) &&& 1 != 0 then return []
     let aux ← Acquisition.field f (base+12) 4
     unless aux ≥ 20 && base+aux+4 ≤ limit do throw "invalid primary Verdaux name"
-    let label ← liftExcept (StringPool.lookup (Editor.Dynamic.Image.pool v) (← Acquisition.field f (base+aux) 4))
+    let label ← liftExcept (StringPool.lookup pool (← Acquisition.field f (base+aux) 4))
     unless SymbolHash.sysvHash label != 0 && (← Acquisition.field f (base+8) 4) == SymbolHash.sysvHash label do throw "invalid VERDEF hash"
-    return [((← Acquisition.field f (base+4) 2) &&& 0x7fff, label)]).run.run src
+    return [((← Acquisition.field f (base+4) 2) &&& 0x7fff, label)]).run)
+
+def labels (src : ByteArray) : Except String (List (Nat × ByteArray)) :=
+  ElfInput.withStrings src fun f ps _ one pool => do definitions src f ps pool (← one 0x6ffffffc) (← one 0x6ffffffd)
 
 /-- The existing wire fixed point licenses the original GNU suffix order. -/
-def read (src : ByteArray) (watched : List ByteArray) : Except String (List (ByteArray × Definition)) := do
-  let f := Header.format src
-  unless f.wide && !f.big && (← f.read src 18 2) == 183 do throw "expected little-endian AArch64 ELF64"
-  let r ← SymbolRename.read src
-  let [.gnu (some first)] := r.indices | throw "expected nonempty GNU-only index"
-  let some words := r.versions | throw "expected versioned symbols"
-  let vs ← labels src
+def read (src : ByteArray) (watched : List ByteArray) : Except String (List (ByteArray × Definition)) := ElfInput.withStrings src fun f ps values one pool => do
+  let (_,ss) ← Section.rows src false
+  let sectionAt := fun kind tag => do
+    let [s] := ss.toList.filter (·.kind == kind) | throw "expected one declared table extent"
+    let va ← one tag
+    unless s.va == va && (← ElfInput.region ps va s.file.len) == s.file do throw "declared runtime bounds differ"
+    return s
+  let sym ← sectionAt 11 6
+  let hash ← sectionAt 0x6ffffff6 0x6ffffef5
+  unless (values 4).isEmpty && (← one 11) == 24 && (← f.read src (sym.base+56) 8) == 24 &&
+    sym.file.len%24 == 0 && (ss[hash.info]?.map Entry.base) == some sym.base do throw "expected GNU DYNSYM"
+  let names ← (Array.range (sym.file.len/24)).mapM fun i => do
+    StringPool.lookup pool (← f.read src (sym.file.pos+24*i) 4)
+  let .gnu (some first) ← SymbolHash.observe f true (hash.file.bytes src) names | throw "expected nonempty GNU-only index"
+  let vers ← one 0x6ffffff0
+  let vs ← definitions src f ps pool (← one 0x6ffffffc) (← one 0x6ffffffd)
   let mut proposals := #[]
-  for i in [first:r.names.size] do
-    let name := r.names[i]!
+  for i in [first:names.size] do
+    let name := names[i]!
     if !watched.contains name then continue
-    let d := r.descriptors[i]!
-    let value ← f.read d 4 8
-    let sectionIndex ← f.read d 2 2
-    unless (← f.read d 0 1) == 18 && (← f.read d 1 1) % 4 == 0 &&
+    let d := sym.file.pos+24*i
+    let value ← f.read src (d+8) 8
+    let sectionIndex ← f.read src (d+6) 2
+    unless (← f.read src (d+4) 1) == 18 && (← f.read src (d+5) 1) % 4 == 0 &&
       0 < sectionIndex && sectionIndex < 0xff00 && value != 0 do throw "outside ordinary strong functions"
-    let word ← f.read words (2*i) 2
+    let word ← ElfInput.versionWord src f ps vers i
     let [(k,label)] := vs.filter (·.1 == word%32768) | throw "ambiguous or missing version slot"
     unless k ≥ 2 do throw "outside named provider version slots"
     proposals := proposals.push (name,⟨i,word,label,value⟩)
