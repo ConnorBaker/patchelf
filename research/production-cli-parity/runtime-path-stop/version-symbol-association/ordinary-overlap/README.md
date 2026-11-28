@@ -1,5 +1,7 @@
 # An ordinary RUNPATH conversion can change a versioned call
 
+The maintained SET at `329904b57` uses the per-page version reader tested below. It additionally relates the original file’s named, linked and mapped search-path readings, dependency order and NOTE state to the published file. The full change costs 115 maintained lines against the previous selection. Its executable passed 30 of 75 upstream entries. The 101-line trial below has its own executable and proof scope. [Maintained result](../../../../../theory/ElfTheory/FirstPath.lean#L326-L372) · [Exact suite](maintained-upstream.json) · [Paired consumer and source condition](../../../../denotation/package-binding/version-index.md)
+
 Two AArch64 DSOs call `api@VERS_1` and return 35. Both search directories contain the same provider bytes, exporting `api@VERS_1` returning 35 and `api@@VERS_2` returning 88. The two original DSOs differ only in their `DT_VERSYM` pointer. Both their declared and loaded version tables initially contain the same five halfwords. On the overlapping input, ordinal 2 reads the low halfword of the RPATH tag. The original VERS_1 and VERS_2 requirement indices are 15 and 4, respectively.
 
 | Ordinary setter | Disjoint | Overlap | Overlap with forced RPATH |
