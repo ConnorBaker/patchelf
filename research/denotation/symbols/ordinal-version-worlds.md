@@ -55,3 +55,30 @@ python3 -B research/denotation/symbols/tests/ordinal-version-worlds.py --broader
 ```
 
 Following project imports from `theory/ReplacementCmd.lean` yields 51 Lean files. Adding the registered `theory/ElfTheory.lean` root yields 59. Of the 13 files reachable from `Editor.SymbolRename`, each selected graph already includes eleven, including the actual GNU/SysV hash reader. Each would acquire exactly `editor/Editor/Dynamic.lean` (1,787 lines, 104,782 bytes) and `editor/Editor/SymbolRename.lean` (87 lines, 4,501 bytes). Importing that implementation costs **1,874 lines and 109,283 bytes** of additional reachable project source before a selected adapter or stronger observations. Even dropping the entire measured V3 increment of 466 lines and 25,099 bytes would leave a difference of 1,408 lines and 84,184 bytes. V3's four added modules account for 396 lines (`SymbolMap` 35, `FreshSpellings` 53, `OriginalNames` 71, `RenamePlacement` 237). Neither the broader public domain nor its reading permits their wholesale retirement at these guarantees. The map parser and hash implementation are already factored in the research comparison. [Selected entry](../../../theory/ReplacementCmd.lean) · [Registered roots](../../../theory/ElfTheory.lean) · [Existing hash dependency](../../../theory/ElfTheory/PoolUses.lean#L1-L4) · [Per-module V3 changes](ordinal-command.md#cost-at-this-scope)
+
+## Why does the map require the pathname reader to accept its original owners?
+
+`OriginalNames.sites?` discards the value returned by `PoolUses.query`. Removing that one line saves 59 bytes and avoids a traversal during source acquisition. A runnable AArch64 GNU provider shows what its acceptance condition buys. The provider exposes `vAb@V1` and `vAb@@V2` at string index 344. A separate `SHT_GNU_LIBLIST` links to the same string table. Its single 20-byte record has `l_name = 344`. GNU readelf follows the section's link and that index to display a library name. [Actual query and section-link check](../../../theory/ElfTheory/PoolUses.lean) · [GNU readelf's reader](https://sourceware.org/pipermail/binutils/2002-July/020406.html)
+
+On these sources V3 refuses both an absent map key and the genuine `vAb → vBA` edit. Without the check, the absent key returns the exact original file. The changing edit can overwrite the original spelling or point both symbol rows at the already resident `vBA` suffix at index 360. Both choices give glibc's default, V1 and V2 calls 22, 11 and 22.
+
+| Original independent reading | Ablated winning index | Original → emitted library in GNU readelf | Source → emitted SHA-256 prefix |
+|---|---:|---|---|
+| Nonallocated section | 344 | vAb → vBA | 9a4e9dfbc3be → 1b44dc1daaaf |
+| Same section, high selector byte held | 344 | vAb → vBA | 31b453351333 → 8b2db1df87ea |
+| Same section, four bytes of original spelling held | 360 | vAb → vAb | a7d0ff660d81 → 618aca2b8fe2 |
+| Allocated section at VA and file offset 0xf90 | 344 | vAb → vBA | 85f0542cfdae → 7832b474c557 |
+| Allocated section, DT_GNU_LIBLIST and DT_GNU_LIBLISTSZ elect those 20 bytes | 344 | vAb → vBA | de762fbae35f → b926f99f9d7e |
+
+The prelink draft specifies flags zero and a separate .gnu.libstr for shared libraries. It specifies SHF_ALLOC for executables. The first three DSOs here deliberately share .dynstr with the symbol reader. The last two put the record in a readable LOAD and preserve the address of its defining section symbol. The checks exercise GNU readelf and versioned glibc calls. Execution by a prelink-aware loader remains open. The executable replay uses `readelf -AW`; `readelf -aW` reported the same names. It prints full file hashes. [Prelink format, §16 and Table 3](https://people.redhat.com/jakub/prelink/prelink.pdf#page=43) · [Self-cleaning source and process replay](tests/linked-liblist.py)
+
+An actual requester JMP_SLOT with an ordinal one past the last declared row is a separate control. The intact command refuses both requests. With the line deleted, the unmatched request returns the original bytes, while the changed request still refuses. Its earlier source-side `objectsFor → symbolDomain` checks relocation bounds independently of the discarded result. The changed-file branch does not run on unmatched originals. An unknown active dynamic tag also passed the ablated source election. These scopes are distinct when comparing validation costs. [Original acquisition and changed offer](tests/ordinal-command.patch) · [Relocation bounds](../../../theory/ElfTheory/PoolUses.lean)
+
+The remaining source law must establish that electing the final roster from the file agrees with the ordinal assignments obtained from original independent owners and source-compatible offered packets. The original names, candidate hash packet and raw coordinate permissions alone do not establish that every owner was enrolled. In particular, the two feasible assignments above give the same requested lookup while the independent library name distinguishes them. Freezing every raw query span instead would require the renamed bytes to retain their old values. No production code or complete file recheck was retired. V3 remains a research comparison at 8,695 maintained lines; the genuine changing-map original-to-public implication remains open.
+
+For a built V3 theory using the three patches above, run the following with its matching Lean SDK. The intact evaluator uses `OriginalNames.lean` SHA-256 `559dd180fb0d31d9a8fbf27b15110e34a3d9a743c1e386dd7ed916e7830496ee`. The ablation has SHA-256 `0e91b2d05784eee705d3d3f32f4277abd6c21850d216fef8dd4088e4355c4358`. Both elaborate the identical `RenamePlacement.lean` at `1abb01fb59f7b34d0ed095e62f42d59b0af98aed544cf3076a6161dedb1a4f29` and invoke its `publication?` file function. The comparison built no new native map command.
+
+```sh
+LEAN_PATH="$V3/theory/.lake/build/lib/lean:$V3/editor/.lake/build/lib/lean" \
+  python3 -B research/denotation/symbols/tests/linked-liblist.py "$V3/theory" "$SDK/bin/lean"
+```
