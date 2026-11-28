@@ -1,6 +1,6 @@
 {
-  "theory_source": "329904b57e8dd103f9c887e0fc7a13260174a6ac",
-  "theory_native_sha256": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0",
+  "theory_source": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+  "theory_native_sha256": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
@@ -120,7 +120,7 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "All 75 pinned Automake entries on the source-bound selected command in version_path_release. Its native paired-client, external-provider, relocated Conda and Nix checks exercise additional path, version and independent-address behavior. See fixed_debug_release and earlier entries for historical measurements.",
+  "scope": "All 75 pinned Automake entries on the current selected command in gnu_order_release. The prior selected path correction and its original/relocated Conda and Nix checks are source-bound separately in version_path_release. Both Lean products match all their preceding script verdicts; gnu_order_release records the changed GNU writer and the ordinary rename counterexample.",
   "upstream_head_check": "2026-11-28 git ls-remote --symref upstream HEAD refs/heads/master refs/heads/unstable returned HEAD and master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no unstable head.",
   "previous_receipt": "10a3d4e0483843aca86dc1f8d48bf9db74ed2554:theory/tests/upstream-suite.json",
   "soname": {
@@ -4613,5 +4613,57 @@
       "nix_rpath_refs.py --theory SELECTED --upstream PINNED --require-retirement --suffix-boundary"
     ],
     "workspace": "Final native and fresh kernel run used one CPU (11), nice 12, LEAN_NUM_THREADS=1. Host load was over 100 during verification. The official fixture and independent package tests ran in distinct temporary directories, and both suite roots, the private C++ copy and the previous-native replay directory were removed. Current release artifacts in theory/.lake remain available."
+  },
+  "gnu_order_release": {
+    "source": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+    "native": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab",
+    "binary_bytes": 8821104,
+    "previous_selected": "329904b57e8dd103f9c887e0fc7a13260174a6ac",
+    "previous_native": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0",
+    "entry": "../ReplacementCmd.lean",
+    "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "changed_sources_sha256": {
+      "editor/Editor/SymbolHash.lean": "843d4333800728c3604e4de13cdd233adde2e880eefe5fad1d7dcce6de8124b8",
+      "editor/Editor/SymbolRename.lean": "94d7c12b9a734133f745592ebf04d96b7444f8e7861b729b93817688823e4846"
+    },
+    "measurement": {
+      "reachable": {
+        "files": 52,
+        "lines": 7367,
+        "bytes": 391468,
+        "paths_and_contents_sha256": "cf2144c3a2826f452d1485daa8abcc9cc033c873502ec7a88243cad0190158fd"
+      },
+      "maintained": {
+        "files": 60,
+        "lines": 8229,
+        "bytes": 440119,
+        "paths_and_contents_sha256": "0e78ae957f901eed780df380bf2bc1abfe84a43a75a354383400f233992ca54c"
+      }
+    },
+    "scope": "Selected SET uses SymbolHash.observe. The new observer is definitionally equal to the previous one on all inputs, including errors. SymbolRename is absent from the selected link graph. The selected normal command still lacks --rename-dynamic-symbols.",
+    "broader": {
+      "native": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+      "binary_bytes": 9002896,
+      "maintained": {
+        "files": 77,
+        "lines": 7954,
+        "bytes": 448272,
+        "paths_and_contents_sha256": "4e4288fc1664c2878cdaa1d8d2ec7833f00ffde67a6801e5033fbd662a25a454"
+      },
+      "suite": {
+        "PASS": 64,
+        "FAIL": 1,
+        "SKIP": 10
+      }
+    },
+    "regression": "A public two-export swap composes with its reverse, preserves the two requested calls, emits sorted GNU bucket groups and rereads an opaque NOTE at both its declared and mapped location. An independently compiled requester tests GNU version and relocated address after a different simultaneous map.",
+    "suite_receipt": "../../research/denotation/symbols/gnu-order-suite.json",
+    "analysis": "../../research/denotation/symbols/gnu-bucket-order.md",
+    "derived_resource": "../../research/denotation/symbols/gnu-hash-window.md",
+    "suite_receipt_sha256": "099b1b5f0c50bab5459c6a43afe884de1557d4a2d1d6bee5cafde410acf1ff37",
+    "fresh_kernel": {
+      "selected": "ElfTheory 2cc01cffcb19422167d746798894f6a55cd4e04e0f4dd86c2947964a2303be5f",
+      "broader": "Audit fad0e0420655fcf482526902fdcdbfb1ddede35d7626f81627ad47de5810125e"
+    }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T14:03:24Z",
+  "updated_utc": "2026-11-28T14:33:22Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,10 +7,10 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/version_path_release",
+    "measurements": "../theory/tests/upstream-suite.json#/gnu_order_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage.",
-    "source": "329904b57e8dd103f9c887e0fc7a13260174a6ac",
-    "binary": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0"
+    "source": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+    "binary": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab"
   },
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
@@ -140,17 +140,17 @@
       "optional_historical_equivalence_lines": 90
     },
     "broader_working_checkout": {
-      "source": "393c467df67800548f48647a5fd5a41e1f33c4c1",
+      "source": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
       "entry": "../editor/Main.lean",
-      "binary": "7144901123af3edc378850f627909c421c7eee73e7229cf50e7a6bec3c4392e2",
-      "receipt": "../theory/tests/upstream-suite.json#/fixed_debug_release/broader",
-      "cost_with_registered_proofs_and_adapters": 7953,
+      "binary": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+      "receipt": "denotation/symbols/gnu-order-suite.json",
+      "cost_with_registered_proofs_and_adapters": 7954,
       "suite": [
         64,
         1,
         10
       ],
-      "scope": "Current broader checkout. The source and profiles at the top of production_current describe the earlier pinned release.",
+      "scope": "Broader command with the ordered GNU writer and complete NOTE reader. Top-level production_current retains the earlier pinned release profile.",
       "latest_shared_note_rebuild": {
         "source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
         "native": "e614e3c5ad5e32adce96c80d492f264fdf317353f096804a1158806446835a4d",
@@ -165,8 +165,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected 329904b57, native 1cf69c81. Ordinary search-path SET retains version words needed by requesting and providing consumers in each admitted page mapping. An equal original version table can satisfy the changed path and the retained lookup together, subject to original-address subscribers. The complete command reaches 7,367 lines/391,358 bytes. With registered proofs and the native output adapter it totals 8,229 lines/440,009 bytes, an increase of 115 lines. All 75 pinned upstream verdicts match the previous binary (30 pass, 36 fail, 9 skip). Broader Lean gives 64/1/10 at 7,953 maintained lines with its own proofs and adapter. Upstream gives 65/0/10. Neither full coverage nor whole-editor concision has been achieved.",
-    "next_action": "Derive the actual GNU lookup of the changing 2,000-name map from the original elected hash reader, requested names, backing and written windows, for the winning source-qualified allocation. Both official binaries lack SysV hash. Stop investing in a SysV-only rank proof as a way to qualify that package. Quantify any complete check, existing writer or necessary placed table that can be retired, and test a changed lookup or held NOTE byte at the winning output. If no whole-editor gain or new source-qualified public behavior is possible, reselect from the inventory.",
+    "status": "Selected f8a30fd8c, native 02280b24, has 7,367 reachable lines/391,468 bytes and 8,229 maintained lines/440,119 bytes at 30 pass, 36 fail, 9 skip. It retains the prior original-source SET construction and has the same GNU hash reader on all files. The broader native f484a71c now orders written GNU buckets and retains elected and raw NOTE readings through public symbol renaming. It uses 7,954 maintained lines/448,272 bytes at 64/1/10. Both match their previous named script verdicts. Pinned upstream gives 65/0/10. The separate 8,695-line public map trial on the previous source passes 31 entries. The small complete editor, matching upstream behavior with sufficient original-input conditions, remains open.",
+    "next_action": "Derive the changing public GNU symbol-map operation from the original versioned lookups, distinct raw subscribers and elected storage, and measure a complete reader or constructor it can replace. Both official 2,000-name binaries are GNU-only. A 44-byte hash fits in its original 52-byte window while keeping a held count byte, if the changed pointer, static section anchor and new backing are granted. Its proof covers the writes and retained spans; the public map still needs the requested spelling assignment, original hash lookups and the winning allocation. Price extracting a shared reader against both whole callers before extending the map: importing the broader Dynamic and SymbolRename wholesale adds 1,874 lines to selected, and equal broader readings do not determine an original GNU version requirement. If the general re-use cannot reduce a measured caller or deliver original-source success for a missing public use, reselect from the full operation inventory.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -3641,6 +3641,30 @@
           "denotation/package-binding/path-search.py",
           "../theory/tests/path_policy.py"
         ]
+      },
+      "gnu_producer_and_readers": {
+        "source": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+        "source_files": [
+          "../editor/Editor/SymbolHash.lean",
+          "../editor/Editor/SymbolRename.lean",
+          "../editor/tests/rename.py"
+        ],
+        "semantics": "GNU requires ordered residues of hashed names. Glibc can find all names in differently ordered contiguous runs. A simultaneous map is on original symbols. The requested calls and raw NOTE readings are reread on the resulting file. Broad output now carries the original NOTE state under its existing edit_reads theorem. The active suffix writer guards ascending runs while the original reader is definitionally unchanged.",
+        "adversarial": "On original 581772e5, the prior broader command emitted a821e2e1 with heads [1,4,3] while both matching external calls and GOT still worked. First correction acd81651 made a valid one-bucket table but changed a detached NOTE mapping 3→1. The final broader refuses both 41-byte cases, preserves the sentinel and accepts both 40-byte neighbors. The normal two-export swap, inverse, original printing and later SET on an older decreasing table were reproduced independently and compared with pinned C++.",
+        "construction": "The one-bucket table can move +8 within the original extent on the split-version source. Transporting STT_SECTION and DT_GNU_HASH preserved the 13 section-relative anchors, the complete five hash mappings, all observed versions and both 41-byte NOTE views. The required source grants distinguish a raw active-pointer low byte (240→248) and its neighbor (1→1). The checked spelling proposal and construction are research entries. The following changed SET is a normal command.",
+        "cost": "Selected +0 lines/+110 bytes and broader +1 line/+171 bytes. No extra registered proof root or import. Optional exact reader migration is separate. The rejected alternate verifier cost +23 lines and retired no public check.",
+        "housekeeping": "V3 native/check tree removed after loans closed (181,850,112 bytes). Two independently reproducible project test bytecode directories removed (454,656 allocated bytes). Historical linked binaries still have tracked reproducers. Rebuilt selected and broader normal commands in their existing checkout.",
+        "evidence": [
+          "denotation/symbols/gnu-bucket-order.md",
+          "denotation/symbols/gnu-order-suite.json",
+          "denotation/symbols/gnu-hash-window.md",
+          "denotation/symbols/ordinal-version-worlds.md"
+        ],
+        "whole_caller_decision": "The complete broader graft would add Dynamic (1,787 lines) and SymbolRename (87) to either selected project graph. Even if all 466 lines of the trial retired, that path costs 1,408 extra lines before restoring its version, backing and raw obligations. On the split-version SET result the actual broader caller refuses both maps inside its file reader. On the archived requester, changing only Vernaux.vna_hash at byte 792 left the entire broader reading equal; the original ran 35/99 and the mutant failed on VERS_1 in both binding modes. Independent source-graph and native replays confirm the distinction. The shared hash reader, NOTE reader and raw map parser can be reused separately.",
+        "resource_proof": "The bounded Lean construction uses the existing Dynamic.sectionBinding and OldStorage.emit_keeps. The general installation theorem covers the written payload/address and enrolled source bytes. The original-name-to-published-lookup implication for the full map and the smallest common acquisition/backing law are still open.",
+        "nix_consumer": "On the installed Nix libpng/zlib pair the corrected f484a71c rename produced requester 76af6db0 and provider 87ae94a1. The requested Inflate export occupied ordinal 68 in the broader output and 61 upstream. GDB at the actual decode confirmed binding from libpng and the zlib self-GOT. The RGBA pixel 112233ff, separate versioned inflateReset2 and proper binding survived a subsequent replacement of the provider filename using each normal command. Mismatched peers failed. See denotation/package-binding/joint/renamed-call.py.",
+        "receipt_sha256": "099b1b5f0c50bab5459c6a43afe884de1557d4a2d1d6bee5cafde410acf1ff37",
+        "completed_verification": "Both registered roots passed fresh kernel checking. The canonical checkout regenerated both normal binary digests. All 77 broader and 60 selected maintained paths were independently hashed against the receipt. The 247,619,584-byte private build was removed after the last borrower and verifier finished; the separate 41,766,912-byte test tree was already removed. Both removals were confirmed."
       }
     }
   },
@@ -3664,24 +3688,24 @@
       "timed_self_review": {
         "interval_minutes": 30,
         "anchor_utc": "2026-11-28T08:32:47Z",
-        "next_due_utc": "2026-11-28T14:32:47Z",
+        "next_due_utc": "2026-11-28T15:02:47Z",
         "scope": "While this work is active, the orchestrator checks the goal and live plan against actual changes in supported operations, source guarantees and total maintained code. Check for previously recorded drift and decide whether to stop or redirect a line of work. Review outstanding processes, loans, build outputs, worktrees and branches for verified cleanup. Record the result here. A review at another time does not postpone the next scheduled review.",
         "latest": {
-          "due_utc": "2026-11-28T14:02:47Z",
-          "started_utc": "2026-11-28T14:02:47Z",
-          "completed_utc": "2026-11-28T14:03:24Z",
-          "decision": "The selected SET correction reached its real package, suite and kernel gates, but added 115 lines. Its original raw declarations cannot be discharged by the earlier one-host package lookup. Moving on to the missing symbol map produced one additional official pass and a previously refused SET→matching-map use. The separate named and mapped version interpretation solved it. The full experimental editor still costs 8,695 lines, 466 more than selected, and the changed-file guarantee still checks its output. Keep it in research. General GNU search now expresses the original RPATH and the requested RUNPATH through the same order used in the availability proof.",
-          "next_decision": "Derive the actual GNU lookup of the changing 2,000-name map from the original elected hash reader, requested names, backing and written windows, for the winning source-qualified allocation. Both official binaries lack SysV hash. Stop investing in a SysV-only rank proof as a way to qualify that package. Quantify any complete check, existing writer or necessary placed table that can be retired, and test a changed lookup or held NOTE byte at the winning output. If no whole-editor gain or new source-qualified public behavior is possible, reselect from the inventory.",
-          "refutation": "A working path edit has a named version 15 and running page values 15,15,29,29,29. V2 refused even the unmatched map. When just the named value became 29, the new command still retained the five mapped readings; independently confirmed both actual calls and their GOT target with the matched and stale requesters. Separate edit orders give different output bytes with the same enrolled calls. Merely comparing emitted SysV bytes also failed, as two indexed old names gained unequal ranks under a merge. An empty RUNPATH and absence print the same line but give different inherited provider results. These distinguish representation, public obligations and consumer phase.",
+          "due_utc": "2026-11-28T14:32:47Z",
+          "started_utc": "2026-11-28T14:32:47Z",
+          "completed_utc": "2026-11-28T14:33:22Z",
+          "decision": "The goal remains a small editor derived from ELF consumer meanings. Since the 14:02 review, the format itself refuted the prior accepted symbol writer. The broader public entry now derives the active GNU bucket order at fixed ordinals and rereads the actual original and fresh NOTE state. The selected command still has 30/36/9, 8,229 lines/440,119 bytes (+0 lines/+110 bytes). The broader has 64/1/10, 7,954 lines/448,272 bytes (+1 line/+171 bytes). The previous V3 map measured 31/35/9 at 8,695 lines/465,108 bytes on its own sources; this interval established no smaller complete selected map. The Nix libpng/zlib pair exercised changing names and the following dependency edit with actual pixel and provider GOT observations.",
+          "next_decision": "Reuse original loader/ordinal/version and raw-range readings only where they agree on real files. Compare a source framing law for the actual shared symbol/relocation/version acquisition on hash-changing names against the complete V3 caller. A proof that supplies predecoded names to a different reader, a special hash collision or a certificate for an already-passing final check retires zero whole code. Require original-to-public success on a useful changing family or a smaller whole editor at matched guarantees. If neither is possible, return to the complete operation inventory.",
+          "refutation": "GNU lookup succeeded and elfutils lint passed on a file with decreasing GNU buckets. A strict writer then changed an opaque mapped NOTE while preserving its nominal twin. The shared NOTE reader excludes it. A 44-byte format-valid table fits inside the 52-byte original while retaining the count. Its first construction missed an STT_SECTION anchor. The corrected one transports it and keeps all 13 relative section-symbol bindings; a real low pointer-byte subscriber distinguishes 240→248 while the neighbor retains 1. On the official 2,000-map, both writer variants actually returned identical GNU bytes; a 150-line reader comparison retired zero production checks. Wholesale broader reuse adds 1,874 lines/109,283 bytes and the old and new input with a one-byte Vernaux-hash difference give equal broader readings while only the original loads.",
           "evidence": [
-            "denotation/symbols/ordinal-worlds-suite.json",
-            "denotation/symbols/ordinal-command.md",
-            "denotation/package-binding/runtime-provider.md",
-            "denotation/package-binding/path-search.py",
-            "../theory/tests/path_policy.py",
+            "denotation/symbols/gnu-bucket-order.md",
+            "denotation/symbols/gnu-hash-window.md",
+            "denotation/symbols/gnu-order-suite.json",
+            "denotation/symbols/ordinal-version-worlds.md",
+            "denotation/package-binding/joint/renamed-call.py",
             "../theory/tests/upstream-suite.json"
           ],
-          "housekeeping": "Verified release-kernel, selected-suite, independent native and path-test directories and private upstream copies removed. Separate research-suite roots were released by their owner (43,638,784 and 31,551,488 bytes). The root's V2/V3 copy and the selected split fixtures were independently removed (19,668,992 and 1,552,384 bytes). Two active worktrees, three accounted-for branches, no stale Git registrations. The editor experiment owner is retaining only its current verification tree until final checks and handoff."
+          "housekeeping": "Removed the previous V3 experiment (181,850,112 allocated bytes), the official comparison fixture (41,766,912 bytes), all root-owned completed comparison/verification directories and the typed hash-window study after loan release (last 1,896,448 bytes). Removed 454,656 bytes of reproducible Python bytecode. Preserved the five historical binaries with tracked references. Two active worktrees and three accounted-for local branches, with no stale worktree registrations. At the check, the last isolated compiler tree was still serving the fresh broader Audit kernel; its owner is assigned cleanup after that check."
         },
         "previous_reviews": [
           {
@@ -3873,6 +3897,23 @@
               "production-cli-parity/option-reachability-67896975/selected-source-contracts.md"
             ],
             "housekeeping": "Two active worktrees and three retained branches were accounted for. Git reported no stale worktree registrations. The obsolete partial cold build, the completed research builds and the root's completed isolated package replays were removed. Active scratch has named users: the final normal build/replay, the official suite's fixed fixture and an independent upstream executable for relocated-package regression tests. The maintained compiler and package inputs are shared. Recheck each of the three active loans at release. The independent rename comparison released its last linked binary and removed its 13,892 KiB tree."
+          },
+          {
+            "due_utc": "2026-11-28T14:02:47Z",
+            "started_utc": "2026-11-28T14:02:47Z",
+            "completed_utc": "2026-11-28T14:03:24Z",
+            "decision": "The selected SET correction reached its real package, suite and kernel gates, but added 115 lines. Its original raw declarations cannot be discharged by the earlier one-host package lookup. Moving on to the missing symbol map produced one additional official pass and a previously refused SET→matching-map use. The separate named and mapped version interpretation solved it. The full experimental editor still costs 8,695 lines, 466 more than selected, and the changed-file guarantee still checks its output. Keep it in research. General GNU search now expresses the original RPATH and the requested RUNPATH through the same order used in the availability proof.",
+            "next_decision": "Derive the actual GNU lookup of the changing 2,000-name map from the original elected hash reader, requested names, backing and written windows, for the winning source-qualified allocation. Both official binaries lack SysV hash. Stop investing in a SysV-only rank proof as a way to qualify that package. Quantify any complete check, existing writer or necessary placed table that can be retired, and test a changed lookup or held NOTE byte at the winning output. If no whole-editor gain or new source-qualified public behavior is possible, reselect from the inventory.",
+            "refutation": "A working path edit has a named version 15 and running page values 15,15,29,29,29. V2 refused even the unmatched map. When just the named value became 29, the new command still retained the five mapped readings; independently confirmed both actual calls and their GOT target with the matched and stale requesters. Separate edit orders give different output bytes with the same enrolled calls. Merely comparing emitted SysV bytes also failed, as two indexed old names gained unequal ranks under a merge. An empty RUNPATH and absence print the same line but give different inherited provider results. These distinguish representation, public obligations and consumer phase.",
+            "evidence": [
+              "denotation/symbols/ordinal-worlds-suite.json",
+              "denotation/symbols/ordinal-command.md",
+              "denotation/package-binding/runtime-provider.md",
+              "denotation/package-binding/path-search.py",
+              "../theory/tests/path_policy.py",
+              "../theory/tests/upstream-suite.json"
+            ],
+            "housekeeping": "Verified release-kernel, selected-suite, independent native and path-test directories and private upstream copies removed. Separate research-suite roots were released by their owner (43,638,784 and 31,551,488 bytes). The root's V2/V3 copy and the selected split fixtures were independently removed (19,668,992 and 1,552,384 bytes). Two active worktrees, three accounted-for branches, no stale Git registrations. The editor experiment owner is retaining only its current verification tree until final checks and handoff."
           }
         ]
       }
