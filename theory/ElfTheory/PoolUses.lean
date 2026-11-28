@@ -118,7 +118,7 @@ private def demanded (f : Format) (s : Entry) (glob : Nat) (p index : Nat) (prio
 
 /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
-private def objectAt (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (row : Nat) :
+private def objectAt (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (table : Entry) (row : Nat) :
     Reading (Option (Area × List (Area × ByteArray))) := do
   let info ← field f (row+f.pick 12 4) 1
   unless info % 16 == 1 do
@@ -134,14 +134,18 @@ private def objectAt (untyped : Bool) (f : Format) (ps ss : Array Entry) (target
     let some sec := ss[idx]? | throw "unknown object section"
     unless (← field f (sec.base+8) f.width) &&& 2 != 0 do return none
     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+  if let some d := root then
+    if spans == [d.file] then
+      if ← Editor.Dynamic.Named.dynamicSymbol f ss table d row info idx obj then
+        return some (obj, [])
   return some (obj,← spans.mapM fun a => return (a,← fetch a))
 
-private def symbolObjects (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+private def symbolObjects (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
     Reading (Array Nat × Array Object) := do
   let stride := f.pick 16 24
   unless s.file.len % stride == 0 && (← field f (s.base+f.pick 36 56) f.width) == stride do throw "invalid symbol table"
   let rows := (Array.range (s.file.len/stride)).map fun i => s.file.pos+stride*i
-  return (rows,← rows.filterMapM (objectAt untyped f ps ss targets))
+  return (rows,← rows.filterMapM (objectAt root untyped f ps ss targets s))
 
 private def symbolNames (f : Format) (pool : Area) (rows : Array Nat) :=
   rows.mapM fun p => do spelling f pool (← field f p 4)
@@ -149,7 +153,7 @@ private def symbolNames (f : Format) (pool : Area) (rows : Array Nat) :=
 /-- Enroll sized objects and, when selected, visible global or weak untyped symbols. The loader's hash tables
     and relocations must stay within the enrolled dynamic symbol table. Its names
     use the runtime string pool, which can have a different section-linked origin. -/
-def objectsWith (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
+def objectsAt (root : Option Entry) (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
     (entries : List (Nat × Nat)) : Reading (List Object) := do
   let vals := NeededRead.values entries
   let runtime ← match vals 6, vals 11 with
@@ -165,13 +169,14 @@ def objectsWith (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Arr
   for s in ss do
     if s.kind == 11 || s.kind == 2 then
       unless s.file.stop ≤ size do throw "symbol table outside file"
-      let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
+      let (rows,subscriptions) ← symbolObjects root untyped f ps ss targets s
       if runtime.map (·.base) == some s.base then
         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
         objects := objects ++ (← symbolDomain size f ps ss runtime vals (← symbolNames f pool rows)).2
       objects := objects ++ subscriptions
   return objects.toList
 
+abbrev objectsWith := objectsAt none
 abbrev objectsFor := objectsWith true
 
 /-- Compose a visible dynamic definition's address with the elected string-table
@@ -241,7 +246,7 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
     else unless (← field f (s.base+44) 4) == n do throw "version counts disagree"
   for s in ss do
     if s.kind == 11 || s.kind == 2 then
-      let (rows,subscriptions) ← symbolObjects true f ps ss targets s
+      let (rows,subscriptions) ← symbolObjects (some ds) true f ps ss targets s
       objects := objects ++ subscriptions
       if s.info == poolIndex then
         let bound := if s.kind == 11 then l.dynamicPool else pool.file

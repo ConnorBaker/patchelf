@@ -21,7 +21,7 @@ private def intern (name : ByteArray) : StateT ByteArray Option Nat := fun pool 
 
 /-- Project the requested spellings onto the existing table binding. The new tail
     may be written only where all originally enlisted object and name reads agree. -/
-private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : Option Writes := do
+private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List ByteArray) (moved : Bool) (tag : Nat) : Option Writes := do
   let ⟨l,el⟩ ← (VersionOwners.Runtime.route src).attach
   let ⟨roles,er⟩ ← (VersionOwners.observeWith (some l) (·.name src)).attach
   let base := TableExtent.original l
@@ -32,9 +32,19 @@ private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : O
   let file := p.fields.materialize src i.length
   let ws := [(p.fields.target.pos+base.len,packed.extract base.len packed.size)]
   let keep := p.layout.frame ++ ((PoolUses.queryWith p.sites file.size p.layout).spans file) ++
-    ((PoolUses.query file.size p.layout).spans file) ++ [base,⟨p.fields.target.pos,base.len⟩]
-  guard (p.fields.target.stop ≤ file.size && preserves file keep ws)
-  return p.fields.schedule src ++ ws
+    ((PoolUses.query file.size p.layout).spans file)
+  guard (p.fields.target.stop ≤ file.size && preserves file ([base, p.copy] ++ keep) ws)
+  let staged := p.fields.schedule src ++ ws
+  unless tag == 29 || tag == 15 do return staged
+  let [(k,idx)] := orig.rows.filter (fun r => r.1 == 15 || r.1 == 29) | return staged
+  let some old := Indirect.spelling (base.bytes src) idx | return staged
+  if old == names.headD .empty then return staged
+  let sites := [base.pos+idx,p.fields.target.pos+idx].eraseDups.map (Area.mk · (old.size+1))
+  let siblings ← PathFitting.otherNames? file p.layout (if k == 29 then .runpath else .rpath) idx
+  let physical {b : ByteArray} (o : Removal.Original b) : Option (List Area) := do
+    return (← Removal.subscribers? b o.root o.rows sites) ++ (← ((ResolutionNote.carrierAreas b.size).run.run b).toOption)
+  let held := keep ++ p.layout.refs.map (·.word) ++ siblings ++ (← physical orig) ++ (← physical (← Removal.original? file))
+  return staged ++ sites.map (fun a => (a.pos,PathFitting.retireBody a.pos held old))
 
 inductive Selection where | needed | soname | rpath | runpath
   deriving DecidableEq
@@ -225,13 +235,13 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
       let [n] := ns | none
       let slot ← PathFitting.acquire? src orig (← opposite) n
       binding slot.writes
-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
+    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src orig ns (how == .relocated) tag).bind binding)
   let file := emit src stage
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
       LoadMapping.agrees orig.root.programs o.root.programs then
     let ⟨current,prior⟩ ← (which.read o).attach
-    let visible := fun xs : List (List ByteArray) => if how == .fitting then xs.map (which.replace ns) else xs
+    let visible := fun xs : List (List ByteArray) => if which.isPath then xs.map (which.replace ns) else xs
     if agreement : visible current = visible before then
       let old := which.rows o.rows.dropLast
       let live := occupants tag old indices
@@ -259,7 +269,7 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
           unfold Removal.roleNames; rw [ix]
           have result := Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some current from prior) fun t m os found =>
             (answers t m).trans (congrArg some (wanted_names which t ns _ found))
-          cases how <;> simp_all [visible,ns]
+          by_cases projected : which.isPath <;> simp_all [visible,ns]
         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
           cases which with
           | needed =>

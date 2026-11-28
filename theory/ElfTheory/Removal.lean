@@ -97,7 +97,7 @@ def Original.routing (o : Original src anyFormat) :=
 /-- Original protected file origins and startup locations. The effective PHT mapping
     and every foreign declared section, including both symbol tables, stay fixed. -/
 def subscribers? (src : ByteArray) (g : Roots) (old : List Row) (targets : List Area) : Option (List Area) := do
-  let objects ← ((PoolUses.objectsFor targets src.size g.programs g.sections g.f old).run.run src).toOption
+  let objects ← ((PoolUses.objectsAt (some g.named) true targets src.size g.programs g.sections g.f old).run.run src).toOption
   let relocs ← RelocationTargets.protect? src g.f g.machine g.programs old g.runtime
   return relocs ++ objects.flatMap (fun (_,reads) => reads.map Prod.fst)
 

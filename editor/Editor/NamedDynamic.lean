@@ -1,4 +1,5 @@
 import Editor.Section
+import Editor.AreaQuery
 
 namespace Editor.ActiveRows
 
@@ -191,5 +192,22 @@ def Named.withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E 
     return some (← use dyn str path)
 
 def Named.path? (src : ByteArray) := Named.withPath src fun _ _ path => pure path
+
+private def dynamicName (area : Header.Area) (i : Nat) : Acquisition.Reading Bool := do
+  let wanted := "_DYNAMIC".toUTF8.push 0
+  if i+wanted.size > area.len then return false
+  for c in wanted.data, p in [:wanted.size] do
+    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
+  return true
+
+/-- GNU gold's local hidden symbol declares the complete stopped DYNAMIC array. -/
+def Named.dynamicSymbol (f : Header.Format) (ss : Array Entry) (table root : Entry)
+    (row info owner : Nat) (object : Header.Area) : Acquisition.Reading Bool := do
+  unless info == 1 && object.pos == root.va && object.len == root.file.len &&
+      (ss[owner]?.map (·.base)) == some root.base do return false
+  unless (← Acquisition.field f (row+f.pick 13 5) 1) % 4 == 2 do return false
+  let some names := ss[table.info]? | return false
+  unless names.kind == 3 do return false
+  dynamicName names.file (← Acquisition.field f row 4)
 
 end Editor.Dynamic

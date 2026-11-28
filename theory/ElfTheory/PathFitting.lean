@@ -51,6 +51,30 @@ theorem Slot.bounded (s : Slot src name) :
 theorem Slot.keeps (s : Slot src name) (a : Area) (member : a ∈ s.keep) (bound : a.stop ≤ src.size) :
     a.bytes (emit src s.writes) = a.bytes src := OldStorage.emit_keeps _ _ _ _ s.frame member bound
 
+/-- The changing reader releases its old body except for independently owned bytes. -/
+def retireBody (pos : Nat) (held : List Area) (old : ByteArray) : ByteArray :=
+  (⟨old.data.mapIdx fun k b => if held.any (fun a => a.pos ≤ pos+k && pos+k < a.stop) then b else 88⟩ : ByteArray).push 0
+
+/-- At every non-X original character, preserving it is equivalent to another
+    observation owning that position. The old terminator is supplied separately. -/
+
+theorem retained_iff (h : k < old.size) (nonX : old[k] ≠ 88) :
+    (retireBody pos held old)[k]! = old[k] ↔ ∃ a ∈ held, a.pos ≤ pos+k ∧ pos+k < a.stop := by
+  unfold retireBody
+  rw [ByteArray.getElem!_push_lt _ _ _ (by change k < (_ : Array UInt8).size; simpa only [Array.size_mapIdx,ByteArray.size_data] using h)]
+  rw [getElem!_pos _ _ (by change k < (_ : Array UInt8).size; simpa only [Array.size_mapIdx,ByteArray.size_data] using h)]
+  simp only [ByteArray.getElem_eq_getElem_data,Array.getElem_mapIdx,List.any_eq_true,
+    Bool.and_eq_true,decide_eq_true_eq]
+  split <;> simp_all [ByteArray.getElem_eq_getElem_data,eq_comm]
+
+/-- Physical spellings attached to other elected rows on this binding. -/
+def otherNames? (src : ByteArray) (l : NeededRead.Layout) (role : NeededRead.Role) (idx : Nat) :=
+  l.refs.filterMapM fun r => do
+    let i ← Word.readAt src r.word.pos r.word.len
+    let n ← r.name src
+    if r.role == role && r.pool.pos == l.pool.pos && i == idx then return none
+    return some (Area.mk (r.pool.pos+i) (n.size+1))
+
 /-- Acquire a singleton path at the same index in the three co-origin, equally
     bounded pools. A different mode or more occurrences can use the row inverse. -/
 def acquire? (src : ByteArray) (o : Removal.Original src) (tag : Nat) (name : ByteArray) : Option (Slot src name) := do
@@ -63,11 +87,7 @@ def acquire? (src : ByteArray) (o : Removal.Original src) (tag : Nat) (name : By
   let pos := l.pool.pos + idx
   let area := Area.mk pos (old.size+1)
   let role := if tag == 15 then NeededRead.Role.rpath else .runpath
-  let keep ← l.refs.filterMapM fun r => do
-    let i ← Word.readAt src r.word.pos r.word.len
-    let n ← r.name src
-    if r.role == role && r.pool.pos == l.pool.pos && i == idx then return none
-    return some (Area.mk (r.pool.pos+i) (n.size+1))
+  let keep ← otherNames? src l role idx
   let q := PoolUses.query src.size l
   let _ ← (q.run src).toOption
   let subscribed ← Removal.subscribers? src o.root o.rows [area]

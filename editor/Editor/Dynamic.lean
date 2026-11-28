@@ -677,15 +677,6 @@ private def retainIndices (src pool : ByteArray) (spans : List Area) (refs : Lis
     let some i := licensedWord src pool (request (r.role,r.name)).2 spans w.1 r.width | throw err
     return (w.1,(Header.format src).encode i r.width)
 
-/-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
-    can subscribe to its parsed table instead of all its representation bytes. -/
-private def dynamicName (area : Area) (i : Nat) : Acquisition.Reading Bool := do
-  let wanted := "_DYNAMIC".toUTF8.push 0
-  if i+wanted.size > area.len then return false
-  for c in wanted.data, p in [:wanted.size] do
-    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
-  return true
-
 private def objectQuery (ss : Array Entry) (memory : Area)
     (dynamicRoot : Option Entry) : Acquisition.Reading (List (Nat × Nat × Area)) := do
   let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
@@ -706,11 +697,7 @@ private def objectQuery (ss : Array Entry) (memory : Area)
         -- GNU gold declares the DYNAMIC root itself as a hidden local object.
         -- Its value is the interpreted table, including the requested edits.
         if let some d := dynamicRoot then
-          if info == 1 && va == d.va && size == d.file.len && (ss[owner]?.map (·.base)) == some d.base &&
-              (← Acquisition.field f (recPos+f.pick 13 5) 1) % 4 == 2 then
-            if let some strings := ss[s.info]? then
-              if strings.kind == 3 && (← dynamicName strings.file (← Acquisition.field f recPos 4)) then
-                continue
+          if ← Named.dynamicSymbol f ss s d recPos info owner ⟨va,size⟩ then continue
         reads := (s.base,i,⟨lo-memory.pos,hi-lo⟩) :: reads
   return reads
 
