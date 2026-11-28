@@ -1,5 +1,6 @@
 import ElfTheory.FirstPathPublication
 import Editor.SearchPath
+import Batteries.Tactic.OpenPrivate
 
 open ElfTheory Editor.Header
 /-- Build the original-file witness before publishing either table. -/
@@ -120,7 +121,72 @@ private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool 
     else none
   else none
 
+open private retag from ElfTheory.Addition
+
+private theorem existingRunpath (rs : List Removal.Row) (other : NeededRead.values rs 15 = []) :
+    Addition.Selection.runpath.rows rs = rs := by
+  change retag 15 29 rs = _
+  induction rs with
+  | nil => rfl
+  | cons r rs ih =>
+    rcases r with ⟨k,v⟩
+    by_cases matchTag : k = 15
+    · simp [NeededRead.values,matchTag] at other
+    · simp [NeededRead.values,matchTag] at other
+      simpa [retag,matchTag] using ih (by simpa [NeededRead.values] using other)
+
+/-- The ordinary ADD guard and the changed SET follow from the original singleton readings. -/
+private theorem appended (o : Removal.Original src)
+    (fmt : editFormat src = true) (sole : NeededRead.values o.rows 29 = [i])
+    (other : NeededRead.values o.rows 15 = []) (cache : ResolutionNote.inspect src = .ok ⟨none,[]⟩)
+    (before : Removal.roleNames 29 o.tables o.rows = some [[old],[old],[old]])
+    (deps : o.lines = [needs,needs,needs]) (nonempty : old.isEmpty = false)
+    (resources : Addition.Source src [SearchPath.append old arg] .runpath)
+    (held : RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime = some areas) :
+    Addition.agreedPath? src = some old ∧ ∃ out,
+      FirstPath.set? src (SearchPath.append old arg) false = some out ∧
+      PathOperation.input? out = some (some (29,SearchPath.append old arg,needs,true)) ∧
+      Addition.PathReads src out (SearchPath.append old arg) false ∧ ∀ a ∈ areas, a.bytes out = a.bytes src := by
+  have paths : Addition.Selection.runpath.read o = some [[old],[old],[old]] := by
+    simpa [Addition.Selection.read,existingRunpath o.rows other,Addition.Selection.tag] using before
+  have changed : SearchPath.append old arg ≠ old := by
+    intro same
+    have size := congrArg ByteArray.size same
+    simp [SearchPath.append,nonempty] at size
+    omega
+  constructor
+  · simp [Addition.agreedPath?,o.selected,PathOperation.effective?,sole,before,PathOperation.common?,guard]
+  · refine FirstPath.set_from_search o (fun p _ => SearchPath.append p arg) (force := false) paths deps ?_ resources held
+    have fixed : Addition.Selection.runpath.fixed? o (SearchPath.append old arg) = some false := by
+      simp [Addition.Selection.fixed?,paths,Addition.Selection.replace,changed]
+    unfold Addition.changesPath? Addition.pathAction?
+    generalize hk : (!editFormat src) = k
+    have h : k = false := hk ▸ by simp [fmt]
+    rw [h]
+    rw [o.selected]
+    simp [Addition.pathSelection,Addition.Selection.tag,fmt,sole,other,cache,fixed,Except.toOption,Option.attach,guard]
+
+private def appendSource (src arg : ByteArray) : Option (Nat × List Area) := do
+  let some (some old) := (Dynamic.Named.path? src).toOption | none
+  let some o := Removal.original? src | none
+  let [i] := NeededRead.values o.rows 29 | none
+  let some needs := o.lines.head? | none
+  let some ⟨areas,held⟩ := (RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime).attach | none
+  let some ⟨resources⟩ := fromFile src [SearchPath.append old arg] .runpath | none
+  if h : editFormat src = true ∧ NeededRead.values o.rows 29 = [i] ∧ NeededRead.values o.rows 15 = [] ∧
+       (ResolutionNote.inspect src).toOption = some (ResolutionNote.Views.mk none []) ∧
+       Removal.roleNames 29 o.tables o.rows = some [[old],[old],[old]] ∧ o.lines = [needs,needs,needs] ∧ old.isEmpty = false then
+    have _ := appended o h.1 h.2.1 h.2.2.1 (ok h.2.2.2.1) h.2.2.2.2.1 h.2.2.2.2.2.1 h.2.2.2.2.2.2 resources held
+    let i ← Addition.input? src [SearchPath.append old arg] .relocated .runpath
+    let trace := (ResolutionNote.noteState src.size).spans src
+    return (areas.length,trace.eraseDups.filter (fun a => !preserves src [a] i.writes))
+  else none
+
 def main : List String → IO UInt32
+  | ["--append",file,arg] => do
+    let some (n,raw) := appendSource (← IO.FS.readBinFile file) arg.toUTF8 | return 1
+    IO.println s!"original relocation areas={n}; changed original NOTE trace spans={raw.map (fun a => (a.pos,a.len))}"
+    return 0
   | "--cached-add" :: file :: names => do
     let some (raw,_) := cachedSource (← IO.FS.readBinFile file) (names.map String.toUTF8) | return 1
     IO.println s!"original NOTE trace bytes retained: {raw}"

@@ -1,10 +1,10 @@
 """Exercise the original gold _DYNAMIC and a separate byte reader on seeded ADD-RPATH."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
 import struct
 import subprocess as sp
-import sys
 import tempfile
 
 from runpy import run_path
@@ -14,7 +14,7 @@ rows, pin, repo, env = (fixture[k] for k in ("rows", "PIN", "ROOT", "ENV"))
 run = sp.run
 long = "/lib/" + "r"*200
 
-def compare(work, selected, broader, lean=None):
+def compare(work, selected, broader, lean=None, append_source=None):
     script = sp.check_output(["git", "-C", repo, "show", pin + ":tests/property-rewrite.sh"])
     result = run(["sh", "-e"], cwd=work, input=script, capture_output=True,
                  env=env | dict(PATH="/usr/bin:/bin", LC_ALL="C", PATCHELF=str(selected),
@@ -101,10 +101,46 @@ __attribute__((constructor)) static void watch(void) { dl_iterate_phdr(report,NU
             dst = work/(variant+"-"+tool.name)
             edit(tool,path,dst,ok)
             if ok: assert sp.check_output([dst],env=env) == b"42"
+    if append_source:
+        proof = [append_source, "-DwarningAsError=true", "--run",
+                 repo/"theory/tests/AdditionSource.lean", "--append"]
+        run([*proof, app, long], check=True)
+        # Duplicate the last effective RUNPATH into the old stop. Give the earlier
+        # RUNPATH a different name and a separate one-byte ELF object subscriber.
+        words = list(struct.iter_unpack("<QQ", raw[dyn[4]:dyn[4]+dyn[5]]))
+        first = next(i for i,(tag,_) in enumerate(words) if tag == 29)
+        stop = next(i for i,(tag,_) in enumerate(words) if tag == 0)
+        assert words[stop+1][0] == 0
+        dep = next(value for tag,value in words if tag == 1)
+        start = dyn[4] + first*16
+        last = dyn[4] + stop*16
+        for role,byte,okay in [("earlier",start+8,True),("winner",last+8,False),("neighbor",last+9,True)]:
+            b = bytearray(raw)
+            struct.pack_into("<QQ",b,start,29,dep)
+            struct.pack_into("<QQ",b,last,*words[first])
+            struct.pack_into("<BBHQQ",b,alt+4,1,0,si,dyn[3]+byte-dyn[4],1)
+            src, dst = work/("duplicate-"+role), work/("after-"+role)
+            src.write_bytes(b)
+            src.chmod(0o755)
+            assert sp.check_output([src],env=env,cwd="/") == b"42"
+            edit(broader,src,dst,okay)
+            if okay:
+                result = dst.read_bytes()
+                assert result[byte] == b[byte] and result[last+8] != b[last+8]
+                emitted = sp.check_output(["readelf","-Wd",dst])
+                paths = [row.split(b"[")[-1].rstrip(b"]") for row in emitted.splitlines() if b"(RUNPATH)" in row]
+                assert paths == [b"libdep.so.0",new] and sp.check_output([dst],env=env,cwd="/") == b"42"
+        assert run([*proof,work/"duplicate-earlier",long],capture_output=True).returncode == 1
     run_path(here/"gold-path-provider.py")["check"](work, selected, broader, app, provider, rows, env)
     print("original, published (DT_STRSZ, DT_STRTAB VA, RUNPATH index):", readings)
     print("sha256 original, broader:",*[hashlib.sha256(f.read_bytes()).hexdigest() for f in (app,out)])
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("editor", type=Path)
+    parser.add_argument("old_lean", type=Path, nargs="?")
+    parser.add_argument("--append-source", type=Path, help="Lean SDK with the changed editor's LEAN_PATH")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="elf-gold-root-") as tmp:
-        compare(Path(tmp), *(Path(p).resolve() for p in sys.argv[1:]))
+        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source)
