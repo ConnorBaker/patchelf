@@ -14,6 +14,45 @@ suite = runpy.run_path(str(here / "pool-assignment.py"))
 gap, first, root = (suite[k] for k in ("gap", "first", "ROOT"))
 
 
+def bounded_owner(w, src, run_lean):
+    """Keep the resident name and indices fixed while varying DT_STRSZ across the terminator."""
+    common = gap["common"]
+    index = 271
+    original_pool = common["roots"](src.read_bytes())[-1]
+    resident = gap["gap"]["place"](src, bytes(index - len(original_pool)) + b"box", 932, w/"resident")
+    raw = resident.read_bytes()
+    fields, _, size_word, _, _, pool = common["roots"](raw)
+    needed, = [pos for tag, _, pos in fields if tag == 1]
+    owner_section, = [s for _, s in gap["rows"](raw)[1] if s[1] == 0x6ffffffe]
+    assert pool[index:] == b"box\x00"
+    files = []
+    for bound in (271, 274, 275):
+        proposed = bytearray(raw)
+        struct.pack_into("<Q", proposed, size_word, bound)
+        struct.pack_into("<Q", proposed, needed, index)
+        struct.pack_into("<I", proposed, owner_section[4] + 4, index)
+        file = w/f"bound-{bound}"
+        file.write_bytes(proposed)
+        files.append(file)
+        env = common["ENV"] | {"LD_LIBRARY_PATH": str(src.parent)}
+        assert gap["observe"](file, 96, env)[1] == (79, 46, 183)
+        assert common["run"](root/"theory/.lake/build/bin/patchelf-theory", "--print-needed", file).stdout == b"box\n"
+        assert b"File: box " in common["run"]("readelf", "-VW", file).stdout
+
+    probe = w/"BoundedNames.lean"
+    probe.write_text("""import ElfTheory.VersionOwners
+open ElfTheory
+def main (args : List String) : IO Unit := do
+  for f in args do
+    let src ← IO.FS.readBinFile f
+    let names := VersionOwners.Runtime.observe src
+    IO.println (repr ((VersionOwners.Runtime.route src).isSome,
+      names.map fun xs => xs.countP fun row => row.2 == "box".toUTF8))
+""")
+    assert run_lean("--run", probe, *files).splitlines() == [
+        b"(true, none)", b"(true, none)", b"(true, some 3)"]
+
+
 def replay(w, lean):
     env = os.environ | {"LEAN_PATH": os.pathsep.join(map(str, [w, root/"theory/.lake/build/lib/lean",
                                                                root/"editor/.lake/build/lib/lean"]))}
@@ -47,6 +86,7 @@ def replay(w, lean):
     n.mkdir()
     src = gap["common"]["build"](g)
     args = compare(src, gap["path"], "libold.so", b"box")
+    bounded_owner(w, src, run)
     for byte in (660, 661, 662):
         result = run("--run", driver, src, w/"held", *args, str(byte), ok=byte == 662)
         assert byte == 662 or b"no original assignment" in result

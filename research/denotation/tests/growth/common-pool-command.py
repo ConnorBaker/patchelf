@@ -44,14 +44,25 @@ def run(w):
     ordinary,experiment = build(w)
     def both(src,argv,expected,stamp):
         outputs = []
+        has_print = argv[0] in ("--print-needed","--print-rpath")
+        expected_stdout = subprocess.check_output([ordinary,argv[0],src]) if has_print else b""
         for tool,status in zip([ordinary,experiment],expected,strict=True):
             out = w/(stamp + "-" + tool.name)
             out.write_bytes(b"sentinel")
+            load = os.getloadavg()
+            affinity = sorted(os.sched_getaffinity(0))
             start = time.monotonic()
             p = subprocess.run([tool,*argv,"--output",out,src],capture_output=True)
-            print(stamp,tool.name,p.returncode,round(time.monotonic()-start,3),flush=True)
-            assert p.returncode == status, (p.stderr,p.stdout)
+            print(stamp,tool.name,p.returncode,round(time.monotonic()-start,3),
+                  "load",tuple(round(v,1) for v in load),"allowed CPUs",affinity,flush=True)
+            assert p.returncode == status and p.stdout == expected_stdout, (p.stderr,p.stdout)
             if status: assert out.read_bytes() == b"sentinel"
+            if has_print:
+                bare = w/(stamp+"-bare-"+tool.name)
+                bare.write_bytes(b"sentinel")
+                plain = subprocess.run([tool,*argv[1:],"--output",bare,src],capture_output=True)
+                assert plain.returncode == status and plain.stdout == b""
+                assert bare.read_bytes() == out.read_bytes()
             outputs.append((out,p.stdout))
         assert outputs[0][1] == outputs[1][1]
         return [o[0] for o in outputs]
@@ -64,6 +75,7 @@ def run(w):
         if at is not None: struct.pack_into("<BBHQQ",b,slot,1,0,0xfff1,at,1)
         src = g/"original.so"
         src.write_bytes(b)
+        assert subprocess.check_output([ordinary,"--print-needed",src]) == b"libold.so\n"
         pub,out = both(src,["--print-needed",*gap["rename"]],(int(at==96),0),"subscriber-"+str(at))
         result = out.read_bytes()
         assert gap["observe"](out,va,env)[1] == (79,46,15)
