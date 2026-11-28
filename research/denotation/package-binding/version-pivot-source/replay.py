@@ -77,6 +77,8 @@ def run(work, args):
         target.parent.mkdir(exist_ok=True, parents=True)
         target.write_bytes(sp.check_output(["git", "show", f"{BASE}:{source}"], cwd=ROOT))
     patch(HERE.parent / f"version-retag-{flavor}.patch")
+    if args.frame == "values":
+        patch(HERE.parent / "version-retag-frame-values.patch")
     patch(HERE / "from-choice.patch")
     for module in ("Pivot.lean", "PivotFile.lean", "Check.lean"):
         shutil.copyfile(HERE / module, work / module)
@@ -98,13 +100,14 @@ def run(work, args):
     env = {**os.environ, "VERSION_PIVOT_INPUTS": str(work), "LEAN_PATH": os.pathsep.join(map(str, [
         work, EDITOR / "proofs/.lake/build/lib/lean", lib,
         EDITOR / "proofs/.lake/packages/batteries/.lake/build/lib/lean"]))}
-    env["VERSION_PIVOT_STARTUP"] = str(int(phase))
+    env["VERSION_PIVOT_STARTUP"] = str(int(bool(phase)))
     if args.native:
         expected = {"pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+                    "values": "550d1f08759a905d9a66d2631b28ca7504aadd513353130ce78fa2b02ed3d89d",
                     "frame": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
                     "startup": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
                     "slices": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142"}
-        assert hashlib.sha256(args.native.read_bytes()).hexdigest() == expected[flavor]
+        assert hashlib.sha256(args.native.read_bytes()).hexdigest() == expected[args.frame or flavor]
         env["VERSION_PIVOT_EDITOR"] = str(args.native.resolve())
     def lean(*opts):
         sp.run(["lean", "-DwarningAsError=true", *opts], cwd=work, env=env, check=True)
@@ -138,7 +141,8 @@ if __name__ == "__main__":
     flavor = parser.add_mutually_exclusive_group()
     flavor.add_argument("--slices", action="store_true")
     flavor.add_argument("--startup", action="store_true", help="bounded startup version semantics and fixed-size pivot theorem")
-    flavor.add_argument("--frame", action="store_true", help="version-frame source laws for the pivot, forced ADD, and forced SET")
+    flavor.add_argument("--frame", action="store_const", const="frame", help="version-frame source laws for the pivot, forced ADD, and forced SET")
+    flavor.add_argument("--frame-values", dest="frame", action="store_const", const="values", help="preserve fully read non-path names through a relocated string pool")
     parser.add_argument("--native", type=Path, help="ordinary frozen executable, independently checked byte for byte")
     parser.add_argument("--facet", type=Path, help="optional prebuilt Dynamic.olean from the exact chosen frozen patch")
     with tempfile.TemporaryDirectory(prefix="elf-pivot-source-") as temp:

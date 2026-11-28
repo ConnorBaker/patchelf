@@ -85,3 +85,15 @@ The new 77-file editor adds 41 lines / 2,226 B over the bounded reader. Its comp
 ```sh
 python3 -B research/denotation/package-binding/version-pivot-source/replay.py --frame --kernel --native "$frame"
 ```
+
+### What if a retained name moves to another address?
+
+Native `550d1f08` checks each non-path string through its terminating NUL and checks the earlier-write footprint at each elected address. It projects the two successful reads to their bytes, dropping DT_STRTAB and those strings' virtual coordinates from the compared values. All four Lean proof modules above compile unchanged. The eight pivot controls and both forced commands have the same source decisions, file hashes and 144/195 source fetches. The 77-file scope is 8,321 lines / 471,666 B. Including the preceding pivot guarantee costs 8,694 / 495,701 B, and including the two forced public guarantees costs **8,811 / 503,181 B**, 33 bytes more than the coordinate-sensitive version at the same line count. The joint 46-file import closure is 6,811 / 385,477 B. The two public implications concern the frame that their particular reader returns. Numeric addresses or original raw bytes require their own subscriber when a caller retains them. [Two changed lines](../version-retag-frame-values.patch) · [Unchanged source law](StableForced.lean)
+
+The ordinary **bare** ADD in the cache-edits script and long SET in the symtab script exercise a different source boundary. Both originals have a cache marker. On both, the real cache wrapper removes the note, gives the recorded intermediate to the path edit and publishes the recorded final bytes. The forced-command source condition declines the original and also declines the unmarked intermediate. At the actual edited geometry the query first reaches the new spelling `GLIBC_2.34\0` in file interval [3490,3501). Those eleven bytes were all zero after cache removal. The fresh query succeeds on each published file, while its evaluation on each intermediate fails at the terminated spelling. Transporting the spelling to its assigned new site needs a different resource condition from framing the original bytes at that site. The two optional public theorems cover the preceding ten controls. These two additional successful bare publications are native and file-reader results. [Actual cache wrapper](../../../../editor/Editor/ResolutionCache.lean) · [Direct check of the lost premise](ForcedCheck.lean) · [Cache-edits input](../../../../tests/build-resolution-cache-edits.sh) · [Symtab input](../../../../tests/build-resolution-cache-symtab.sh)
+
+```sh
+python3 -B research/denotation/package-binding/version-pivot-source/replay.py --frame-values --kernel --native "$values"
+```
+
+With the two marked originals, dropped inputs, outputs and request files from those scripts assembled under the names in `ForcedCheck.lean`, set `VERSION_MOVED_POOL_CASES` to their directory to include the scope check.

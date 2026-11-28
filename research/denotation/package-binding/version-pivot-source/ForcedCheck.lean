@@ -25,3 +25,27 @@ private def compareFile (add : Bool) (name text expected : String) (fetches : Na
 #eval show IO Unit from do
   compareFile true "pair/before" "/tmp/elf-format-suite.CSK8BBKA/up/tests/scratch/add-rpath/libsB" "pair/after" 144
   compareFile false "pair/condaanswer" "$ORIGIN/../lib" "pair/conda-final" 195
+
+
+/-- Two bare commands move an active spelling into previously zero bytes after cache removal. -/
+private def movedPool (dir : System.FilePath) (add : Bool) (before drop after request : String) : IO Unit := do
+  let src ← IO.FS.readBinFile (dir/before); let inner ← IO.FS.readBinFile (dir/drop); let out ← IO.FS.readBinFile (dir/after)
+  let text := (← IO.FS.readFile (dir/request)).trimAsciiEnd.toString
+  let old ← IO.ofExcept (printPath? src)
+  let wanted := if add then SearchPath.append (old.getD .empty) text.toUTF8 else text.toUTF8
+  let actual ← IO.ofExcept (ResolutionCache.edit src (fun _ => .ok true) (edit · (setSearchPath false wanted)))
+  let erased ← IO.ofExcept (ResolutionNote.drop src)
+  unless cacheMarker src && !cacheMarker inner && erased == inner && actual == out &&
+    (fromOriginal? add src text).isNone && (fromOriginal? add inner text).isNone do throw (IO.userError "unexpected source coverage")
+  let g ← IO.ofExcept (image out)
+  let rs ← IO.ofExcept (Image.versionExtents g inner [4096])
+  let some x := (rs.map (versionBytes inner)).lookup dsoVersion | throw (IO.userError "missing initial version")
+  let q := (Image.versionFrameQuery g inner.size x).run
+  let some last := (q.spans inner).getLast? | throw (IO.userError "missing original access")
+  unless (q.run inner).toOption.isNone && (q.run out).isOk && last.pos == 3490 && last.len == 11 &&
+    (last.bytes inner).data.all (· == 0) && last.bytes out == "GLIBC_2.34".toUTF8.push 0 do throw (IO.userError "different moved spelling")
+
+#eval show IO Unit from do
+  if let some dir ← IO.getEnv "VERSION_MOVED_POOL_CASES" then
+    movedPool dir true "cached-before-add" "dropped-add" "cached-after-add" "cache-request"
+    movedPool dir false "sym-before" "dropped-sym" "sym-after" "sym-request"
