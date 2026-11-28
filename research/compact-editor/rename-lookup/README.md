@@ -59,3 +59,38 @@ On native AArch64 glibc 2.39 the GNU-only provider offers `vAb@V1` (ordinal 41, 
 An unchanged requester with a versionless `JUMP_SLOT(vBA)` returns 22 before and 11 after, under both lazy and eager binding. The original versionless `JUMP_SLOT(vAb)` returns 11. After translating both requests to the same name they require 22 and 11 from the same scope. A single winner cannot preserve both original successes. glibc accepts the early hidden version at index 2 for a legacy relocation, whereas `DL_LOOKUP_RETURN_NEWEST` gives `dlsym` a different eligibility rule. Explicit version names alone would also miss the two competing V2 definitions in the earlier `padding_export_10` example. [glibc version test](../../denotation/typed-relocations/references/glibc-2.40-dl-lookup.c#L124) · [Earlier conflicting V2 definitions](replay.py)
 
 The current 17-line `separated` scans the symbol roster once using two hash maps. It registers different source spellings before inspecting STB_LOCAL and hidden/internal visibility, so that veto also covers definitions outside public lookup. Its version check considers only changed definitions. Deleting the spelling veto would miss an unchanged target competing for the same default or version. A weaker package contract can enumerate the queries it promises, derive each original winner, translate its name and require the resulting winner to agree. Complete lookup also depends on visibility, the scope searched, weak binding policy and GNU unique symbols. Hashing pairs of name and version can group explicit requests in expected linear time, but supplies neither those query classes nor their winners. This comparison establishes no smaller replacement for the guard at the stronger scope. The public Lean theorem itself certifies the object-local reading. [Guard and publication theorem](../../../editor/Editor/SymbolRename.lean#L35) · [glibc eligibility and binding](../../denotation/typed-relocations/references/glibc-2.40-dl-lookup.c#L466)
+
+## Which original answers can share a translated lookup key?
+
+For every enrolled query, take its original answer and its translated key. A key distinguishes the effective scope, lookup operation, binding phase, translated name and requested version whenever they affect the promise. The measured versionless JUMP_SLOT queries share one translated key but require 11 and 22. Explicit V1 and V2 lookups have distinct keys. An enrolled failed lookup carries the answer `none`. The absence of a row leaves the key unconstrained. [Original glibc observations](unchanged-index/replay.py)
+
+Mathlib's `Function.FactorsThrough` gives the criterion directly. Answers must agree on all rows with the same key. Its `extend_apply` uses classical choice to construct an extension. The existing finite coordinate solver computes such an extension and keeps the supplied default function outside enrolled keys. The following complete Lean 4.36.0-rc2 example type-checks against Mathlib `25af27fb70` and the existing project module. The controls fix the common scope and phase and show only the key components needed to distinguish the cases. [Mathlib factorization and extension](https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Logic/Function/Basic.lean#L846) · [Executable extension and frame](../../../theory/ElfTheory/Coordinates.lean#L86)
+
+```lean
+import ElfTheory.Coordinates
+import Mathlib.Logic.Function.Basic
+
+open ElfTheory Coordinates
+
+def demands (rows : List (K × V)) : Request K V :=
+  rows.map fun (k,v) => (.inl k,v)
+
+theorem solves_iff_factors [DecidableEq K] [DecidableEq V] (defaultAnswer : K → V)
+    (rows : List (K × V)) : (solve? (demands rows) defaultAnswer).isSome ↔
+      Function.FactorsThrough (fun r : {p // p ∈ rows} => r.val.2) (fun r => r.val.1) := by
+  calc
+    _ ↔ Consistent (demands rows) := by unfold solve?; split <;> simp_all
+    _ ↔ _ := by
+      simp [Consistent, demands, Function.FactorsThrough, Subtype.forall]
+      grind
+
+def realizable [DecidableEq K] (rows : List (K × Option Nat)) :=
+  (solve? (demands rows) (fun _ => none)).isSome
+
+#guard !realizable [("vBA", some 11), ("vBA", some 22)]
+#guard realizable [(("vBA","V1"), some 11), (("vBA","V2"), some 22)]
+#guard !realizable [("vBA", none), ("vBA", some 22)]
+#guard realizable [("vBA", none), ("vBA", none)]
+```
+
+The example adds 24 research lines and zero public dependencies. The theorem assumes the enrolled rows and their answers. It supplies a finite specification of collision compatibility. Deriving those rows from ELF visibility, versions, scope order and relocation lookup, then realizing their common answer in the final loader, remains the work of a symbol-rename command. The finite solver checks pairs of rows; the broader command's two hash maps avoid this quadratic comparison. There is no measured retirement of its collision check. [Existing guard and fresh publication](../../../editor/Editor/SymbolRename.lean#L35)
