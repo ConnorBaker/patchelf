@@ -1,0 +1,247 @@
+{
+  "subject": "Rejected phase-aware version transport in the actual broader path setter. Pinned upstream script verdicts and controls on the frozen bounded phase reader with the implicit resolver cells enrolled.",
+  "baseline_source": "cea3ba766a7ee1d2b52b8eba3eb4a977f9c5782f",
+  "patch": "research/denotation/package-binding/version-retag-startup.patch",
+  "patch_sha256": "bd4c86835fed1ce5d381ed55535f02aa729ce002902adeae31d7b78ae813cf52",
+  "candidate_native": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
+  "candidate_bytes": 9188128,
+  "changed_sources_sha256": {
+    "editor/Editor/Dynamic.lean": "82bfd1ad947f1d134ef1e3281d4c608f4ea40a0e63db695295f5416c97045416",
+    "editor/proofs/FileRealization.lean": "c319f4f84757ec69ecba22bfea24678f57cd0fbaf17cc841289d9332155ac6cd",
+    "editor/proofs/WheelStage.lean": "7287de3390170acabb6dcd0ffdeb78f6a64aa4f461886451cea875586bb57a01"
+  },
+  "prior_interval": "8dc32223a:research/denotation/package-binding/version-retag-interval-suite.json",
+  "prior_interval_native": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142",
+  "original_broader_native": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+  "upstream": {
+    "status": {
+      "TOTAL": 75,
+      "PASS": 56,
+      "SKIP": 10,
+      "FAIL": 9,
+      "ERROR": 0
+    },
+    "named_changes": {
+      "add-rpath.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "set-rpath-library.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "shrink-rpath-with-allowed-prefixes.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "build-resolution-cache.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "build-resolution-cache-stale.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "build-resolution-cache-edits.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "build-resolution-cache-symtab.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "property-rewrite.sh": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "map_sha256": "0fc23457b079ce994d34136c40ee290bb3d9a09afaadb49cc89f52ace620db41",
+    "elapsed_seconds": 32.8,
+    "loadavg_at_start": [
+      41.595703125,
+      26.8642578125,
+      21.1025390625
+    ],
+    "property": "done: 11 passed, 14 failed, 4 skipped, 29 attempts (seed=2085591)",
+    "existing_invalid_elf_log": [
+      "patching ELF file 'scratch/invalid-elf/invalid-shrstrtab-idx'",
+      "not modified, but alwaysWrite=true",
+      "writing /dev/null",
+      "FAIL invalid-elf.sh (exit status: 1)"
+    ],
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "five_rename_outputs_match": true,
+    "property_subcases": {
+      "3": "--set-rpath",
+      "4": "--set-rpath",
+      "6": "--set-rpath",
+      "7": "--add-rpath",
+      "9": "--set-rpath",
+      "10": "--set-rpath",
+      "12": "--shrink-rpath",
+      "14": "--set-rpath",
+      "15": "--add-rpath",
+      "17": "--add-rpath",
+      "18": "--set-rpath",
+      "21": "--set-rpath",
+      "22": "--set-rpath",
+      "26": "--set-rpath"
+    },
+    "previous_property": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+    "first_property_failure": {
+      "case": 3,
+      "link": "c++ with bfd, -pie -fPIE and -Wl,-z,norelro -Wl,-z,norelro",
+      "edits_in_order": [
+        "--remove-needed libextra.so.0",
+        "--add-needed libextra.so.0",
+        "--set-rpath /lib/x:$work/c3 $work/c3/app"
+      ],
+      "result": "The third edit refused with the version-input diagnostic."
+    },
+    "other_first_commands": {
+      "add-rpath.sh": {
+        "line": 14,
+        "script_command": "../src/patchelf --force-rpath --add-rpath \"$(pwd)/${SCRATCH}/libsB\" \"${SCRATCH}/main\"",
+        "last_observed_target": "patching ELF file 'scratch/add-rpath/main'"
+      },
+      "set-rpath-library.sh": {
+        "line": 41,
+        "script_command": "../src/patchelf --shrink-rpath \"${SCRATCH}/main-scoped\"",
+        "last_observed_target": "patching ELF file 'scratch/set-rpath-library/main-scoped'"
+      },
+      "shrink-rpath-with-allowed-prefixes.sh": {
+        "line": 22,
+        "script_command": "../src/patchelf --shrink-rpath \"${SCRATCH}/main\"",
+        "last_observed_target": "patching ELF file 'scratch/shrink-rpath-with-allowed-prefixes/main'"
+      },
+      "build-resolution-cache.sh": {
+        "line": 83,
+        "script_command": "${PATCHELF} --set-rpath \"$(pwd)/${SCRATCH}/libsC\" \"${SCRATCH}/main-stale\"",
+        "last_observed_target": "patching ELF file 'scratch/build-resolution-cache/main-stale'"
+      },
+      "build-resolution-cache-stale.sh": {
+        "line": 77,
+        "script_command": "${PATCHELF} --set-rpath \"$(pwd)/${SCRATCH}/empty\" \"$bin\"",
+        "last_observed_target": "patching ELF file 'scratch/build-resolution-cache-stale/main-unresolved'"
+      },
+      "build-resolution-cache-edits.sh": {
+        "line": 48,
+        "script_command": "${PATCHELF} --set-rpath \"${here}/${SCRATCH}/libsC\" \"$bin\"",
+        "last_observed_target": "patching ELF file 'scratch/build-resolution-cache-edits/main-set'"
+      },
+      "build-resolution-cache-symtab.sh": {
+        "line": 38,
+        "script_command": "${PATCHELF} --set-rpath \"$(pwd)/${SCRATCH}/libs:$(pwd)/${SCRATCH}/libs-padding-to-grow-dynstr-xxxxxxxxxxxxxxxxxxxx\" \"${SCRATCH}/main\"",
+        "last_observed_target": "patching ELF file 'scratch/build-resolution-cache-symtab/main'"
+      }
+    },
+    "argv_diagnostic": "patchelf: requires file-backed read-only GNU version inputs",
+    "setup": "One 75-entry run at upstream 2b4b49d36b62690860414dd127f567be4f1f3208. Compiled and restored the four pristine fixed-path fixtures as in version-retag-interval-suite.json, make -j1 -C tests check, CPU 11, nice 10, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25. Measured the phase candidate here, compared previous captured full baseline and interval maps on identical fixture SHA-256s.",
+    "named_inventory": "Apply the changes above to research/denotation/symbols/effective-dynamic-suite.json#entries. The list has 75 entries and 74 distinct scripts; empty-note.sh is listed twice.",
+    "earlier_interval_and_broader_counts": {
+      "TOTAL": 75,
+      "PASS": 64,
+      "SKIP": 10,
+      "FAIL": 1,
+      "ERROR": 0
+    },
+    "first_inventory_regression": "add-rpath.sh line 14 after its first forced ADD had already succeeded."
+  },
+  "three_second_edits": {
+    "method": "Separate from those scripts. Freshly run the normal f484a71c broader executable on the upstream prebuilt original with --set-rpath '$ORIGIN/old' --output PREPARED. Then run baseline and final trial, separately on the same PREPARED, with --print-rpath --set-rpath '$ORIGIN/new' --output DEST. Both print the old path. A successful destination prints the new path on the next query; each refused command left the original eight-byte SENTINEL in DEST.",
+    "results": {
+      "amd64": {
+        "original": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+        "prepared": "508736c6e930bd64e6ac03ed6e0fe7fd7198f60c38c326b8765583248ae1cc09",
+        "baseline": {
+          "status": 0,
+          "diagnostic": "",
+          "destination_sha256": "c3153c2fb0d8be7e629bf732059bdfe984aaf06c2357bbf7cf12cbffcea52eac"
+        },
+        "trial": {
+          "status": 1,
+          "diagnostic": "patchelf: requires file-backed read-only GNU version inputs",
+          "destination_sha256": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+        }
+      },
+      "i386": {
+        "original": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+        "prepared": "4645f0c0f4a5caf911c90ca36084131ceddede967b0618e7a13aa0331e4ac626",
+        "baseline": {
+          "status": 0,
+          "diagnostic": "",
+          "destination_sha256": "d59bba9f38c2b7ad3d47e5a9f155354e3ff0af86bbda4ecd97635cca6aa8fa9f"
+        },
+        "trial": {
+          "status": 1,
+          "diagnostic": "patchelf: requires file-backed read-only GNU version inputs",
+          "destination_sha256": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+        }
+      },
+      "armhf": {
+        "original": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+        "prepared": "51aa17d8de8afa2960e6c7276f6101acf46e9c37e0297a5c76511c00f9216c01",
+        "baseline": {
+          "status": 0,
+          "diagnostic": "",
+          "destination_sha256": "72877c782b84d6c19efd3439c6f833ec579c1158aaa75953a61db99c466a872a"
+        },
+        "trial": {
+          "status": 1,
+          "diagnostic": "patchelf: requires file-backed read-only GNU version inputs",
+          "destination_sha256": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+        }
+      }
+    },
+    "boundary": "The matching three official scripts only ask for first SET with an interpreter change and all three pass."
+  },
+  "cost": {
+    "inventory": "Same 24 ordinary, 72 registered Lean, 77 full files as the interval receipt, whose 77-file fingerprint command applies here. Each tuple gives files, physical lines, bytes, sorted path NUL content NUL SHA-256.",
+    "source": {
+      "broad_runtime": [
+        24,
+        4921,
+        271302,
+        "480b502d352b53e52bb6ec996d7e6e7b7312e15fa300ba7b8e0100b57ea848d7"
+      ],
+      "broad_registered": [
+        72,
+        8092,
+        462245,
+        "87c2adf1780958fbf65ea8791be32141982a61fd569037cb1e1199ea974f2940"
+      ],
+      "broad_with_adapters": [
+        77,
+        8280,
+        469407,
+        "8391dea3c89689acb72566beb8c24a53f1cbb54892fe0326d308fc95afffe561"
+      ]
+    },
+    "vs_interval": {
+      "full_lines": 150,
+      "full_bytes": 9415
+    },
+    "vs_original_broader": {
+      "full_lines": 326,
+      "full_bytes": 21135
+    },
+    "scope": "Registered source and adapter only. Original-to-argv proof expansions outside this inventory belong to their own revision."
+  },
+  "verification": {
+    "verification_by_this_independent_suite": "Verified the final native SHA, complete patch SHA, patch application on cea3ba766 and all 77 source files. Executed the pinned full suite once and the three paired second-SET controls. This verifier performed no second Lean/native build and no fresh broad kernel Audit on the rejected candidate.",
+    "implementation_owner_final_build": "On final 82bfd1ad Editor.Dynamic.lean, Lean 4.36.0-rc2 -j1 -DwarningAsError=true --setup editor/.lake/build/ir/Editor/Dynamic.setup.json -o Editor/Dynamic.olean -c Editor/Dynamic.c Editor/Dynamic.lean. Compiled that C with the canonical Dynamic.c.o.export.trace options, substituted that object into the canonical patchelf.rsp and linked with the same SDK clang. No cold transitive frontend/ordinary graph rebuild is credited to this revision.",
+    "implementation_owner_final_proof_checks": "Re-elaborated FileRealization.lean and WheelStage.lean with -j1 -DwarningAsError=true on the exact final Dynamic interface. The adapter sources are byte-identical to the prior interval edition. The earlier full Audit belongs to the earlier edition.",
+    "package_checks_separate_from_suite": "The implementation owner exercised six version inputs and five phase inputs with their following operations, the 9/10-byte partial LOAD cases, a mixed export/definition and the overwritten vs separately enrolled byte controls on the final native. These are additional measured package cases.",
+    "source_contract": "For an active VERSYM on a changing path, versionOriginal now asks for a binding-phase observation in addition to the named and initial mapped version tables. Its executable phase (or its read-only sufficient case) checks a bounded little-endian AArch64 glibc DSO domain. The latter excludes startup stores into protected memory, including the two implicit resolver cells when DT_PLTGOT is present. The registered direct-schedule success implication still assumes acquisition of the source basis and versionAccepts on the proposed output; the final public edit result has its own file observation. The interval-only original-to-ordinary-argv study counted 8,483 lines/482,269 bytes on that earlier source. That separate total is not a measured price of this candidate.",
+    "separate_installed_package_timing": "The implementer records the installed Nix libstdc++ output identity and timings separately in version-retag-startup-timing.json. Elapsed time for the official suite here is a single run and does not estimate a speedup."
+  },
+  "cleanup": {
+    "fixed_suite_allocated": 45928448,
+    "private_verifier_allocated": 23564288
+  }
+}
