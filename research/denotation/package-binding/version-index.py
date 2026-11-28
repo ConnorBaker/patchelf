@@ -154,10 +154,35 @@ def check(w,old=None,candidate=None):
             for sym in ['api','anchor']:
                 assert f'{sym}@VERS_1 ({index})' in roster
         print(f'VA {addr}: source 35/61/{held}, aux 35/99, complete 35/61/{get(full,addr,1)}, rebound 35/61/{held}')
+    # The same transported keys can also serve a caller that retains the loaded pointer itself.
+    pointer=roots[0x6ffffff0]+8
+    va=0x10000+pointer
+    assert get(orig,pointer)==0x10000+ROW-4
+    for delta in [-1,0]:
+        addr=va+delta; held=orig[pointer+delta]
+        def enroll(raw):
+            wire=bytearray(raw)
+            struct.pack_into('<BBHQQ',wire,rec+4,1,0,0xfff1,addr,1)
+            return wire
+        raw=enroll(orig); src=w/f'pointer-original-{delta}'
+        observe(src.name,raw,addr,(35,61,held))
+        transport=enroll(files['full-0'].read_bytes())
+        assert get(transport,pointer)==get(raw,pointer)
+        alt=w/f'pointer-renumber-{delta}'
+        observe(alt.name,transport,addr,(35,61,held)); fresh_path(alt)
+        if candidate:
+            dst=w/f'pointer-public-{delta}'; dst.write_bytes(b'CANARY')
+            r=subprocess.run([candidate,'--print-rpath','--set-rpath','$ORIGIN/new','--output',dst,src],capture_output=True)
+            if r.returncode:
+                assert dst.read_bytes()==b'CANARY'
+            else:
+                assert r.stdout==b'$ORIGIN/old\n' and calls(dst,addr)==[(35,61,held)]*2
+                fresh_path(dst)
+            print(f'pointer VA {addr}, original byte {held}: candidate exit {r.returncode}, transported keys retain both calls')
     return files
 
 def check_lean(w,files,sdk,mathlib):
-    imports = [w, ROOT/'editor/.lake/build/lib/lean',
+    imports = [w, ROOT/'theory/.lake/build/lib/lean', ROOT/'editor/.lake/build/lib/lean',
                mathlib/'.lake/build/lib/lean', *mathlib.glob('.lake/packages/*/.lake/build/lib/lean')]
     env = os.environ | {'LEAN_PATH': os.pathsep.join(map(str,imports))}
     sources = [ROOT/'research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/primary/sources/FiniteNeed.lean',
@@ -167,6 +192,9 @@ def check_lean(w,files,sdk,mathlib):
         subprocess.run([sdk/'lean','-o',src.stem+'.olean',src.name],cwd=w,env=env,check=True)
     subprocess.run([sdk/'lean','-DwarningAsError=true','--run',HERE/'VersionTransport.lean',
                     *[files[k] for k in ('aux-0','full-0','rebound-0','hidden','different')]],cwd=w,env=env,check=True)
+    subprocess.run([sdk/'lean','-DwarningAsError=true','--run',HERE/'VersionPivotSource.lean',
+                    *[files[k] for k in ('original-0','original-1','pointer-original--1','pointer-original-0')]],
+                   cwd=w,env=env,check=True)
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
