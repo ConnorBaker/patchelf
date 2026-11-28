@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T11:03:16Z",
+  "updated_utc": "2026-11-28T11:11:38Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3299,7 +3299,22 @@
       "package": "On a versioned AArch64 library under an admitted private Nix store, the original path binds 17. Directly setting a 118-byte $ORIGIN path binds 43 but copies the old store hash into the old and active pools and registers the old provider. Fitting $ORIGIN/p first binds 29. Setting the identical 118-byte path next binds 43 and the old provider is absent. Both binding modes, dladdr, print/no-print, withdrawing the new provider and Nix references/requisites were independently tested. When a live SONAME contains the complete hash, RTLD_NOLOAD still reopens the object and Nix retains the candidate. Withholding the candidate suppresses it from the registered closure even where its bytes remain. Broader direct growth erases the dead hash and retains the live SONAME.",
       "implementation": "Addition.stage? already reuses TableReplacement.Input.prepare?. The generic dependency result requires the old pool prefix in both the old and newly elected storage. Whole-family substitution does not retire the path branch. NeededPool.Family.Demand already represents a selected field, its bounded reader and per-occurrence target. A fixed-byte obligation in NeededPool.select? changes the retired path where the resources permit it. The current writableBy cannot change the detached old pool in a moved geometry. The experiment is not a new suite pass.",
       "decision": "Retain the selected product. Measure a source-qualified construction for existing path and version-owner demands, with independently licensed retired spans after relocation. Require an original four- or fourteen-byte object and the live SONAME to survive or exclude the conflicting choice. The private direct Nix package and shared-rpath script are the public discriminators. Compare complete writer, source proofs and adapter at the same guarantees.",
-      "proof_scope": "Addition.SlotReads explicitly retains original enrolled spans, the dynamic directory and names, load agreement and output size. Path fitting separately proves the exact fillPath assignment on its original domain. TableReplacement.Preserves additionally requires the entire original prefix at its old and new positions. A path experiment may distinguish these only if the existing versioned dependency theorem and actual successful inputs retain their respective guarantees."
+      "proof_scope": "Addition.SlotReads explicitly retains original enrolled spans, the dynamic directory and names, load agreement and output size. Path fitting separately proves the exact fillPath assignment on its original domain. TableReplacement.Preserves additionally requires the entire original prefix at its old and new positions. A path experiment may distinguish these only if the existing versioned dependency theorem and actual successful inputs retain their respective guarantees.",
+      "fixed_observations": {
+        "source": "compact-editor/shared-path-inventory/OccurrenceWindows.lean",
+        "frozen_executable_source_sha256": "b6c41598a9a2e3ca1909150f8588bd72fae6a8a67f6fc879fe3fcf564e559e61",
+        "optional_source": [
+          156,
+          9573
+        ],
+        "selected_product_change": [
+          0,
+          0
+        ],
+        "first": "On the GNU input, adding zeroes to the detached spelling at 841..854 satisfies all executable SlotReads clauses for first long and short SET. It removes the fourth occurrence, and the active dynamic symbol still resolves. Preserving the original byte at 844 excludes the offer. The evaluator emits the trial file even if a printed Boolean is false. This result checks the conjunction on the listed files.",
+        "second": "From the actual first long result, the stationary second assignment has three raw symbol lines and one eight-X line. A moved assignment with zeroes in detached storage and X in the active copy has four and one. These return the requested name, preserve the running object and survive a repeated normal SET byte-for-byte. Retaining byte 1762 of the original or byte 1911 after the copy excludes that moved assignment. The two conditions refer to different observation phases. The last upstream assertion checks the X count alone.",
+        "other_clients": "With two RUNPATHs, an occurrence-indexed foo demand gives the selected bytes. A uniform role demand changes both. On a versioned DSO, demanding libnew.so from NEEDED and GNU version owner together gives the exact public rename and calls 79; retaining the old version owner exits 127. A retained terminating NUL permits the X assignment while its changed interior byte excludes it. Root independently recompiled the harness, checked both path lengths, return values and complete files. No ordinary writer has been removed by the harness."
+      }
     }
   },
   "research_plan": {
@@ -3338,7 +3353,8 @@
             "../theory/ElfTheory/Addition.lean",
             "../theory/ElfTheory/TableReplacement.lean"
           ],
-          "housekeeping": "The completed cold interpreter suite/build, corrected-source proof build and sparse-fixture recovery are booked in the prior review followup. This interval removed the 3,616,768-byte shared-path matrix and 1,773,568-byte independent encoding comparator, and the private package/store reviewer reported 12,866,674 bytes of scratch removed. Verified all three named /tmp directories absent. My own C++ reference, Nix replay and Lean source comparisons ran in self-removing directories. Two registered worktrees are active, registry prune dry-run is empty, and the third local branch has 150 unique commits. The remaining temporary seed experiment at /tmp/elf-held-window.jvYl5e4M (about 1.2 MiB) still has its owner working. The subsequent constructor reviewer reported no build, worktree or borrowed files as of this review."
+          "housekeeping": "The completed cold interpreter suite/build, corrected-source proof build and sparse-fixture recovery are booked in the prior review followup. This interval removed the 3,616,768-byte shared-path matrix and 1,773,568-byte independent encoding comparator, and the private package/store reviewer reported 12,866,674 bytes of scratch removed. Verified all three named /tmp directories absent. My own C++ reference, Nix replay and Lean source comparisons ran in self-removing directories. Two registered worktrees are active, registry prune dry-run is empty, and the third local branch has 150 unique commits. The remaining temporary seed experiment at /tmp/elf-held-window.jvYl5e4M (about 1.2 MiB) still has its owner working. The subsequent constructor reviewer reported no build, worktree or borrowed files as of this review.",
+          "housekeeping_followup": "The seed reviewer removed /tmp/elf-held-window.jvYl5e4M (1,564,672 allocated bytes), which the orchestrator verified absent after copying the code and inputs into a self-removing replay. The subsequent selected-setter experiment created a new working directory and one single-core clean build after this review. Track each to its borrower and cleanup."
         },
         "previous_reviews": [
           {
