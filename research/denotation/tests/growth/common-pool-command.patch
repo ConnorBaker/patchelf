@@ -1,0 +1,157 @@
+--- ReplacementCmd.lean
++++ ReplacementCmd.lean
+@@ -7,0 +8,148 @@
++open Editor Editor.Header ElfTheory ElfTheory.NeededRead
++
++private def regs (ws : Writes) := ws.map fun (p,b) => Area.mk p b.size
++
++private structure Site where
++  pos : Nat
++  va : Nat
++  memory : Area
++  programs : Array Entry
++  writes : Writes
++
++private def siteAt (src : ByteArray) (o : Removal.Original src true) (pool : Entry)
++    (size idx mode : Nat) (extra dirs : List Area) : Option Site := do
++  let g := o.root
++  if mode == 0 then
++    let p ← g.programs[idx]?
++    if size == pool.file.len then
++      let declared ← (NeededRead.mapped g.programs pool.va size g.pages).run.run src |>.toOption
++      guard (declared == pool.file && p.kind == 1 && p.file.covers declared)
++      return ⟨pool.file.pos,pool.va,⟨0,0⟩,g.programs,[]⟩
++    let t ← readableTail? src g.programs g.sections dirs pool p size true (withinLoad := true)
++    if t.writes.isEmpty then return ⟨t.pos,t.va,t.memory,g.programs,[]⟩
++    let grows ← ExtendedLoad.offer? src g.programs idx pool.file.stop (size-pool.file.len)
++    return ⟨t.pos,t.va,t.memory,grows.programs,grows.writes⟩
++  let pos ← FirstPath.position? o pool size idx extra (mode == 2)
++  let loc ← ExtendedLoad.offer? src g.programs idx pos size
++  return ⟨pos,loc.va,⟨loc.old.va+loc.old.extent,loc.row.extent-loc.old.extent⟩,loc.programs,loc.writes⟩
++
++private def attempt (src : ByteArray) (o : Removal.Original src true) (pool : Entry)
++    (l : NeededRead.Layout) (expected : List VersionOwners.Observation) (refs : List Ref) (tags : Writes) (budget : Nat) (extra : List Area) (mode idx : Nat) : Option (Nat × ByteArray) := do
++  let g := o.root
++  let f := g.f
++  let blank := pool.file.bytes src ++ ⟨Array.replicate budget 0⟩
++  let dirs ← [true,false].mapM fun pg => do
++    let t ← (tableSpec src pg).toOption
++    return Area.mk t.pos (t.count*t.stride)
++  let loc ← siteAt src o pool blank.size idx mode extra (Area.mk 0 f.headerSize :: dirs)
++  let pos := loc.pos
++  guard (pos-src.size ≤ 2*g.pages.foldl max 0 && pos+blank.size < f.limit &&
++    decide ((g.named.file :: Area.mk 0 f.headerSize :: dirs).Pairwise fun a b => !a.overlaps b))
++  let foreign := g.programs.toList.filterMap fun r => if [1,6].contains r.kind then none else some r.file
++  let declared ← g.sections[g.named.info]?
++  let (fields,syms) ← (Dynamic.sectionBinding src g.sections declared g.named.info pos loc.va blank.size
++    (Area.mk 0 f.headerSize :: dirs ++ foreign)).toOption
++  let last ← FirstPath.terminal g.sections pool
++  let flags ← (f.read src (last.base+8) f.width).toOption
++  let maxPos := max last.file.pos (pos+blank.size)
++  guard (flags &&& 2 == 0 && last.va == 0 && last.kind != 0 && last.kind != 8 && last.file.len > 0 &&
++    last.file.stop ≤ src.size && maxPos % max 1 last.alignment == 0 && pos % max 1 pool.alignment == 0 &&
++    loc.va % max 1 pool.alignment == 0)
++  let data := if maxPos == last.file.pos then blank else blank ++ last.file.bytes src
++  let a := o.rows.zipIdx.flatMap fun ((k,_),i) =>
++    let off := g.named.file.pos+(2*i+1)*f.width
++    if k == 5 then [f.putWord off 0 loc.va] else if k == 10 then [f.putWord off 0 blank.size] else []
++  let header := loc.writes ++ fields ++ [f.putWord last.base (f.rowOffset false) maxPos]
++  let packet := ByteArray.mk (Array.replicate (pos-src.size) (0:UInt8)) ++ data
++  let base := header ++ syms ++ [(min src.size pos,packet)] ++ a ++ tags
++  let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
++  let held ← Removal.subscribers? src g o.rows (regs base ++ refs.map (·.word))
++  let target : Area := ⟨pos,blank.size⟩
++  let stage := View.schedule src base
++  let projected : Layout := {l with pool := target, frame := held ++ explicit}
++  let ds := (refs.zip expected).map fun (r,(_,n)) => (NeededPool.Family.Demand.mk (r.word.pos,r.word.len) target id,n)
++  let pick := NeededPool.Family.optionsBy stage.size (viewByte stage) (fun t => some t.2) projected ds Prod.fst ⟨pool.file.len,budget⟩ []
++  let chosen ← NeededPool.select? (ds.map pick) []
++  let words : Writes := chosen.filterMap fun (k,v) => k.getLeft?.bind fun ix =>
++    if v == viewByte stage ix then none else some (ix,ByteArray.empty.push v)
++  let dynamic := a ++ tags ++ words
++  let ws := base ++ words
++  let foreignSections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
++  guard (preserves src (foreignSections ++ foreign) header && preserves src [last.file] syms)
++  guard ((held++explicit).all (·.stop ≤ src.size) && preserves src (held++explicit) ws)
++  let rowWrites := dynamic.filter fun w => g.named.file.covers ⟨w.1,w.2.size⟩
++  let localRows := rowWrites.map fun (p,b) => (p-g.named.file.pos,b)
++  let new ← (DynamicRows.scan f (emit (g.named.file.bytes src) localRows)).toOption
++  let rowHeld ← Removal.licensesStartup? src g o.rows new (held++explicit)
++  guard (preserves src rowHeld rowWrites)
++  if (f.read src 16 2).toOption == some 3 && (values o.rows 0x6ffffffb).getLastD 0 &&& 0x08000000 == 0 then
++    guard (pageSizes.all (FirstPath.preservesMap g.programs loc.programs))
++  let out := emit src ws
++  let blob := target.bytes out
++  guard (blob.extract 0 pool.file.len == pool.file.bytes src)
++  guard (ResolutionNote.state out == ResolutionNote.state src && pool.file.bytes out == pool.file.bytes src)
++  let m ← VersionOwners.Runtime.route out
++  guard (VersionOwners.observeWith (some m) (·.name out) == some expected)
++  let memory := loc.memory
++  let sites := pool.file :: l.refs.map (·.word) ++ [⟨pos,blank.size⟩] ++ fileReaders g.programs [memory] ++ regs (header++a++syms)
++  let x ← TableReplacement.readings sites src l
++  let y ← TableReplacement.readings sites out m
++  guard (x == y)
++  let final ← Removal.original? out true
++  let sections := g.sections.map fun s =>
++    if s.base == pool.base then {s with file := ⟨pos,blank.size⟩, va := loc.va, extent := blank.size}
++    else if s.base == last.base then {s with file := ⟨maxPos,last.file.len⟩} else s
++  guard (final.rows == new && final.root.sections == sections && final.root.programs == loc.programs && final.tables == [blob,blob,blob] &&
++    final.root.runtime.va == g.runtime.va && final.root.named.file == g.named.file)
++  let oldLabels ← ((FirstPath.labelDirectory src.size).run.run src).toOption
++  guard (((FirstPath.labelDirectory out.size).run.run out).toOption == some oldLabels)
++  guard ((Area.mk maxPos last.file.len).bytes out == last.file.bytes src)
++  return (pos,out)
++
++private def solve (src : ByteArray) (path : Option ByteArray) (renames : List (ByteArray × ByteArray)) (extra : List Area) := do
++  let o ← Removal.original? src true
++  let g := o.root
++  let physical ← g.sections[g.named.info]?
++  let l ← VersionOwners.Runtime.route src
++  let notes ← (ResolutionNote.inspect src).toOption
++  guard (notes.named.isNone && notes.runtime.isEmpty && physical.file == g.strings && g.linked == physical.file && l.pool.pos == physical.file.pos)
++  let longest := TableExtent.original l
++  let pool := {physical with file := longest, extent := longest.len}
++  guard (o.tables.all (fun b => b.data.isPrefixOf (longest.bytes src).data))
++  guard (l.refs.all fun r => r.pool.pos == longest.pos && r.pool.len ≤ longest.len)
++  let mut refs := l.refs
++  let mut words : Writes := []
++  let mut requested : List ByteArray := []
++  let mut expected ← VersionOwners.observeWith (some l) (·.name src)
++  if let some n := path then
++    guard (!n.isEmpty && !n.data.contains 0 && o.rows.all (fun r => r.1 != 15 && r.1 != 29))
++    let f := g.f
++    let endRow := g.named.file.pos+(o.rows.length-1)*(2*f.width)
++    guard (endRow+4*f.width ≤ g.named.file.stop)
++    let (0,_) ← (Dynamic.Named.cellAt g.f (g.named.file.bytes src) o.rows.length).toOption | none
++    words := [f.putWord endRow 0 29,f.putWord endRow (2*f.width) 0]
++    refs := ⟨.runpath,longest,⟨endRow+f.width,f.width⟩⟩ :: refs
++    requested := [n]
++    expected := (.runpath,n) :: expected
++  let after : List VersionOwners.Observation := expected.map fun (r,name) => (r, VersionEdit.change (fun old => (renames.lookup old).getD old) r name)
++  let fresh : List ByteArray := (expected.zip after).filterMap fun (p : VersionOwners.Observation × VersionOwners.Observation) => if p.1.2 == p.2.2 then none else some p.2.2
++  guard (fresh.all fun n => !n.isEmpty && !n.data.contains 0)
++  requested := requested ++ fresh
++  expected := after
++  let budget := Indirect.suffixBytes requested
++  let checkPos := fun (limit : Nat) tried i => do
++    let (p,out) ← attempt src o pool l expected refs words limit extra tried i
++    guard (path.isSome || out.size == src.size)
++    return (p,out)
++  [budget,0].eraseDups.findSome? fun limit => ([0,1,2] : List Nat).findSome? fun b =>
++    (List.range g.programs.size).findSome? (checkPos limit b)
++
++private def commonSet (src path : ByteArray) (force : Bool) :=
++  Addition.setPath? src path force <|> if force then none else Prod.snd <$> solve src (some path) [] []
++
++private def commonReplace (src : ByteArray) (pairs : List (ByteArray × ByteArray)) : Option ByteArray := do
++  let sub := fun n => (pairs.lookup n).getD n
++  if ResolutionNote.marked src then return ← CachedReplacement.cached? src sub
++  let before := ResolutionNote.state src
++  let accept := fun out => if CachedReplacement.agrees before out then some out else none
++  (Replacement.edit? src sub).bind accept <|> (do accept (← solve src none pairs []).2)
+@@ -121 +269 @@
+-          let set := fun path => step "search path" false (ElfTheory.FirstPath.set? · path req.forcePath) b
++          let set := fun path => step "search path" false (commonSet · path req.forcePath) b
+@@ -147 +295 @@
+-        (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
++        (commonReplace · req.pairs) removed
