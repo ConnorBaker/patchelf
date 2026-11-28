@@ -82,9 +82,12 @@ private def demanded (f : Format) (s : Entry) (glob : Nat) (p index : Nat) (prio
 
 /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
-private def objectAt (f : Format) (ps ss : Array Entry) (targets : List Area) (row : Nat) :
+private def objectAt (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (row : Nat) :
     Reading (Option (Area × List (Area × ByteArray))) := do
-  unless (← field f (row+f.pick 12 4) 1) % 16 == 1 do return none
+  let info ← field f (row+f.pick 12 4) 1
+  unless info % 16 == 1 do
+    unless untyped && info % 16 == 0 && (info / 16 == 1 || info / 16 == 2) do return none
+    unless [0,3].contains ((← field f (row+f.pick 13 5) 1) % 4) do return none
   let idx ← field f (row+f.pick 14 6) 2
   let len ← field f (row+f.pick 8 16) f.width
   if idx == 0 || len == 0 then return none
@@ -99,20 +102,20 @@ private def objectAt (f : Format) (ps ss : Array Entry) (targets : List Area) (r
 
 abbrev Object := Area × List (Area × ByteArray)
 
-private def symbolObjects (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+private def symbolObjects (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
     Reading (Array Nat × Array Object) := do
   let stride := f.pick 16 24
   unless s.file.len % stride == 0 && (← field f (s.base+f.pick 36 56) f.width) == stride do throw "invalid symbol table"
   let rows := (Array.range (s.file.len/stride)).map fun i => s.file.pos+stride*i
-  return (rows,← rows.filterMapM (objectAt f ps ss targets))
+  return (rows,← rows.filterMapM (objectAt untyped f ps ss targets))
 
 private def symbolNames (f : Format) (pool : Area) (rows : Array Nat) :=
   rows.mapM fun p => do spelling f pool (← field f p 4)
 
-/-- Declared objects whose backing intersects a target. The loader's hash tables
+/-- Enroll sized objects and, when selected, visible global or weak untyped symbols. The loader's hash tables
     and relocations must stay within the enrolled dynamic symbol table. Its names
     use the runtime string pool, which can have a different section-linked origin. -/
-def objectsFor (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
+def objectsWith (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
     (entries : List (Nat × Nat)) : Reading (List Object) := do
   let vals := NeededRead.values entries
   let runtime ← match vals 6, vals 11 with
@@ -128,12 +131,14 @@ def objectsFor (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : For
   for s in ss do
     if s.kind == 11 || s.kind == 2 then
       unless s.file.stop ≤ size do throw "symbol table outside file"
-      let (rows,subscriptions) ← symbolObjects f ps ss targets s
+      let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
       if runtime == some s.base then
         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
         symbolDomain f ps ss runtime vals (← symbolNames f pool rows)
       objects := objects ++ subscriptions
   return objects.toList
+
+abbrev objectsFor := objectsWith true
 
 /-- Compose a visible dynamic definition's address with the elected string-table
     reader. The terminator supplies the extent even for a zero-sized NOTYPE symbol. -/
@@ -202,7 +207,7 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
     else unless (← field f (s.base+44) 4) == n do throw "version counts disagree"
   for s in ss do
     if s.kind == 11 || s.kind == 2 then
-      let (rows,subscriptions) ← symbolObjects f ps ss targets s
+      let (rows,subscriptions) ← symbolObjects true f ps ss targets s
       objects := objects ++ subscriptions
       if s.info == poolIndex then
         let bound := if s.kind == 11 then l.dynamicPool else pool.file
