@@ -1,0 +1,189 @@
+{
+  "base": "b978cf59747945afdc42e2cb4e08a6528e92b2de",
+  "native_sha256": "1baec3302492f29d72cdf1e746bbcd092f48200367843506c9ecf0648e8a44d6",
+  "native_bytes": 8937880,
+  "patch_sha256": {
+    "gold-dynamic-array.patch": "4ae930ce98804b2e31a56829973ad1399365201cc909c6df91f7f07d5b10b606",
+    "gold-dynamic-meaning.patch": "58328bd66cacf8f3b6bdd957e960252d20de23bb52dd9164740532d6c7950481",
+    "gold-path-retirement.patch": "a5129edfac9771c3ed99a8b52eace68b473bf114093689d70706011386785a53"
+  },
+  "pinned_upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "official": {
+    "verdicts": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 10,
+      "FAIL": 35,
+      "ERROR": 0
+    },
+    "baseline": "868b5f5d8:research/denotation/tests/growth/needed-abs64-suite.json (7f72072a); identical named vector at 8939cba7c:research/denotation/tests/growth/gold-dynamic-array-suite.json (ed2c909a)",
+    "named_changes": {
+      "verdef-relocate.sh": [
+        "FAIL",
+        "SKIP"
+      ]
+    },
+    "distinct_names": 74,
+    "duplicated": "empty-note.sh",
+    "sorted_named_sha256": "74dffd60bdbb8d6a52701027e7e40b1c64a744ef930f9af2c1556fefc86699a2",
+    "four_fixture_sha256": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b"
+    },
+    "protocol": "AArch64, stock executable Automake scripts, make -j1, CPU 11 nice 10, LC_ALL=C PATH=/usr/bin:/bin SEED=2085591 ITERS=25. Pinned C fixtures built at /tmp/elf-format-suite.CSK8BBKA/up; SHA matched prior runs before and after. Verified role binary in src/patchelf. Reused prior complete vectors, then reran the single changed script on both binaries.",
+    "elapsed_seconds": 16.08,
+    "first_property_failure": "case 12: --add-needed libextra.so.0",
+    "property_summary": "done: 19 passed, 6 failed, 5 skipped, 30 attempts (seed=2085591)",
+    "property_work": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.L416qp",
+    "changed_case": {
+      "old_exit": 1,
+      "new_exit": 77,
+      "first_changed": "gold vexe; --set-rpath \"/lib/\" + 200 r characters. On 7f72 the SET refuses after default/bfd. Trial completed all 3 available linkers; none moves .gnu.version_d so script skips.",
+      "original_sha256": "e0d7bfa20dd1b70a42120bab00ab7eff2384408376add3241bd255526d7c7146",
+      "output_sha256": "2b9c845e6662ea31ffec4a2cbd6dff43fce01d30bf43b24d2b57823eb790bfdf",
+      "GNU_verdef": "DT_VERDEF and named section VA 0x40046c, file offset 0x46c/56 bytes before and after. Original and new run 42."
+    }
+  },
+  "matched_property": {
+    "matched_inputs": 24,
+    "changed_input_ids": [
+      30
+    ],
+    "skips": 5,
+    "work": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.GrgqHB",
+    "instrumented_sha256": "5d43d6cc169259e2f0e05b2e0ba0c929151261fa5da4b24a7a0a53ef6f23de46",
+    "vs_ed2c": [
+      [
+        29,
+        "patchelf",
+        "ok"
+      ]
+    ],
+    "changed_argv": {
+      "29": [
+        "ARGS 29 --add-needed libextra.so.0",
+        "ARGS 29 --shrink-rpath"
+      ]
+    },
+    "result": "done: 19 passed, 6 failed, 5 skipped, 30 attempts (seed=2085591)",
+    "scope": "Only path selection at mktemp and traces of original file SHA/argv instrumented. All five skips and 24 tested-original hashes through case 29 matched frozen ed2c. Case 29 (84f68eff…) completes ADD-NEEDED followed by SHRINK; the extra operation changes case 30 input. Case 11 already succeeds on ed2c. The complete candidate includes three patches."
+  },
+  "positive_append": {
+    "case11_original": "9a55cd3cde3ee19e98791e4a0b1c02c41ce74ad44edcc80ccf7857eb31753851",
+    "case11_output": "574673868abd3149460daefb64c51217442e939032f11099dd91f1643a01dc4e",
+    "old_path": "/tmp/elf-gold-retirement-verify.zclTav5t/case/patchelf-property.CpVZro/c11",
+    "needed": [
+      "libdep.so.0",
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "guest": [
+      [
+        0,
+        "42"
+      ],
+      [
+        0,
+        "42"
+      ]
+    ],
+    "withdrawn": 127,
+    "verdef_new_guest": [
+      [
+        0,
+        "42"
+      ],
+      [
+        0,
+        "42"
+      ]
+    ],
+    "verdef_new_sha256": "2b9c845e6662ea31ffec4a2cbd6dff43fce01d30bf43b24d2b57823eb790bfdf",
+    "guest_environments": [
+      "default",
+      "LD_BIND_NOW=1"
+    ],
+    "now": "Original and output both have DT_FLAGS=BIND_NOW and DT_FLAGS_1=NOW|PIE. Both executions bind eagerly.",
+    "first_cli": "--print-rpath --add-rpath /lib/ + 200 r --output DEST CASE11; 7f72 refused leaving prefilled destination and printed old path. Trial printed same original, appended requested path."
+  },
+  "source_qualification": {
+    "replay": "theory/tests/AdditionSource.lean --append CASE11 /lib/ + 200 r",
+    "source_sha256": "23ed5a9acb7c03dec3096216ede0cea27e974ebb623f2964f863f3d45d405bfc",
+    "result": "original relocation areas=17; changed original NOTE trace spans=[(19072, 2048), (64, 504)]",
+    "scope": "Original singleton RUNPATH in three views, common ordered NEEDED, cache, relocation acquisition and Addition.Source for row, storage and permissions. The witness includes the produced assignment.",
+    "extra_proof": "Strictly elaborated research/denotation/tests/growth/GoldPathRetirement.lean (6b02e6b78a673f08dc2e9f4a9de05846c3cda3d3732d89ca9e8096ada594d067) over the same final facets. The proof equates both bounded old wires on an acquired pool/copy. PathFitting.retained_iff characterizes retention of each non-X byte given the specified held spans."
+  },
+  "graph": {
+    "hashes": {
+      "editor/Editor/Dynamic.lean": "51ee40f241bbef97316488cf4f9ab63b9de72818651dbe79620b0a9f11f48a72",
+      "editor/Editor/NamedDynamic.lean": "73e595d2a4705d45fe1eae3dddb443b67e1d8d0be22c3f7f3d9a453736ad42cd",
+      "theory/ElfTheory/Addition.lean": "aad12d77aa337b977d3d352d3482993d803d213323d589dca7570a14c939df74",
+      "theory/ElfTheory/PathFitting.lean": "b257028b6eb777fcaa2f290ead0b47787dcecd8992568e120f6350db9c3fab3f",
+      "theory/ElfTheory/PoolUses.lean": "522fd6e3220080b216046063d004ebb03969e390f638c92a3c0ff434e7e3f3b6",
+      "theory/ElfTheory/Removal.lean": "caf5dbd1ebd9cd04823bd55918bd5a3e05d21363c6a12651b97e0143075f2308"
+    },
+    "selected": [
+      60,
+      8295,
+      444360
+    ],
+    "broader": [
+      77,
+      7959,
+      448488
+    ],
+    "union": [
+      118,
+      14156,
+      788316
+    ],
+    "strict_modules": [
+      "Editor.NamedDynamic",
+      "Editor.DynamicWire",
+      "ElfTheory.DynamicRows",
+      "ElfTheory.NeededRead",
+      "ElfTheory.RemovalNames",
+      "ElfTheory.VersionOwners",
+      "ElfTheory.RelocationTargets",
+      "ElfTheory.PoolUses",
+      "ElfTheory.Removal",
+      "ElfTheory.CacheEdit",
+      "Editor.SectionSymbols",
+      "ElfTheory.TableExtent",
+      "ElfTheory.NeededPool",
+      "ElfTheory.VersionEdit",
+      "ElfTheory.Replacement",
+      "ElfTheory.TableReplacement",
+      "ElfTheory.CachedReplacement",
+      "ElfTheory.PathFitting",
+      "ElfTheory.PathOperation",
+      "ElfTheory.Addition",
+      "ElfTheory.FirstPathSource",
+      "Editor.Linkage",
+      "ElfTheory.FirstPathO32",
+      "ElfTheory.FirstPath",
+      "ElfTheory.FirstPathPublication",
+      "ElfTheory.FixedDebug",
+      "ElfTheory.FixedDebugProof",
+      "ElfTheory",
+      "ElfTheory.CacheBuild",
+      "ReplacementCmd"
+    ],
+    "selected_graph_by_root": {
+      "ElfTheory": "2cc01cffcb19422167d746798894f6a55cd4e04e0f4dd86c2947964a2303be5f",
+      "ReplacementCmd": "9dee8d4efadfca92280a8612c0bc9abaae30e537858e2d4d0979e62a2eab5bda"
+    },
+    "fresh_kernel": "leanchecker --fresh ElfTheory",
+    "exit": 0,
+    "strict_and_kernel_seconds": 291.83,
+    "verification": "Compared all 118 retained base source/adapter files to Git. Applied archived patches without fuzz. Strictly rebuilt affected transitive modules to ElfTheory and ReplacementCmd with Lean 4.36.0-rc2 including registered proof clients; reused source-identical canonical facets for unchanged imports. Verified author-supplied link by digest and public argv; did not independently relink."
+  },
+  "domain": "Recognized _DYNAMIC ceases to enroll any raw bytes solely by its full-sized descriptor; ed2c kept 552/576 on the gold source, 7f72 kept 576. Operation-specific array reads and independently enrolled raw ranges remain. Unregistered old spelling bytes can change to X in both old and rebound pool. No theorem of prior success inclusion or arbitrary address preservation. See gold-path-retirement.md.",
+  "cleanup_allocated_bytes": {
+    "/tmp/elf-gold-retirement-verify.zclTav5t": 37130240,
+    "/tmp/elf-format-suite.CSK8BBKA": 24526848
+  }
+}
