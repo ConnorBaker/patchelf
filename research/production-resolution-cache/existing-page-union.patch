@@ -1,0 +1,62 @@
+--- theory/ElfTheory/CacheBuild.lean
++++ theory/ElfTheory/CacheBuild.lean
+@@ -143,25 +143,41 @@
+         offer t.pos (p.file.bytes src ++ record) (t.writes ++ rows) [] (some i)
+     return ⟨dirs,elected,grants⟩
+   | [] =>
+-    let ph ← ps.find? (·.kind == 0)
+-    let (sh,i) ← ss.toList.zipIdx.find? fun (r,i) => i > 0 && r.kind == 0
+-    guard (← (unreferenced f src ss i).toOption)
+     let stored ← StringPool.stored (labels.file.bytes src) sectionName
+-    let load ← (ps.toList.filter (·.kind == 1)).maxOn? (·.file.stop)
+-    let pos := aligned src.size 4
+-    let va := load.va+(pos-load.file.pos)
+-    let width := pos+record.size-load.file.pos
+-    guard (load.extent > 0 && load.file.len == load.extent && load.info &&& 4 != 0 && load.file.stop ≤ src.size &&
+-      pos+record.size < f.limit && va+record.size < f.limit && va%4 == 0)
+-    let base := ph.base-pt.pos
+-    let program := emit (pt.bytes src) ([(base,f.encode 4 4),(base+f.programFlags,f.encode 4 4),
+-      f.putWord (load.base-pt.pos) (f.rowSize true) width,f.putWord (load.base-pt.pos) f.memorySize width] ++
+-      registrationProgram f base pos va 0 record.size)
+-    let sectionRows := emit (st.bytes src) [(sh.base-st.pos,registrationSection f stored.val pos va 0 record.size)]
+-    let originalLabels : List Area := [⟨0,64⟩,labels.file] ++ (if labels.va == 0 then [] else fileReaders ps [⟨labels.va,labels.extent⟩])
+-    let pad : ByteArray := ⟨Array.replicate (pos-src.size) 0⟩
+-    let g ← offer src.size (pad++record) [(pt.pos,program),(st.pos,sectionRows)] originalLabels none
+-    return ⟨dirs,elected,[g]⟩
++    let originalLabels := labels.file :: (if labels.va == 0 then [] else fileReaders ps [⟨labels.va,labels.extent⟩])
++    let vacant : Option Grant := do
++      let ph ← ps.find? (·.kind == 0)
++      let (sh,i) ← ss.toList.zipIdx.find? fun (r,i) => i > 0 && r.kind == 0
++      guard (← (unreferenced f src ss i).toOption)
++      let load ← (ps.toList.filter (·.kind == 1)).maxOn? (·.file.stop)
++      let pos := aligned src.size 4
++      let va := load.va+(pos-load.file.pos)
++      let width := pos+record.size-load.file.pos
++      guard (load.extent > 0 && load.file.len == load.extent && load.info &&& 4 != 0 && load.file.stop ≤ src.size &&
++        pos+record.size < f.limit && va+record.size < f.limit && va%4 == 0)
++      let base := ph.base-pt.pos
++      let program := emit (pt.bytes src) ([(base,f.encode 4 4),(base+f.programFlags,f.encode 4 4),
++        f.putWord (load.base-pt.pos) (f.rowSize true) width,f.putWord (load.base-pt.pos) f.memorySize width] ++
++        registrationProgram f base pos va 0 record.size)
++      let sectionRows := emit (st.bytes src) [(sh.base-st.pos,registrationSection f stored.val pos va 0 record.size)]
++      let pad : ByteArray := ⟨Array.replicate (pos-src.size) 0⟩
++      offer src.size (pad++record) [(pt.pos,program),(st.pos,sectionRows)] (⟨0,64⟩ :: originalLabels) none
++    let additional : Option Grant := do
++      let header ← ps.find? (·.kind == 1)
++      let added : Area := ⟨pt.stop,f.stride true⟩
++      let table := aligned labels.file.stop f.width
++      let pos := table+st.len+f.stride false
++      let allocation : Area := ⟨table,pos+record.size-table⟩
++      let [load] := ps.toList.filter fun p => p.kind == 1 && p.file.covers allocation | none
++      let va := load.va+pos-load.file.pos
++      let roots := header.file.pos == 0 && header.file.covers ⟨0,added.stop⟩ && !ps.any (·.kind == 6) &&
++        pageSizes.all fun q => !compatible ps q || filePagesWith ps q (fun fl => fl &&& 4 != 0) pt.pos (header.va+pt.pos) (pt.len+added.len)
++      guard (roots && ps.size+1 < 65535 && ss.size+1 < 0xff00 && allocation.stop ≤ src.size && va+record.size < f.limit &&
++        (allocation.bytes src).data.all (· == 0) && (← (f.read src (labels.base+8) f.width).toOption) &&& 2 == 0)
++      let rows ← (registration src table st ss.size labels {labels with base := added.pos} (some stored.val) pos va 0 record.size).toOption
++      let later := [(f.pick 44 56,f.encode (ps.size+1) 2),(added.pos,f.encode 4 4),(added.pos+f.programFlags,f.encode 4 4)] ++ rows
++      offer pos record later (pt :: st :: originalLabels) none
++    return ⟨dirs,elected,vacant.toList ++ additional.toList⟩
+ 
+ def first (src desc : ByteArray) : Option {out // Realizes src desc out} := do
+   let d ← resources? src desc
