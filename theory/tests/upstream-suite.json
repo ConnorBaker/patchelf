@@ -1,6 +1,6 @@
 {
-  "theory_source": "fe869f877d67d95dd3ffff032eaef66af9b65196",
-  "theory_native_sha256": "bfb6f7151493ad96a7ffe61d501a7622efa536990275ed0aa656fc2532ed2b59",
+  "theory_source": "393c467df67800548f48647a5fd5a41e1f33c4c1",
+  "theory_native_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
@@ -15,30 +15,29 @@
     "restore the same pristine configured upstream tree at the same path for the previous and selected Lean executable separately, install each as src/patchelf, and run make -C tests -j4 check as for upstream"
   ],
   "upstream": {
-    "TOTAL": 75,
+    "ERROR": 0,
+    "FAIL": 0,
     "PASS": 65,
     "SKIP": 10,
-    "FAIL": 0,
-    "ERROR": 0
+    "TOTAL": 75
   },
   "theory": {
-    "TOTAL": 75,
-    "PASS": 29,
+    "ERROR": 0,
+    "FAIL": 36,
+    "PASS": 30,
     "SKIP": 9,
-    "FAIL": 37,
-    "ERROR": 0
+    "TOTAL": 75
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 35,
-    "C++ PASS / Lean PASS": 29,
+    "C++ PASS / Lean FAIL": 34,
+    "C++ PASS / Lean PASS": 30,
     "C++ SKIP / Lean FAIL": 1,
     "C++ SKIP / Lean SKIP": 9
   },
   "scripts_by_result": {
     "C++ PASS / Lean FAIL": [
-      "add-debug-tag.sh",
       "args-from-file.sh",
       "basic-flags.sh",
       "change-abi.sh",
@@ -75,6 +74,7 @@
       "shared-rpath.sh"
     ],
     "C++ PASS / Lean PASS": [
+      "add-debug-tag.sh",
       "add-rpath.sh",
       "big-dynstr.sh",
       "build-id.sh",
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "Address and file extent of a relocated string table, admitted static section cursors, and independently enrolled process bytes. First RUNPATH and growing versioned dependency replacement share the section binding. The following identical AArch64 suite outcomes cover the distribution of scripts below. The broader editor has a different operation and proof domain.",
-  "upstream_head_check": "On 2026-11-28 git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned 2b4b49d36b62690860414dd127f567be4f1f3208 on master and no unstable head.",
-  "previous_receipt": "20246f4fb:theory/tests/upstream-suite.json",
+  "scope": "All 75 pinned Automake entries with the source-bound binaries in fixed_debug_release. The selected fixed-size constructor derives its stated file observations from original resources. Actual commands, loaders and package replays have the domains given there.",
+  "upstream_head_check": "2026-11-28 git ls-remote --symref upstream HEAD refs/heads/master refs/heads/unstable returned HEAD and master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no unstable head.",
+  "previous_receipt": "fe869f877:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -3972,5 +3972,435 @@
       "nix_rpath_refs.py --require-retirement --suffix-boundary",
       "nix_soname.py"
     ]
+  },
+  "fixed_debug_release": {
+    "source": "393c467df67800548f48647a5fd5a41e1f33c4c1",
+    "previous_selected": "fe869f877d67d95dd3ffff032eaef66af9b65196",
+    "shared_linkage": "62a3c4822f21986452de7954b93a0b0aeeaa2b7f",
+    "shared_symbols": "6a0437dbe",
+    "entry": "../ReplacementCmd.lean",
+    "native": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+    "binary_bytes": 8741216,
+    "measurement": {
+      "local": {
+        "files": 33,
+        "lines": 5172,
+        "bytes": 280753
+      },
+      "shared": {
+        "files": 18,
+        "lines": 1960,
+        "bytes": 98484
+      },
+      "all_local": {
+        "files": 41,
+        "lines": 6034,
+        "bytes": 329404
+      },
+      "reachable": {
+        "files": 52,
+        "lines": 7252,
+        "bytes": 384203
+      },
+      "maintained": {
+        "files": 60,
+        "lines": 8114,
+        "bytes": 432854
+      },
+      "replays": {
+        "files": 44,
+        "lines": 4499,
+        "bytes": 227328
+      },
+      "both_products_and_proofs": {
+        "files": 114,
+        "lines": 13919,
+        "bytes": 775309
+      }
+    },
+    "maintained_source": {
+      "files": 60,
+      "lines": 8114,
+      "bytes": 432854,
+      "sha256": "46c266c4577bd64262939262a62e12d79a7ed95a57a5f64aedba9a3a20d67428"
+    },
+    "previous_maintained": {
+      "files": 58,
+      "lines": 7896,
+      "bytes": 420858
+    },
+    "cost_scope": "Distinct project sources reached through Lake plus the native output adapter. Maintained also includes all selected library and proof sources. Replays and the union with the broader product are separate measurements.",
+    "construction": "prepend interprets each relative O32 operand at its original slot and computes its new encoding with core BitVec subtraction. Shared staged row serialization and Original.captureRows derive fresh root, row, string-pool, name, file size and retained-byte readings on the emitted file.",
+    "proofs": {
+      "original": "FixedDebug.from_source uses an original numeric tape, source roots and pools, a spare row, original subscribers/startup conditions, and a license for the prescribed assignment. No emitted-file acceptance premise. Active DEBUG identity needs only the numeric original.",
+      "result": "FixedDebug.captures and meaning_prepend prove the ordered interpretation, size, fresh roots, three NEEDED readings, NOTE state and bytes of each enrolled range. FixedDebug.success_iff characterizes the pure file operation. Argv effects, independent loaders and package behavior are tested.",
+      "verification": "Both default Lake targets built from the canonical checkout and the Git archive. The two binaries matched byte for byte. Fresh kernel checks on ElfTheory.FixedDebugProof and ReplacementCmd. AdditionSource, RemovalSource, CachedReplacementSource, FirstPathCertificate, ExtentSource and MipsObjects elaborated with warnings as errors. The historical ELF64 object-only projection was checked against its original definition."
+    },
+    "official": {
+      "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "same_host_fixtures": {
+        "libbar.so": "ea91bcfc3cf1a9e0ccfd3d7097407be072696b83aa96f86eb250f139470bf44a",
+        "libfoo.so": "d88a33db4f08f39395f4c4c7225173bc7a944370e881ead55b6d8dbfa34d1286",
+        "main": "e7d34e06a57354818141eb592980d61b1a561c10f7f180442bb532f40d785f2d",
+        "main-no-pie-rpath": "e45cf1cc3bf770463ea17fe80d130458b61aacb96c1d194da261054469651dab"
+      },
+      "distinct_scripts": 74,
+      "runner": "research/production-resolution-cache/independent-argv-suite.py::suite in copies of one configured upstream tree restored at the same absolute path. Verified property-rewrite logged seed=2085591 iters=25. Per-script digest uses sorted compact JSON with no trailing newline.",
+      "environment": {
+        "PATH": "/usr/bin:/bin",
+        "LC_ALL": "C",
+        "SEED": "2085591",
+        "ITERS": "25"
+      },
+      "roles": {
+        "upstream": {
+          "native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 0,
+            "PASS": 65,
+            "SKIP": 10,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8c99a1b0500d675276d6e21e8ff59319a7d96f9c53b7f98a51095edebdecfc82"
+        },
+        "previous": {
+          "native": "bfb6f7151493ad96a7ffe61d501a7622efa536990275ed0aa656fc2532ed2b59",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 37,
+            "PASS": 29,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "d02497e2bce6a67daf95fc678f73f3db19490d9bcf88bdc5380d93142992f781"
+        },
+        "prior-broader": {
+          "native": "eeb3ae3e2844607cd3396f32956316488093177685fbcaa8eb0595e144ffb204",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 1,
+            "PASS": 64,
+            "SKIP": 10,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+        },
+        "linkage-selected": {
+          "native": "a3a06c01e8b8ef4cf3cf6ca1dcef52bab51797f9d8a76a1bfa13644ae9b1c513",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 37,
+            "PASS": 29,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "d02497e2bce6a67daf95fc678f73f3db19490d9bcf88bdc5380d93142992f781"
+        },
+        "linkage-broader": {
+          "native": "7144901123af3edc378850f627909c421c7eee73e7229cf50e7a6bec3c4392e2",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 1,
+            "PASS": 64,
+            "SKIP": 10,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+        },
+        "monolith-control": {
+          "native": "dedfc5b6cdc0719e5bcd1af753d378cd27883845572d9f84ce5a2119a23ba42d",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 36,
+            "PASS": 30,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+        },
+        "combined-selected": {
+          "native": "894c485240bec0bef3a9a6b81245fac36104903ce1a0015711a2476d2895b61f",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 36,
+            "PASS": 30,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+        },
+        "combined-broader": {
+          "native": "7894e62cfc226fd4bbad58ca0f91adc421b3003c72dde7f7cd19a0d5fbf0c341",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 1,
+            "PASS": 64,
+            "SKIP": 10,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+        },
+        "split-selected": {
+          "native": "099ecf901bf5b34f1b081d293b7365602b2d26869033ce615872356ab056bcd0",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 36,
+            "PASS": 30,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+        },
+        "qualified-broader": {
+          "native": "df5ee751e45df1a5b3cebfde1d7b61abfc018598cfeaf2ee9123e6ca1f44d37d",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 1,
+            "PASS": 64,
+            "SKIP": 10,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+        },
+        "first-fixed": {
+          "native": "035302d0df3a347eb652bc0dd1cbfebfaf04c2856ad25b92c5ed45e7ad338b3b",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 36,
+            "PASS": 30,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+        },
+        "fixed-global": {
+          "native": "c05677f03186ed08cfee7b1ff39e65615cdad5e5f4784dcc6bbf94029c93e61b",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 36,
+            "PASS": 30,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+        },
+        "selected-debug": {
+          "native": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+          "totals": {
+            "ERROR": 0,
+            "FAIL": 36,
+            "PASS": 30,
+            "SKIP": 9,
+            "TOTAL": 75
+          },
+          "script_statuses_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+        }
+      },
+      "changed_from_previous": [
+        "add-debug-tag.sh"
+      ]
+    },
+    "broader": {
+      "source": "393c467df67800548f48647a5fd5a41e1f33c4c1",
+      "native": "7144901123af3edc378850f627909c421c7eee73e7229cf50e7a6bec3c4392e2",
+      "cost": {
+        "ordinary": {
+          "files": 24,
+          "lines": 4602,
+          "bytes": 250890,
+          "sha256": "fc17b2a5c200c64672afebe01a16f663390f49c5e09691afea620392dca7027e"
+        },
+        "all_registered": {
+          "files": 72,
+          "lines": 7765,
+          "bytes": 440939,
+          "sha256": "c744bf18cad69c0370aaadb59516d698b7b7a85a70857dc754221659d755364b"
+        },
+        "registered_with_adapters": {
+          "files": 77,
+          "lines": 7953,
+          "bytes": 448101,
+          "sha256": "17ff8059dd62b18a2eefb75bf0552529c618b5ddba664cdb3535f84d18eaff26"
+        }
+      },
+      "receipt_role": "linkage-broader",
+      "failed": [
+        "invalid-elf.sh"
+      ],
+      "scope": "Only the shared Linkage module changed in this ordinary command and proof graph. Both canonical binaries matched the independently compiled linkage-only versions on their respective source revision. The broader registered 152-job build passed."
+    },
+    "package_results": {
+      "loaders_in_order": [
+        "glibc 2.39, PT_INTERP",
+        "musl 1.2.3, direct",
+        "musl 1.2.5, direct"
+      ],
+      "cells_in_order": [
+        "0x420010",
+        "0x420014"
+      ],
+      "load_modes": [
+        "lazy",
+        "LD_BIND_NOW=1"
+      ],
+      "original_measured_r_versions": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "fixed_debug_measured_r_versions": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "original_earlier_relative_to_rx": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        "0x4007d8"
+      ],
+      "fixed_debug_guest_exits": {
+        "split": [
+          46,
+          46,
+          46
+        ],
+        "compiled": [
+          1,
+          1,
+          1
+        ],
+        "raw": [
+          65,
+          65,
+          65
+        ]
+      },
+      "compiled_probe": "The unregistered raw-byte observer adds 64 when the stored byte changes. The linked DEBUG ordinal-plus-one is 1 on fixed output. Registering that byte separately refuses publication.",
+      "broader_dependency_rename": {
+        "original_rejected_by_predecessor": true,
+        "r_versions": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "withdrawn": 127,
+        "restored": 46
+      },
+      "upstream_dependency_rename": {
+        "r_versions": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "withdrawn": 127,
+        "restored": 46
+      },
+      "loader_scope": "Ubuntu glibc 2.39 via the original PT_INTERP, Debian musl 1.2.3 and OpenWrt 1.2.5 by explicit loader invocation, both binding modes with a fortified printf adapter. The replay separately varies interpreter invocation and FP ABI. Dereferencing a third unsigned word in the C++ layout was excluded; the independent two-cell probe reads just the debugger roots.",
+      "cached_debug": "One linked AArch64 client DSO, marked independently by each editor. With or without --print-needed, the selected DEBUG retained the installed descriptor, private call 42, and byte-identical subsequent DEBUG and BUILD. Withdrawal broke loading. An invalid trailing descriptor byte refused the changed command and retained the destination.",
+      "conda_zstd": {
+        "source_digest": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+        "provider_digest": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+        "compressed_digest": "2fc3ee115efe3481fdb8d5a935e4b08aaf5f262c1853a96db1947a1f0f651d87",
+        "cases": {
+          "theory ../lib": {
+            "exit": 0,
+            "mode": "RUNPATH",
+            "withdrawn_exit": 127,
+            "other_cwd_exit": 127
+          },
+          "theory $ORIGIN/p": {
+            "exit": 0,
+            "mode": "RUNPATH",
+            "withdrawn_exit": 127,
+            "other_cwd_exit": 0
+          },
+          "theory --force-rpath $ORIGIN/p": {
+            "exit": 0,
+            "mode": "RPATH",
+            "withdrawn_exit": 127,
+            "other_cwd_exit": 0
+          }
+        },
+        "test": "conda_zstd.py --require-fit --require-same-mode-fit. Real prefix relocation, compression/decompression and withdrawal. The three corresponding pinned upstream cases ran too."
+      },
+      "nix_reference_scanner": {
+        "version": "nix-store (Nix) 2.37.0pre20261123_6bc0ca8",
+        "provider": "q08kkjkgmyy34ajycqz5fyxb34n48kj8-provider",
+        "eligible_references": {
+          "unshared": 0,
+          "shared": 1,
+          "hash32_suffix": 1,
+          "hash31_suffix": 0
+        },
+        "test": "nix_rpath_refs.py --suffix-boundary --require-retirement, with the same upstream executable."
+      }
+    },
+    "limits": [
+      "No placement for a full source table or conflicting original bytes. Header-selected and linked-code roots can diverge on a relocated table. Equal public prints alone do not imply process-wide equality.",
+      "Only the declared subscriber sets and stated loader domains are covered. A zero-sized NOTYPE can still support a real unregistered read. A file used solely as a DSO can permit an edit refused under the possible main-image startup requirements.",
+      "The selected ordinary dependency rename on the MIPSel program still refuses. The broader implementation can perform that step. The committed suite has 36 failures and 9 skips."
+    ],
+    "replay": [
+      "cache_build.py",
+      "object_roster_legacy.py",
+      "conda_zstd.py",
+      "nix_rpath_refs.py",
+      "../../research/compact-editor/mips-linkage/selected-debug-entry.py",
+      "../../research/compact-editor/mips-linkage/notype-subscriber.py",
+      "../../research/compact-editor/mips-linkage/debug-destinations.py",
+      "../../research/compact-editor/mips-linkage/debug-compiled-root.md",
+      "../../research/compact-editor/mips-linkage/musl-debug-cells.md",
+      "../../research/compact-editor/mips-linkage/fixed-debug.md"
+    ],
+    "workspace_cleanup": {
+      "orchestrator_early_archive": 193306624,
+      "orchestrator_final_root": 241496064,
+      "other_finished_directories_lower_bound": 843218944,
+      "total_reclaimed_lower_bound": 1278021632,
+      "measure": "Allocated bytes on removal of the final known links. Cross-agent hardlinks were counted when their final owner released them. Two maintained worktrees and the branch with independent history are retained. Active subsequent research is outside this measurement."
+    }
   }
 }
