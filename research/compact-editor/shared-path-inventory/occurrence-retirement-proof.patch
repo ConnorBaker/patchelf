@@ -1,0 +1,78 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -769,4 +769,19 @@
+     rfl
+   · exact fun a m => OldStorage.emit_keeps src _ _ a paid m (bound a m)
+ 
++
++/-- Only an original acquired input can supply the selected row publication. -/
++theorem preparedInput {p : Plan src ns which} (win : prepare? src ns which = some p) :
++    ∃ how, input? src ns how which = some p.input := by
++  obtain ⟨how,_,h⟩ := List.exists_of_findSome?_eq_some win
++  obtain ⟨i,known,pub⟩ := Option.bind_eq_some_iff.mp h
++  refine ⟨how,known.trans ?_⟩
++  unfold qualify? at pub
++  obtain ⟨⟨spans,found⟩,_,pub⟩ := Option.bind_eq_some_iff.mp pub
++  dsimp only at pub
++  split at pub <;> try contradiction
++  obtain ⟨⟨q,h₁,h₂,h₃,h₄⟩,_,pub⟩ := Option.bind_eq_some_iff.mp pub
++  cases pub
++  rfl
++
+ end ElfTheory.Addition
+--- a/theory/ElfTheory/FirstPathPublication.lean
++++ b/theory/ElfTheory/FirstPathPublication.lean
+@@ -1,4 +1,5 @@
+ import ElfTheory.FirstPath
++import ElfTheory.CacheBuild
+ 
+ namespace ElfTheory.FirstPath
+ open Editor Editor.Header Acquisition
+@@ -324,3 +325,47 @@
+   exact ⟨out, prior (by simp [Addition.setPath?,phase,built]), out.property, out.property.notes⟩
+ 
+ end ElfTheory.FirstPath
++
++namespace ElfTheory.Addition
++open Editor.Header
++
++/-- The input schedule assigns this complete bounded region. Reading it only
++    uses the amount of file before the assignment and disjoint later writes. -/
++def WritesWindow (src : ByteArray) (ws : Writes) (pos : Nat) (body : ByteArray) : Prop :=
++  ∃ pre later, ws = pre ++ (pos,body)::later ∧ CacheBuild.room (emit src pre) body pos later [] = true
++
++theorem WritesWindow.result (h : WritesWindow src ws pos body) :
++    (Area.mk pos body.size).bytes (emit src ws) = body := by
++  obtain ⟨pre,later,rfl,paid⟩ := h
++  simpa only [emit,List.foldl_append] using (CacheBuild.from_room paid).1
++
++/-- For a changed, cache-free existing path, a qualifying original row input
++    suffices. Every acquired representation prescribes the same target window.
++    A prior fitting path, when available, owes the identical window too. -/
++theorem window_from_source
++    {w : Nat} {b : ByteArray}
++    (act : pathAction? src name force = some (.ordinary true free))
++    (capacity : Source src [name] (pathSelection force))
++    (fitting : ∀ s : PathFitting.Slot src name, FittingSource force s → WritesWindow src s.writes w b)
++    (modes : ∀ how (i : Input src [name] (pathSelection force)), input? src [name] how (pathSelection force) = some i →
++      WritesWindow src i.writes w b) :
++    ∃ out, FirstPath.set? src name force = some out ∧ PathReads src out name force ∧
++      (Area.mk w b.size).bytes out = b := by
++  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
++  have source := preparedInput hp
++  obtain ⟨how,input⟩ := source
++  have tail := (modes how p.input input).result
++  cases picked : direct? src name force with
++  | none =>
++    have step : setPath? src name force = some (emit src p.input.writes) := by
++      simp [setPath?,act,writePath?,pathSchedule?,picked,hp]
++    have exactOutput : emit src p.input.writes = p.rows.output := by
++      simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
++    exact ⟨_,FirstPath.prior step,⟨exactOutput ▸ p.pathReads,free rfl⟩,tail⟩
++  | some s =>
++    have step : setPath? src name force = some (emit src s.val.writes) := by
++      simp [setPath?,act,writePath?,pathSchedule?,picked]
++    obtain ⟨_,_,_,seen,paid⟩ := s.property
++    exact ⟨_,FirstPath.prior step,⟨(realizesReady paid seen).1,free rfl⟩,(fitting s.val s.property).result⟩
++
++end ElfTheory.Addition

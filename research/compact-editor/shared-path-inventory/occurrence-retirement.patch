@@ -1,0 +1,288 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -18,6 +18,76 @@
+     let choice := StringPool.internAt pool 0 name clean
+     some (choice.index,choice.bytes)
+   else none
++
++inductive Selection where | needed | soname | rpath | runpath
++  deriving DecidableEq
++
++def Selection.isPath (s : Selection) := s == .runpath || s == .rpath
++
++def Selection.tag : Selection → Nat | .needed => 1 | .soname => 14 | .rpath => 15 | .runpath => 29
++
++/-- When a path changes mode its existing operand belongs to the requested sequence. -/
++private def retag (old new : Nat) (rows : List Removal.Row) :=
++  rows.map fun (k,i) => (if k == old then new else k,i)
++
++def Selection.rows (s : Selection) (rows : List Removal.Row) :=
++  match s with | .rpath => retag 29 15 rows | .runpath => retag 15 29 rows | _ => rows
++
++def Selection.read (s : Selection) (o : Removal.Original src anyFormat) :=
++  Removal.roleNames s.tag o.tables (s.rows o.rows)
++
++private theorem retag_filter (a b : Nat) (rows : List Removal.Row) (p : Removal.Row → Bool)
++    (x : ∀ i, p (a,i) = false) (y : ∀ i, p (b,i) = false) :
++    (retag a b rows).filter p = rows.filter p := by
++  induction rows with
++  | nil => rfl
++  | cons r rs ih =>
++    rcases r with ⟨k,i⟩
++    by_cases h : k = a <;> simp_all [retag,List.filter_cons]
++
++/-- One occurrence equation interpreted either as byte names or as table indices. -/
++def Selection.replace (s : Selection) (new old : List α) :=
++  match s with | .needed => new ++ old | _ => old.dropLast ++ new
++
++/-- Compare every elected original reading with the meaning of the assignment. -/
++def Selection.fixed? (s : Selection) (o : Removal.Original src anyFormat) (name : ByteArray) := do
++  let views ← s.read o
++  return views.map (s.replace [name]) == views
++
++theorem Selection.fixed_of (o : Removal.Original src anyFormat) (s : Selection)
++    (read : s.read o = some views) (fixed : views.map (s.replace [name]) = views) :
++    s.fixed? o name = some true := by simp [fixed?,read,fixed]
++
++private def Selection.dependencies (s : Selection) (requests : List ByteArray) (old : List (List ByteArray)) :=
++  match s with | .needed => old.map (ordered requests ++ ·) | _ => old
++
++private theorem values_filter (tag : Nat) (rs : List Removal.Row) :
++    NeededRead.values rs tag = (rs.filter (fun r => r.1 == tag)).map Prod.snd := by
++  induction rs with
++  | nil => rfl
++  | cons r rs ih => rcases r with ⟨k,v⟩; by_cases h : k = tag <;> simp_all [NeededRead.values]
++
++private def occupants (tag : Nat) : List Removal.Row → List Nat → List Removal.Row
++  | [], is => is.map (tag,·)
++  | r :: rs, is =>
++    if r.1 == tag then match is with
++      | [] => occupants tag rs []
++      | i::js => (tag,i) :: occupants tag rs js
++    else r :: occupants tag rs is
++
++private theorem projections (tag : Nat) (rs : List Removal.Row) (indices : List Nat) (p : Removal.Row → Bool)
++    (other : ∀ i, p (tag,i) = false) :
++    NeededRead.values (occupants tag rs indices) tag = indices ∧
++    (occupants tag rs indices).filter p = rs.filter p := by
++  fun_induction occupants tag rs indices <;> (try cases ‹Removal.Row›) <;>
++    simp_all [NeededRead.values,List.filterMap_map,Function.comp_def,List.filter_cons]
++  exact ‹_ ∧ _›.1
++
++/-- Existing selected rows and then rows starting at the old stop hold the result. -/
++def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
++  let live := (s.rows o.rows).dropLast
++  let slots := (live.zipIdx.filter fun (r,_) => r.1 == s.tag).map Prod.snd
++  fun j => o.root.named.file.pos + (2*(slots[j]?.getD (live.length+(j-slots.length)))+1)*o.root.f.width
+ 
+ /-- Project the requested spellings onto the existing table binding. The new tail
+     may be written only where all originally enlisted object and name reads agree. -/
+@@ -36,75 +106,35 @@
+   guard (p.fields.target.stop ≤ file.size && preserves file keep ws)
+   return p.fields.schedule src ++ ws
+ 
+-inductive Selection where | needed | soname | rpath | runpath
+-  deriving DecidableEq
+-
+-def Selection.isPath (s : Selection) := s == .runpath || s == .rpath
+-
+-def Selection.tag : Selection → Nat | .needed => 1 | .soname => 14 | .rpath => 15 | .runpath => 29
+-
+-/-- When a path changes mode its existing operand belongs to the requested sequence. -/
+-private def retag (old new : Nat) (rows : List Removal.Row) :=
+-  rows.map fun (k,i) => (if k == old then new else k,i)
+-
+-def Selection.rows (s : Selection) (rows : List Removal.Row) :=
+-  match s with | .rpath => retag 29 15 rows | .runpath => retag 15 29 rows | _ => rows
+-
+-def Selection.read (s : Selection) (o : Removal.Original src anyFormat) :=
+-  Removal.roleNames s.tag o.tables (s.rows o.rows)
+-
+-private theorem retag_filter (a b : Nat) (rows : List Removal.Row) (p : Removal.Row → Bool)
+-    (x : ∀ i, p (a,i) = false) (y : ∀ i, p (b,i) = false) :
+-    (retag a b rows).filter p = rows.filter p := by
+-  induction rows with
+-  | nil => rfl
+-  | cons r rs ih =>
+-    rcases r with ⟨k,i⟩
+-    by_cases h : k = a <;> simp_all [retag,List.filter_cons]
+-
+-/-- One occurrence equation interpreted either as byte names or as table indices. -/
+-def Selection.replace (s : Selection) (new old : List α) :=
+-  match s with | .needed => new ++ old | _ => old.dropLast ++ new
+-
+-/-- Compare every elected original reading with the meaning of the assignment. -/
+-def Selection.fixed? (s : Selection) (o : Removal.Original src anyFormat) (name : ByteArray) := do
+-  let views ← s.read o
+-  return views.map (s.replace [name]) == views
+-
+-theorem Selection.fixed_of (o : Removal.Original src anyFormat) (s : Selection)
+-    (read : s.read o = some views) (fixed : views.map (s.replace [name]) = views) :
+-    s.fixed? o name = some true := by simp [fixed?,read,fixed]
+-
+-private def Selection.dependencies (s : Selection) (requests : List ByteArray) (old : List (List ByteArray)) :=
+-  match s with | .needed => old.map (ordered requests ++ ·) | _ => old
+-
+-private theorem values_filter (tag : Nat) (rs : List Removal.Row) :
+-    NeededRead.values rs tag = (rs.filter (fun r => r.1 == tag)).map Prod.snd := by
+-  induction rs with
+-  | nil => rfl
+-  | cons r rs ih => rcases r with ⟨k,v⟩; by_cases h : k = tag <;> simp_all [NeededRead.values]
+-
+-private def occupants (tag : Nat) : List Removal.Row → List Nat → List Removal.Row
+-  | [], is => is.map (tag,·)
+-  | r :: rs, is =>
+-    if r.1 == tag then match is with
+-      | [] => occupants tag rs []
+-      | i::js => (tag,i) :: occupants tag rs js
+-    else r :: occupants tag rs is
+-
+-private theorem projections (tag : Nat) (rs : List Removal.Row) (indices : List Nat) (p : Removal.Row → Bool)
+-    (other : ∀ i, p (tag,i) = false) :
+-    NeededRead.values (occupants tag rs indices) tag = indices ∧
+-    (occupants tag rs indices).filter p = rs.filter p := by
+-  fun_induction occupants tag rs indices <;> (try cases ‹Removal.Row›) <;>
+-    simp_all [NeededRead.values,List.filterMap_map,Function.comp_def,List.filter_cons]
+-  exact ‹_ ∧ _›.1
+-
+-/-- Existing selected rows and then rows starting at the old stop hold the result. -/
+-def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
+-  let live := (s.rows o.rows).dropLast
+-  let slots := (live.zipIdx.filter fun (r,_) => r.1 == s.tag).map Prod.snd
+-  fun j => o.root.named.file.pos + (2*(slots[j]?.getD (live.length+(j-slots.length)))+1)*o.root.f.width
++/-- Losing a path occurrence releases its former spelling independently of the
++    representation chosen for its successor. Each actual subscriber can retain
++    individual bytes. The selected successor's complete bounded wire is held. -/
++private def retirement? (o : Removal.Original src) (fresh : Removal.Original file) (which : Selection)
++    (names : List ByteArray) (indices : List Nat) : Option (Writes × List Area) := do
++  guard which.isPath
++  let pathIndices := NeededRead.values (which.rows o.rows) which.tag
++  let idx ← pathIndices.getLast?
++  let n ← names.getLast?
++  let i ← indices.getLast?
++  let l ← VersionOwners.Runtime.route src
++  let active ← VersionOwners.Runtime.route file
++  let operand := which.word o (pathIndices.length-1)
++  let pools := fun {b : ByteArray} (g : Removal.Original b) (runtime : Area) => [g.root.strings,g.root.linked,runtime]
++  let elected := (pools o l.pool).zip (pools fresh active.pool)
++  let places : List (Area × Area × Area) ← elected.eraseDups.mapM fun (before,after) => do
++    let old ← Indirect.spelling (before.bytes src) idx
++    guard (idx+old.size ≤ after.len && i+n.size < after.len)
++    return (⟨before.pos+idx,old.size⟩,⟨after.pos+idx,old.size⟩,⟨after.pos+i,n.size+1⟩)
++  let former := (places.map Prod.fst).eraseDups
++  let current := (places.map (·.2.1)).eraseDups
++  let fixed ← Removal.subscribers? src o.root o.rows (former ++ current)
++  let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++  let currentNotes ← ((ResolutionNote.carrierAreas file.size).run.run file).toOption
++  let independent := notes ++ fixed ++ (o.root.programs.toList.filter (·.kind != 1)).map (·.file)
++  let frame ← PathFitting.retained? file active (places.map (·.2.2) ++ currentNotes)
++    (fun r j => r.word.pos == operand && j == idx)
++  let mask := fun (a : Area) (fill : UInt8) => (a.pos,PathFitting.prescribed src file independent frame a fill)
++  return ((former.filter (!current.contains ·)).map (mask · 0) ++ current.map (mask · 88),frame)
+ 
+ private def encoded (name : ByteArray) : Option ByteArray :=
+   if 0 ∈ name.data then none else some (name.push 0)
+@@ -217,21 +247,32 @@
+   let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values (which.rows rows) tag).map Sum.inl)
+   let solve := fun {file : ByteArray} (o : Removal.Original file) =>
+     assign src held orig.root.f (which.word orig) o.tables 0 (goals o.rows)
+-  let binding : Writes → Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := fun ws => do
+-    let o ← Removal.original? (emit src ws)
+-    return ⟨ws,o,← solve o⟩
++  let binding (ws : Writes) (o : Removal.Original (emit src ws)) :
++      Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := do
++    let is ← solve o
++    -- If the independent readers cannot establish a retirement grant, keep
++    -- all old spelling storage. Its public row assignment can still be valid.
++    let (erase,live) := (retirement? orig o which ns is.val).getD ([],[])
++    if erase.isEmpty then return ⟨ws,o,is⟩
++    guard (preserves (emit src ws) live erase)
++    let fresh ← Removal.original? (emit src (ws ++ erase))
++    if answers : ∀ t ∈ fresh.tables, is.val.mapM (Indirect.spelling t) = some ((goals fresh.rows).map (meaning t)) then
++      return ⟨ws ++ erase,fresh,is.val,answers⟩
++    else none
+   let ⟨stage,o,indices,answers⟩ ← match how with
+     | .fitting => do
+       let [n] := ns | none
+       let slot ← PathFitting.acquire? src orig (← opposite) n
+-      binding slot.writes
+-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
++      binding slot.writes (← Removal.original? (emit src slot.writes))
++    | _ => binding [] orig <|> (do
++      let ws ← stage? src ns (how == .relocated)
++      binding ws (← Removal.original? (emit src ws)))
+   let file := emit src stage
+   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
+       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
+       LoadMapping.agrees orig.root.programs o.root.programs then
+     let ⟨current,prior⟩ ← (which.read o).attach
+-    let visible := fun xs : List (List ByteArray) => if how == .fitting then xs.map (which.replace ns) else xs
++    let visible := fun xs : List (List ByteArray) => if how == .fitting || which.isPath then xs.map (which.replace ns) else xs
+     if agreement : visible current = visible before then
+       let old := which.rows o.rows.dropLast
+       let live := occupants tag old indices
+@@ -259,7 +300,7 @@
+           unfold Removal.roleNames; rw [ix]
+           have result := Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some current from prior) fun t m os found =>
+             (answers t m).trans (congrArg some (wanted_names which t ns _ found))
+-          cases how <;> simp_all [visible,ns]
++          cases how <;> by_cases mode : which.isPath <;> simp_all [visible,ns]
+         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
+           cases which with
+           | needed =>
+--- a/theory/ElfTheory/PathFitting.lean
++++ b/theory/ElfTheory/PathFitting.lean
+@@ -51,6 +51,36 @@
+ theorem Slot.keeps (s : Slot src name) (a : Area) (member : a ∈ s.keep) (bound : a.stop ≤ src.size) :
+     a.bytes (emit src s.writes) = a.bytes src := OldStorage.emit_keeps _ _ _ _ s.frame member bound
+ 
++/-- Original fixed-address subscribers and newly elected, staged strings
++    prescribe values in different files. Unclaimed bytes realize the fill. -/
++def prescribed (src stage : ByteArray) (fixed live : List Area) (a : Area) (fill : UInt8) : ByteArray :=
++  ⟨Array.ofFn (n := a.len) fun j =>
++    let i := a.pos+j.val
++    if fixed.any (·.covers ⟨i,1⟩) then src[i]?.getD 0
++    else if live.any (·.covers ⟨i,1⟩) then stage[i]?.getD 0 else fill⟩
++
++@[simp] theorem prescribed_at (src stage : ByteArray) (fixed live : List Area) (a : Area) (fill : UInt8)
++    (j : Fin a.len) : (prescribed src stage fixed live a fill)[j.val]? = some
++      (let i := a.pos+j.val
++       if fixed.any (·.covers ⟨i,1⟩) then src[i]?.getD 0
++       else if live.any (·.covers ⟨i,1⟩) then stage[i]?.getD 0 else fill) := by
++  rw [getElem?_pos _ _ (by simpa only [prescribed,ByteArray.size,Array.size_ofFn] using j.isLt)]
++  congr 1
++  apply Array.getElem_ofFn
++
++/-- Freeze each unedited bounded name at its elected occurrence, together with
++    the observations by all other current pool consumers. -/
++def retained? (src : ByteArray) (l : NeededRead.Layout) (subscribed : List Area)
++    (selected : NeededRead.Ref → Nat → Bool) : Option (List Area) := do
++  let keep ← l.refs.filterMapM fun r => do
++    let i ← Word.readAt src r.word.pos r.word.len
++    let n ← r.name src
++    if selected r i then return none
++    return some (Area.mk (r.pool.pos+i) (n.size+1))
++  let q := PoolUses.query src.size l
++  let _ ← (q.run src).toOption
++  return l.frame ++ l.refs.map (·.word) ++ q.spans src ++ subscribed ++ keep
++
+ /-- Acquire a singleton path at the same index in the three co-origin, equally
+     bounded pools. A different mode or more occurrences can use the row inverse. -/
+ def acquire? (src : ByteArray) (o : Removal.Original src) (tag : Nat) (name : ByteArray) : Option (Slot src name) := do
+@@ -63,15 +93,8 @@
+   let pos := l.pool.pos + idx
+   let area := Area.mk pos (old.size+1)
+   let role := if tag == 15 then NeededRead.Role.rpath else .runpath
+-  let keep ← l.refs.filterMapM fun r => do
+-    let i ← Word.readAt src r.word.pos r.word.len
+-    let n ← r.name src
+-    if r.role == role && r.pool.pos == l.pool.pos && i == idx then return none
+-    return some (Area.mk (r.pool.pos+i) (n.size+1))
+-  let q := PoolUses.query src.size l
+-  let _ ← (q.run src).toOption
+   let subscribed ← Removal.subscribers? src o.root o.rows [area]
+-  let kept := l.frame ++ l.refs.map (·.word) ++ q.spans src ++ subscribed ++ keep
++  let kept ← retained? src l subscribed (fun r i => r.role == role && r.pool.pos == l.pool.pos && i == idx)
+   let free := kept.foldl (fun n a => if a.overlaps area then min n (a.pos-pos) else n) old.size
+   if paid : (name.size < min free old.size ∨ old.size ≤ free ∧ name.size = old.size) ∧ 0 ∉ name.data then
+     if frame : preserves src kept [(pos,StringPool.fillPath old name free)] then
