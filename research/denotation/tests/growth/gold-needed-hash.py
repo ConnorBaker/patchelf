@@ -83,18 +83,18 @@ def assignment(raw, fixed=()):
     for p,n in words:
         struct.pack_into('<Q',out,p,n)
     struct.pack_into('<QQ',out,positions[j],1,needed[-1][1])
-    assert len(raw) == len(out)
+    assert len(raw) == len(out) and raw[pool[4]:end] == out[pool[4]:end]
     for v in fixed:
         i, = {p[2]+v-p[3] for p in loads if p[3] <= v < p[3]+p[5]}
         if out[i] != raw[i]:
             return None
-    return out, (h[3], va), (h[4], hole)
+    return out, (h[3], va), (h[4], hole), h[5]
 
 
-def replay(work, case, selected, upstream, broader):
+def replay(work, case, selected, upstream, broader, candidate):
     src = case/'app'
     raw = src.read_bytes()
-    out, addresses, offsets = assignment(raw)
+    out, addresses, offsets, hash_size = assignment(raw)
     derived = work/'derived'
     derived.write_bytes(out)
     derived.chmod(0o755)
@@ -134,6 +134,30 @@ def replay(work, case, selected, upstream, broader):
     after = tuple(out[p] for p in offsets)
     for i,v in enumerate(addresses):
         assert before[i] != after[i] and assignment(raw, [v]) is None
+    old, hole = offsets
+    packet = raw[old:old+hash_size]
+    assert raw[hole:hole+hash_size] == bytes(hash_size)
+    full_hold = range(addresses[1],addresses[1]+hash_size)
+    for label, seed, first_ok, full_ok in [('zero',b'',False,False),('first',packet[:1],True,False),
+                                          ('full',packet,True,True),('conflict',b'\xa5',False,False)]:
+        origin = bytearray(raw)
+        origin[hole:hole+len(seed)] = seed
+        assert assignment(origin)[0] == out
+        for hold,ok in [([addresses[1]],first_ok),(full_hold,full_ok)]:
+            assert (assignment(origin,hold) is not None) == ok
+        original = work/label
+        original.write_bytes(origin)
+        original.chmod(0o755)
+        for mode in ({},{'LD_BIND_NOW':'1'}):
+            assert sp.check_output([original],cwd='/',env=env | mode | dict(LD_LIBRARY_PATH=str(both))) == b'42'
+        if full_ok:
+            assert sum(a!=b for a,b in zip(origin,out)) == 30
+        if candidate:
+            dest = work/'candidate'
+            dest.write_bytes(b'sentinel')
+            result = sp.run([candidate,'--add-needed',extra,'--output',dest,original],capture_output=True)
+            assert result.returncode == (0 if label=='zero' else 1), result
+            assert dest.read_bytes() == (out if label=='zero' else b'sentinel'), label
     for image in images:
         for present in ('both',dep,extra):
             for eager in (False,True):
@@ -163,6 +187,7 @@ def replay(work, case, selected, upstream, broader):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('selected','upstream','broader'): parser.add_argument(name,type=Path)
+    parser.add_argument('--packet-candidate','--candidate',type=Path)
     args = parser.parse_args()
     tools = [p.resolve() for p in (args.selected,args.upstream,args.broader)]
     with tempfile.TemporaryDirectory(prefix='gold-needed-') as tmp, \
@@ -176,7 +201,8 @@ def main():
         ran = sp.run(['sh','-e'],input=script,cwd=work,capture_output=True,env=env | dict(
             PATH='/usr/bin:/bin',LC_ALL='C',PATCHELF=str(tools[0]),TMPDIR=str(seed),SEED='2085591',ITERS='12'))
         assert b'FAIL case 12: patchelf failed: --add-needed libextra.so.0' in ran.stdout, ran.stdout
-        replay(work,work/'property-fail-2085591-12',*tools)
+        replay(work,work/'property-fail-2085591-12',*tools,
+               args.packet_candidate.resolve() if args.packet_candidate else None)
 
 
 if __name__ == '__main__': main()
