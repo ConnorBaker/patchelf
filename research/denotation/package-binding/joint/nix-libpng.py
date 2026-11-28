@@ -48,16 +48,23 @@ def fields(file):
             "cache_section": ".note.nixos.ldcache" in cmd("readelf", "-WS", file).stdout}
 
 
-def observe(work, file, provider):
-    p = cmd(work / "reader", file, work / "pixel", env=ENV | {"LD_DEBUG": "bindings"})
+def pixel_reader(work):
+    (work / "notes.h").write_text(runpy.run_path(str(ROOT / "editor/tests/resolution_note.py"))["NOTES"])
+    cmd("cc", "-O2", "-I", work, KIT / "png-reader.c", "-ldl", "-o", work / "reader")
+    (work / "pixel").write_bytes(bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
+                                               "0000000d49444154789c63105432fe0f000214016604e0de7f0000000049454e44ae426082"))
+
+
+def observe(work, file, provider, symbol="inflate", loader=()):
+    p = cmd(*loader, work / "reader", file, work / "pixel", env=ENV | {"LD_DEBUG": "bindings"})
     lines = p.stdout.splitlines()
     found = Path(next(x[9:] for x in lines if x.startswith("provider ")))
     bindings = [s.split(" [0] to ")[1].split(" [0]:")[0] for s in p.stderr.splitlines()
-                if "binding file " + str(file) + " [0] to " in s and "normal symbol `inflate'" in s]
+                if "binding file " + str(file) + " [0] to " in s and f"normal symbol `{symbol}'" in s]
     assert len(bindings) == 1 and Path(bindings[0]).samefile(provider) and found.samefile(provider)
     assert "pixel 112233ff" in lines and not any(x.startswith("cache ") for x in lines)
-    identity = "$PREFIX/lib/" + NEW if provider.is_relative_to(work) else str(provider.resolve())
-    return {"inflate_and_zlibVersion_provider": identity, "zlib": next(x[5:] for x in lines if x.startswith("zlib ")),
+    identity = "$PREFIX/lib/" + provider.name if provider.is_relative_to(work) else str(provider.resolve())
+    return {f"{symbol}_and_zlibVersion_provider": identity, "zlib": next(x[5:] for x in lines if x.startswith("zlib ")),
             "rgba": "112233ff", "mapped_cache": False}
 
 
@@ -69,10 +76,7 @@ def check(work):
     before = fields(original)
     assert len(before["runpath"]) == 1 and before["needed"][0] == OLD and not before["cache_section"]
     old_provider = Path(before["runpath"][0].split(":")[0]) / OLD
-    (work / "notes.h").write_text(runpy.run_path(str(ROOT / "editor/tests/resolution_note.py"))["NOTES"])
-    cmd("cc", "-O2", "-I", work, KIT / "png-reader.c", "-ldl", "-o", work / "reader")
-    (work / "pixel").write_bytes(bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
-                                               "0000000d49444154789c63105432fe0f000214016604e0de7f0000000049454e44ae426082"))
+    pixel_reader(work)
     tools = {"selected": EDITOR, "upstream": upstream(work)}
     baseline = observe(work, original, old_provider)
     assert baseline["zlib"] == "1.3.2"
