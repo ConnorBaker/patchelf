@@ -34,7 +34,7 @@ __attribute__((constructor)) static void read_segment(void) {
 """
 
 
-def replay(work, tool):
+def replay(work, tool, check_repeat):
     src,old,slack,dyn,cell = base["source"](work)
     raw = src.read_bytes()
     _,nominal,addr,width = interp(raw)
@@ -120,6 +120,11 @@ def replay(work, tool):
 
     passive = package.run(tool,"--print-interpreter","--print-rpath","--print-execstack","--print-needed",plain)
     assert passive.stdout==name+b"\n"+package.RUNPATH.encode()+b"\nexecstack: X\n"+b"".join(n+b"\n" for n in package.tags(plain)[0])
+    if check_repeat:
+        again = work/"again"
+        result = edit(plain,prints+header+path,again)
+        assert result.returncode==0 and result.stdout==name+b"\n"+package.RUNPATH.encode()+b"\n"
+        assert again.read_bytes()==plain.read_bytes()
     renamed=work/"renamed"
     result=edit(plain,["--print-needed","--replace-needed",package.OLD,package.NEW],renamed)
     assert result.returncode==0 and result.stdout.splitlines()==package.tags(plain)[0]
@@ -136,5 +141,7 @@ def replay(work, tool):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("tool",type=lambda p:Path(p).resolve())
+    cli.add_argument("--check-repeat",action="store_true")
+    args=cli.parse_args()
     with TemporaryDirectory(prefix="elf-joint-review.") as tmp:
-        replay(Path(tmp),cli.parse_args().tool)
+        replay(Path(tmp),args.tool,args.check_repeat)
