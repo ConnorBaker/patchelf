@@ -1,0 +1,72 @@
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1,5 +1,5 @@
+ import ElfTheory.PairExtent
+-import Editor.Interpreter
++import Editor.InterpreterName
+ import Editor.PageArgument
+ import ElfTheory.FirstPath
+ import ElfTheory.PathOperation
+@@ -135,7 +135,7 @@
+       let paired := if req.interp.isEmpty || req.forcePath || req.shrink || req.removePath then none
+         else req.setPath.bind (ElfPairExtent.edit? b · req.interp)
+       if !req.interp.isEmpty && paired.isNone then
+-        b ← IO.ofExcept (Editor.Interpreter.set b req.interp req.page)
++        throw <| IO.userError "interpreter has no placement in the supported paired domain"
+       if readsPath then
+         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
+           if req.printPath then (← IO.getStdout).write (old.push 10)
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -1,24 +1,8 @@
+ import Editor.Dynamic
+-import Editor.Section
++import Editor.InterpreterName
+
+ namespace Editor.Interpreter
+-
+ open Header (Area Entry)
+-abbrev Table := Section.Table
+-abbrev E := Except String
+-abbrev Site := Section.Site
+-abbrev rows := Section.rows
+-abbrev site (src : ByteArray) := Section.site src ".interp".toUTF8
+-
+-def counted (bytes : ByteArray) := bytes.extract 0 (bytes.size-1)
+-
+-/-- Upstream compares sh_size−1 bytes, including any interior NUL. -/
+-def named (src : ByteArray) : E ByteArray := do
+-  return counted ((← site src).entry.file.bytes src)
+-
+-/-- The output of printf("%s") stops at an interior NUL in the counted name. -/
+-def printName (src : ByteArray) : E ByteArray := do
+-  StringPool.lookup ((← named src).push 0) 0
+
+ def firstInterp (table : Table) : E Entry :=
+   (table.2.find? (·.kind == 3)).elim (.error "missing PT_INTERP") .ok
+--- /dev/null
++++ b/editor/Editor/InterpreterName.lean
+@@ -0,0 +1,23 @@
++import Editor.StringPool
++import Editor.Section
++
++namespace Editor.Interpreter
++
++open Header (Area Entry)
++abbrev Table := Section.Table
++abbrev E := Except String
++abbrev Site := Section.Site
++abbrev rows := Section.rows
++abbrev site (src : ByteArray) := Section.site src ".interp".toUTF8
++
++def counted (bytes : ByteArray) := bytes.extract 0 (bytes.size-1)
++
++/-- Upstream compares sh_size−1 bytes, including any interior NUL. -/
++def named (src : ByteArray) : E ByteArray := do
++  return counted ((← site src).entry.file.bytes src)
++
++/-- The output of printf("%s") stops at an interior NUL in the counted name. -/
++def printName (src : ByteArray) : E ByteArray := do
++  StringPool.lookup ((← named src).push 0) 0
++
++end Editor.Interpreter
