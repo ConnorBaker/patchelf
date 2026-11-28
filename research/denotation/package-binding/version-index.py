@@ -85,6 +85,19 @@ def check(w,old=None,candidate=None):
             assert all(isinstance(rc,int) and rc!=0 for rc in calls(file,AUX))
         finally:
             withdrawn.rename(new)
+    def check_public(src,addr,expected,tool,may_refuse):
+        if tool is None:
+            return
+        dst=w/(src.name+('-candidate' if may_refuse else '-historical'))
+        dst.write_bytes(b'CANARY')
+        q=subprocess.run([tool,'--print-rpath','--set-rpath','$ORIGIN/new','--output',dst,src],capture_output=True)
+        assert q.stdout==b'$ORIGIN/old\n'
+        if q.returncode:
+            assert may_refuse and dst.read_bytes()==b'CANARY'
+        else:
+            assert calls(dst,addr)==[expected]*2
+            fresh_path(dst)
+        print(f'{src.name} at VA {addr}: {dst.name} exit {q.returncode}')
     for delta in [0,1]:
         b=bytearray(orig); addr=AUX+delta; held=get(b,addr,1)
         # Reuse one static STT_FILE row as a one-byte STT_OBJECT at a fixed address.
@@ -158,28 +171,67 @@ def check(w,old=None,candidate=None):
     pointer=roots[0x6ffffff0]+8
     va=0x10000+pointer
     assert get(orig,pointer)==0x10000+ROW-4
+    def enroll(raw,addr):
+        wire=bytearray(raw)
+        struct.pack_into('<BBHQQ',wire,rec+4,1,0,0xfff1,addr,1)
+        return wire
     for delta in [-1,0]:
         addr=va+delta; held=orig[pointer+delta]
-        def enroll(raw):
-            wire=bytearray(raw)
-            struct.pack_into('<BBHQQ',wire,rec+4,1,0,0xfff1,addr,1)
-            return wire
-        raw=enroll(orig); src=w/f'pointer-original-{delta}'
+        raw=enroll(orig,addr); src=w/f'pointer-original-{delta}'
         observe(src.name,raw,addr,(35,61,held))
-        transport=enroll(files['full-0'].read_bytes())
+        transport=enroll(files['full-0'].read_bytes(),addr)
         assert get(transport,pointer)==get(raw,pointer)
         alt=w/f'pointer-renumber-{delta}'
         observe(alt.name,transport,addr,(35,61,held)); fresh_path(alt)
-        if candidate:
-            dst=w/f'pointer-public-{delta}'; dst.write_bytes(b'CANARY')
-            r=subprocess.run([candidate,'--print-rpath','--set-rpath','$ORIGIN/new','--output',dst,src],capture_output=True)
-            assert r.stdout==b'$ORIGIN/old\n'
-            if r.returncode:
-                assert dst.read_bytes()==b'CANARY'
-            else:
-                assert calls(dst,addr)==[(35,61,held)]*2
-                fresh_path(dst)
-            print(f'pointer VA {addr}, original byte {held}: candidate exit {r.returncode}, transported keys retain both calls')
+        check_public(src,addr,(35,61,held),candidate,True)
+    # Destination 29 is already used by a different imported version on this requester.
+    raw=enroll(orig,va)
+    for loc in (ROW-2,NOMINAL+2,AUX+16):
+        put(raw,loc,29,2)
+    path=get(raw,roots[5]+8)+get(raw,ROW+8)
+    rq=bytearray(raw)
+    for case,words,keys,aux_keys,declared,result in [
+        ('original', [], (29,15), (15,29), (29,15), (35,99)),
+        ('retag', [(ROW,29)], (29,29), (15,29), (29,15), (88,99)),
+        ('merge', [(AUX,29)], (29,29), (29,29), (29,15), (88,99)),
+        ('requirements', [(AUX+16,15)], (29,29), (29,15), (29,15), (35,61)),
+        ('runtime', [(ROW-2,15)], (15,29), (29,15), (29,15), (35,99)),
+        ('complete', [(NOMINAL+2,15),(NOMINAL+4,29)], (15,29), (29,15), (15,29), (35,99)),
+    ]:
+        for loc,value in words:
+            put(rq,loc,value,2)
+        if case=='retag':
+            assert rq[path:path+12]==b'$ORIGIN/old\0'
+            rq[path+8:path+11]=b'new'
+        name='occupied-'+case
+        observe(name,rq,va,(*result,140))
+        # Follow each directory separately. GNU readelf's displayed version roster uses
+        # DT_VERSYM even when it prints the independent section address in the heading.
+        sh=get(rq,40)
+        assert get(rq,sh+6*64+4,4)==0x6fffffff and get(rq,sh+7*64+4,4)==0x6ffffffe
+        named=get(rq,sh+6*64+24)
+        need=get(rq,sh+7*64+24)
+        aux=need+get(rq,need+8,4)
+        pool=get(rq,sh+get(rq,sh+7*64+40,4)*64+24)
+        next_aux=aux+get(rq,aux+12,4)
+        assert tuple(rq[pool+get(rq,pos+8,4):].split(b'\0',1)[0] for pos in (aux,next_aux))==(b'VERS_1',b'VERS_2')
+        assert (get(rq,aux+6,2),get(rq,next_aux+6,2))==aux_keys
+        assert (get(rq,named+2,2),get(rq,named+4,2))==declared
+        base=get(rq,pointer)
+        ph=get(rq,32)
+        loads=(ph+i*56 for i in range(get(rq,56,2)))
+        [mapped]=[get(rq,p+8)+base-get(rq,p+16) for p in loads if get(rq,p,4)==1 and
+                  get(rq,p+16)<=base and base+6<=get(rq,p+16)+get(rq,p+32)]
+        assert (get(rq,mapped+2,2),get(rq,mapped+4,2))==keys
+    fresh_path(files['occupied-complete'])
+    for delta in (0,-1):
+        addr=va+delta
+        source=enroll(raw,addr)
+        label=f'occupied-subscriber-{delta}'
+        held=source[pointer+delta]
+        observe(label,source,addr,(35,99,held))
+        check_public(files[label],addr,(35,99,held),candidate,True)
+        check_public(files[label],addr,(88,99,held),old,False)
     return files
 
 def check_lean(w,files,sdk,mathlib):
@@ -192,7 +244,8 @@ def check_lean(w,files,sdk,mathlib):
         shutil.copyfile(src,w/src.name)
         subprocess.run([sdk/'lean','-o',src.stem+'.olean',src.name],cwd=w,env=env,check=True)
     subprocess.run([sdk/'lean','-DwarningAsError=true','--run',HERE/'VersionTransport.lean',
-                    *[files[k] for k in ('aux-0','full-0','rebound-0','hidden','different')]],cwd=w,env=env,check=True)
+                    *[files[k] for k in ('aux-0','full-0','rebound-0','hidden','different','occupied-original',
+                                         'occupied-retag','occupied-merge','occupied-requirements','occupied-runtime','occupied-complete')]],cwd=w,env=env,check=True)
     subprocess.run([sdk/'lean','-DwarningAsError=true','--run',HERE/'VersionPivotSource.lean',
                     *[files[k] for k in ('original-0','original-1','pointer-original--1','pointer-original-0')]],
                    cwd=w,env=env,check=True)

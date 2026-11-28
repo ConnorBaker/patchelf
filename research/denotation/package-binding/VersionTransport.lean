@@ -35,7 +35,7 @@ end VersionTransport
 
 /-- The real requester reader joins both original JUMP_SLOT addresses and their elected ordinals. -/
 def main (args : List String) : IO Unit := do
-  let [incomplete,full,rebound,flagged,different] := args | throw <| IO.userError "expected partial, complete, rebound and high-bit control"
+  let incomplete::full::rebound::flagged::different::occupied := args | throw <| IO.userError "expected partial, complete, rebound and high-bit control"
   let read := fun f => do
     return PackageBinding.ElfInput.readSlots (← IO.FS.readBinFile f) [0x20000,0x20008]
   unless (← read incomplete) matches .error "unresolved version slot" do
@@ -44,9 +44,21 @@ def main (args : List String) : IO Unit := do
   let b ← IO.ofExcept (← read rebound)
   let h ← IO.ofExcept (← read flagged)
   let d ← IO.ofExcept (← read different)
-  let want := ["anchor", "api"].map fun name =>
-    PackageBinding.Import.mk "libhiapi.so".toUTF8 name.toUTF8 "VERS_1".toUTF8
+  let demand (name version : String) : PackageBinding.Import :=
+    { owner := "libhiapi.so".toUTF8, symbol := name.toUTF8, version := version.toUTF8 }
+  let want := ["anchor", "api"].map (demand · "VERS_1")
   unless a == b && a.imports == want do throw <| IO.userError "edited requester readings differ"
-  unless h == a && d.imports == [(PackageBinding.Import.mk "libhiapi.so".toUTF8 "anchor".toUTF8 "VERS_2".toUTF8),
-      (PackageBinding.Import.mk "libhiapi.so".toUTF8 "api".toUTF8 "VERS_1".toUTF8)] do
+  unless h == a && d.imports == [demand "anchor" "VERS_2",demand "api" "VERS_1"] do
     throw <| IO.userError "version join did not separate the low index from its raw high bit"
+
+  if !occupied.isEmpty then
+    let [src,retag,merge,requirements,runtime,complete] := occupied |
+      throw <| IO.userError "expected six occupied-key comparisons"
+    let versions := fun f => do return (← IO.ofExcept (← read f)).imports
+    let expected ← versions different
+    unless (← read merge) matches .error "unresolved version slot" do
+      throw <| IO.userError "duplicate local requirement keys admitted"
+    unless (← versions src) == expected && (← versions runtime) == expected &&
+        (← versions complete) == expected && (← versions requirements) == want &&
+        (← versions retag) == ["anchor","api"].map (demand · "VERS_2") do
+      throw <| IO.userError "occupied-key imports differ from the expected GOT bindings"
