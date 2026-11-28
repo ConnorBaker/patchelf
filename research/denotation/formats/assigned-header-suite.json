@@ -1,0 +1,173 @@
+{
+  "scope": "Ordinary pinned upstream Automake scripts on AArch64 with the assigned-width interpreter and GNU_STACK trial. All results are on the published command. Package source certificates and independently retained observations are separate.",
+  "sources": {
+    "reference": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "selected": "393c467df67800548f48647a5fd5a41e1f33c4c1",
+    "candidate": "996b0318c2e95dce03650fa3e56bb691b13dc889: research/denotation/formats/assigned-header-roles.md supplies both patches and their base"
+  },
+  "method": {
+    "runner": "research/production-resolution-cache/independent-argv-suite.py::suite",
+    "build": "git archive pinned C++; sh bootstrap.sh; ./configure with CXXFLAGS=-g -O2 -ffile-prefix-map=$PWD=.; make -C src -j1; make -C tests -j1 check-am TESTS= to build the common fixtures before any role. GCC/G++ 13.3.0.",
+    "restore": "Before each role restore the symlink-preserving pristine built tree to the same absolute directory, copy the role binary to src/patchelf and use suite() without changes. All four recorded fixture hashes matched before and after every run. Compilation used nice 10; each whole make -C tests -j4 check ran at nice 10 restricted to one CPU.",
+    "environment": {
+      "PATH": "/usr/bin:/bin",
+      "LC_ALL": "C",
+      "SEED": "2085591",
+      "ITERS": "25"
+    },
+    "test_directory": "/tmp/elf-format-suite.CSK8BBKA/up/tests",
+    "test_directory_bytes": 39,
+    "fixture_note": "Compiled fixtures include the build path; these SHA-256 values bind the three runs here, not arbitrary temporary paths.",
+    "matrix": "75 entries and 74 distinct scripts. empty-note.sh occurs twice. All 74 reference/selected outcomes matched theory/tests/upstream-suite.json."
+  },
+  "fixture_sha256": {
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+  },
+  "runs": {
+    "reference": {
+      "native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 65,
+        "SKIP": 10,
+        "TOTAL": 75
+      },
+      "property_log": [
+        "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.y0MJyT",
+        "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)"
+      ]
+    },
+    "selected": {
+      "native_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 36,
+        "PASS": 30,
+        "SKIP": 9,
+        "TOTAL": 75
+      },
+      "property_log": [
+        "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.kNQjjo",
+        "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+      ]
+    },
+    "candidate": {
+      "native_sha256": "6d69811f525a1d2956f0331da00502b4fada7b0c73eae327fe3de717f26be366",
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 34,
+        "PASS": 32,
+        "SKIP": 9,
+        "TOTAL": 75
+      },
+      "property_log": [
+        "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.P9PUt2",
+        "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+      ]
+    }
+  },
+  "property_detail": "Both Lean runs failed at the same operation in the same 16 generated cases after replacing only the random WORK path. First: case 3, --add-needed libextra.so.0. The C++ run passed all 25 tested cases.",
+  "distinct_script_status_order": [
+    "reference",
+    "selected",
+    "candidate"
+  ],
+  "distinct_scripts_by_status": {
+    "PASS / PASS / PASS": [
+      "add-debug-tag.sh",
+      "add-rpath.sh",
+      "big-dynstr.sh",
+      "build-id.sh",
+      "build-resolution-cache-edits.sh",
+      "build-resolution-cache-no-pie.sh",
+      "build-resolution-cache-search-hint.sh",
+      "build-resolution-cache-stale.sh",
+      "build-resolution-cache-symtab.sh",
+      "build-resolution-cache.sh",
+      "force-rpath.sh",
+      "grow-file.sh",
+      "no-dynamic-section.sh",
+      "output-flag.sh",
+      "overlapping-segments-after-rounding.sh",
+      "pht-collision.sh",
+      "plain-fail.sh",
+      "plain-needed.sh",
+      "plain-run.sh",
+      "preserve-init.sh",
+      "repeated-updates.sh",
+      "replace-add-needed.sh",
+      "replace-needed.sh",
+      "set-empty-rpath.sh",
+      "set-rpath-library.sh",
+      "set-rpath.sh",
+      "shrink-rpath-with-allowed-prefixes.sh",
+      "shrink-rpath.sh",
+      "soname.sh",
+      "too-many-strtab.sh"
+    ],
+    "PASS / FAIL / FAIL": [
+      "args-from-file.sh",
+      "basic-flags.sh",
+      "change-abi.sh",
+      "contiguous-note-sections.sh",
+      "empty-note.sh",
+      "endianness.sh",
+      "invalid-elf.sh",
+      "no-gnu-hash.sh",
+      "no-rpath-alpha.sh",
+      "no-rpath-amd64.sh",
+      "no-rpath-armel.sh",
+      "no-rpath-armhf.sh",
+      "no-rpath-hurd-i386.sh",
+      "no-rpath-i386.sh",
+      "no-rpath-ia64.sh",
+      "no-rpath-kfreebsd-amd64.sh",
+      "no-rpath-kfreebsd-i386.sh",
+      "no-rpath-mips.sh",
+      "no-rpath-mipsel.sh",
+      "no-rpath-pie-powerpc.sh",
+      "no-rpath-powerpc.sh",
+      "no-rpath-s390.sh",
+      "no-rpath-sh4.sh",
+      "no-rpath-sparc.sh",
+      "no-rpath.sh",
+      "phdr-corruption.sh",
+      "property-rewrite.sh",
+      "rename-dynamic-symbols.sh",
+      "set-interpreter-long.sh",
+      "set-interpreter-same.sh",
+      "set-interpreter-short.sh",
+      "shared-rpath.sh"
+    ],
+    "SKIP / SKIP / SKIP": [
+      "executable-header-rewrite.sh",
+      "executable-page-growth.sh",
+      "header-load-pht-growth.sh",
+      "large-page-dynamic.sh",
+      "remove-rld-map-rel.sh",
+      "set-rpath-rel-map.sh",
+      "short-first-segment.sh",
+      "strip-gap-rewrite.sh",
+      "zsh-completion.sh"
+    ],
+    "PASS / FAIL / PASS": [
+      "modify-execstack.sh",
+      "print-execstack.sh"
+    ],
+    "SKIP / FAIL / FAIL": [
+      "verdef-relocate.sh"
+    ]
+  },
+  "changed_scripts": {
+    "print-execstack.sh": "Selected first failed at --print-execstack simple. Candidate printed the expected states for simple and simple-execstack.",
+    "modify-execstack.sh": "Selected first failed at --print-execstack simple. Candidate passed all set/clear, repeat and byte restoration checks for initially X and non-X versions of both the executable and DSO."
+  },
+  "remaining_frontiers": {
+    "three_interpreter_scripts": "Verified with their original /bin/sh -e semantics plus xtrace. Selected first failed at --print-interpreter ./simple on all three. Candidate printed /lib/ld-linux-aarch64.so.1 in each, then failed at --set-interpreter /oops, the 169-byte scratch absolute name, and the 30-byte dummy name, respectively. set-interpreter-same.sh passed its same-path checksum and ran the file before failing on the dummy.",
+    "foreign_compounds": "The 15 no-rpath prebuild scripts using --page-size 4096 still stopped on --page-size 4096 --print-rpath before calling the header edit. In the separate no-rpath-pie-powerpc.sh, candidate read its own interpreter, then reported “combined dynamic edit has no retained program-header derivation” for --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx; selected had already failed reading its own interpreter."
+  }
+}
