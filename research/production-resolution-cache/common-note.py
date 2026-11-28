@@ -1,6 +1,6 @@
 """Replay the common first-BUILD candidate against the selected command and pinned upstream.
 
-Usage: python3 -B common-note.py PINNED_CPP SELECTED COMMON_THEORY
+Usage: python3 -B common-note.py PINNED_CPP SELECTED COMMON_THEORY [BROADER]
 The two commands and the candidate's theory directory must already be built.
 """
 from pathlib import Path
@@ -102,9 +102,16 @@ def stock(work, cpp, selected, common, theory):
     remove(out, tests / "removed.so", (selected, cpp, common))
     lean(theory, "CommonBuildSource.lean", src, out)
     lean(theory, "AttachedBuildSource.lean", src, out)
+    variant, predicted = tests / "flags.so", tests / "flags-built.so"
+    lean(theory, "DirectoryValues.lean", src, out, variant, predicted)
+    actual = tests / "flags-selected.so"
+    assert build(selected, variant, actual) and actual.read_bytes() == predicted.read_bytes()
+    for image, flags in ((src, "MS"), (out, "MS"), (variant, "M"), (actual, "M")):
+        row, = [line for line in run("readelf", "-SW", image).splitlines() if " .comment " in line]
+        assert row.split()[-4] == flags
 
 
-def relocated(work, cpp, selected, common, theory):
+def relocated(work, cpp, selected, common, theory, broader=None):
     moved, guest, span, label, slot = PACKAGE["prepare"](work, cpp, selected)
     cases = [("plain", "plain", None), ("erased", "erased", label[3]),
              ("labels", "label-high", 4096), ("header", "label-header", 32),
@@ -146,16 +153,24 @@ def relocated(work, cpp, selected, common, theory):
                 assert pool.index(b".note.nixos.ldcache\0") == 253 and not nominal(edited) and not named(edited)
                 resource = count, len(sections), vacancy, vacant_sections
                 assert resource == ((9, 30, [2], [1]) if origin == src else (8, 29, [], []))
+                if origin == cached and broader is not None:
+                    out = moved / "broad-after-rename.so"
+                    assert build(broader, edited, out)
+                    assert len(guest(out)) == 1 and len(nominal(out)) == 1 and nominal(out) == named(out)
+                    repeat(out, rebuilt, (broader,))
             assert build(cpp, edited, rebuilt)
             expected = origin != cached or tool != cpp
             assert build(common, edited, rebuilt) == expected
 
 
 if __name__ == "__main__":
-    cpp, selected, theory = (Path(arg).resolve() for arg in sys.argv[1:])
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit("common-note.py PINNED_CPP SELECTED COMMON_THEORY [BROADER]")
+    cpp, selected, theory = (Path(arg).resolve() for arg in sys.argv[1:4])
+    broader = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else None
     common = theory / ".lake/build/bin/patchelf-theory"
     lean(theory, "AttachedBuildOffer.lean")
     with tempfile.TemporaryDirectory(prefix="elf-note-") as directory:
         work = Path(directory)
         stock(work, cpp, selected, common, theory)
-        relocated(work, cpp, selected, common, theory)
+        relocated(work, cpp, selected, common, theory, broader)
