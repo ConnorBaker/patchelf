@@ -1,0 +1,73 @@
+--- a/theory/ElfTheory/ExtendedLoad.lean
++++ b/theory/ElfTheory/ExtendedLoad.lean
+@@ -13,7 +13,7 @@
+   let limit := (format src).limit
+   let size := pos+len-p.file.pos
+   let loads := ps.toList.filter (·.kind == 1)
+-  p.info &&& 6 == 4 && p.file.stop ≤ pos && len > 0 && p.file.stop ≤ src.size &&
++  p.info &&& 6 == 4 && p.file.pos ≤ pos && len > 0 && p.file.stop ≤ src.size &&
+     pos+len ≤ limit && size < limit && p.va+size ≤ limit && compatible ps 4096 &&
+     (loads.zip loads.tail).all (fun (a,b) => a.va ≤ b.va) &&
+     loads.all (fun r => r.file.len ≤ r.extent && r.va+r.extent ≤ limit &&
+@@ -115,13 +115,14 @@
+       exact ⟨p,by simp [outside,read],rfl,fun _ => rfl⟩
+ end Offer
+ 
+-/-- The proposed pool begins beyond the original LOAD. The caller qualifies
+-    its writes to the file against its original subscribers. -/
+-def offer? (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) : Option (Offer src ps idx pos len) := do
++/-- Extend through the full proposed pool. A caller supplying its already owned prefix
++    qualifies that storage and only acquires the additional interval from the gap. -/
++def covered? (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) (coverPrefix : Bool) : Option (Offer src ps idx pos len) := do
+   let pre := ps.toList.take idx
+   match h : ps.toList.drop idx with
+   | [] => none
+   | old :: post => do
++    guard (coverPrefix || old.file.stop ≤ pos)
+     have cut : pre ++ old :: post = ps.toList := by rw [← h]; exact List.take_append_drop ..
+     have ordinal : pre.length = idx := by
+       have := congrArg List.length h
+@@ -136,6 +137,8 @@
+         return ⟨pre,old,post,by simp [projected,cut],ordinal,valid,full,active,fun p hp kind => by
+           simpa [kind] using List.all_eq_true.mp earlier p hp,grows,read⟩
+     none
++
++abbrev offer? (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) := covered? src ps idx pos len false
+ 
+ /-- Try aligned EOF first, so even a later mapping giving the same pool remains
+     available. Otherwise place the pool in the first aligned interval beyond
+--- a/theory/ElfTheory/RenamePlacement.lean
++++ b/theory/ElfTheory/RenamePlacement.lean
+@@ -96,17 +96,28 @@
+     return ⟨out,by simp [observe,read,same.1],same.2⟩
+   else none
+ 
+-private def extended? (src : ByteArray) (s : Source src) (wanted : Reading) (table : ByteArray)
+-    (effects : Writes) (mode : Bool) (i : Nat) : Option (Realization src wanted) := do
++private def atBacking? (src : ByteArray) (s : Source src) (wanted : Reading) (table : ByteArray)
++    (effects : Writes) (i pos : Nat) (coverPrefix : Bool) : Option (Realization src wanted) := do
+   let g := s.o.root
+-  let pos ← position? s.o s.pool table.size i [] mode
+-  let loc ← ExtendedLoad.offer? src g.programs i pos table.size
++  let loc ← ExtendedLoad.covered? src g.programs i pos table.size coverPrefix
+   let p ← backing? src (fun _ => table) s.o s.pool loc
+   let shared := (g.f.read src 16 2).toOption == some 3 &&
+     (NeededRead.values s.o.rows 0x6ffffffb).getLastD 0 &&& 0x08000000 == 0
+   guard (!shared || pageSizes.all (preservesMap g.programs loc.programs))
+   accepted? src s wanted loc.programs p.sections (p.install (g.f.putWord s.layout.poolPointerWord 0 loc.va ::
+     g.f.putWord s.layout.poolSizeWord 0 table.size :: effects))
++
++private def extended? (src : ByteArray) (s : Source src) (wanted : Reading) (table : ByteArray)
++    (effects : Writes) (inFile : Bool) (i : Nat) : Option (Realization src wanted) :=
++  let place := atBacking? src s wanted table effects i
++  ((position? s.o s.pool table.size i [] inFile).bind (place · false)) <|> do
++    guard (inFile && s.pool.file.len < table.size)
++    let load ← s.o.root.programs[i]?
++    guard (load.file.covers s.pool.file && load.file.stop == s.pool.file.stop &&
++      load.va + (s.pool.file.pos-load.file.pos) == s.pool.va)
++    let room ← position? s.o s.pool (table.size-s.pool.file.len) i [] true
++    guard (room == s.pool.file.stop)
++    place s.pool.file.pos true
+ 
+ def allows (size i : Nat) (name : ByteArray) (value : Nat → UInt8) :=
+   (Spelling.requirements 0 size i name).any (fun ds => ds.all fun (p,b) => p.read value == b)
