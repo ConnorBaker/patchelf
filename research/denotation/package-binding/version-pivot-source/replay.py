@@ -7,6 +7,7 @@ import runpy
 import shutil
 import struct
 import subprocess as sp
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -31,6 +32,28 @@ def originals(work):
         raw = bytearray(data)
         struct.pack_into("<BBHQQ", raw, symbol + 4, 1, 0, 0xfff1, 0x10000 + pointer + delta, 1)
         (work / f"pointer{delta}").write_bytes(raw)
+
+    startup = runpy.run_path(str(HERE.parent / "startup-version.py"))
+    lost = startup["source"](data, True)
+    for name, raw in [("lost", lost), ("gained", startup["gained"](data)),
+                      ("neighbor", startup["source"](data, False)), ("separate", startup["separate"](lost))]:
+        (work / name).write_bytes(raw)
+
+
+def startup_reads(work):
+    guest = HERE.parent / "startup-version.py"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LD_")}
+    for case, before, after in [("lost", (4,4,99,35), (4,15,61,35)), ("gained", (15,15,61,35), (15,4,99,35)),
+                                ("neighbor", (15,15,61,35), (15,15,61,35)), ("separate", (4,4,99,35), (4,4,99,35))]:
+        for name, expected in [(case, before), (case+".public", after)]:
+            file = work / name
+            raw = file.read_bytes()
+            dyn = struct.unpack_from("<Q", raw, 64+2*56+8)[0]
+            ptr = struct.unpack_from("<Q", raw, dyn+14*16+8)[0]
+            for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+                words = sp.check_output([sys.executable, "-B", guest, "guest", file, str(mode), str(0x1fe8c), str(ptr)], env=env)
+                assert tuple(map(int, words.split())) == expected, (name, mode, words, expected)
+        print(case, before, after, hashlib.sha256((work / (case+".public")).read_bytes()).hexdigest())
 
 
 def run(work, args):
@@ -73,6 +96,7 @@ def run(work, args):
         lean("-o", f"{mod}.olean", f"{mod}.lean")
     originals(work)
     lean("Check.lean")
+    startup_reads(work)
     if args.kernel:
         sp.run(["leanchecker", "--fresh", "PivotFile"], cwd=work, env=env, check=True)
 

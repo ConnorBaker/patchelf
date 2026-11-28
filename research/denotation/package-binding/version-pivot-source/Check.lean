@@ -1,14 +1,15 @@
 import PivotFile
 open Editor Header Dynamic VersionPivot
 
-/-- Last argument is the enrolled VERSYM pointer (a known feasible key-exchange outside the pivot theorem). -/
-def runPivotControls (paths : List String) : IO Unit := do
-  unless paths.length == 4 do throw (IO.userError "pass the nine-/ten-byte sources, pointer neighbor and pointer subscriber")
-  for (path,i) in paths.zipIdx do
+/-- The exact file grant, the earlier pure grant and the candidate are checked independently. -/
+def runPivotControls (cases : List (String × Bool × Nat)) : IO Unit := do
+  for (path,expectsPivot,expectedPointer) in cases do
     let src ← IO.FS.readBinFile path
     let requested := "$ORIGIN/new"
     let certificate := file? src requested
-    unless certificate.isSome == (i < 3) do throw (IO.userError s!"source condition disagrees on {path}")
+    let pureGrant := fromOriginal? src requested.toUTF8
+    unless certificate.isSome == expectsPivot && pureGrant.isSome == expectsPivot do
+      throw (IO.userError s!"source condition disagrees on {path}")
     let out ← IO.ofExcept <| ResolutionCache.edit src (fun _ => pure true) (fun b =>
       edit b (setSearchPath false requested.toUTF8) none)
     if let some tool ← IO.getEnv "VERSION_PIVOT_EDITOR" then
@@ -16,14 +17,17 @@ def runPivotControls (paths : List String) : IO Unit := do
       IO.FS.writeBinFile actual src
       let run ← IO.Process.output {cmd := tool, args := #["--set-rpath",requested,actual]}
       unless run.exitCode == 0 && (← IO.FS.readBinFile actual) == out do throw (IO.userError s!"public argv mismatch on {path}")
+    else IO.FS.writeBinFile (path ++ ".public") out
     let f := format src
-    let ptr ← IO.ofExcept (f.read out 65400 8)
-    if let some witness := certificate then
-      unless emit src witness.grant.writes == out && ptr == 766 do throw (IO.userError "different publication")
-    else
-      unless src.extract 65400 65408 == out.extract 65400 65408 do throw (IO.userError "enrolled pointer changed")
+    let table ← IO.ofExcept (f.read out (64+2*56+8) 8)
+    let ptr ← IO.ofExcept (f.read out (table+14*16+8) 8)
+    unless ptr == expectedPointer do throw (IO.userError "different VERSYM selection")
+    for ws in [pureGrant.map (·.writes),certificate.map (·.grant.writes)].reduceOption do
+      unless emit src ws == out do throw (IO.userError "different publication")
     IO.println s!"{path}: source pivot {certificate.isSome}, ordinary VERSYM {ptr}, size {out.size}"
 
 #eval show IO Unit from do
   let some root ← IO.getEnv "VERSION_PIVOT_INPUTS" | throw (IO.userError "missing VERSION_PIVOT_INPUTS")
-  runPivotControls (["9","10","pointer-1","pointer0"].map fun n => root ++ "/" ++ n)
+  let cases := [("9",true,766),("10",true,766),("pointer-1",true,766),("pointer0",false,0x1fe8c),
+    ("lost",true,766),("gained",true,0x1fe7c),("neighbor",true,766),("separate",false,0x1fe8c)]
+  runPivotControls (cases.map fun (n,expected,ptr) => (root ++ "/" ++ n,expected,ptr))
