@@ -97,9 +97,12 @@ private def sourceFile? (size : Nat) (before : Array Entry) (mask : Nat) (piece 
   else none
 
 /-- Project original virtual subscriptions onto the permitted file-backed pages. -/
-def originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
+def originalAreas? (size : Nat) (before : Array Entry) (pages : List Nat) (areas : List Area)
     (flagsMask := 4) : Option (List Area) :=
-  (pieces pages areas).mapM (sourceFile? src.size before flagsMask)
+  (pieces pages areas).mapM (sourceFile? size before flagsMask)
+
+abbrev originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
+    (flagsMask := 4) := originalAreas? src.size before pages areas flagsMask
 
 private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = some ys) (m : x ∈ xs) :
     ∃ y ∈ ys, f x = some y := by

@@ -293,8 +293,84 @@ theorem choose_publishes (ok : choose? src name extra = some p) : p.permitted �
     | none => simp [choose?,inp,found] at ok
     | some r => simp [choose?,inp,found] at ok; exact ok ▸ r.property
 
+abbrev VersionInputs := ByteArray × List ByteArray × List ByteArray × List (Nat × ByteArray)
+
+private structure VersionBinding where
+  pointer : Nat
+  declared : Entry
+  active : Area
+  meaning : VersionInputs
+
+/-- Source and fresh readers use their own mapped version address. The tested alternate
+    holds the complete version, hash and symbol declarations and their bounded names. -/
+private def versions? (o : Removal.Original src) : Option VersionBinding := do
+  let g := o.root
+  let [((_,va),i)] := o.rows.zipIdx.filter (fun r => r.1.1 == 0x6ffffff0) | none
+  let [tab] := g.sections.toList.filter (·.kind == 0x6fffffff) | none
+  let some sym := g.sections[tab.info]? | none
+  guard (sym.kind == 11 && NeededRead.values o.rows 6 == [sym.va] && NeededRead.values o.rows 11 == [24] &&
+    tab.file.len == 2*(sym.file.len/24) && tab.file.stop ≤ src.size && tab.file.len != 0)
+  let mapped := fun v => ((NeededRead.mapped g.programs v tab.file.len g.pages).run.run src).toOption
+  let active ← mapped va
+  guard (active.stop ≤ src.size && (← mapped tab.va) == tab.file)
+  let layout ← VersionOwners.Runtime.route src
+  let (names,_) ← ((PoolUses.query src.size layout).run src).toOption
+  let owners ← (layout.refs.filter (·.role == .owner)).mapM (·.name src)
+  let declarations := g.sections.toList.filterMap fun s =>
+    if [4,5,9,11,0x6ffffff6,0x6ffffffd,0x6ffffffe].contains s.kind then some (s.kind,s.file.bytes src) else none
+  return ⟨g.named.file.pos + (2*i+1)*g.f.width,tab,active,active.bytes src,names,owners,declarations⟩
+
+def versionInputs? (src : ByteArray) : Option VersionInputs := do
+  return (← versions? (← Removal.original? src)).meaning
+
+def VersionResult (src out name : ByteArray) (force : Bool) :=
+  (∃ (o : Removal.Original src) (f : Removal.Original out) (before : List (List ByteArray)),
+    (Addition.pathSelection force).read o = some before ∧
+    Removal.roleNames (Addition.pathSelection force).tag f.tables f.rows = some (before.map (·.dropLast ++ [name])) ∧
+    NeededRead.values f.rows (if force then 29 else 15) = [] ∧ f.lines = o.lines ∧
+    ResolutionNote.state out = ResolutionNote.state src) ∧
+  (∃ v, versionInputs? src = some v ∧ versionInputs? out = some v) ∧
+  ∃ (o : Removal.Original src) (ws : Writes) (kept : List Area), out = emit src ws ∧
+    Removal.subscribers? src o.root (o.rows.filter fun r => r.1 != 0x6ffffff0) (CacheEdit.targets ws) = some kept ∧
+    ∀ a ∈ kept, a.bytes out = a.bytes src
+
+/-- Rebind to an existing equal version table before invoking the ordinary row inverse.
+    Only the dependent version source can move. Its independent physical subscribers
+    from the author's file participate in the complete joined assignment. -/
+def alternatePath? (src name : ByteArray) (force : Bool) : Option {out // VersionResult src out name force} := do
+  guard (Addition.changesPath? src name force == some true)
+  let o ← Removal.original? src
+  guard (o.rows.any fun r => r.1 == 15 || r.1 == 29)
+  let ⟨old,orig⟩ ← (versions? o).attach
+  guard (old.active != old.declared.file && old.active.bytes src == old.declared.file.bytes src)
+  let pivot := (old.pointer,o.root.f.encode old.declared.va o.root.f.width)
+  let mid := emit src [pivot]
+  let m ← Removal.original? mid
+  let held ← Removal.protected? src o.root o.rows m.rows false
+  guard (preserves src (o.routing ++ held) [pivot] && Addition.changesPath? mid name force == some true)
+  let s := Addition.pathSelection force
+  let .isTrue link := (inferInstance : Decidable
+    (s.read o = s.read m ∧ m.lines = o.lines ∧ ResolutionNote.state mid = ResolutionNote.state src)) | none
+  let schedule ← Addition.pathSchedule? mid name force (Addition.direct? mid name force)
+  let joined := pivot :: schedule.val
+  let ⟨fixed,original⟩ ← (Removal.subscribers? src o.root (o.rows.filter fun r => r.1 != 0x6ffffff0) (CacheEdit.targets joined)).attach
+  let out := emit src joined
+  let f ← Removal.original? out
+  let ⟨fresh,observed⟩ ← (versions? f).attach
+  if paid : (∀ a ∈ fixed, a.stop ≤ src.size) ∧ preserves src fixed joined ∧ fresh.meaning = old.meaning then
+    return ⟨out, by
+      have requested := schedule.property
+      have notes := requested.notes
+      obtain ⟨m',f',before,_,_,_,seen,arrived,frame,lines,_⟩ := requested
+      cases Option.some.inj (m'.selected.symm.trans m.selected)
+      refine ⟨o,f',before,link.1.trans seen,arrived,?_,lines.trans link.2.1,notes.trans link.2.2⟩
+      cases force <;> simp only [Addition.pathSelection,Addition.Selection.pathFrame,Bool.and_eq_true] at frame <;> simpa using frame.1.1,
+      ⟨old.meaning,by simp [versionInputs?,o.selected,orig],by simp [versionInputs?,f.selected,observed,paid.2.2]⟩,
+      o,joined,fixed,rfl,original,fun a h => OldStorage.emit_keeps _ _ _ _ paid.2.1 h (paid.1 a h)⟩
+  else none
+
 def set? (src name : ByteArray) (force := false) :=
-  Addition.setPath? src name force <|> if force then none else (choose? src name).map Plan.output
+  Addition.setPath? src name force <|> (if force then none else (choose? src name).map Plan.output) <|> (alternatePath? src name force).map Subtype.val
 
 theorem set_from {o : Removal.Original src true} {pool : Entry}
     (original : original? src name = some (o,pool)) (member : idx < o.root.programs.size)
