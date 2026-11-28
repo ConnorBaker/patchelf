@@ -75,7 +75,7 @@ def edit(tool, source, name):
     return output
 
 
-def check(tool, grouped, booleans, work):
+def check(tool, grouped, booleans, reference, work):
     assert os.sysconf("SC_PAGE_SIZE") == PAGE and os.uname().machine == "aarch64"
     src = PACKAGE["build"](work)
     later = fixture(src, "later.so", 0x21000, 0x1000, 512, 512, PAGE, 0, last=True)
@@ -96,6 +96,17 @@ def check(tool, grouped, booleans, work):
         output = edit(tool, original, name)
         if output is not None:
             assert observe(output) <= old
+            if original == later and reference:
+                for editor in (tool, reference):
+                    successor = work / "successor"
+                    successor.write_bytes(b"prior")
+                    result = subprocess.run([editor, "--replace-needed", "libold.so", "box",
+                                             "--output", successor, output], capture_output=True)
+                    if result.returncode == 0:
+                        PACKAGE["live"](successor, original, 79)
+                    else:
+                        assert editor == tool and result.returncode == 1 and successor.read_bytes() == b"prior"
+                    print(editor.name, "following replacement", result.returncode)
         elif required:
             raise AssertionError(f"lost viable original {original.name}")
         print(original.name, "published" if output is not None else "declined", sorted(old))
@@ -117,7 +128,8 @@ if __name__ == "__main__":
         parser.add_argument("tool", type=Path)
         parser.add_argument("--grouped", type=Path)
         parser.add_argument("--booleans", type=Path)
+        parser.add_argument("--reference", type=Path)
         args = parser.parse_args()
         with TemporaryDirectory(prefix="elf-glibc-map-") as tmp:
             check(args.tool.resolve(), args.grouped and args.grouped.resolve(),
-                  args.booleans and args.booleans.resolve(), Path(tmp))
+                  args.booleans and args.booleans.resolve(), args.reference and args.reference.resolve(), Path(tmp))
