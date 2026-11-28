@@ -4,9 +4,12 @@ Usage: python3 -B detached-first.py ROOT PINNED_CPP SELECTED GENERAL DORMANT [NA
 from pathlib import Path
 import hashlib, os, runpy, shutil, struct, subprocess, sys, tempfile
 
-ROOT, CPP, OLD, GENERAL, DORMANT = map(Path.resolve, map(Path, sys.argv[1:6]))
-THEORY = Path(sys.argv[6]).resolve() if len(sys.argv)>6 else None
 HERE = Path(__file__).resolve().parent
+if __name__ == '__main__':
+    ROOT, CPP, OLD, GENERAL, DORMANT = map(Path.resolve, map(Path, sys.argv[1:6]))
+    THEORY = Path(sys.argv[6]).resolve() if len(sys.argv)>6 else None
+else:
+    ROOT = HERE.parents[1]
 P = runpy.run_path(str(ROOT/'research/denotation/package-binding/joint/nix-libpng.py'))
 DEAD = runpy.run_path(str(ROOT/'research/denotation/package-binding/joint/selected-shrink.py'))['OBSOLETE']
 PIXEL = bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489'
@@ -40,7 +43,7 @@ def build(tool,src,out):
     if result.returncode: assert out.read_bytes()==b'protected output',result
     return result.returncode==0
 
-def exercise(w):
+def prepare(w,cpp,selected):
     (w/'notes.h').write_text(runpy.run_path(str(ROOT/'editor/tests/resolution_note.py'))['NOTES'])
     command('cc','-O2','-I',w,P['KIT']/'png-reader.c','-ldl','-o',w/'readpng')
     (w/'span.c').write_text(SPAN)
@@ -48,13 +51,15 @@ def exercise(w):
     (w/'pixel').write_bytes(PIXEL)
     d=w/'prefix'; (d/'lib').mkdir(parents=True)
     shutil.copyfile(P['ALTERNATE'],d/'lib/libz.so.1')
-    command(CPP,'--set-rpath',DEAD+':$ORIGIN/lib','--output',d/'old.so',P['SOURCE'])
-    command(CPP,'--build-resolution-cache','--output',d/'cached.so',d/'old.so')
+    command(cpp,'--set-rpath',DEAD+':$ORIGIN/lib','--output',d/'old.so',P['SOURCE'])
+    command(cpp,'--build-resolution-cache','--output',d/'cached.so',d/'old.so')
     for case,original in [('plain','old.so'),('erased','cached.so')]:
-        command(OLD,'--shrink-rpath','--output',d/(case+'.so'),d/original)
+        command(selected,'--shrink-rpath','--output',d/(case+'.so'),d/original)
     d=d.rename(w/'moved')
-    def guest(f):
-        proc=P['cmd'](w/'readpng',f,w/'pixel',env=P['ENV']|{'LD_DEBUG':'bindings'})
+    def guest(f,library_path=None):
+        env=P['ENV']|{'LD_DEBUG':'bindings'}
+        if library_path is not None: env['LD_LIBRARY_PATH']=str(library_path)
+        proc=P['cmd'](w/'readpng',f,w/'pixel',env=env)
         lines=proc.stdout.splitlines()
         bound=[s.split(" [0] to ")[1].split(" [0]:")[0] for s in proc.stderr.splitlines()
                if "binding file "+str(f)+" [0] to " in s and "normal symbol `inflate'" in s]
@@ -77,6 +82,10 @@ def exercise(w):
     sym=next(h[2] for h in headers if h[3]==b'.symtab');data=bytearray(source)
     row=next(i for i in range(sym[4],sym[4]+sym[5],sym[9]) if data[i+4]&15==3)
     struct.pack_into('<H',data,row+6,index);(d/'symbol.so').write_bytes(data)
+    return d,guest,span,entry,slot
+
+def exercise(w):
+    d,guest,span,entry,slot=prepare(w,CPP,OLD)
     for case,va,shared,narrow,cpp_live in [('plain',None,True,False,True),('erased',entry[3],True,True,False),
         ('labels',4096,True,True,True),('header',32,False,True,False),('slot',slot,True,False,False),
         ('symbol',None,True,False,True)]:

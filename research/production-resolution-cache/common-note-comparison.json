@@ -1,0 +1,203 @@
+{
+  "base": "9c38a89bb131a8e51b76280ce4a1f907687016bf",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "binary": {"size": 8651512, "sha256": "934c1eb05ad57a40c216daa1063b4f37cc832a4582f93b854e206d127405bb6f"},
+  "common_patch": {
+    "size": 22566,
+    "sha256": "b5d159b5bc0685faff96d244b6ffc4ba85aff2e4f04b20cb568a6295e1b8aaf8",
+    "file": "common-note.patch.gz",
+    "digest_scope": "uncompressed patch"
+  },
+  "maintained_cost": {
+    "base": {
+      "reachable": 7003,
+      "maintained": 7726,
+      "both_products_and_proofs": {"files": 112, "lines": 13532, "bytes": 754012}
+    },
+    "proof_only": {
+      "reachable": {"files": 51, "lines": 6996, "bytes": 369854},
+      "maintained": {"files": 58, "lines": 7719, "bytes": 410520}
+    },
+    "common": {
+      "reachable": {"files": 51, "lines": 7109, "bytes": 375975},
+      "maintained": {"files": 58, "lines": 7832, "bytes": 416641},
+      "both_products_and_proofs": {"files": 112, "lines": 13638, "bytes": 759237}
+    },
+    "common_minus_base": {"reachable_lines": 106, "maintained_lines": 106, "maintained_bytes": 5225},
+    "calculator": "../measure-theory.py"
+  },
+  "source": {
+    "libbar": {
+      "offers": 1,
+      "eligible": 1,
+      "body_at": 1852,
+      "body_bytes": 132,
+      "subsequent_assignments": 11,
+      "retained_ranges": 51
+    },
+    "erased_libpng": {
+      "offers": 1,
+      "eligible": 1,
+      "body_at": 397769,
+      "body_bytes": 131,
+      "subsequent_assignments": 2,
+      "retained_ranges": 117
+    },
+    "condition": "The public source implication takes an original offered grant and its ready condition. The two scheduled NOTE and program directory readings in that condition equal fresh output readings by View.schedule_eq. The public theorem returns the actual first winning grant and every enrolled original range.",
+    "replay": "CommonBuildSource.lean",
+    "descriptor": "Computed from ordinary names on the original plus the deferred-directory readings of these two sources. The command replay checks the published descriptor against this calculation."
+  },
+  "releases": {
+    "six_official_cache_scripts": {
+      "build-resolution-cache-edits.sh": 12,
+      "build-resolution-cache-no-pie.sh": 3,
+      "build-resolution-cache-search-hint.sh": 11,
+      "build-resolution-cache-stale.sh": 6,
+      "build-resolution-cache-symtab.sh": 5,
+      "build-resolution-cache.sh": 7
+    },
+    "seven_public_BUILD": {
+      "plain": {
+        "original": {"size": 292576, "sha256": "0f3cdc0a87ee3a19fecdcf00f14253ebecb088c32dcd8ab4d73cd2a0ffbced36"},
+        "status": 1
+      },
+      "erased": {
+        "original": {"size": 397769, "sha256": "c463e700927c84165130249fc05b24c10230e6611564da9057a2d541bc4b2d42"},
+        "status": 0,
+        "output": {"size": 397900, "sha256": "2c25dfc5b508124c71804e505f553e4ea3bc8f60cbcd995855dcedf090eaacdf"}
+      },
+      "label-header": {
+        "original": {"size": 397769, "sha256": "48d5fd5435590254ad6edacf5027aa008a97c7c1c5114c50366f3fdb51953218"},
+        "status": 0,
+        "output": {"size": 397900, "sha256": "1ae73d168efdf7837ad7816696f11863b56e9a26f1938dd533c29b99e4790a1f"}
+      },
+      "label-high": {
+        "original": {"size": 397769, "sha256": "d40b3f17bc5fbd361455fe1232aaaa7d443d4ad5014e05e1b0640be804f40173"},
+        "status": 0,
+        "output": {"size": 397900, "sha256": "c26d32b2efcacfa099a4badd397ea2824f618d47ed0d6ba7601dfd6b60448d59"}
+      },
+      "label-slot": {
+        "original": {"size": 397769, "sha256": "93d0b1ab09fa029cb18da65eaf21167721c7a0c76de61eab2a96653ce7504c64"},
+        "status": 1
+      },
+      "reserved-section": {
+        "original": {"size": 397769, "sha256": "028a8309ee0b8c051e89f29d4f2f502039802795f79fd4e462792055eb9f9a0a"},
+        "status": 1
+      },
+      "libbar": {
+        "original": {"size": 71632, "sha256": "d9e38ff7847989cf8236a7122b1b3e1c0eb453416f685ee99cb2d0a64c10acd0"},
+        "status": 0,
+        "output": {"size": 74312, "sha256": "92c45b4c3517afadde23a40eb9c94f2e289cb173e486a6501d2b3d663db593ef"}
+      }
+    },
+    "repeat_BUILD": "The common and pinned upstream commands returned the exact first output bytes on all four accepted inputs.",
+    "next_REMOVE": {
+      "all_six": "Every tool prints an empty path and clears the named cache. The moved Nix image also has no mapped cache and decodes pixel 112233ff at private zlib 1.3.1 supplied via LD_LIBRARY_PATH.",
+      "nix": {
+        "size": 397900,
+        "upstream": "ce8cfcbc7f6bcb3505c8e101aa4d92085a4e14b3a72e4fcbe65a6eb46be80a0f",
+        "selected_and_common": "c07f4ec16548c023fc16c08e8bc642771dca05ac60db97d782ee4a066ceab194"
+      },
+      "libbar": {
+        "size": 74312,
+        "upstream": "613aa0f64f137bdb52fa36d82f20003c8f6d413a0c3f55cda2ab3129b1dc86c5",
+        "selected_and_common": "d4c9f0b32990edcddc2e7528632bfccfd9c2efc432631c123860d67c0791647e"
+      }
+    },
+    "next_replace_needed": {
+      "request": ["--print-needed", "--replace-needed", "libz.so.1", "pkgz.so.1"],
+      "inputs": ["unmarked cleared file", "common first publication"],
+      "producers": ["pinned C++", "selected", "common"],
+      "all_renames": {
+        "cache_section": false,
+        "mapped_cache": false,
+        "runpath": ["$ORIGIN/lib"],
+        "provider": "private pkgz.so.1",
+        "zlib": "1.3.1",
+        "pixel": "112233ff"
+      },
+      "subsequent_BUILD": {
+        "pinned_after_any": true,
+        "common_after_Lean": true,
+        "common_after_cpp_from_cleared": true,
+        "common_after_cpp_from_cached": false
+      },
+      "cpp_from_cleared": {
+        "program_rows": 9,
+        "section_rows": 30,
+        "vacant_program_rows": [2],
+        "vacant_nonzero_section_rows": [1],
+        "resident_cache_label_index": 253
+      },
+      "cpp_from_cached": {
+        "program_rows": 8,
+        "section_rows": 29,
+        "vacant_program_rows": [],
+        "vacant_nonzero_section_rows": [],
+        "resident_cache_label_index": 253
+      }
+    },
+    "six_script_result": "Both commands exit 0 and all counted scratch-file contents agree byte for byte.",
+    "refused_destination": {"size": 5, "sha256": "e5bade0e979cb8cf6e53303dae696c6631a5c82ce60386d7a602f85fb249fcc0"}
+  },
+  "reader_shapes": {
+    "libbar": {
+      "source": {"opaque_sections": [36], "nominal_carriers": [36]},
+      "common": {"opaque_sections": [36, 96], "nominal_carriers": [132]},
+      "upstream": {"opaque_sections": [96, 36], "nominal_carriers": [96, 36]},
+      "common_carrier_equals_original_36_plus_upstream_first_96": true,
+      "live_compatible_pages": 5
+    },
+    "erased_nix": {
+      "source": {"opaque_sections": [], "nominal_carriers": []},
+      "dormant_and_common": {"opaque_sections": [128], "nominal_carriers": [128], "size": 397900},
+      "general": {"opaque_sections": [128], "nominal_carriers": [128], "size": 527016},
+      "full_states_equal": true
+    }
+  },
+  "independent_five_spans": {
+    "source_only_dormant": 5,
+    "required_dormant": 5,
+    "source_only_under_same_grants_attached": 2,
+    "required_attached": 7,
+    "missing_attached": [
+      "updated ELF header",
+      "relocated 36-row section directory",
+      "relocated extended labels",
+      "joined nominal and mapped carrier",
+      "retained GNU section"
+    ]
+  },
+  "scope": [
+    "The exact one-offer migration is proved in AttachedBuildOffer.lean. The complete old public publisher and common publisher agree on all outputs of the six official cache scripts. Universal equivalence for successful previously attached files requires transporting the original inputs and nested offer selection as well.",
+    "For previously absent carriers, the elected source requires both opaque rosters initially empty, an original vacant program and unreferenced section row, resident name, suitable readable final LOAD and byte licenses.",
+    "Converting checked scheduled readings into source-only per-region sufficiency across arbitrary layouts remains open.",
+    "The end-to-end evidence is limited to these public inputs and scripts. The experiments do not establish generic ELF cache contribution or cover all upstream CLI functionality."
+  ],
+  "original_range_replay": {
+    "source": "AttachedBuildSource.lean",
+    "original_libbar": "tests/libbar.so in the tagged upstream build with an absent/deferred runpath and only libc.so.6 needed",
+    "claims": [
+      "the ELF header and patched e_shoff",
+      "relocated rows, enlarged final section-directory table",
+      "fresh and all retained section labels",
+      "separate original GNU section and selected carrier, including their distinct copies"
+    ],
+    "alias_controls": {
+      "original header bytes (offset 24, 8 bytes)": "granted and present after publication",
+      "original header bytes (offset 40, 8 bytes)": "the new e_shoff conflicts and first BUILD refuses",
+      "distinct old GNU section with last byte changed": "both separate named and nominal readings persist"
+    },
+    "scope": "These original claims are checked on four inputs. rebaseRow, appendedDirectory and withinRegion are generic source lemmas. A general certificate deriving all projected NOTE lookups remains open."
+  },
+  "attached_offer_law": {
+    "source": "AttachedBuildOffer.lean",
+    "lines": 31,
+    "sha256": "6893a6e11a2e3244e7a24ee84c57651c4d12325523bba7cbd3e06fd502b3d653",
+    "imports": "ElfTheory.CacheBuild",
+    "statement": "For every bounded g with origin=some i, Grant.submit and the original attached requested/room/LOAD/NOTE checks return the same Option ByteArray, including all refusals. The lemma is conditional on a common offered grant, without assuming that publication succeeds."
+  },
+  "replay": "common-note.py",
+  "oracle_order": "The native file digests identify the recorded AArch64 runs. The portable replay compares stock libbar and its six scripts within the same configured path because ld embeds an absolute build directory in DT_RPATH."
+}
