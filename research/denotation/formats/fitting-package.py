@@ -150,6 +150,29 @@ def replay(work, trial, selected, broader):
                 assert mixed.read_bytes()==b"previous"
 
 
+def restore_terminal(original, supplied, output):
+    """Transport only the section-name table, retaining its original bytes and both LOADs."""
+    data = bytearray(supplied.read_bytes())
+    programs, sections = rows(data)
+    rx = next(p for _,p in programs if p[0] == 1 and p[1] == 5)
+    dynamic = next(p for _,p in programs if p[0] == 2)
+    assert rx[2]+rx[5] == len(data)
+    new_slot = next(i+8 for i in range(dynamic[2],dynamic[2]+dynamic[5],16)
+                    if struct.unpack_from("<Q",data,i)[0] == 5)
+    assert rx[2] <= new_slot and new_slot+8 <= rx[2]+rx[5]
+    assert rx[3]+new_slot-rx[2] != dynamic[3]+new_slot-dynamic[2]
+    original_sections = rows(original.read_bytes())[1]
+    labels = struct.unpack_from("<H",data,62)[0]
+    base,row = sections[labels]
+    assert row == original_sections[labels][1] and original_sections[labels] == max(original_sections,key=lambda x:x[1][4])
+    _,last = max(sections,key=lambda x:x[1][4])
+    assert last[2]&2 and data[row[4]+last[0]:].startswith(b".interp\0")
+    assert row[1] == 3 and not row[2]&2 and row[3] == 0 and len(data)%max(1,row[8]) == 0
+    payload = data[row[4]:row[4]+row[5]]
+    struct.pack_into("<Q",data,base+24,len(data))
+    output.write_bytes(data+payload)
+
+
 def long_replay(work, trial, selected, broader, lean):
     old,short,new = work/"original-long-interpreter",work/"B",work/("i"*104)
     observe = observer(work,old,new)
@@ -239,6 +262,10 @@ def long_replay(work, trial, selected, broader, lean):
                 if original == src:
                     refuses(supplied,path)
                     refuses(supplied,path,tool=broader)
+                    terminal = work/"terminal-after-interpreter"
+                    restore_terminal(original,supplied,terminal)
+                    observe(terminal,new,lib/package.OLD,slack,len(wire(new)),lib)
+                    refuses(terminal,path,tool=selected)
                 else:
                     relocate(trial,"supplied",original,supplied,slack)
 
