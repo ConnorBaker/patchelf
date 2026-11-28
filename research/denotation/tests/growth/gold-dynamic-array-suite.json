@@ -1,0 +1,161 @@
+{
+  "comparison": "The actual canonical selected editor and the same editor with the shared DYNAMIC array grant on the exact pinned gold episode. The ordinary complete-suite run below is separate.",
+  "base": "b978cf59747945afdc42e2cb4e08a6528e92b2de",
+  "selected": {
+    "native": "7f72072a27b06155e6140e6552708a28a9bbefc73ae1f74a8b282fb42492c9ae",
+    "bytes": 8828888,
+    "previous_suite": "868b5f5d8:research/denotation/tests/growth/needed-abs64-suite.json"
+  },
+  "candidate": {
+    "native": "ed2c909a409f1a1e2b2369ef636868709fe2aad9b9f0bb28691ce7f61fbbfbbd",
+    "bytes": 8869792,
+    "source_patch": "research/denotation/tests/growth/gold-dynamic-array.patch",
+    "sha256": "4ae930ce98804b2e31a56829973ad1399365201cc909c6df91f7f07d5b10b606",
+    "complete_source_files_lines_bytes": {
+      "selected": [
+        60,
+        8269,
+        442206
+      ],
+      "broader": [
+        77,
+        7959,
+        448488
+      ],
+      "union": [
+        118,
+        14130,
+        786162
+      ],
+      "changed": {
+        "editor/Editor/NamedDynamic.lean": "73e595d2a4705d45fe1eae3dddb443b67e1d8d0be22c3f7f3d9a453736ad42cd",
+        "editor/Editor/Dynamic.lean": "51ee40f241bbef97316488cf4f9ab63b9de72818651dbe79620b0a9f11f48a72",
+        "theory/ElfTheory/PoolUses.lean": "ea24fe973bd5a89f8ea6293e33ec85c58b9484218f56914ce48f2606b7d2ae91",
+        "theory/ElfTheory/Removal.lean": "caf5dbd1ebd9cd04823bd55918bd5a3e05d21363c6a12651b97e0143075f2308"
+      }
+    },
+    "scope": "Compared exact applied source against the frozen base. This task ran the supplied selected executable. Counts of the broader editor and shared union are physical source inventories. No broader or kernel replay was run in this comparison."
+  },
+  "matched_property": {
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208:tests/property-rewrite.sh",
+    "upstream_sha256": "0c47e37b28b38864630393cb35f7efd80df1ae633455e8ba52a82b92e8479e86",
+    "instrumented_sha256": "85679a424316e9605a6ac7756d2d47774845725dd38ed43072c323b08fefa024",
+    "method": "One run per native, CPU 11 nice 10, AArch64, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25 PATCHELF_DEBUG=1. Recreated tests cwd and property WORK at the exact same locations before each run, including the six-character suffix used in the previous signed 7f72 suite. Replaced only mktemp with exclusive mkdir at that reserved path and appended observations/copies. Each test built and exercised its own original. The private fixture directories were removed.",
+    "cwd": "/tmp/elf-format-suite.CSK8BBKA/up/tests",
+    "work": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.GrgqHB",
+    "length_bytes": {
+      "work": 64,
+      "case11": 68,
+      "case11_app": 72
+    },
+    "elapsed_seconds": {
+      "old": 4.85,
+      "new": 5.34
+    },
+    "exit_status": [
+      1,
+      1
+    ],
+    "summary": {
+      "old": "done: 17 passed, 8 failed, 5 skipped, 30 attempts (seed=2085591)",
+      "new": "done: 18 passed, 7 failed, 5 skipped, 30 attempts (seed=2085591)"
+    },
+    "all_draws_agree": "The complete trace including every RNG state at case entry, each compiler/linker/layout, every tested original SHA and every requested argv is identical for both editions, except the case 11 result. Both advance into case 12 with generator state 3194714333: the only operation of case 11 completed or failed. A changed earlier stop need not retain that property in general.",
+    "trace_sha256": {
+      "old": "1deefd975cb9440dd17d1c9bb18d2401ccfc289eb626bd5fd0c05de012d3341b",
+      "new": "adb154f6742847cb1a3e27d6e3a09a379c04ead203e3008152a92d14f622003c"
+    },
+    "columns": [
+      "case",
+      "entry_rng_xorshift32",
+      "compiler_linker_and_original_flags",
+      "original_sha256_after_optional_trailer_or_null_when_skipped",
+      "executed_argv_count",
+      "7f72_verdict",
+      "ed2c_verdict"
+    ],
+    "verdict_codes": {
+      "ok": "all executed operations, eager application oracle and applicable trailing payload checks passed",
+      "patchelf": "normal editor returned failure during the sequence",
+      "SKIP": "no original advanced to edit selection; no tested-original digest"
+    },
+    "episode_rows": [
+      [1, 2085591, "cc gold -no-pie -fno-pie -fcf-protection=full -Wl,-z,max-page-size=0x200000", null, 0, "SKIP", "SKIP"],
+      [2, 3466947317, "c++ default -pie -fPIE -fcf-protection=full", null, 0, "SKIP", "SKIP"],
+      [3, 1270232523, "c++ bfd -pie -fPIE -Wl,-z,norelro -Wl,-z,norelro", "2b9c9e42c6730c2b64bae8bbf8d26325df4bfe1fb429dddd85179766095778cd", 4, "ok", "ok"],
+      [4, 3667821782, "cc bfd -pie -fPIE -Wl,--enable-new-dtags -Wl,-z,relro,-z,now", "b29736c22995ef6e3d844a520e141eb1781e3a020eaddee7bae024a11c03de73", 3, "ok", "ok"],
+      [5, 4147049526, "c++ bfd -pie -fPIE -Wl,-z,max-page-size=0x200000 -Wl,-z,max-page-size=0x1000", "04406c319b6516dc3788951f1b52905e2717aeffa7dfb105d334e2e46725cec1", 2, "ok", "ok"],
+      [6, 1843831011, "c++ bfd -pie -fPIE -Wl,-z,separate-code -Wl,-z,pack-relative-relocs", "ee846cf23948b2f45e0b8be2e71b1e29324e73b8e4fce8d1c4f95f914bf6bfb2", 4, "ok", "ok"],
+      [7, 1515236146, "cc bfd -no-pie -fno-pie -Wl,--disable-new-dtags -fcf-protection=full", null, 0, "SKIP", "SKIP"],
+      [8, 2081185516, "cc default -pie -fPIE -Wl,-z,max-page-size=0x1000 -Wl,--enable-new-dtags", "46c19e382f7b4ad13bfa7000809de7fb9cc31d16c2e0553552ab52f483fa2a99", 4, "ok", "ok"],
+      [9, 1540180208, "cc default -no-pie -fno-pie -Wl,--hash-style=gnu -Wl,-z,pack-relative-relocs", "546b9519dd8294cc4418e22c0abaa207d403282fb6d084484e308bc8fdd30a4f", 4, "ok", "ok"],
+      [10, 4215770506, "c++ gold -no-pie -fno-pie -Wl,-z,separate-code -Wl,-z,pack-relative-relocs", null, 0, "SKIP", "SKIP"],
+      [11, 1932728882, "c++ gold -pie -fPIE -Wl,-z,max-page-size=0x4000 -Wl,-z,max-page-size=0x4000", "2925f47b6b92138390f80293fcadc6e8af8824d242f502a119b0c3e3ea4a20aa", 1, "patchelf", "ok"],
+      [12, 3194714333, "c++ gold -no-pie -fno-pie -Wl,-z,norelro -Wl,-z,max-page-size=0x200000", "65eb34745f1be06fb76aa535c4816d8ab66f42898271e285bd9c8f3d9034f5f0", 1, "patchelf", "patchelf"],
+      [13, 2210823128, "cc bfd -pie -fPIE -Wl,-z,relro,-z,now -Wl,--hash-style=both", "206aa7a60ff325f11c6df5f6b6306761e39ffca7146735bdba64595ce478ca3f", 4, "ok", "ok"],
+      [14, 1795354491, "c++ default -no-pie -fno-pie -Wl,-z,max-page-size=0x200000", "ebd09cbf9f3c34be87eaa5b6fdd0688c333a991c63d844a5933212a0e83a2f2c", 2, "patchelf", "patchelf"],
+      [15, 374893418, "c++ default -pie -fPIE -Wl,--build-id=sha1 -Wl,-z,max-page-size=0x1000", "d6ca7b4a4a94674f76e378840aff9d3d6d3e18b30427f4ef6e8559677709e3ca", 4, "patchelf", "patchelf"],
+      [16, 1185070581, "c++ default -no-pie -fno-pie -Wl,-z,pack-relative-relocs -Wl,--hash-style=gnu", "b733d0463ab62bb0a0b832f055c9a7e7bc555d338ee5da2232b731377ac9a7d3", 1, "patchelf", "patchelf"],
+      [17, 684094922, "cc default -no-pie -fno-pie -Wl,--hash-style=both -Wl,--hash-style=sysv", "c9b0017c1ed41934f15b584cfbf30a7f56326da12f284d0a9de24b5c37594f39", 5, "ok", "ok"],
+      [18, 746645300, "cc bfd -no-pie -fno-pie -Wl,--enable-new-dtags -Wl,-z,noexecstack", "cc760798a034b258a3d3417283a7db5edcb471818b31cb5394f94b5c294cac79", 1, "ok", "ok"],
+      [19, 213400473, "cc default -pie -fPIE -Wl,-z,pack-relative-relocs -Wl,-z,separate-code", "9673a73933a997be0d6d68d4f15333c487b8ad0dc53c114c4aaa8b760e90b5e5", 2, "ok", "ok"],
+      [20, 1890397925, "c++ default -no-pie -fno-pie -Wl,-z,max-page-size=0x200000 -Wl,--enable-new-dtags", "a52ebf528648541d6a081be1f4ed6c67672b46d4417b7ec74444f2a78ac32391", 0, "ok", "ok"],
+      [21, 3069822876, "cc bfd -no-pie -fno-pie -Wl,--hash-style=both -Wl,-z,noexecstack", "9134088c9ade2a645f75ee4a2a0599e2c6799a90e6aabcfdb3a7a6e0be8628e4", 5, "ok", "ok"],
+      [22, 875235974, "cc default -no-pie -fno-pie", "97e33984eab6fbf5520bb02c594577a81c62571eb5221e1c310953f8325d50c1", 2, "ok", "ok"],
+      [23, 641206481, "c++ bfd -pie -fPIE -Wl,--disable-new-dtags -Wl,-z,max-page-size=0x200000", "e7967850da7e0aab143d3dac1c5a6931740de0e0db914ed036bdb53517196025", 1, "ok", "ok"],
+      [24, 2107032642, "cc default -no-pie -fno-pie -Wl,-z,pack-relative-relocs -Wl,--disable-new-dtags", "3b38d21a30e9bcc61c7ec1a643db6da2c82d448ce61df4ddfb24657f6ba63d07", 5, "ok", "ok"],
+      [25, 3850751875, "cc gold -no-pie -fno-pie -fcf-protection=full -Wl,-z,norelro", null, 0, "SKIP", "SKIP"],
+      [26, 2228634938, "cc bfd -pie -fPIE -Wl,-z,noseparate-code -Wl,-z,norelro", "80eca1b331a8ba90efa8a0ae6921ba8a482e28bf9ce73ec91854223dc14e89c4", 1, "patchelf", "patchelf"],
+      [27, 527194106, "c++ gold -no-pie -fno-pie -Wl,-z,max-page-size=0x1000 -Wl,-z,max-page-size=0x1000", "849d1408aeb1a39ec8ff3c3401885c29cacc5c00990c17ad798bf9e44084ba94", 1, "patchelf", "patchelf"],
+      [28, 4053888546, "cc default -pie -fPIE -Wl,-z,relro,-z,now -Wl,--build-id=none", "71d8d5a95ef343711f0b0279b999e8ccf3daf40d6596540b8ace884cb4e4a0e7", 1, "ok", "ok"],
+      [29, 3425220411, "cc gold -pie -fPIE  -Wl,--hash-style=gnu", "84f68eff634ec7b218aa91cfad4188150a8d50857aa3fe31b746c7e42f6bb758", 1, "patchelf", "patchelf"],
+      [30, 497088726, "cc bfd -no-pie -fno-pie -Wl,-z,max-page-size=0x4000 -Wl,--enable-new-dtags", "0e4c1515340801c469c80174ccd55674e715ed8363af39dbc603d5af6cc8e1ba", 2, "ok", "ok"]
+    ],
+    "case11": {
+      "ordinal": 11,
+      "request": [
+        "--add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ],
+      "SHA_before": "2925f47b6b92138390f80293fcadc6e8af8824d242f502a119b0c3e3ea4a20aa",
+      "SHA_after_old": "2925f47b6b92138390f80293fcadc6e8af8824d242f502a119b0c3e3ea4a20aa",
+      "SHA_after_candidate": "3109a151fc11dcd1b13121ac2f0c7d9c6ac83f55badaf542e5838ac758be6b70",
+      "file_bytes": 21120,
+      "fresh_print": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.GrgqHB/c11:/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    },
+    "first_remaining_refusal": {
+      "ordinal": 12,
+      "request": "--add-needed libextra.so.0",
+      "layout": "c++ gold -no-pie -fno-pie -Wl,-z,norelro -Wl,-z,max-page-size=0x200000",
+      "ABI": "AArch64 ELF64, C++ GNU gold, non-PIE, no RELRO, maximum page size 0x200000",
+      "diagnostic": "patchelf-theory: addition has no representation in the supported ELF domain"
+    }
+  },
+  "official": {
+    "verdicts": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "named_changes": {},
+    "named_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+    "fixture_sha256": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b"
+    },
+    "method": "Single candidate run, stock harness with its own random work directory, at the previously signed absolute suite path. No property instrumentation. Compiled pinned upstream check_PROGRAMS and check_DATA at /tmp/elf-format-suite.CSK8BBKA/up; four C fixtures hash-matched before/after; make -j1 check with previous seed/iteration/environment settings. Compared against the prior complete selected vector, using 74 distinct names. empty-note.sh occurs twice. No C++ patchelf or Lean rebuild.",
+    "elapsed_seconds": 9.24,
+    "initial_loadavg": "39.43, 49.21, 61.53",
+    "property_work": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.FbBJch",
+    "first_failed_case": "FAIL case 12: patchelf failed: --add-needed libextra.so.0",
+    "property_summary": "done: 18 passed, 7 failed, 5 skipped, 30 attempts (seed=2085591)"
+  },
+  "cleanup": {
+    "fixed_path_paired_harnesses": 9465856,
+    "fixed_path_full_suite": 24559616,
+    "temporary_verifier": 17965056
+  }
+}
