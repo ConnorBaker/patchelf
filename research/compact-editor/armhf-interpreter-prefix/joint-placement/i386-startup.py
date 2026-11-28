@@ -66,7 +66,7 @@ def notes(file):
     return named,[e.data[p[1]:p[1]+p[4]] for _,p in e.programs if p[0]==4]
 
 
-def compare(tool, work, broad, reference):
+def guest_kit(work):
     qemu,guest = work/"qemu", work/"root"
     loader = guest/"lib/ld-linux.so.2"
     loader.parent.mkdir(parents=True)
@@ -77,6 +77,11 @@ def compare(tool, work, broad, reference):
             with kit.extractfile(member) as inp, target.open("wb") as out:
                 shutil.copyfileobj(inp,out)
             target.chmod(0o755)
+    return qemu, guest, loader, provider
+
+
+def compare(tool, work, broad, reference):
+    qemu, guest, loader, provider = guest_kit(work)
     guest_run = [qemu,"-L",guest]
     for abi,path,kernel,libc in [("hurd","/lib/ld.so","Hurd","libc.so.0.3"),
                                   ("kfreebsd","/lib/ld.so.1","FreeBSD","libc.so.0.1")]:
