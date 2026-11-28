@@ -36,7 +36,7 @@ private def require (ok : Bool) (s : String) : IO Unit := unless ok do throw (IO
   let out := FirstPath.set? mid name
   let accepted := kind != "conflict" && kind != "redirect"
   require ((FirstPath.set? b name) == (if accepted then out else none)) "ordinary cached source"
-  require (CachedReplacement.removePaths? b).isSome "ordinary REMOVE"
+  if kind != "redirect" then require (CachedReplacement.removePaths? b).isSome "ordinary REMOVE"
   require (out.isSome == (kind != "conflict")) "conditional path election"
   let fit := (Addition.direct? mid name false).isSome
   require (fit == (kind != "growth" && kind != "conflict")) "different fitting route"

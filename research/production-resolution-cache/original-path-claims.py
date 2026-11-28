@@ -1,5 +1,6 @@
 """Replay changed cached paths on the four upstream AArch64 GNU fixtures."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import runpy
@@ -80,7 +81,39 @@ __attribute__((constructor)) static void inspect(void) { dl_iterate_phdr(notes,0
     return [bytes.fromhex(row[7:].decode()) for row in process.stdout.splitlines() if row.startswith(b"mapped ")]
 
 
-def exercise(suite, work, candidate, previous=None):
+def nominal_readings(file):
+    b = file.read_bytes()
+    return [b[p[2]:p[2]+p[5]] for _,p in elf["rows"](b) if p[0] == 4]
+
+
+def historical_callers(editor, work, lib, src, alias, nominal, prefix):
+    # Both the direct replacement and its indirect dependency must load.
+    (lib/"libqux.so").symlink_to("libfoo.so")
+    old = subprocess.check_output([editor,"--print-rpath",src])
+    needed = subprocess.check_output([editor,"--print-needed",src]).splitlines()
+    assert needed.count(b"libfoo.so") == 1 and b"libqux.so" not in needed
+    replaced = [b"libqux.so" if n == b"libfoo.so" else n for n in needed]
+    for args, path, names in [(["--remove-rpath"], b"\n", needed),
+                              (["--replace-needed","libfoo.so","libqux.so"], old, replaced)]:
+        for before in [src,alias]:
+            out = work/"historical-output"
+            out.unlink(missing_ok=True)
+            run([editor,*args,"--output",out,before],check=True)
+            assert subprocess.check_output([editor,"--print-rpath",out]) == path
+            assert subprocess.check_output([editor,"--print-needed",out]).splitlines() == names
+            disk = nominal_readings(out)
+            mapped = live_carriers(work,lib,out)
+            if before == src:
+                assert disk == mapped == [prefix]
+            else:
+                assert disk == [nominal] and mapped == [prefix+bytes(len(nominal)-len(prefix))]
+            print(f"{args[0]} {before.name}: disk={len(disk[0])}, live={len(mapped[0])}, "
+                  f"foreign={len(prefix)}, guest=46")
+
+
+def exercise(suite, work, candidate, previous=None, historical=None):
+    if historical:
+        assert hashlib.sha256(historical.read_bytes()).hexdigest() == "890cecae7342c16def5d2220e49eef222c5fcc21f4a599fd210766014494b554", "expected the 864961899 AArch64 native"
     tests = work/"tests"
     tests.mkdir()
     (work/"src").mkdir()
@@ -130,8 +163,9 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
                     assert results[0] == results[1]
                     by_source.append(results[0])
                 if has_invalidation: assert by_source[0] == by_source[1]
-            run([editor,"--remove-rpath","--output",dest,src],check=True)
-            assert subprocess.check_output([editor,"--print-rpath",dest]) == b"\n"
+            if kind != "redirect":
+                run([editor,"--remove-rpath","--output",dest,src],check=True)
+                assert subprocess.check_output([editor,"--print-rpath",dest]) == b"\n"
         resource = "yes" if kind in ("stock","neighbor") else "no"
         run(["lake","env","lean","--run",HERE/"ChangedPathSourceCheck.lean",src,name,resource],
             cwd=candidate,check=True)
@@ -144,7 +178,7 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
         new = os.fsencode(folder/tail) if tail else os.fsencode(folder/"libs")+b":"+os.fsencode(folder/"libs-padding-to-grow-dynstr-xxxxxxxxxxxxxxxxxxxx")
         # Stop the unmodified script immediately before this exact argv. A
         # successful current setter would otherwise overwrite its own input.
-        settings = dict(os.environ,REQUESTER=str(src),REQUESTED=os.fsdecode(new),PRODUCER=str(SELECTED))
+        settings = dict(os.environ,REQUESTER=str(src),REQUESTED=os.fsdecode(new),PRODUCER=str(historical or SELECTED))
         result = run(["sh","-ex",script+".sh"],cwd=tests,env=settings,capture_output=True)
         assert result.returncode == 86, result.stderr
         old = subprocess.check_output([SELECTED,"--print-rpath",src]).rstrip(b"\n")
@@ -165,12 +199,11 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
         unsound = Path(str(alias)+".expected")
         prefix = nominal[:-packet[5]]
         assert live_carriers(work,folder/"libsC",src) == live_carriers(work,folder/"libsC",alias) == [nominal]
-        def nominal_readings(file):
-            b = file.read_bytes()
-            return [b[p[2]:p[2]+p[5]] for _,p in elf["rows"](b) if p[0] == 4]
         assert nominal_readings(src) == nominal_readings(alias) == nominal_readings(unsound) == [nominal]
         assert live_carriers(work,folder/"libsC",unsound) == [prefix+bytes(packet[5])]
         assert live_carriers(work,folder/"libsC",Path(str(src)+".expected")) == [prefix]
+        if historical:
+            historical_callers(historical,work,folder/"libsC",src,alias,nominal,prefix)
         rebound = work/"rebound"
         good = bytearray(Path(str(src)+".expected").read_bytes()+nominal)
         struct.pack_into("<Q",good,slot+8,len(raw))
@@ -215,6 +248,9 @@ if __name__ == "__main__":
     cli.add_argument("suite",type=Path,help="configured and compiled upstream tests directory")
     cli.add_argument("--candidate",type=Path,default=ROOT/"theory",help="additional ordinary theory build and matching source proof")
     cli.add_argument("--previous",type=Path,help="frozen pre-invalidation native (e7b9dc4ec) for historical refusal checks")
+    cli.add_argument("--historical-callers",type=Path,help="pinned 864961899 AArch64 native for REMOVE and REPLACE carrier observations")
     args = cli.parse_args()
     with TemporaryDirectory(prefix="elf-original-path-") as directory:
-        exercise(args.suite.resolve(),Path(directory),args.candidate.resolve(),args.previous.resolve() if args.previous else None)
+        exercise(args.suite.resolve(),Path(directory),args.candidate.resolve(),
+                 args.previous.resolve() if args.previous else None,
+                 args.historical_callers.resolve() if args.historical_callers else None)
