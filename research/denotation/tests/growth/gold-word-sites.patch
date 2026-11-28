@@ -1,0 +1,109 @@
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -22,15 +22,19 @@
+ private def unique (xs : List α) : Reading α :=
+   match xs with | [x] => pure x | _ => throw "ambiguous or absent ELF owner"
+ 
++def mutableOperand (k : Nat) := [5,10,15,29].contains k
++
+ /-- Extra dynamic string operands and the roots used to match mapped and linked tables.
+     The principal name operation already interprets NEEDED and both path tags. -/
+-private def dynamic (f : Format) (area pool : Area) : Reading (List ByteArray × List (Nat × Nat)) := do
++private def dynamic (f : Format) (area pool : Area) : Reading (List ByteArray × List (Nat × Nat) × List Nat) := do
+   let mut names := #[]
+   let mut roots := #[]
++  let mut words := #[]
+   for i in [:area.len/16] do
+     let p := area.pos+16*i
+     let k ← field f p 8
+-    if k == 0 then return (names.toList,roots.toList)
++    if k == 0 then return (names.toList,roots.toList,words.toList)
++    if mutableOperand k then words := words.push (p+8)
+     if [14,0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains k then
+       names := names.push (← spelling f pool (← field f (p+8) 8))
+     else if [2,3,4,5,6,7,8,9,11,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
+@@ -116,23 +120,13 @@
+   if (← field f (p-4) 4) != glob then return false
+   return (← field f (s.file.pos+24*index+6) 2) != 0
+ 
+-/-- At a reserved DYNAMIC label, an existing path and the table needed to read
+-    it may take new operands. Keep every other byte, including stop and tail. -/
+-private def dynamicFieldBytes (f : Format) (root : Area) : Reading (List Area) := do
+-  let mut cursor := root.pos
+-  let mut kept := []
+-  for i in [:root.len/(2*f.width)] do
+-    let pos := root.pos+2*f.width*i
+-    let tag ← field f pos f.width
+-    if tag == 0 then return (⟨cursor,root.stop-cursor⟩ :: kept).reverse
+-    if [5,10,15,29].contains tag then
+-      kept := ⟨cursor,pos+f.width-cursor⟩ :: kept
+-      cursor := pos+2*f.width
+-  return [root]
++-- All word inputs are ordered, physically elected operand sites.
++private def keptWords (a : Area) (w : Nat) (sites : List Nat) : List Area :=
++  (a.pos :: sites.map (·+w)).zipWith (fun lo hi => ⟨lo,hi-lo⟩) (sites ++ [a.stop])
+ 
+ /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
+     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
+-private def objectAt (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (table : Entry) (row : Nat) :
++private def objectAt (root : Option (Entry × (Unit → List Nat))) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (table : Entry) (row : Nat) :
+     Reading (Option (Area × List (Area × ByteArray))) := do
+   let info ← field f (row+f.pick 12 4) 1
+   unless info % 16 == 1 do
+@@ -149,13 +143,13 @@
+     unless (← field f (sec.base+8) f.width) &&& 2 != 0 do return none
+     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+   let mut observed := spans
+-  if let some d := root then
++  if let some (d,sites) := root then
+     if spans == [d.file] then
+       if ← Editor.Dynamic.Named.dynamicSymbol f ss table d row info idx obj then
+-        observed ← dynamicFieldBytes f d.file
++        observed := keptWords d.file f.width (sites ())
+   return some (obj,← observed.mapM fun a => return (a,← fetch a))
+ 
+-private def symbolObjects (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
++private def symbolObjects (root : Option (Entry × (Unit → List Nat))) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+     Reading (Array Nat × Array Object) := do
+   let stride := f.pick 16 24
+   unless s.file.len % stride == 0 && (← field f (s.base+f.pick 36 56) f.width) == stride do throw "invalid symbol table"
+@@ -168,7 +162,7 @@
+ /-- Enroll sized objects and, when selected, visible global or weak untyped symbols. The loader's hash tables
+     and relocations must stay within the enrolled dynamic symbol table. Its names
+     use the runtime string pool, which can have a different section-linked origin. -/
+-def objectsAt (root : Option Entry) (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
++def objectsAt (root : Option (Entry × (Unit → List Nat))) (untyped : Bool) (targets : List Area) (size : Nat) (ps ss : Array Entry) (f : Format)
+     (entries : List (Nat × Nat)) : Reading (List Object) := do
+   let vals := NeededRead.values entries
+   let runtime ← match vals 6, vals 11 with
+@@ -235,7 +229,7 @@
+   if pool.file.len != l.pool.len then
+     for table in [pool.file,l.pool] do
+       unless table.len > 0 && (← field f (table.stop-1) 1) == 0 do throw "unterminated string table"
+-  let (names,roots) ← dynamic f d.file l.dynamicPool
++  let (names,roots,sites) ← dynamic f d.file l.dynamicPool
+   let vals := NeededRead.values roots
+   unless vals 5 == [pool.va] do throw "string table roots disagree"
+   let mut result := names.toArray
+@@ -261,7 +255,7 @@
+     else unless (← field f (s.base+44) 4) == n do throw "version counts disagree"
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+-      let (rows,subscriptions) ← symbolObjects (some ds) true f ps ss targets s
++      let (rows,subscriptions) ← symbolObjects (some (ds,fun _ => sites)) true f ps ss targets s
+       objects := objects ++ subscriptions
+       if s.info == poolIndex then
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+--- a/theory/ElfTheory/Removal.lean
++++ b/theory/ElfTheory/Removal.lean
+@@ -97,7 +97,9 @@
+ /-- Original protected file origins and startup locations. The effective PHT mapping
+     and every foreign declared section, including both symbol tables, stay fixed. -/
+ def subscribers? (src : ByteArray) (g : Roots) (old : List Row) (targets : List Area) : Option (List Area) := do
+-  let objects ← ((PoolUses.objectsAt (some g.named) true targets src.size g.programs g.sections g.f old).run.run src).toOption
++  let sites := fun _ : Unit => ((DynamicRows.scan g.f (g.named.file.bytes src)).toOption.getD []).zipIdx.filterMap
++    fun ((tag,_),i) => if PoolUses.mutableOperand tag then some (g.named.file.pos+(2*i+1)*g.f.width) else none
++  let objects ← ((PoolUses.objectsAt (some (g.named,sites)) true targets src.size g.programs g.sections g.f old).run.run src).toOption
+   let relocs ← RelocationTargets.protect? src g.f g.machine g.programs old g.runtime
+   return relocs ++ objects.flatMap (fun (_,reads) => reads.map Prod.fst)
+ 
