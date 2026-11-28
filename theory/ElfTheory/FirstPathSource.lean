@@ -1,0 +1,173 @@
+import ElfTheory.Removal
+
+namespace ElfTheory.FirstPathSource
+open Editor Editor.Dynamic
+
+private def rebind (va size tag old : Nat) := if tag == 5 then va else if tag == 10 then size else old
+
+/-- The original order of DYNAMIC declarations survives the rebind. The
+    first RUNPATH occupies the original terminating slot. -/
+def active (rows : List Removal.Row) (va size index : Nat) : List Removal.Row :=
+  rows.dropLast.map (fun (tag,old) => (tag,rebind va size tag old)) ++
+    [(29,index)]
+
+/-- Selecting a tag after rebinding reads just the transformation for that tag. -/
+private theorem projection {rs : List Removal.Row} (shape : rs = xs ++ [(0,origTerm)]) (va size index term k : Nat) (hz : k ≠ 0) :
+    NeededRead.values (active rs va size index ++ [(0,term)]) k =
+      (NeededRead.values rs k).map (rebind va size k) ++ (if k = 29 then [index] else []) := by
+  subst rs
+  simp only [active, List.dropLast_concat, NeededRead.values, List.filterMap_append,
+    List.filterMap_map,List.map_append,List.map_filterMap]
+  by_cases h : k = 29
+  · subst k; simp +contextual [Function.comp_def]
+  · simp +contextual [Function.comp_def,Ne.symm h,Ne.symm hz,h]
+
+/-- One more complete cell in the original table is enough for the format's
+    ordinary encoder and strict reader. Its former operand survives at the stop. -/
+theorem row_bytes {f : Header.Format} {raw : ByteArray} {rows : List Removal.Row}
+    (read : DynamicRows.scan f raw = .ok rows) (room : rows.length < raw.size / (2*f.width))
+    (next : Named.cellAt f raw rows.length = .ok (oldTag,term))
+    (bounds : va < 256^f.width ∧ size < 256^f.width ∧ index < 256^f.width) :
+    let after := active rows va size index ++ [(0,term)]
+    (DynamicRows.write f raw after).size = raw.size ∧
+      DynamicRows.scan f (DynamicRows.write f raw after) = .ok after := by
+  obtain ⟨xs,t,rfl,_,live,cells⟩ := scanned read
+  have bounded (r : Removal.Row) (mem : r ∈ xs) : r.1 < 256^f.width ∧ r.2 < 256^f.width := by
+    obtain ⟨j,h,rfl⟩ := List.mem_iff_getElem.mp mem
+    have cell := cells j (by simp; omega)
+    rw [List.getElem_append_left h] at cell
+    exact Named.cellAt_bounded cell
+  have tag : 29 < 256^f.width := by rcases f with ⟨w,b⟩; cases w <;> cases b <;> decide
+  apply DynamicRows.write_reads
+  · intro r hr
+    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+    rcases hr with ⟨⟨k,v⟩,mem,rfl⟩ | rfl
+    · exact live (k,v) mem
+    · exact (by decide : (29 : Nat) ≠ 0)
+  · simpa [active] using room
+  · intro r hr
+    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+    rcases hr with (⟨⟨k,v⟩,mem,rfl⟩ | rfl) | rfl
+    · exact ⟨(bounded _ mem).1,by unfold rebind; split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact (bounded _ mem).2⟩
+    · exact ⟨tag,bounds.2.2⟩
+    · exact ⟨Nat.pow_pos (by decide),(Named.cellAt_bounded next).2⟩
+
+/-- Under a common original table the same old indices return the same NEEDED
+    lines on every route. The first new path reads the appended terminated name. -/
+theorem names {rows : List Removal.Row} {pool name : ByteArray} {lines : List (List ByteArray)}
+    (scan : DynamicRows.scan f raw = .ok rows)
+    (old : Removal.names [pool,pool,pool] rows = some lines)
+    (absent : NeededRead.values rows 29 = []) (clean : 0 ∉ name.data) (va size term : Nat) :
+    let payload := pool ++ name.push 0
+    let rs := active rows va size pool.size ++ [(0,term)]
+    Removal.names [payload,payload,payload] rs = some lines ∧
+      Removal.roleNames 29 [payload,payload,payload] rs = some [[name],[name],[name]] := by
+  obtain ⟨xs,t,shape,_⟩ := scanned scan
+  have need := projection shape va size pool.size term 1 (by decide)
+  have path := projection shape va size pool.size term 29 (by decide)
+  simp [show rebind va size 1 = id by rfl,show rebind va size 29 = id by rfl] at need path
+  have fresh : Indirect.spelling (pool ++ name.push 0) pool.size = some name :=
+    congrArg Except.toOption (StringPool.allocated pool name clean)
+  cases ns : (NeededRead.values rows 1).mapM (Indirect.spelling pool) with
+  | none => simp [Removal.names,Removal.roleNames,ns] at old
+  | some ns' =>
+    have same := Removal.mapM_image (op:=id) ns (fun _ _ _ h => Indirect.spelling_retained (name.push 0) h)
+    simp_all [Removal.names,Removal.roleNames]
+
+private theorem metadata (rs : List Removal.Row) (k : Nat) (hk : k = 5 ∨ k = 10) :
+    NeededRead.values (Removal.key rs) k = NeededRead.values rs k := by
+  rcases hk with rfl | rfl <;> simp only [Removal.key,NeededRead.values,List.filterMap_filter] <;>
+    congr 1 <;> funext ⟨t,v⟩ <;> by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
+
+export Acquisition (reading_bind)
+
+/-- Once the three directory routes select the supplied area, the actual bounded
+    reader obtains all three tables from the appended bytes, including the NUL. -/
+theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
+    (rows : List Removal.Row) (shape : rows = xs ++ [(0,t)]) (index term : Nat)
+    (oneVa : NeededRead.values rows 5 = [beforeVA]) (oneLen : NeededRead.values rows 10 = [beforeLen])
+    (named : g.strings = a) (linked : g.linked = a)
+    (mapping : (NeededRead.mapped g.programs va a.len g.pages).run.run file = .ok a)
+    (width : a.len = (pool ++ name.push 0).size)
+    (stored : a.bytes file = pool ++ name.push 0) :
+    (Removal.pools g (Removal.key (active rows va a.len index ++ [(0,term)]))).run.run file =
+      .ok [pool ++ name.push 0,pool ++ name.push 0,pool ++ name.push 0] := by
+  subst rows
+  have pointer := projection (xs := xs) (origTerm := t) rfl va a.len index term 5 (by decide)
+  have length := projection (xs := xs) (origTerm := t) rfl va a.len index term 10 (by decide)
+  rw [oneVa] at pointer
+  rw [oneLen] at length
+  simp [rebind] at pointer length
+  simp only [Removal.pools,metadata _ _ (Or.inl rfl),metadata _ _ (Or.inr rfl),pointer,length,named,linked]
+  let take (r : Header.Area) : Acquisition.Reading ByteArray := do
+    let b ← Acquisition.fetch r
+    unless b.size == r.len && r.len > 0 && b[r.len-1]? == some 0 do throw "invalid bounded string table"
+    return b
+  change ((NeededRead.mapped g.programs va a.len g.pages >>= fun table => [a,a,table].mapM take).run.run file) = _
+  rw [reading_bind,mapping]
+  change ([a,a,a].mapM take).run.run file = _
+  have last : (pool ++ name.push 0)[a.len-1]? = some 0 := by
+    rw [width]
+    simp [ByteArray.getElem_eq_getElem_data]
+    exact Array.getElem_push_eq ..
+  have live : 0 < a.len := by simp [width]; omega
+  have ready : ((a.bytes file).size == a.len && decide (a.len > 0) && (a.bytes file)[a.len-1]? == some 0) = true := by
+    simp [stored,← width,last,live]
+  have takeOne : (take a).run.run file = .ok (pool ++ name.push 0) := by
+    unfold take
+    rw [reading_bind]
+    change ((if _ then _ else _) : Acquisition.Reading ByteArray).run.run file = _
+    simp only [Header.View.area_source,ready,ite_true]; exact congrArg Except.ok stored
+  have pureRun {α : Type} (x : α) : (pure x : Acquisition.Reading α).run.run file = .ok x := rfl
+  have ok {α β : Type} (x : α) (k : α → Except String β) : (Except.ok x >>= k) = k x := rfl
+  simp only [List.mapM,List.mapM.loop,reading_bind,takeOne,pureRun,ok,List.reverse_cons,
+    List.reverse_nil,List.nil_append,List.cons_append]
+
+/-- Installing bytes in a bounded prefix or at EOF has the same interval reading. -/
+private theorem copy_at (file raw : ByteArray) (pos : Nat) (within : pos ≤ file.size) :
+    let out := raw.copySlice 0 file pos raw.size
+    (Header.Area.mk pos raw.size).bytes out = raw ∧ out.size = max file.size (pos+raw.size) := by
+  rw [ByteArray.copySlice_eq_append]
+  simp only [Nat.zero_add,ByteArray.extract_zero_size,ByteArray.size_data,
+    Nat.sub_zero,Nat.min_self]
+  have pre : (file.extract 0 pos).size = pos := by simp [ByteArray.size_extract, Nat.min_eq_left within]
+  constructor
+  · change ((_ ++ raw) ++ _).extract pos (pos+raw.size) = raw
+    rw [ByteArray.extract_append,ByteArray.extract_append_eq_right pre.symm (by rw [pre])]
+    simp [pre]
+  · simp [ByteArray.size_append,ByteArray.size_extract, Nat.min_eq_left within]; omega
+
+theorem installed (src raw payload : ByteArray) (pos slot : Nat) (metadata : Header.Writes)
+    (room : pos+raw.size ≤ src.size) (start : slot ≤ src.size)
+    (apart : pos+raw.size ≤ slot ∨ slot+payload.size ≤ pos)
+    (bounded : ∀ w ∈ metadata, w.1+w.2.size ≤ src.size) :
+    let out := Header.emit src (metadata ++ [(slot,payload),(pos,raw)])
+    (Header.Area.mk pos raw.size).bytes out = raw ∧
+      (Header.Area.mk slot payload.size).bytes out = payload ∧ out.size = max src.size (slot+payload.size) := by
+  have size (b : ByteArray) (ws : Header.Writes) (h : ∀ w ∈ ws, w.1+w.2.size ≤ b.size) :
+      (Header.emit b ws).size = b.size := by
+    induction ws generalizing b with
+    | nil => rfl
+    | cons w rest ih =>
+      obtain ⟨p,x⟩ := w
+      have fit := h (p,x) (by simp)
+      have width := (copy_at b x p (by omega)).2.trans (Nat.max_eq_left fit)
+      exact (ih _ (fun k hk => width ▸ h k (by simp [hk]))).trans width
+  let baseFile := Header.emit src metadata
+  have sz : baseFile.size = src.size := size src metadata bounded
+  let stage := payload.copySlice 0 baseFile slot payload.size
+  obtain ⟨pay,stageSize⟩ := copy_at baseFile payload slot (by omega)
+  change (Header.Area.mk slot payload.size).bytes stage = payload at pay
+  change stage.size = _ at stageSize
+  rw [sz] at stageSize
+  have output : Header.emit src (metadata ++ [(slot,payload),(pos,raw)]) = Header.emit stage [(pos,raw)] := by
+    simp only [Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil,baseFile,stage]
+  rw [output]
+  obtain ⟨dynamic,final⟩ := copy_at stage raw pos (by omega)
+  refine ⟨dynamic,?_,final.trans (by omega)⟩
+  let a := Header.Area.mk slot payload.size
+  have frame : Header.preserves stage [a] [(pos,raw)] := by
+    rcases apart with h|h <;> simp [Header.preserves,a,Header.Area.stop,Std.Rco.HasRcoIntersection.intersection] <;> omega
+  exact (OldStorage.emit_keeps _ _ [a] a frame (by simp) (by dsimp [a,Header.Area.stop]; omega)).trans pay
+
+end ElfTheory.FirstPathSource

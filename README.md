@@ -80,6 +80,8 @@ libraries.  In particular, it can do the following:
 
 ## Compiling and Testing
 
+The [Lean ELF implementation and proof checks](theory/README.md) build from this checkout.
+
 ### Via [GNU Autotools](https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html)
 ```console
 ./bootstrap.sh

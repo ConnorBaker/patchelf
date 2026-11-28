@@ -1,0 +1,9 @@
+# Working on the Lean ELF editor
+
+Start each change with the consumer and the question it asks. Specify the environment, observation phase, requested readings and retained readings. Decode the original and the published file with the same readers. Derive the constructor from these constraints and state which original inputs and resources suffice for success.
+
+Use the upstream command inventory and a running package to select the work. Exercise a subsequent command on the output. Try both a conflicting reader and a compatible reader that a stronger restriction would exclude. Preserve the caller's existing source guarantees when replacing its implementation. Compare Lean, Std and Mathlib alternatives against the complete command and proofs.
+
+Measure the entire change against upstream master before publishing, including tests, adapters and documentation. An earlier branch grew to 2,101,944 additions while reports counted 8,284 lines for one executable and its proof graph. Keep one concise account of the current design and its limits in [the library overview](theory/README.md). Keep individual experiment outputs outside the product diff. The [historical failure register](https://github.com/ConnorBaker/patchelf/blob/3d1d69001aeef7b5675a5deb97daffe8e5bb081c/AGENTS.md) records the earlier mistakes and their counterexamples.
+
+Reassess the goal and the whole diff every 30 minutes of active work. Remove owned scratch, worktrees and build outputs when their work finishes. Preserve other sessions' changes, shared dependencies and published review heads.
