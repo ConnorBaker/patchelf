@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T20:05:18Z",
+  "updated_utc": "2026-11-28T20:06:56Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -8,7 +8,7 @@
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
     "measurements": "../theory/tests/upstream-suite.json#/gold_path_retirement_release",
-    "comparison": "production_current.broader_working_checkout identifies the current broader editor and its receipt. The top-level production_current fields retain a previous release and its package measurements.",
+    "comparison": "production_current.broader_working_checkout identifies the same-source ordinary broader executable and its receipt. production_current.combined_maintained_source counts the shared, exclusive and union sources at that revision. Top-level production_current fields retain their historical release measurements.",
     "source": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
     "binary": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9"
   },
@@ -140,17 +140,19 @@
       "optional_historical_equivalence_lines": 90
     },
     "broader_working_checkout": {
-      "source": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+      "source": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
       "entry": "../editor/Main.lean",
-      "binary": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
-      "receipt": "denotation/symbols/gnu-order-suite.json",
-      "cost_with_registered_proofs_and_adapters": 7954,
+      "binary": "f2b0e268a83e96340abc08f9fc2f8f0fb98a8ae41c24267d175152f7b97acd35",
+      "receipt": "denotation/tests/growth/gold-path-origin-suite.json",
+      "cost_with_registered_proofs_and_adapters": 7959,
       "suite": [
         64,
         1,
         10
       ],
-      "scope": "Broader command with the ordered GNU writer and complete NOTE reader. Top-level production_current retains the earlier pinned release profile.",
+      "scope": "Broader ordinary entry and registered proofs built from the same source as selected. All 75 official verdicts equal the preceding broader native. Optional toolchain and package-control skips are listed in the receipt.",
+      "bytes_with_registered_proofs_and_adapters": 448488,
+      "previous": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd, native f484a71c; denotation/symbols/gnu-order-suite.json",
       "latest_shared_note_rebuild": {
         "source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
         "native": "e614e3c5ad5e32adce96c80d492f264fdf317353f096804a1158806446835a4d",
@@ -164,28 +166,30 @@
       }
     },
     "combined_maintained_source": {
-      "authority": "denotation/tests/growth/path-retirement-choice-suite.json#graph, denotation/tests/growth/needed-abs64-suite.json, and denotation/symbols/gnu-order-suite.json#whole_source",
-      "method": "Count each distinct path once across the exact released broader_full_paths and selected_full_paths, including registered proofs and adapters. Research-only candidates and test harnesses are outside both inventories.",
+      "authority": "denotation/tests/growth/gold-path-origin-suite.json#/whole_source/binding_origin_scopes_files_lines_bytes_tree_sha256",
+      "method": "Count each project path once using denotation/symbols/gnu-order-suite.json#/whole_source selected_full_paths and broader_full_paths, at the common release source. Includes registered proofs and adapters. The columns count files, LF bytes, and all bytes.",
       "shared_files_lines_bytes": [
         19,
-        2080,
-        103560
+        2098,
+        104532
       ],
       "broader_only": [
         58,
-        5874,
-        344712
+        5861,
+        343956
       ],
       "selected_only": [
         41,
-        6151,
-        336675
+        6186,
+        339242
       ],
       "union": [
         118,
-        14105,
-        784947
-      ]
+        14145,
+        787730
+      ],
+      "source": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
+      "previous": "ebc697202:research/current-plan.json#/production_current/combined_maintained_source"
     }
   },
   "current_gate": {
