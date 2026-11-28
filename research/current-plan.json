@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T15:09:27Z",
+  "updated_utc": "2026-11-28T15:19:03Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -166,7 +166,7 @@
   },
   "current_gate": {
     "status": "Selected f8a30fd8c, native 02280b24, has 7,367 reachable lines/391,468 bytes and 8,229 maintained lines/440,119 bytes at 30 pass, 36 fail, 9 skip. It retains the prior original-source SET construction and has the same GNU hash reader on all files. The broader native f484a71c now orders written GNU buckets and retains elected and raw NOTE readings through public symbol renaming. It uses 7,954 maintained lines/448,272 bytes at 64/1/10. Both match their previous named script verdicts. Pinned upstream gives 65/0/10. The separate 8,695-line public map trial on the previous source passes 31 entries. The small complete editor, matching upstream behavior with sufficient original-input conditions, remains open.",
-    "next_action": "Derive the original registered interpreter name through the ELF memory mapping, including names terminated by writable BSS, with the phase of later relocation writes explicit. Use this reading to choose the existing size/path row assignment at the ordinary first-RUNPATH entry, preserving ordered dependencies, the original PT_INTERP and independently subscribed tag/value bytes. The first shared Lean trial f449b708 costs 46 lines, corrects a live package but refuses the same empty glibc name when backed by BSS. Verify mixed file/BSS, competing mapped tail bytes and DSOs without an interpreter, the complete source law and normal package successor. Compare total maintained cost and all named upstream outcomes before adoption.",
+    "next_action": "Derive the initial process-memory byte as a function of the ELF, file size, virtual address and loader/page policy. Interpret a C string by reading that function through NUL. Use the same meaning on the prospective byte assignment so an implicit zero may become a stored zero. Distinguish initialized file bytes, mapped partial-page zeros at EOF, writable/readonly LOAD tails and actual access failure. The live empty-to-puts case admits another original-derived path placement with one zero of padding. Compare this original file/resource grant against the actual first-RUNPATH selector, ordered tag projections, raw subscribers and the existing full directory law. Preserve no-interpreter and file/BSS cases, qualify any effects after relocations, and measure the complete command, proofs and allowed inputs before adoption. The 46- and 79-line trials both remain research.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2908,6 +2908,27 @@
               "../theory/ElfTheory/ExtendedLoad.lean",
               "denotation/first-insertion-shared/retirement/placement-meaning/observed-writes/README.md",
               "https://gabi.xinuos.com/elf/07-pheader.html#segment-types"
+            ]
+          },
+          "initial_memory_trial": {
+            "native": "5d542120d6265a50b8e6a885b9691557b4d4bd5e6d32027b8e6c90e962f6e328",
+            "patch_sha256": "a1aae96cfe0710698006a90d773940a0b8641fb3ba19309f90d33c31e34cf40f",
+            "receipt_sha256": "57feae6bcf17f8f04520253ccfe3c475c88cb482bda583477149297ac09bfd9f",
+            "decision": "Keep in research. A shared initial-memory C-string acquisition and a tag-value reassignment at the ordinary first-RUNPATH entry keep the live registration on the private package, accept the original size-value subscriber, exclude the competing tag subscriber and preserve the following operation. The command now accepts all four actual file/BSS and relocation variants, including a file-backed Z terminated by BSS. A source with the original BSS physically replaced by file byte G registers G and the revised setter retains it. The unaltered default row projection and its prior private quantified client have been restored.",
+            "proof": "Given a permitted plan and fresh full-directory publication, Plan.registered_names uses Acquisition.Query.locality to obtain equality of initial registered name readings on the re-elected output program directory and the original. The page sizes and ELF width come from the original. The source comparison reads the prospective LOAD geometry on original bytes; Plan.certificate? still qualifies a computed intermediate's directory. The theorem does not establish arbitrary post-relocation names. Original and published glibc names were independently observed for the actual cases. All 75 named outcomes are unchanged (30/36/9); registered ElfTheory passed fresh kernel checking. Complete command is 7,446/396,346 reachable and 8,308/445,076 maintained (+79/+4,957 maintained).",
+            "refutation": "At 0x20017, the last declared writable PT_LOAD byte, and 0x20018, the following byte on the same Linux process page, the same glibc registration is empty. The previous ordinary SET preserves it in both cases; the trial refuses the latter. Separately, beyond the last file byte Linux supplies zero through the end of its mapped partial EOF page. On related valid 197,121-byte originals, the prior 201,965-byte SET changes three actual glibc names from Z to Z, empty to empty, and empty to puts respectively. All start and print Hello world. The memory trial refuses all three. The full absent file page gives SIGBUS on its separate intentionally overlong declaration.",
+            "constructive_alternative": "With just one zero byte before the new path pool, the independently realized 201,966-byte file has the same empty registration at VA 0x80202. GDB followed the active DT_DEBUG link map at AT_BASE. The new bytes at old EOF are 00 00 70 75 74 instead of 00 70 75 74 73. All three original names and the long RUNPATH are preserved by this placement. Keeping the physical byte absent is stronger than the consumer needs.",
+            "reuse": "The order-specific reader uses Lean List.filterMap_map/map_filterMap. In the corrected full 209-line source module, actual Equiv.swap_apply_eq_iff replaced manual case splitting at +49 bytes and zero lines, and loaded 618 additional modules in matched instrumentation. A direct core grind [role] saved one line and 125 bytes. Swapping complete tag/operand pairs agrees for absent RUNPATH and preserves the old default by reduction; it does not discharge independent raw subscribers.",
+            "cleanup": "Completed memory trial implementation scratch was removed after the two borrowers released (32,444,029 owned bytes). The independent fresh-kernel and fixture trees (17,510,400 and 27,758,592 allocated bytes) and its 20,480-allocated-byte pristine input loan have been removed. Root's private GDB, move/withdraw and copied binaries were removed. No additional branches or worktrees.",
+            "evidence": [
+              "denotation/formats/first-path-scalar-memory.patch",
+              "denotation/formats/first-path-scalar-memory-suite.json",
+              "denotation/formats/ScalarRegistrationCheck.lean",
+              "denotation/formats/interpreter-zero-edge.py",
+              "denotation/formats/interpreter-eof-page.py",
+              "denotation/formats/dynamic-interpreter-wire.md",
+              "denotation/first-insertion-shared/retirement/placement-meaning/observed-writes/README.md",
+              "https://man7.org/linux/man-pages/man2/mmap.2.html#NOTES"
             ]
           }
         }
