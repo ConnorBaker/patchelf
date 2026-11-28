@@ -1,0 +1,53 @@
+{
+  "cpu": 19,
+  "nice": 12,
+  "warmups_each": 1,
+  "operation": "Reverse the two original RUNPATH entries of installed GCC 16.2 libstdc++, with --set-rpath --output. Child user + system CPU.",
+  "library": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib/libstdc++.so.6.0.36",
+  "source": "581148a57cedf7132c2b22ccc46b40f38a10946e8b12490e9e42e22085f7e126",
+  "output": "b517c5be625d529f4d07d785959786469a8b2498ccd729c057444006e8feaf3d",
+  "native": {
+    "broader": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+    "absolute": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
+    "values": "550d1f08759a905d9a66d2631b28ca7504aadd513353130ce78fa2b02ed3d89d"
+  },
+  "blocks_ms": [
+    {
+      "broader": 89.636,
+      "absolute": 137.669,
+      "values": 139.376
+    },
+    {
+      "broader": 89.657,
+      "values": 139.252,
+      "absolute": 135.947
+    },
+    {
+      "absolute": 137.333,
+      "broader": 90.113,
+      "values": 136.478
+    },
+    {
+      "absolute": 135.296,
+      "values": 137.075,
+      "broader": 89.212
+    },
+    {
+      "values": 136.893,
+      "broader": 91.782,
+      "absolute": 138.829
+    },
+    {
+      "values": 139.71,
+      "absolute": 139.277,
+      "broader": 90.547
+    }
+  ],
+  "median_ms": {
+    "broader": 89.88499999999999,
+    "absolute": 137.501,
+    "values": 138.1635
+  },
+  "load_one_minute_at_end": 22.35400390625,
+  "order": "All six permutations after one warmup per binary."
+}
