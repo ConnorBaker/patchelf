@@ -4402,5 +4402,99 @@
       "total_reclaimed_lower_bound": 1278021632,
       "measure": "Allocated bytes on removal of the final known links. Cross-agent hardlinks were counted when their final owner released them. Two maintained worktrees and the branch with independent history are retained. Active subsequent research is outside this measurement."
     }
+  },
+  "released_terminal_trial": {
+    "selected_source": "393c467df67800548f48647a5fd5a41e1f33c4c1",
+    "trial_research": "965d862c1",
+    "patch_sha256": "b6093cf36cfc639db888be1c5919b6e24af04097d1c5ac0b3d4bf3c80a5b87aa",
+    "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "host": "aarch64",
+    "environment": {
+      "ITERS": "25",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin",
+      "SEED": "2085591"
+    },
+    "method": "Restored the same pristine configured C++ tree at the same absolute path before each native. Ran the independent-argv-suite.py suite function. Verified each of 74 per-script verdicts, the 75-entry totals, the property-test log seed and iteration count and four identical fixture hashes. The selected verdicts reconstruct this receipt’s scripts_by_result exactly. Apply the changes below to get every trial verdict. The script-map digests use sorted JSON without whitespace, using comma and colon delimiters.",
+    "fixture_sha256": {
+      "libbar.so": "8bc51660ec8b01017d35efe52db2a3e4a8b8c0b2582699ea7827a6943a844d8e",
+      "libfoo.so": "8bfe2dde35d909944591ee8cfcc6c5a10d99fb4433fef15146bda47f852aa951",
+      "main": "482bdeac1e45a92dd8fdb82636b68ef87d58918842980432737f572f244a30a6",
+      "main-no-pie-rpath": "fc3ca40c36afd3e774003a303ae8322b52b48eea0176ec73ea31ca2d2be0b697"
+    },
+    "selected": {
+      "sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 36,
+        "PASS": 30,
+        "SKIP": 9,
+        "TOTAL": 75
+      },
+      "script_map_digest": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+      "maintained": {
+        "files": 60,
+        "lines": 8114,
+        "bytes": 432854
+      }
+    },
+    "research": {
+      "sha256": "a89e080f49eb9cb9c51e7a965b1ad46e619973c46d37b21d3870d6e6d3a24b21",
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 28,
+        "PASS": 38,
+        "SKIP": 9,
+        "TOTAL": 75
+      },
+      "script_map_digest": "67f23cc541f858d075e6d5bb51266e793b1a733d541f95d3b98134173303ad98",
+      "maintained": {
+        "files": 63,
+        "lines": 8453,
+        "bytes": 451041
+      },
+      "reachable": {
+        "files": 56,
+        "lines": 7704,
+        "bytes": 408406
+      }
+    },
+    "changes": {
+      "no-rpath-amd64.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-hurd-i386.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-i386.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-kfreebsd-amd64.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-kfreebsd-i386.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-mips.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-mipsel.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "source": "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/separated-choice.md#can-the-ordinary-calculation-use-the-original-terminal-section",
+    "guests": "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/released-tail-guest.py",
+    "disposition": "Research. Ordinary singleton path selection is unchanged on every input. The original-source plan suffices for the path and terminal table. The successful mixed command still qualifies interpreter readers on the emitted file and refuses an already-satisfied repeat. No complete selected writer retires."
   }
 }
