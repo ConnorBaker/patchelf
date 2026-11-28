@@ -31,7 +31,7 @@ def versionWord (b : ByteArray) (f : Format) (ps : Array Entry) (base ordinal : 
   f.read b (← region ps (base+2*ordinal) 2).pos 2
 
 /-- The ordered strong checks retain each header's vn_file. vna_other joins a symbol's VERSYM to its demand. -/
-private def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := do
+def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := do
   let f := format b
   let rows ← (← fetchMapped b ps (Versions.wordQuery f (2^64) va (2^64-va) count false).run)
   let get := fun addr n => do f.read b (← region ps addr n).pos n
@@ -84,7 +84,8 @@ private def offer (values : Tags) (pool : ByteArray) : E (Option Name) :=
 [dl-load.c](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L1824-L1848) -/
 def soname (b : ByteArray) := withStrings b fun _ _ values _ pool => offer values pool
 
-private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) :
+private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α)
+    (readWord : Format → Array Entry → Nat → Nat → E Nat) :
     FromStrings Package := fun f ps values one pool => withSearch values pool fun needed dirs => do
   let versions ← demands b pool ps (← one 0x6ffffffe) (← one 0x6fffffff)
   unless (← one 11) == 24 && (← one 20) == 7 do throw "unsupported symbol or PLT relocation stride"
@@ -103,7 +104,7 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
     if watched.contains query then
       unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
       unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
-      let slot := (← versionWord b f ps vers ordinal) &&& 0x7fff
+      let slot := (← readWord f ps vers ordinal) &&& 0x7fff
       let (_,hidden,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
       unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
       imports := imports.push (query, Import.mk owner symbol name hidden)
@@ -112,13 +113,16 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
   return ⟨dirs,observed,needed,
     versions.filterMap fun (_,_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
 /-- Read a direct package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
-def read (b : ByteArray) (watched : List Name) := withStrings b (imports (fun _ symbol => symbol) b watched)
+def read (b : ByteArray) (watched : List Name) := withStrings b (imports (fun _ symbol => symbol) b watched (versionWord b))
 
 /-- Read the imports writing the enrolled GOT virtual addresses, including a change to the selected symbol. -/
-def readSlots (b : ByteArray) (watched : List Nat) := withStrings b (imports (fun address _ => address) b watched)
+def readSlotsWith (b : ByteArray) (watched : List Nat) (readWord : Format → Array Entry → Nat → Nat → E Nat) :=
+  withStrings b (imports (fun address _ => address) b watched readWord)
+
+def readSlots (b : ByteArray) (watched : List Nat) := readSlotsWith b watched (versionWord b)
 
 /-- Read a DSO's offer and watched demands from a single mapped DYNAMIC table and pool. -/
 def offeringSlots (b : ByteArray) (watched : List Nat) := withStrings b fun f ps values one pool => do
-  return (← offer values pool, ← imports (fun address _ => address) b watched f ps values one pool)
+  return (← offer values pool, ← imports (fun address _ => address) b watched (versionWord b) f ps values one pool)
 
 end PackageBinding.ElfInput
