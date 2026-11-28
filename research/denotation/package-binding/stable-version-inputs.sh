@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Run from the repository root with built broader editor/proof facets and the matching SDK.
 set -euo pipefail
-root=$(pwd); save=; candidate=
-if [[ ${1:-} == --prepare ]]; then
+root=$(pwd); save=; candidate=; marked=
+if [[ ${1:-} == --marked-fixtures ]]; then
+    marked=$(realpath -m "${2:?new output directory}")
+elif [[ ${1:-} == --prepare ]]; then
     save=$(realpath -m "${2:?new output directory}")
 elif [[ ${1:-} == --exercise ]]; then
     candidate=$(realpath "${2:?candidate executable}")
@@ -15,12 +17,19 @@ cd "$tmp"
 testroot=/tmp/elf-format-suite.CSK8BBKA/up/tests
 paths="$testroot/scratch/add-rpath"
 for f in main foo bar; do
-    cp "$root/tests/$f.c" .
+    if [[ -n $marked ]]; then git -C "$root" show "2b4b49d36:tests/$f.c" > "$f.c"; else cp "$root/tests/$f.c" .; fi
     /usr/bin/gcc -fpic -g -O2 "-fdebug-prefix-map=$tmp=$testroot" -c "$f.c"
 done
 /usr/bin/gcc -fpic -g -O2 -Wl,--disable-new-dtags -shared -L. "-Wl,-rpath,$testroot/no-such-path" -o libbar.so bar.o
 /usr/bin/gcc -fpic -g -O2 -Wl,--disable-new-dtags -shared -L. -o libfoo.so foo.o -lbar
 /usr/bin/gcc -fpic -g -O2 -Wl,--disable-new-dtags -Wl,-rpath-link=. -L. -o main main.o -lfoo
+if [[ -n $marked ]]; then
+    /usr/bin/gcc -g -O2 "-fdebug-prefix-map=$tmp=$testroot" -c -o main_emit_relocs-main.o main.c
+    /usr/bin/gcc -g -O2 -Wl,--disable-new-dtags -Wl,-rpath-link=. -L. -Wl,--emit-relocs -o main-emit-relocs main_emit_relocs-main.o -lfoo
+    mkdir -- "$marked"
+    cp -- main main-emit-relocs libfoo.so libbar.so "$marked/"
+    exit
+fi
 "$editor" --force-rpath --add-rpath "$paths/libsA" --output before main
 "$editor" --force-rpath --add-rpath "$paths/libsB" --output after before
 
