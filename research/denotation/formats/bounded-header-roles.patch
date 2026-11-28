@@ -1,0 +1,141 @@
+--- a/theory/HeaderRoles.lean
++++ b/theory/HeaderRoles.lean
+@@ -1,4 +1,5 @@
+ import Editor.Stack
+ import Editor.Window
++import ElfTheory.InterpreterWire
+ import ElfTheory.PoolUses
+ 
+@@ -40,4 +41,6 @@
+   names : Writes
+   table : Area
++  sections : Area
++  sizes : Writes
+ 
+ def prepare (src : ByteArray) (interp : Option ByteArray) (bit : Option Bool) : Option Task := do
+@@ -55,22 +58,25 @@
+   let mut names : Writes := []
+   let mut released := none
++  let mut sizes := []
+   if let some name := interp then
+     let (p,_,_) ← ptr
+     let scope ← (Section.inSections src s.2).toOption
+     let namedRow ← (scope.lookup ".interp".toUTF8).toOption
+-    let raw := name.push 0
+-    guard (!name.isEmpty && !name.data.contains 0 && raw.size ≤ 4096 &&
+-      p.file.len == raw.size && namedRow.file.len == raw.size)
+-    names := [(namedRow.file.pos,raw),(p.file.pos,raw)].eraseDups
++    let (wire,last) ← ElfTheory.Interpreter.wire? (p.file.len-1) name.data.toList
++    let len := name.size+1
++    guard (!name.isEmpty && len ≤ namedRow.file.len)
++    sizes := if len == namedRow.file.len then [] else [f.putWord namedRow.base (f.rowSize false) len]
++    let raw := wire.toByteArray
++    names := [(namedRow.file.pos,raw),(p.file.pos,raw),(p.file.stop-1,⟨#[last]⟩)].eraseDups
+     released := some (p.base,namedRow.base)
+-  let held := [⟨0,f.headerSize⟩,s.1] ++
++  let held := [⟨0,f.headerSize⟩] ++
+     ((s.2.toList.filter fun q => q.kind != 8 && !(q.kind == 1 && released.any (·.2 == q.base))).map (·.file)) ++
+     ((ps.toList.filter fun q => q.kind != 1 && !(q.kind == 6 && q.file == p.1) &&
+       !(q.kind == 3 && released.any (·.1 == q.base))).map (·.file))
+   guard (preserves src held (flags ++ names))
+-  let cells := (flags ++ names).map (fun (i,bs) => Area.mk i bs.size) ++
++  let cells := (flags ++ sizes ++ names).map (fun (i,bs) => Area.mk i bs.size) ++
+     ptr.toList.map (fun (q,_,_) => Area.mk (q.base+f.rowAddress true) f.width)
+   let objects ← ((ElfTheory.PoolUses.objectsFor cells src.size ps s.2 f []).run.run src).toOption
+-  return ⟨flags,held ++ objects.flatMap (fun (_,xs) => xs.map Prod.fst),ptr,ps,names,p.1⟩
++  return ⟨flags,held ++ objects.flatMap (fun (_,xs) => xs.map Prod.fst),ptr,ps,names,p.1,s.1,sizes⟩
+ 
+ /-- Only elected header fields may differ in the directory. Each selected name
+@@ -83,9 +89,10 @@
+       va % max 1 p.alignment == p.file.pos % max 1 p.alignment)
+     fields := (format src).putWord p.base ((format src).rowAddress true) va :: fields
+-  let ws := fields ++ t.names
++  let ws := fields ++ t.sizes ++ t.names
+   let view := View.schedule src ws
+   guard (preserves src t.held ws &&
+     ws.all (fun (i,b) => view.read i (i+b.size) == b) &&
+     view.area t.table == (View.schedule src fields).area t.table &&
++    view.area t.sections == (View.schedule src t.sizes).area t.sections &&
+     t.pointer.all (fun (_,name,_) => view.read pos (pos+name.size+1) == name.push 0))
+   return ws
+--- a/theory/HeaderRolesSource.lean
++++ b/theory/HeaderRolesSource.lean
+@@ -64,5 +64,5 @@
+       constructor
+       · simpa only [View.schedule_eq,View.read_source,Area.bytes,Area.stop,Nat.add_assoc] using license.2
+-      · simpa only [List.all_eq_true,Prod.forall,beq_iff_eq,View.schedule_eq,View.read_source] using license.1.1.2
++      · simpa only [List.all_eq_true,Prod.forall,beq_iff_eq,View.schedule_eq,View.read_source] using license.1.1.1.2
+ 
+ private theorem picked {a : Option α} {b : Unit → Option α} (hit : a.orElse b = some x) :
+@@ -99,2 +99,36 @@
+ 
+ end HeaderRoles
++
++namespace HeaderRoles
++open Editor Header
++
++/-- The same two demands used by the coordinate inverse and file assignment
++    characterize the bounded concrete Linux pathname, including exact fits. -/
++theorem kernel_wire_iff (field name : ByteArray) :
++    (ElfTheory.Interpreter.wire? (field.size-1) name.data.toList).any
++      (fun (wire,last) => field.extract 0 wire.length == wire.toByteArray && field.data.back? == some last) ↔
++    2 ≤ field.size ∧ field.size ≤ 4096 ∧ field.data.back? = some 0 ∧ StringPool.lookup field 0 = .ok name := by
++  have packed : (name.data.toList ++ [0]).toByteArray = name.push 0 := by
++    apply ByteArray.ext
++    simp [List.data_toByteArray,ByteArray.push]
++  rw [StringPool.lookup_iff_wire]
++  simp only [ElfTheory.Interpreter.wire?,Array.length_toList,Array.mem_toList_iff]
++  change (if 0 < field.size-1 ∧ field.size-1 < 4096 ∧ name.size ≤ field.size-1 ∧ 0 ∉ name.data then
++    some (name.data.toList ++ [0],(0:UInt8)) else none).any _ ↔ _
++  split
++  · rename_i h
++    simp only [Option.any_some,List.length_append,Array.length_toList,List.length_cons,List.length_nil,
++      Nat.zero_add,packed,Bool.and_eq_true_iff,beq_iff_eq]
++    change (_ = _ ∧ _) ↔ _ ∧ _ ∧ _ ∧ _ ∧ _
++    constructor
++    · rintro ⟨wire,last⟩
++      exact ⟨by omega,by omega,last,h.2.2.2,wire⟩
++    · rintro ⟨_,_,last,_,wire⟩
++      exact ⟨wire,last⟩
++  · rename_i h
++    simp only [Option.any_none,Bool.false_eq_true,false_iff]
++    rintro ⟨lo,hi,_,clean,wire⟩
++    have size := congrArg ByteArray.size wire
++    simp only [ByteArray.size_extract,ByteArray.size_push,Nat.sub_zero] at size
++    exact h ⟨by omega,by omega,by omega,clean⟩
++end HeaderRoles
+--- a/theory/ElfTheory/Interpreter.lean
++++ b/theory/ElfTheory/Interpreter.lean
+@@ -1,4 +1,5 @@
+ import ElfTheory.Dependent
+ import Editor.AreaQuery
++import ElfTheory.InterpreterWire
+ 
+ /-! Linux v6.12 fs/binfmt_elf.c lines 868–900. The interpreter selected by the kernel
+@@ -19,6 +20,5 @@
+ /-- Stop constraining the body once the pathname and its first NUL fit. -/
+ def Field.requirements (f : Field C) (path : List UInt8) : Option (Request C UInt8) :=
+-  if 0 < f.body.length ∧ f.body.length < 4096 ∧ path.length ≤ f.body.length ∧ 0 ∉ path then
+-    some ((f.last,0) :: f.body.zip (path ++ [0])) else none
++  (wire? f.body.length path).map fun (bytes,last) => (f.last,last) :: f.body.zip bytes
+ 
+ private theorem body_iff (cs : List (Probe C UInt8)) (path : List UInt8) (file : C → UInt8) :
+@@ -40,5 +40,5 @@
+ theorem read_iff (f : Field C) (file : C → UInt8) (path : List UInt8) :
+     f.read file = some path ↔ ∃ ds, f.requirements path = some ds ∧ Satisfies ds file := by
+-  simp only [Field.read, Field.requirements]
++  simp only [Field.read, Field.requirements, wire?]
+   split <;> split <;> simp_all [← body_iff, cons_iff] <;> grind
+ 
+--- /dev/null
++++ b/theory/ElfTheory/InterpreterWire.lean
+@@ -0,0 +1,9 @@
++namespace ElfTheory.Interpreter
++
++/-- The first pathname terminator and the final byte of the selected Linux
++    PT_INTERP are separate demands. They may occupy the same coordinate. -/
++def wire? (bodyLength : Nat) (path : List UInt8) : Option (List UInt8 × UInt8) :=
++  if 0 < bodyLength ∧ bodyLength < 4096 ∧ path.length ≤ bodyLength ∧ 0 ∉ path then
++    some (path ++ [0],0) else none
++
++end ElfTheory.Interpreter

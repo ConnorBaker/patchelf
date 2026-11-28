@@ -101,6 +101,31 @@ def check(binary, temp, counted_only):
     assert observe(shared, new) == os.fsencode(new)
     print("one-byte correction and shared named/nominal spelling each passed the three consumers")
 
+    # Ask the same ordinary editor to grow the count back on its own result.
+    # Linux has reserved the old length, but the now-short named row limits this search.
+    restored = temp/"regrown"
+    sentinel = b"previous published file"
+    restored.write_bytes(sentinel)
+    refused = subprocess.run([binary, "--set-interpreter", old, "--output", restored, out],
+                             env=env, capture_output=True)
+    assert refused.returncode and restored.read_bytes() == sentinel
+    original_wire = os.fsencode(old)+b"\0"
+    for file in (out, shared):
+        b = bytearray(file.read_bytes())
+        (_, phdr), sections = directories(b)
+        sh, current = sections[b".interp"]
+        assert current[5] < len(original_wire) == phdr[5] and phdr[3] == loc[3]
+        former_named = bytes(b[label[4]:label[4]+label[5]])
+        # Restore the request at its existing nominal and mapped backing; the named
+        # section can independently select that same backing at the longer bound.
+        b[phdr[2]:phdr[2]+phdr[5]] = original_wire
+        struct.pack_into("<3Q", b, sh+16, phdr[3], phdr[2], len(original_wire))
+        restored.write_bytes(b)
+        restored.chmod(0o755)
+        assert b[label[4]:label[4]+label[5]] == former_named
+        assert observe(restored, old) == os.fsencode(old)
+    print("ordinary regrowth refused, original-width section rebinding ran and kept the original mapped name bytes")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
