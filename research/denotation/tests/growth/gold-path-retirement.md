@@ -64,3 +64,27 @@ def sample (shared detached : Bool) :=
 #eval (sample false true, sample true true, sample true false)
 LEAN
 ```
+
+### Which section owns an explicitly read symbol?
+
+The selected reader retains a visible dynamic definition's C string when its address falls inside the active dynamic string pool. The split gold file leaves the exported object `witness` at VA 1943 in its original section and gives the active pool another section. Its declared object holds one byte. A running `dlsym(RTLD_DEFAULT,"witness")` in this package reads 48 characters followed by NUL. The source trial takes an explicit symbol spelling and resolves an eligible definition through its own allocated, file-backed section and a common readable wire on the admitted original LOAD pages. A missing or ambiguous requested definition refuses. It can also return the numeric symbol value. It uses the same row for the declared object extent when the requested raw targets intersect its backing. The existing visibility, hash, relocation and version readers still apply. The file result concerns the elected definition in this ELF. The preload, lookup scope and absence of an overriding definition belong to the running comparison. [Source substitution and actual public laws](gold-symbol-readings.patch) · [Running symbol, original address and successor edits](gold-path-strings.py)
+
+The original, the transported file and the split file supply the same terminated spelling. The numeric value is 1943, 5295 and 1943 respectively. On the split file the default query returns neither the detached spelling nor its one-byte objects. An explicit spelling demand recovers the string. The two raw areas at the old and new symbol addresses also recover the one-byte SYMTAB and DYNSYM subscriptions. The earlier broader ADD output leaves the numeric value outside its indicated defining section. The explicit reader refuses there, while both ordinary successors still accept it. A bare raw object site enrolls its declared extent; it does not individually grant all 49 bytes at a former address after its symbol moves. For co-origin tables of unequal lengths both last bytes must be NUL. An index below both ends then has the same first NUL. Beyond a shorter runtime table the longer defining section can still admit a section-only spelling. A symbol outside its defining section fails even if a longer runtime table has the bytes. [Original pool and two different reads](../../../../theory/ElfTheory/PoolUses.lean) · [Unequal section and runtime bounds](../../../../theory/tests/table_extent.py)
+
+The fitting SET law uses the original slot and source-frame agreement across its writes. The unmarked fixed-pool REPLACE law uses original compatible word and spelling assignments plus the inverse's write permissions for the NOTE, routing fields and symbol reads. Each proves the ordinary file result and re-elects the original layout and enriched query on that file. The probe checks both capacities on the original, transported and split packages. On these and the earlier broader ADD file, all eight ordinary SET/REPLACE outputs agree byte for byte with selected `7f72072a`. This gives zero new public successes. It adds 14 lines / 1,062 B to the reader and 7 / 470 B to factor the original permissions proof. The 42-line / 3,128 B two-command proof brings the full comparison from 8,231 lines / 440,235 B to **8,294 / 444,895 B**. Including its 56-line / 3,837 B executable probe yields 8,350 / 448,732 B. A one-traversal comparison could filter the extra raw targets and retained unconditional version words. Its public `TableReplacement.edit_realizes` still needs a proof that a successful acquisition at the larger target set projects to the separately executable ordinary query, including target-dependent section checks and relocation reads. The two actual readings differ on the split input. The selected caller retains both. [Edit theorem and ordinary projection](../../../../theory/ElfTheory/TableReplacement.lean) · [Core acquisition locality and checked public source proofs](gold-symbol-readings.patch)
+
+For replay, apply the single patch to `b978cf597` with `patch -p1 --fuzz=0` and run `lake build +ElfTheory.FirstPath:olean +ElfTheory.CachedReplacement:olean` in its `theory/` directory. Set `RESEARCH` to the checkout containing the linked gold generator, `SELECTED` and `BROADER` to the original executables, and `TRIAL` to the patched tree. From a shell with its pinned Lean 4.36.0-rc2 toolchain:
+
+```sh
+python3 -B - <<'PY'
+import os, runpy, subprocess, tempfile
+from pathlib import Path
+env = os.environ
+source = Path(env["RESEARCH"]) / "research/denotation/tests/growth/gold-path-strings.py"
+with tempfile.TemporaryDirectory() as directory:
+    runpy.run_path(str(source))["check"](Path(directory), Path(env["SELECTED"]), None, None, Path(env["BROADER"]))
+    subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
+                    "tests/GoldSymbolSource.lean", directory, env["SELECTED"]],
+                   cwd=Path(env["TRIAL"])/"theory", check=True)
+PY
+```

@@ -1,0 +1,329 @@
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -116,32 +116,51 @@
+   if (← field f (p-4) 4) != glob then return false
+   return (← field f (s.file.pos+24*index+6) 2) != 0
+ 
+-/-- File-backed pieces of a declared, nonempty ELF object whose original mapping
+-    can observe a write. The unchanged PHT elects the same initial mappings on output. -/
+-private def objectAt (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (row : Nat) :
+-    Reading (Option (Area × List (Area × ByteArray))) := do
++/-- The row gives the declared object extent and, for enrolled definitions, a
++    separately terminated string. The original targets select raw observers. -/
++private def symbolAt (untyped : Bool) (active : Option (Entry × Area)) (request : Option Bool) (f : Format)
++    (ps ss : Array Entry) (targets : List Area) (row : Nat) : Reading (Option Object × Option (Nat × ByteArray)) := do
+   let info ← field f (row+f.pick 12 4) 1
+-  unless info % 16 == 1 do
+-    unless untyped && info % 16 == 0 && (info / 16 == 1 || info / 16 == 2) do return none
+-    unless [0,3].contains ((← field f (row+f.pick 13 5) 1) % 4) do return none
++  let typ := info%16
++  let exported := [1,2,10].contains (info/16) && [0,1,2].contains typ
++  let visible ← if (exported && active.isSome) || (untyped && typ == 0 && [1,2].contains (info/16)) then (fun v => [0,3].contains (v%4)) <$> field f (row+f.pick 13 5) 1 else pure false
++  let raw := typ == 1 || (untyped && typ == 0 && [1,2].contains (info/16) && visible)
++  unless raw || (visible && active.isSome) do return (none,none)
+   let idx ← field f (row+f.pick 14 6) 2
+-  let len ← field f (row+f.pick 8 16) f.width
+-  if idx == 0 || len == 0 then return none
+-  let obj : Area := ⟨← field f (row+f.width) f.width,len⟩
++  let len ← if raw then field f (row+f.pick 8 16) f.width else pure 0
++  if idx == 0 || (len == 0 && !(exported && visible && active.isSome)) then return (none,none)
++  let va ← field f (row+f.width) f.width
++  let owner := ss[idx]?
++  let defined := owner.any fun s => s.kind != 0 && s.kind != 8 && s.va ≤ va && va < s.va+s.file.len
++  let name ← (show Reading (Option (Nat × ByteArray)) from do
++    let some (pool,runtime) := active | return none
++    unless exported && visible do return none
++    let inActive := pool.va ≤ va && va < pool.va+max pool.file.len runtime.len
++    unless request.isSome || inActive do return none
++    let some s := owner | throw "unknown definition in a string table"
++    unless defined && (!inActive || s.base == pool.base) && (← field f (s.base+8) f.width) &&& 2 != 0 do
++      throw "export address in string table has ambiguous defining section"
++    let offset := va-s.va
++    let bound := if s.base == pool.base && offset < runtime.len && runtime.len < s.file.len then runtime else s.file
++    let name ← spelling f bound offset
++    let wire : Area := ⟨bound.pos+offset,name.size+1⟩
++    unless (← mapped ps va wire.len) == wire do throw "definition lacks a shared readable wire"
++    return some (va,name))
++  unless raw do return (none,name)
++  let obj : Area := ⟨va,len⟩
++  if obj.len == 0 then return (none,name)
+   let spans := fileReaders ps [obj]
+-  unless spans.any (fun a => targets.any a.overlaps) do return none
++  unless spans.any (fun a => targets.any a.overlaps) do return (none,name)
+   if idx != 0xfff1 then
+-    let some sec := ss[idx]? | throw "unknown object section"
+-    unless (← field f (sec.base+8) f.width) &&& 2 != 0 do return none
++    let some sec := owner | throw "unknown object section"
++    unless (← field f (sec.base+8) f.width) &&& 2 != 0 do return (none,name)
+     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+-  return some (obj,← spans.mapM fun a => return (a,← fetch a))
+-
+-private def symbolObjects (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+-    Reading (Array Nat × Array Object) := do
++  return (some (obj,← spans.mapM fun a => return (a,← fetch a)),name)
++
++private def symbolRows (f : Format) (s : Entry) : Reading (Array Nat) := do
+   let stride := f.pick 16 24
+   unless s.file.len % stride == 0 && (← field f (s.base+f.pick 36 56) f.width) == stride do throw "invalid symbol table"
+-  let rows := (Array.range (s.file.len/stride)).map fun i => s.file.pos+stride*i
+-  return (rows,← rows.filterMapM (objectAt untyped f ps ss targets))
++  return (Array.range (s.file.len/stride)).map fun i => s.file.pos+stride*i
+ 
+ private def symbolNames (f : Format) (pool : Area) (rows : Array Nat) :=
+   rows.mapM fun p => do spelling f pool (← field f p 4)
+@@ -165,7 +184,8 @@
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+       unless s.file.stop ≤ size do throw "symbol table outside file"
+-      let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
++      let rows ← symbolRows f s
++      let subscriptions ← rows.filterMapM fun p => return (← symbolAt untyped none none f ps ss targets p).1
+       if runtime.map (·.base) == some s.base then
+         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
+         objects := objects ++ (← symbolDomain size f ps ss runtime vals (← symbolNames f pool rows)).2
+@@ -174,27 +194,12 @@
+ 
+ abbrev objectsFor := objectsWith true
+ 
+-/-- Compose a visible dynamic definition's address with the elected string-table
+-    reader. The terminator supplies the extent even for a zero-sized NOTYPE symbol. -/
+-private def exportedSpelling (f : Format) (pool : Entry) (runtime : Area) (poolIndex row : Nat) : Reading (Option ByteArray) := do
+-  let info ← field f (row+4) 1
+-  let visibility := (← field f (row+5) 1) % 4
+-  unless [1,2,10].contains (info/16) && [0,1,2].contains (info%16) && [0,3].contains visibility do return none
+-  let idx ← field f (row+6) 2
+-  if idx == 0 then return none
+-  let va ← field f (row+8) 8
+-  unless pool.va ≤ va && va < pool.va+max pool.file.len runtime.len do return none
+-  unless idx == poolIndex && va < pool.va+pool.file.len && (← field f (pool.base+8) 8) &&& 2 != 0 do
+-    throw "export address in string table has ambiguous defining section"
+-  let index := va-pool.va
+-  return some (← spelling f (if index < runtime.len && runtime.len < pool.file.len then runtime else pool.file) index)
+-
+ abbrev Observation := List ByteArray × List Object
+ 
+ /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
+     tables must match the nominal mapped roots. Symbol names are read for every
+     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
+-private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
++private def reading (requested : List (ByteArray × Bool)) (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
+   let head ← fetch ⟨0,64⟩
+   let f := format head
+   let machine ← liftExcept (f.read head 18 2)
+@@ -219,6 +224,7 @@
+   let vals := NeededRead.values roots
+   unless vals 5 == [pool.va] do throw "string table roots disagree"
+   let mut result := names.toArray
++  let mut observed := #[]
+   let named := l.extra.filterMap fun r =>
+     if [.needed,.runpath,.rpath].contains r.role && r.pool.pos != l.pool.pos then some r.pool else none
+   for a in named.eraseDups do result := result ++ (← dynamic f d.file a).1.toArray
+@@ -241,21 +247,26 @@
+     else unless (← field f (s.base+44) 4) == n do throw "version counts disagree"
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+-      let (rows,subscriptions) ← symbolObjects true f ps ss targets s
+-      objects := objects ++ subscriptions
+-      if s.info == poolIndex then
+-        let bound := if s.kind == 11 then l.dynamicPool else pool.file
+-        let names ← symbolNames f bound rows
+-        if s.kind == 11 then
+-          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals names
+-          objects := objects ++ versions
+-          if lookup then
+-            let (_,claims) ← RelocationTargets.reading size f machine ps roots d
+-            for (address,spans) in claims do
+-              if spans.any (fun a => targets.any a.overlaps) then
+-                objects := objects.push (address,← spans.mapM fun a => return (a,← fetch a))
+-          result := result ++ (← rows.filterMapM (exportedSpelling f pool l.pool poolIndex))
+-        result := result ++ names
++      let rows ← symbolRows f s
++      let names ← if s.info == poolIndex then symbolNames f (if s.kind == 11 then l.dynamicPool else pool.file) rows else pure #[]
++      let (lookup,versions) ← if s.info == poolIndex && s.kind == 11 then
++        symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals names else pure (false,#[])
++      let readNames := s.info == poolIndex && s.kind == 11
++      let recs ← rows.mapIdxM fun j row => symbolAt true (if readNames then some (pool,l.pool) else none)
++        (names[j]?.bind (fun n => requested.lookup n)) f ps ss targets row
++      objects := objects ++ recs.filterMap Prod.fst ++ versions
++      if lookup then
++        let (_,claims) ← RelocationTargets.reading size f machine ps roots d
++        for (address,spans) in claims do
++          if spans.any (fun a => targets.any a.overlaps) then
++            objects := objects.push (address,← spans.mapM fun a => return (a,← fetch a))
++      for i in [:recs.size] do
++        if let some (va,x) := recs[i]!.2 then
++          result := result.push x
++          if let some numeric := requested.lookup names[i]! then
++            observed := observed.push names[i]!
++            if numeric then objects := objects.push (⟨va,0⟩,[])
++      result := result ++ names
+     else if s.kind == 0x6ffffffd || s.kind == 0x6ffffffe then
+       let some linked := ss[s.info]? | throw "invalid version string table"
+       unless linked.kind == 3 do throw "version link is not a string table"
+@@ -270,10 +281,13 @@
+         let idx ← field f word 4
+         for a in pools do result := result.push (← spelling f a idx)
+     else if s.info == poolIndex && s.base != ds.base then throw "uninterpreted section linked to the dynamic pool"
++  unless requested.all (fun (n,_) => observed.count n == 1) do throw "missing or ambiguous requested definition"
+   return (result.toList,objects.toList)
+ 
+-def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
+-  (reading additionalTargets size l).run
++def queryFor (requested : List (ByteArray × Bool)) (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
++  (reading requested additionalTargets size l).run
++
++abbrev queryWith := queryFor []
+ 
+ abbrev query := queryWith []
+ 
+--- a/theory/ElfTheory/CachedReplacement.lean
++++ b/theory/ElfTheory/CachedReplacement.lean
+@@ -159,11 +159,27 @@
+ 
+ /-- Original note-selection bytes that the ordinary fixed-pool inverse cannot
+     alter. The source qualifier computes permissions, without proposing a file. -/
+-def frozen (src : ByteArray) (sub : substitution) (l : NeededRead.Layout) : Bool :=
++def protects (src : ByteArray) (sub : substitution) (l : NeededRead.Layout) (spans : List Area) : Bool :=
+   let framed := {l with frame := (PoolUses.query src.size l).spans src ++ l.frame}
+   let write := NeededPool.writableBy framed l.refs (NeededPool.Family.Demand.slot ∘ VersionEdit.demand (VersionEdit.change sub))
+     ⟨0,l.pool.len⟩ (Replacement.retained src l sub)
+-  (noteState src.size).spans src |>.all fun a => (List.range' a.pos a.len).all fun i => !write i
++  spans.all fun a => (List.range' a.pos a.len).all fun i => !write i
++
++abbrev frozen (src : ByteArray) (sub : substitution) (l : NeededRead.Layout) :=
++  protects src sub l ((noteState src.size).spans src)
++
++theorem fixed_frame (route : VersionOwners.Runtime.route src = some l) (capacity : Replacement.Source PoolUses.query src sub)
++    (fixed : Replacement.edit? src sub = some out) (stable : protects src sub l spans) :
++    out.size = src.size ∧ ∀ a ∈ spans, a.bytes out = a.bytes src := by
++  obtain ⟨m,ns,r,seen,available⟩ := capacity
++  cases Option.some.inj (r.symm.trans route)
++  obtain ⟨file,chosen,size,frame,_⟩ := NeededPool.Family.from_resources src available (NeededRead.routeWith_bounds route).2.2
++  have sameFile : Replacement.edit? src sub = some file := by
++    simpa [Replacement.edit?,Replacement.apply?,Replacement.applyWith?,route,seen,Except.toOption] using chosen
++  cases Option.some.inj (sameFile.symm.trans fixed)
++  refine ⟨size,fun a ha => NeededPool.same_window size a fun i lo hi => ?_⟩
++  have site : i ∈ List.range' a.pos a.len := List.mem_range'.mpr ⟨i-a.pos,by dsimp [Area.stop] at hi; omega,by simp; omega⟩
++  exact frame i (by simpa using List.all_eq_true.mp (List.all_eq_true.mp stable a ha) i site)
+ 
+ /-- An independently protected original NOTE reading and an ordinary fixed-pool
+     resource entail the winning public file, including the requested role change. -/
+@@ -174,16 +190,7 @@
+       roles out = some (names.map fun (r,n) => (r,VersionEdit.change sub r n)) ∧
+       subscribers src = some aux ∧ subscribers out = some aux := by
+   obtain ⟨out,names,aux,fixed,size,old,new,read,read',_⟩ := Replacement.realizes capacity
+-  obtain ⟨m,ns,r,seen,available⟩ := capacity
+-  cases Option.some.inj (r.symm.trans route)
+-  obtain ⟨file,chosen,sz,frame,_⟩ := NeededPool.Family.from_resources src available (NeededRead.routeWith_bounds route).2.2
+-  have sameFile : Replacement.edit? src sub = some file := by
+-    simpa [Replacement.edit?,Replacement.apply?,Replacement.applyWith?,route,seen,Except.toOption] using chosen
+-  cases Option.some.inj (sameFile.symm.trans fixed)
+-  have unchanged := (noteState src.size).locality src _ fun a ha => NeededPool.same_window size a fun i lo hi => by
+-    have site : i ∈ List.range' a.pos a.len := List.mem_range'.mpr ⟨i-a.pos,by dsimp [Area.stop] at hi; omega,by simp; omega⟩
+-    have h := List.all_eq_true.mp (List.all_eq_true.mp stable a ha) i site
+-    exact frame i (by simpa using h)
++  have unchanged := (noteState src.size).locality src out (fixed_frame route capacity fixed stable).2
+   have notes : state out = state src := by simpa only [state,View.source_size,size] using unchanged
+   have yes : agrees (state src) out := by simp [agrees,notes,original]
+   exact ⟨out,names,aux,uncached free (TableReplacement.fixed_success fixed) yes,notes,old,new,read,read'⟩
+--- /dev/null
++++ b/theory/tests/GoldSymbolSource.lean
+@@ -0,0 +1,98 @@
++import ElfTheory.FirstPath
++import ElfTheory.CachedReplacement
++open ElfTheory Editor.Header Acquisition
++namespace ElfTheory.PoolUses
++
++/-- The original fitting assignment pays its own re-elected layout and symbol
++    demands. No proposed output is parsed to establish either permission. -/
++theorem fitting {s : PathFitting.Slot src name}
++    (change : Addition.changesPath? src name force = some true) (capacity : Addition.FittingSource force s)
++    (route : VersionOwners.Runtime.route src = some l) (seen : (queryFor req sites src.size l).run src = .ok aux)
++    (bounds : ∀ a ∈ l.frame ++ (queryFor req sites src.size l).spans src, a.stop ≤ src.size)
++    (paid : preserves src (l.frame ++ (queryFor req sites src.size l).spans src) s.writes) :
++    FirstPath.set? src name force = some (emit src s.writes) ∧
++      Replacement.observe (queryFor req sites) (emit src s.writes) = some aux := by
++  refine ⟨FirstPath.prior (Addition.path_fitting_from_source change capacity).1,?_⟩
++  obtain ⟨_,_,_,_,ready⟩ := capacity
++  have size : (emit src s.writes).size = src.size := by
++    simpa only [View.schedule_eq,View.source_size] using ready.2.2.1
++  have keep (a) (m : a ∈ l.frame ++ (queryFor req sites src.size l).spans src) :=
++    OldStorage.emit_keeps src s.writes _ a paid m (bounds a m)
++  have fresh : VersionOwners.Runtime.route (emit src s.writes) = some l := NeededRead.routeWith_stable route size fun a h => keep a (List.mem_append_left _ h)
++  have equal := (queryFor req sites src.size l).locality src (emit src s.writes) fun a h => keep a (List.mem_append_right _ h)
++  simp [Replacement.observe,fresh,size,equal,seen,Except.toOption]
++
++theorem rename (free : Editor.ResolutionNote.marked src = false)
++    (original : (Editor.ResolutionNote.inspect src).toOption = some v)
++    (route : VersionOwners.Runtime.route src = some l) (seen : (queryFor req sites src.size l).run src = .ok aux)
++    (notes : CachedReplacement.frozen src sub l)
++    (paid : CachedReplacement.protects src sub l (l.frame ++ (queryFor req sites src.size l).spans src))
++    (capacity : Replacement.Source query src sub) :
++    ∃ out, CachedReplacement.edit? src sub = some out ∧ Replacement.observe (queryFor req sites) out = some aux := by
++  obtain ⟨out,_,_,fixed,size,_⟩ := Replacement.realizes capacity
++  have keep := (CachedReplacement.fixed_frame route capacity fixed paid).2
++  have fresh : VersionOwners.Runtime.route out = some l := NeededRead.routeWith_stable route size fun a h => keep a (by simp [h])
++  have answer := (queryFor req sites src.size l).locality src out fun a h => keep a (by simp [h])
++  have same : Editor.ResolutionNote.state out = Editor.ResolutionNote.state src := by
++    simpa only [Editor.ResolutionNote.state,View.source_size,size] using
++      (Editor.ResolutionNote.noteState src.size).locality src out (CachedReplacement.fixed_frame route capacity fixed notes).2
++  exact ⟨out,CachedReplacement.uncached free (TableReplacement.fixed_success fixed) (by simp [CachedReplacement.agrees,same,original]),
++    by simp [Replacement.observe,fresh,size,answer,seen,Except.toOption]⟩
++
++end ElfTheory.PoolUses
++
++open ElfTheory Editor Editor.Header Editor.ResolutionNote
++private def inputs (b : ByteArray) (sites : List Area) : Option (Bool × Bool) := do
++  let l ← VersionOwners.Runtime.route b
++  let sub := fun n : ByteArray => if n == "libdep.so.0".toUTF8 then "libnew.so.0".toUTF8 else n
++  let q := PoolUses.query b.size l
++  let e := PoolUses.queryFor [("witness".toUTF8,true)] sites b.size l
++  let _ ← (inspect b).toOption
++  guard (!marked b && (q.run b).isOk)
++  let _ ← (e.run b).toOption
++  let framed := {l with frame := q.spans b ++ l.frame}
++  let keep := Replacement.retained b l sub
++  let w := Area.mk 0 l.pool.len
++  let d := VersionEdit.demand (VersionEdit.change sub)
++  let write := NeededPool.writableBy framed l.refs (NeededPool.Family.Demand.slot ∘ d) w keep
++  let spans := (noteState b.size).spans b ++ l.frame ++ e.spans b
++  let bytes : Std.HashSet Nat := spans.foldl (fun acc (a : Area) => (List.range' a.pos a.len).foldl (·.insert ·) acc) ∅
++  let paid := bytes.toList.all fun i => !write i
++  let groups := l.refs.map (NeededPool.Family.options b framed l.refs d w keep)
++  return (paid,(NeededPool.select? groups []).isSome)
++private def snapshot (b : ByteArray) (req : List (ByteArray × Bool)) (sites : List Area) :=
++  (Replacement.observe (PoolUses.queryFor req sites) b).map fun (ns,os) =>
++    (ns.contains ("rq8m9bazipy2wp26725avkb9cfy2cq7m" ++ String.ofList (List.replicate 16 'x')).toUTF8,
++     (os.filter fun (o : PoolUses.Object) => [1943,5295].contains o.1.pos).map fun (o : PoolUses.Object) => (o.1.pos,o.1.len))
++
++def main (args : List String) : IO Unit := do
++  let [dir,baseline] := args | throw (IO.userError "generated gold-path-strings directory and selected native")
++  let dir : System.FilePath := dir
++  let req := [("witness".toUTF8,true)]
++  let raw : List Area := [⟨1943,49⟩,⟨5295,49⟩]
++  for (file,addr) in [("marked",1943),("marked---add-rpath-1",0),("solved",5295),("split",1943)] do
++    let src := dir/file
++    let b ← IO.FS.readBinFile src
++    let obs := snapshot b req raw
++    let expected := if addr == 0 then none else some (true,[(addr,1),(addr,0),(addr,1)])
++    let good := inputs b raw
++    let fit := do
++      let l ← VersionOwners.Runtime.route b
++      let s ← Addition.direct? b "$ORIGIN/b".toUTF8 false
++      let q := PoolUses.queryFor req raw b.size l
++      let _ ← (q.run b).toOption
++      let spans := l.frame ++ q.spans b
++      return (Addition.changesPath? b "$ORIGIN/b".toUTF8 false == some true && spans.all (fun a => a.stop ≤ b.size) && preserves b spans s.val.writes)
++    unless obs == expected && good == (expected.map fun _ => (true,true)) && fit == (expected.map fun _ => true) &&
++        (snapshot b [("no-such-gold-symbol".toUTF8,true)] []).isNone do throw (IO.userError s!"source {file}: {repr (obs,good,fit)}")
++    if file == "split" then
++      unless snapshot b [] [] == some (false,[]) && snapshot b [("witness".toUTF8,false)] [] == some (true,[]) do throw (IO.userError "split observation")
++    let sub := fun n : ByteArray => if n == "libdep.so.0".toUTF8 then "libnew.so.0".toUTF8 else n
++    for (flags,out) in [(#["--set-rpath","$ORIGIN/b"],FirstPath.set? b "$ORIGIN/b".toUTF8 false),
++                         (#["--replace-needed","libdep.so.0","libnew.so.0"],CachedReplacement.edit? b sub)] do
++      let dest := dir/"selected-comparison"
++      let result ← IO.Process.output {cmd := baseline,args := flags ++ #["--output",dest.toString,src.toString]}
++      let some candidate := out | throw (IO.userError "previous command refused")
++      unless result.exitCode == 0 && (← IO.FS.readBinFile dest) == candidate && (addr == 0 || snapshot candidate req raw == obs) do
++        throw (IO.userError s!"public operation {flags} on {file}")
++    IO.println s!"{file} {repr obs} original SET/REPLACE capacities {repr (fit,good)}, public files identical"
