@@ -1,0 +1,135 @@
+{
+  "subject": "Broader GNU version-reading candidate using bounded file, zero and fault intervals. Independent official suite and registered proof verification of the frozen research native.",
+  "source_base": "cea3ba766a7ee1d2b52b8eba3eb4a977f9c5782f",
+  "full_patch": "f5a4b75e6:research/denotation/package-binding/version-retag-slices.patch",
+  "patch_sha256": "d494e8207e00bb3f12b0d192a6eb40c51e8054a2ff35ad52f0fd2719693b877b",
+  "changed_sources_sha256": {
+    "editor/Editor/Dynamic.lean": "b8a99153754a0f516f098bcf90013ae91453be937288760e45dfc89e59589726",
+    "editor/proofs/FileRealization.lean": "c319f4f84757ec69ecba22bfea24678f57cd0fbaf17cc841289d9332155ac6cd",
+    "editor/proofs/WheelStage.lean": "7287de3390170acabb6dcd0ffdeb78f6a64aa4f461886451cea875586bb57a01"
+  },
+  "candidate_sha256": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142",
+  "candidate_bytes": 9082920,
+  "pointwise_comparator": "ddcd0ab3d:research/denotation/package-binding/version-retag-pointwise-suite.json",
+  "pointwise_native": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+  "unchanged_broader_comparator": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+  "upstream": {
+    "verdicts": {
+      "TOTAL": 75,
+      "PASS": 64,
+      "SKIP": 10,
+      "FAIL": 1,
+      "ERROR": 0
+    },
+    "named_changes": [],
+    "map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9",
+    "property": [
+      "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ],
+    "retained_failure": [
+      "patching ELF file 'scratch/invalid-elf/invalid-shrstrtab-idx'",
+      "not modified, but alwaysWrite=true",
+      "writing /dev/null",
+      "FAIL invalid-elf.sh (exit status: 1)"
+    ],
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "official_rename_output_hashes_match": true,
+    "elapsed_seconds": 20.8018,
+    "loadavg": [
+      45.97119140625,
+      72.537109375,
+      65.693359375
+    ],
+    "three_slowest_seconds": [
+      [
+        "rename-dynamic-symbols.sh",
+        5.1918
+      ],
+      [
+        "property-rewrite.sh",
+        3.6445
+      ],
+      [
+        "repeated-updates.sh",
+        3.2126
+      ]
+    ],
+    "build_resolution_cache_edits_seconds": 1.1254,
+    "previous_roles": "Compared with the prior complete pointwise and broader baseline verdict maps on matching fixtures. Only the interval native was run here.",
+    "method": "c9c6f800ebb08a5f387b04e843448b231a2d9cb8:research/denotation/package-binding/version-retag-suite.json#upstream (restored pristine fixed-path 2b4b49d36 fixtures in both new runs, AArch64, make -j1, CPU 11, nice 10).",
+    "inventory": "research/denotation/symbols/effective-dynamic-suite.json#entries, all 75 unchanged including the duplicated empty-note.sh target, 74 separate shell script results.",
+    "timing": "Single CPU 11, nice 10 and make -j1. Monotonic wall time. Individual durations include the harness work since the preceding verdict. The earlier pointwise test took 14.04 s at different host load. The suite runs do not isolate the effect of interval reads on performance."
+  },
+  "source_scope": "The byte sequence and union of faulting indices are compared at each section or loader route. File and initialized-zero bytes can supply the same value. The ordinary edit and the two registered direct-delivery adapters retain the source scope described in the pointwise receipt. The file/enrolled proof covers the implemented readers. This run does not establish all-input equality of the pointwise and interval readers.",
+  "partial_load_fixture": {
+    "command": "python3 -B research/denotation/package-binding/partial-version.py CANDIDATE --require-candidate",
+    "script_sha256": "a0170e44fe48ce772c58b8455e0848e0049b02917bd381f2197fd8d94309151e",
+    "results": [
+      "9 0x2fe preserved",
+      "10 0x2fe preserved"
+    ],
+    "effect": "Both original five-word arrays and lazy/immediate calls are preserved on outputs from bare and printing SET. The old complete-file-only reader lost api on the nine-byte input."
+  },
+  "whole_source": {
+    "inventory": "research/denotation/symbols/gnu-order-suite.json#whole_source.broader_full_paths",
+    "format": "[files, lines, bytes, SHA-256(sorted path NUL contents NUL)]",
+    "scopes": {
+      "broad_runtime": [
+        24,
+        4771,
+        261887,
+        "71c2e78f1b676fb4ec1f73326367745715c20bf73d0a9c42b35b96ae1141bbc2"
+      ],
+      "broad_registered": [
+        72,
+        7942,
+        452830,
+        "a45966b1692ab39e9a84c5eafacb27f9b9b733ab459220e5a9f95345b65bb9f9"
+      ],
+      "broad_with_adapters": [
+        77,
+        8130,
+        459992,
+        "67523c4f5a2221a5e2c70d7c3ed536a577884bc4c92126ebdab225d553385458"
+      ]
+    },
+    "change_from_pointwise": {
+      "lines": -5,
+      "bytes": 270
+    },
+    "change_from_broader_baseline": {
+      "lines": 176,
+      "bytes": 11720
+    },
+    "external_research": "The optional original-source proof and research replays are outside these registered production sources."
+  },
+  "normal_build": {
+    "source": "Use the source revision with the three verified file digests above or apply the recorded full patch to the source_base archive. Run the following from the repository root on the pinned AArch64 SDK, Lean 4.36.0-rc2.",
+    "build": "export PATH=\"$HOME/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin:$PATH\" LEAN_NUM_THREADS=1; taskset -c 11 nice -n 10 lake --dir editor build patchelf",
+    "proofs": "taskset -c 11 nice -n 10 sh editor/proofs/check",
+    "source_hash_command": "python3 -c 'import hashlib,json,pathlib; paths=json.loads(pathlib.Path(\"research/denotation/symbols/gnu-order-suite.json\").read_bytes())[\"whole_source\"][\"broader_full_paths\"]; print(hashlib.sha256(b\"\".join(p.encode()+b\"\\0\"+pathlib.Path(p).read_bytes()+b\"\\0\" for p in sorted(paths))).hexdigest())'",
+    "attribution": "The suite used the authenticated orchestration native. These are the normal Lake build commands for source promotion; this verifier did not link a second native."
+  },
+  "kernel": {
+    "strictly_reelaborated_project_modules": 47,
+    "exact_module_list": "c9c6f800e:research/denotation/package-binding/version-retag-suite.json#proof.strict_modules",
+    "unchanged_facets": "Unchanged module interfaces reused from the source-identical broader release. All changed and transitively dependent Main / registered proof sources recompiled from a private frozen archive with warningAsError=true, maxHeartbeats=1500000 and one Lean thread.",
+    "fresh_registered_command": "leanchecker --fresh Audit",
+    "exit": 0,
+    "seconds_including_source": 424.67,
+    "facets_sha256": {
+      "Audit": "dbbdb3de04fa82114d8d821ee7774f9b02c55eb1d848cebd5c5c86c2d1629cc7",
+      "Main": "3cd794d1625cf7482779ffff9c92bbbe81a1935d409cc6a5501d988cf705c15b",
+      "Editor.Dynamic": "d8f6858965818b3a10636065e012f78df2f066e9f2e99305ff53a5795160c42d"
+    }
+  },
+  "cleanup": {
+    "fixed_suite_allocated_before_removal": 43151360,
+    "private_proof_tree_allocated_before_removal": 126550016
+  }
+}
