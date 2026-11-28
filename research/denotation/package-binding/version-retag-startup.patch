@@ -1,0 +1,518 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -334,7 +334,7 @@
+ /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
+     operands can demand a symbol beyond *both* a section and a hash table. -/
+ private def Image.relocationQuery (v : Image) (head : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
+-    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) : Reading MemorySupport := do
++    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) (beforeStore := true) : Reading MemorySupport := do
+   let f := Header.format head
+   let w := f.width
+   let stride := f.pick 16 24
+@@ -447,7 +447,9 @@
+         let ref ← if classic && relative then v.classicReferent f addend else if relative then referent addend else pure ⟨addend,1⟩
+         let slot : Area := ⟨dest,width⟩
+         destinations := slot :: destinations
+-        occupied := slot :: ref :: ⟨target,1⟩ :: occupied
++        occupied := ref :: ⟨target,1⟩ :: occupied
++        if beforeStore || !(rela && machine == 183 && index == 0 && (kind == 257 || kind == 1027)) then
++          occupied := slot :: occupied
+         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
+     return MemorySupport.mk occupied destinations : Reading MemorySupport)
+   let mut all : MemorySupport := ⟨sparcTable.toList,sparcTable.toList⟩
+@@ -507,8 +509,8 @@
+   return all
+ 
+ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
+-    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) :=
+-  (v.relocationQuery (b.extract 0 64) count observe worlds referent).run.run b
++    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) (beforeStore := true) :=
++  (v.relocationQuery (b.extract 0 64) count observe worlds referent beforeStore).run.run b
+ 
+ private def Image.operandAbi (v : Image) (head : ByteArray) (f : Header.Format) : Reading Unit := do
+   let machine ← f.read head 18 2
+@@ -794,7 +796,7 @@
+   return kept
+ 
+ /-- Check runtime relocation roots and their section-declared owners. -/
+-private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) (keepHashes : Bool) (unw : List Area) : E MemorySupport := do
++private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) (keepHashes : Bool) (unw : List Area) (beforeStore := true) : E MemorySupport := do
+   let f := Header.format src
+   let machine ← f.read src 18 2
+   require (!v.active.any (fun r => uninspectedRelocTag machine r.tag))
+@@ -824,7 +826,7 @@
+         "uninspected relocation section"
+     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
+   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
+-  let rel ← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds)
++  let rel ← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds) beforeStore
+   let cpu ← if machine == 8 && v.active.any (fun r => r.tag == 3 || (0x70000000 ≤ r.tag && r.tag < 0x7fffffff))
+     then v.mipsGOT src sym worlds else pure (default : MemorySupport)
+   let writes := packed.destinations ++ rel.destinations ++ cpu.destinations
+@@ -837,7 +839,7 @@
+ 
+ /-- All declared object and supported relocation intervals. No DYNAMIC model is
+     needed if every elected table lacks relocation tags and no relocation section exists. -/
+-def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
++private def supportWith (beforeStore : Bool) (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) (keepHashes : Bool := true) : Option MemorySupport := do
+   let worlds := worlds?.getD (sourcePages ps pool)
+   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
+@@ -863,9 +865,13 @@
+   let support ← if !relocs then pure default else do
+     guard (hasProgram ps)
+     let v ← (image src).toOption
+-    (v.relocationReads src worlds keepHashes unw).toOption
++    (v.relocationReads src worlds keepHashes unw beforeStore).toOption
+   return { support with ranges := Header.unionAreas (unw ++ buffers ++ objects ++ support.ranges) }
+ 
++def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
++    (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) (keepHashes : Bool := true) :=
++  supportWith true src ps ss dynamicRoot pool worlds? keepHashes
++
+ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
+   MemorySupport.ranges <$> memorySupport src ps ss dynamicRoot pool worlds?
+@@ -1010,8 +1016,8 @@
+   let headerWrites := if together then [] else [(off,table)]
+   return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+added) 2),(src.size,appended)])
+ 
+-private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Bool := true) : E (MemorySupport × List Area) := do
+-  let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) none keepHashes | throw "uninspected pool placement readers"
++private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Bool := true) (beforeStore := true) : E (MemorySupport × List Area) := do
++  let some memory := supportWith beforeStore src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) none keepHashes | throw "uninspected pool placement readers"
+   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
+   -- directory. GNU_RELRO specifies page protection. Foreign payloads and objects
+   -- retain their bytes, including aliases of these tables through other LOADs.
+@@ -1226,8 +1232,314 @@
+   let ⟨(pool,indices),picked⟩ ← witness (assign (Header.format src) (emit v.pool clean) refs request keepPool)
+   return ⟨v,refs,rs,clean,pool,indices,hv,hr,hRs,hClean,picked⟩
+ 
++private abbrev VersionLabel := Nat × Option (Sum Nat (Bool × Nat))
++private abbrev VersionRun := Area × (Nat ⊕ Option UInt8)
++
++/-- File-coordinate translation is affine between these LOAD, page and EOF boundaries.
++    Each remaining interval observes a constant (readable zero or fault). -/
++private def versionRuns (ps : Array Entry) (main : Bool) (q va len size : Nat) : List VersionRun :=
++  let ceil := fun n => (n+q-1)/q*q
++  let cuts := ps.toList.flatMap fun p =>
++    if p.kind != 1 || p.extent == 0 then [] else
++      let start := p.va/q*q
++      let offset := p.file.pos/q*q
++      [start,ceil (p.va+p.extent),p.va+p.extent,p.va+p.file.len,ceil (p.va+p.file.len),
++       start+(size-offset),start+(ceil size-offset)]
++  let limits := va :: ((cuts.filter (fun n => va < n && n < va+len)).mergeSort.eraseReps ++ [va+len])
++  (limits.zip limits.tail).map fun (a,b) => (⟨a-va,b-a⟩,Id.run do
++    let some p := Header.pageOwner ps q a | return .inr none
++    let endFile := p.va+p.file.len
++    let anon := p.file.len < p.extent && ceil endFile ≤ a
++    if p.file.len > p.extent || (p.info &&& 4 == 0 && !(main && (anon || p.file.len == 0))) then return .inr none
++    if (main && p.file.len == 0) || anon || (p.file.len < p.extent && endFile ≤ a &&
++        (if main then p.info &&& 2 != 0 else a < p.va+p.extent)) then return .inr (some 0)
++    let pos := p.file.pos/q*q + (a-p.va/q*q)
++    if pos < size then return .inl pos
++    return .inr (if pos < ceil size then some 0 else none))
++
++
++
++private def Image.versionExtents (v : Image) (b : Header.View) (pages : List Nat) : E (List (VersionLabel × List VersionRun)) := do
++  let mut extents := []
++  for (kind,tag) in [(0x6fffffff,0x6ffffff0),(0x6ffffffe,0x6ffffffe),(0x6ffffffd,0x6ffffffc)] do
++    let ss := v.ss.toList.zipIdx.filter (fun (s,_) => s.kind == kind)
++    for (s,i) in ss do
++      require (s.file.stop ≤ b.size) "version declaration exceeds file"
++      extents := ((kind,some (.inl i)),[(⟨0,s.file.len⟩,.inl s.file.pos)]) :: extents
++    if !v.has tag then continue
++    let va ← v.value tag
++    let f := Header.format (b.read 0 6)
++    let size ← if kind == 0x6fffffff then do
++      let sym ← unique (v.ss.toList.filter (·.kind == 11)) "ambiguous version ordinal owner"
++      require (sym.file.stop ≤ b.size) "version ordinal owner exceeds file"
++      pure (2*(sym.file.len/f.pick 16 24))
++    else (·.1.file.len) <$> unique ss "ambiguous version declarations"
++    require (va+size ≤ f.limit) "version table wraps the virtual address space"
++    for q in pages do
++      require (Header.compatible v.ps q) "lost an original page world"
++      for main in [false,true] do
++        extents := ((kind,some (.inr (main,q))),versionRuns v.ps main q va size b.size) :: extents
++  return extents.reverse
++
++/-- Retain the byte at each readable index and the union of faulting intervals. -/
++private abbrev VersionValue := ByteArray × List Area
++private def versionBytes (b : Header.View) (w : VersionLabel × List VersionRun) : VersionLabel × VersionValue :=
++  let read (a : Area) := Sum.elim (fun p => b.read p (p+a.len)) (fun (v : Option UInt8) => ⟨Array.replicate a.len (v.getD 0)⟩)
++  let bytes := w.2.foldl (init := ByteArray.empty) fun bs (a,p) => bs ++ read a p
++  let faults := w.2.filterMap fun (a,p) => if p == .inr none then some a else none
++  (w.1,bytes,Header.unionAreas faults)
++
++private def versionWord? (f : Header.Format) (v : VersionValue) (i : Nat) := do
++  guard (!v.2.any (·.overlaps ⟨i,2⟩))
++  (f.read v.1 i 2).toOption
++
++
++private def bindingTags : List Nat := [1,2,3,4,5,6,7,8,9,10,11,14,15,20,23,29,0x6ffffef5,0x6ffffff0,0x6ffffff9,
++    0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff]
++
++private def Image.initialAdjustments (v : Image) (dyn : Entry) : List (Area × Nat) :=
++  let effects := DynamicStartup.values (v.active.map fun r => (r.tag,r.value)) (dyn.info &&& 2 != 0) 183
++  (v.active.zip effects.toList).filterMap fun (r,e) => match e with
++    | .biased a => some (⟨dyn.va+(r.operand-dyn.file.pos),8⟩,a)
++    | _ => none
++
++private def Image.relocationArea (v : Image) (ptr len : Nat) : E Area := do
++  if v.has ptr || v.has len then return ⟨← v.value ptr,← v.value len⟩
++  return ⟨0,0⟩
++
++private def biasByte (addend byte : Nat) : Option UInt8 := do
++  let place := 256^byte
++  let low := addend/place
++  guard (low == (addend+(2^48-1))/place || byte == 0)
++  return low.toUInt8
++
++/-- The GNU AArch64 DSO binding view after ordinary RELA, for every 4 KiB-aligned bias
++    below 2^48. Unknown external writes and bias-dependent demanded bytes decline. -/
++private def Image.bindingVersions (v : Image) (b : Header.View) (initial : VersionValue) : E VersionValue := do
++  let head := b.read 0 64
++  let f := Header.format head
++  require (f.wide && !f.big && (← f.read head 18 2) == 183 && (← f.read head 16 2) == 3 &&
++    Header.compatible v.ps 4096) "unsupported version binding world"
++  let some dyn ← programFor v.ps v.dynamic | throw "missing runtime dynamic table for version binding"
++  require (v.active.all fun r => bindingTags.contains r.tag) "unmodeled startup tag in version binding"
++  let read (a : Area) := do
++    if a.len == 0 then return ByteArray.empty
++    let (_,pos) ← mapped v.ps a
++    require (pos+a.len ≤ b.size && a.stop ≤ f.limit && effectiveRead v.ps [4096] pos a.pos a.len) "unreadable startup table"
++    return b.read pos (pos+a.len)
++  let plt ← v.relocationArea 23 2
++  let rel ← v.relocationArea 7 8
++  let dynArea := Area.mk dyn.va dyn.file.len
++  if plt.len != 0 then require ((← v.value 20) == 7) "non-RELA PLT"
++  if rel.len != 0 then require ((← v.value 9) == 24) "noncanonical RELA stride"
++  require ((← read dynArea) == b.area dyn.file && !plt.overlaps rel &&
++    plt.len%24 == 0 && rel.len%24 == 0 && (← v.value 11) == 24) "noncanonical startup tables"
++  let symbols := Area.mk (← v.value 6) (24*(initial.1.size/2))
++  let syms ← read symbols
++  let roster := v.ss.toList.filterMap fun s => if [5,0x6ffffff6,0x6ffffffe,0x6ffffffd].contains s.kind then some (Area.mk s.va s.file.len) else none
++  let inputs := symbols :: ⟨v.strtab.va,v.strtab.file.len⟩ :: plt :: rel :: roster
++  let mut stores := v.initialAdjustments dyn
++  require (stores.all fun (field,_) => inputs.all (!field.overlaps ·)) "adjusted dynamic word aliases a startup table"
++  let mut unresolved := []
++  if v.has 3 then unresolved := [⟨(← v.value 3)+8,16⟩]
++  let mut ordinals := #[]
++  let jumps ← read plt
++  for i in [:plt.len/24] do
++    let info ← f.read jumps (24*i+8) 8
++    require (info%2^32 == 1026 && 0 < info/2^32 && info/2^32 < initial.1.size/2 &&
++      (← f.read jumps (24*i+16) 8) == 0) "unsupported versioned jump slot"
++    ordinals := ordinals.push (info/2^32)
++    unresolved := ⟨← f.read jumps (24*i) 8,8⟩ :: unresolved
++  require (unresolved.all fun a => (dynArea::inputs).all (!a.overlaps ·)) "linkage slot can alter a startup table"
++  let records ← read rel
++  let relatives ← if v.has 0x6ffffff9 then v.value 0x6ffffff9 else pure 0
++  require (relatives ≤ rel.len/24) "invalid relative prefix"
++  for i in [:rel.len/24] do
++    let info ← f.read records (24*i+8) 8
++    require (i ≥ relatives || info == 1027) "unexpected relative prefix"
++    if info == 0 then continue
++    require (info == 1027 || (info == 257 && syms.extract 0 24 == ⟨Array.replicate 24 0⟩)) "unmodeled startup relocation"
++    let dest := Area.mk (← f.read records (24*i) 8) 8
++    let (_,off) ← mapped v.ps dest
++    require (dest.pos%8 == 0 && Header.filePagesWith v.ps 4096 (fun flags => flags &&& 2 != 0) off dest.pos 8 &&
++      (dynArea::inputs).all (!dest.overlaps ·)) "unsupported startup destination"
++    stores := (dest,← f.read records (24*i+16) 8) :: stores
++  let vers ← v.value 0x6ffffff0
++  let mut observed : List VersionRun := []
++  for i in [:initial.1.size/2] do
++    let info ← f.read syms (24*i+4) 1
++    let exported := (← f.read syms (24*i+6) 2) != 0 && (← f.read syms (24*i) 4) != 0 &&
++      info/16 != 0 && ((← f.read syms (24*i+5) 1)%4 == 0 || (← f.read syms (24*i+5) 1)%4 == 3)
++    if !(exported || ordinals.contains i) then
++      observed := (⟨2*i,2⟩,.inr none) :: observed
++      continue
++    for j in [:2] do
++      let cell := Area.mk (vers+2*i+j) 1
++      require (unresolved.all (!cell.overlaps ·)) "version overlaps a resolver or jump slot"
++      let byte ← if let some (a,addend) := stores.find? (fun (a,_) => a.covers cell) then do
++        let some val := biasByte addend (cell.pos-a.pos) | throw "version byte varies with load bias"
++        pure val
++      else do
++        require (!initial.2.any (·.overlaps ⟨2*i+j,1⟩)) "unreadable binding version"
++        pure initial.1[2*i+j]!
++      observed := (⟨2*i+j,1⟩,.inr (some byte)) :: observed
++  return (versionBytes b ((0x6fffffff,none), observed.reverse)).2
++
++/-- Ordinary glibc relocation cannot change these read-only version inputs. Constructors
++    run after this phase. A text relocation or an actual store into this roster declines. -/
++private def Image.readOnlyVersions (v : Image) (b : Header.View) (initial : VersionValue) : E VersionValue := do
++  let h := b.read 0 64
++  let f := Header.format h
++  require (f.wide && !f.big && (← f.read h 18 2) == 183 && (← f.read h 16 2) == 3 &&
++    Header.compatible v.ps 4096 && v.active.all (fun r => bindingTags.contains r.tag ||
++      [12,13,25,26,27,28].contains r.tag || (r.tag == 30 && (r.value == 0 || r.value == 8)) ||
++      (r.tag == 0x6ffffffb && (r.value == 0 || r.value == 1))) && initial.2.isEmpty) "requires file-backed read-only GNU version inputs"
++  let some dyn ← programFor v.ps v.dynamic | throw "missing runtime DYNAMIC"
++  require (effectiveRead v.ps [4096] dyn.file.pos dyn.va dyn.file.len) "unreadable DYNAMIC"
++  let mut areas := [Area.mk (← v.value 0x6ffffff0) initial.1.size]
++  for (kind,tag) in [(11,6),(5,4),(0x6ffffff6,0x6ffffef5),(0x6ffffffe,0x6ffffffe),(0x6ffffffd,0x6ffffffc)] do
++    if !v.has tag then continue
++    let sec ← unique (v.ss.toList.filter (·.kind == kind)) "missing version input"
++    areas := ⟨← v.value tag,sec.file.len⟩ :: areas
++  areas := ⟨v.strtab.va,v.strtab.file.len⟩ :: areas
++  for a in areas do
++    let (_,p) ← mapped v.ps a
++    require (p+a.len ≤ b.size && Header.filePagesWith v.ps 4096 (fun flags => flags &&& 6 == 4) p a.pos a.len)
++      "version inputs can be written"
++  let inputs := (← v.relocationArea 23 2) :: (← v.relocationArea 7 8) :: areas
++  require ((v.initialAdjustments dyn).all fun (field,_) => inputs.all (!field.overlaps ·)) "adjusted dynamic word aliases a startup table"
++  let support ← v.relocationReads (b.read 0 b.size) [4096] true []
++  let slots ← if v.has 3 then do pure (Area.mk ((← v.value 3)+8) 16 :: support.destinations) else pure support.destinations
++  require (slots.all fun d => (Area.mk dyn.va dyn.file.len :: inputs).all (!d.overlaps ·))
++    "startup store intersects a protected version input"
++  return initial
++
++private def Image.versionReadings (v : Image) (b : Header.View) (pages : List Nat) := do
++  let raw := (← v.versionExtents b pages).map (versionBytes b)
++  let some initial := raw.lookup ((0x6fffffff,some (Sum.inr (false,4096))) : VersionLabel) | throw "no AArch64 glibc version view"
++  return raw ++ [((0x6fffffff,none),← v.bindingVersions b initial <|> v.readOnlyVersions b initial)]
++
++private abbrev VersionGoal := List Nat × List (VersionLabel × VersionValue)
++
++
++private def versionOriginal (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) : E (Option VersionGoal) := do
++  if !v.has 0x6ffffff0 || !refs.any (fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)) then return none
++  let pages := sourcePages v.ps none
++  return some (pages,← v.versionReadings src pages)
++
++/-- The physical grant for initial version bytes. Storage placement still uses every destination.
++    A null-symbol explicit AArch64 store reads none of the bytes it overwrites. Re-elect the
++    original independent holds, including every overlapping named object and foreign segment. -/
++private def versionKept (src : ByteArray) (out : Header.View) (keep : List Area) :=
++  let held := fun (xs : List Area) => xs.all (fun a => a.bytes src == out.area a)
++  held keep || (do
++    let v ← image src
++    require ((← v.placementReads src).2 == keep) "extra initial subscriber"
++    return held (← v.placementReads src true false).2).toOption == some true
++
++private def versionAccepts (src : ByteArray) (out : Header.View) (fresh : Image) (keep : List Area) (target : Option VersionGoal) :=
++  target.all fun (pages,wanted) => (fresh.versionReadings out pages).toOption == some wanted && versionKept src out keep
++
++/-- Apply the same exchange of two nonreserved keys to each undefined ordinal and each
++    Vernaux key. All other record and ordinal bytes, including the high flag, are retained. -/
++private def versionExchange (src : ByteArray) (v : Image) (refs : List Reference) (x y : Nat)
++    (original : List (VersionLabel × VersionValue)) : E (List (VersionLabel × VersionValue)) := do
++  require (2 < x && 2 < y && x < 0x7f00 && y < 0x7f00 && x != y && !v.has 0x6ffffffc &&
++    !v.has 0x6ffffffd && !v.ss.any (·.kind == 0x6ffffffd)) "unsupported version key or exported definition"
++  let f := Header.format src
++  let sym ← unique (v.ss.toList.filter (·.kind == 11)) "ambiguous symbol ordinal owner"
++  let needs := v.ss.toList.find? (·.kind == 0x6ffffffe)
++  let keys := refs.filterMap fun r => if r.role == .versionNeed then needs.map (fun s => r.offset-2-s.file.pos) else none
++  let swap := fun k => if k == x then y else if k == y then x else k
++  let mut oldMax := 0
++  let mut newMax := 0
++  let some need := needs | throw "missing requester version declarations"
++  for i in keys do
++    let k := (← f.read src (need.file.pos+i) 2)%32768
++    oldMax := max oldMax k
++    newMax := max newMax (swap k)
++  original.mapM fun (label,raw) => do
++    let k := label.1
++    if k == 0x6ffffffe then require (raw.2.isEmpty && needs.any (fun s => s.file.bytes src == raw.1)) "independent version requirement data"
++    let offsets := if k == 0x6fffffff then (List.range (raw.1.size/2)).map (2*·) else keys
++    let words ← offsets.filterMapM fun i => do
++      let some val := versionWord? f raw i | return none
++      let key := val%32768
++      if label.2.isNone then
++        require (oldMax != 0 && key ≤ oldMax && newMax != 0 && swap key ≤ newMax) "version slot outside allocated roster"
++      if key != x && key != y then return none
++      if k == 0x6fffffff then
++        require ((← f.read src (sym.file.pos+(i/2)*f.pick 16 24+f.pick 14 6) 2) == 0) "changed defined ordinal"
++      return some (i,f.encode (val/32768*32768 + swap key) 2)
++    return (label,emit raw.1 words,raw.2)
++
++private def VersionRule (src : ByteArray) (v : Image) (refs : List Reference) (before after : Option VersionGoal) : Prop :=
++  after = before ∨ ∃ pages original wanted x y, before = some (pages,original) ∧ after = some (pages,wanted) ∧
++    versionExchange src v refs x y original = .ok wanted
++
++private structure VersionChoice (src : ByteArray) (v : Image) (refs : List Reference) (keep : List Area) (before : Option VersionGoal) where
++  out : ByteArray
++  fresh : Image
++  target : Option VersionGoal
++  found : image out = .ok fresh
++  paid : versionAccepts src out fresh keep target
++  rule : VersionRule src v refs before target
++
++private def checkedVersion (src out : ByteArray) (v : Image) (refs : List Reference) (keep : List Area) (before goal : Option VersionGoal)
++    (rule : VersionRule src v refs before goal) : E (VersionChoice src v refs keep before) := do
++  let ⟨fresh,found⟩ ← witness (image out)
++  if paid : versionAccepts src out fresh keep goal then return ⟨out,fresh,goal,found,paid,rule⟩
++  throw "version assignment changes a subscribed byte or a version reading"
++
++private def versionPath (src staged : ByteArray) (v : Image) (refs : List Reference) (keep : List Area)
++    (before : Option VersionGoal) : E (VersionChoice src v refs keep before) := do
++  let direct := checkedVersion src staged v refs keep before before (.inl rfl)
++  if let .ok answer := direct then return answer
++  let some ⟨(pages,old),hb⟩ := before.attach | direct
++  let f := Header.format src
++  let fresh ← image staged
++  let layout ← fresh.versionExtents staged pages
++  let install (extra : Writes) (owned : Nat → Bool) (goal) (law : VersionRule src v refs (some (pages,old)) goal) := do
++    let foreign := fresh.metadata ++ fresh.ss.toList.filterMap fun s => if s.kind == 8 || owned s.kind then none else some s.file
++    require (Header.preserves staged foreign extra) "version assignment overlaps another declaration"
++    checkedVersion src (emit staged extra) v refs keep before goal (by simpa only [show before = some (pages,old) from hb] using law)
++  let pivot := do
++    let sec ← unique (fresh.ss.toList.filter (·.kind == 0x6fffffff)) "ambiguous alternate version table"
++    let ptr ← unique (fresh.active.filter (·.tag == 0x6ffffff0)) "ambiguous version operand"
++    install [(ptr.operand,f.encode sec.va f.width)] (· == 6) (some (pages,old)) (.inl rfl)
++  pivot <|> do
++    let forced ← (old.zip (layout.map (versionBytes staged))).findSomeM? fun (a,b) => do
++      if a.1.1 != 0x6fffffff || a.1 != b.1 || a.2 == b.2 then return none
++      require (a.2.1.size == b.2.1.size && a.2.1.size%2 == 0) "changed version domain"
++      return ((0 : Nat)...a.2.1.size/2).iter.findSome? fun i => do
++        let x ← versionWord? f a.2 (2*i)
++        let y ← versionWord? f b.2 (2*i)
++        if x == y then none else some (x,y)
++    let some (beforeWord,afterWord) := forced | throw "no forced local-key transposition"
++    require (beforeWord/32768 == afterWord/32768) "changed version hidden flag"
++    let (x,y) := (beforeWord%32768,afterWord%32768)
++    let ⟨wanted,computed⟩ ← witness (versionExchange src v refs x y old)
++    let mut extra := []
++    for ((label,raw),(key,runs)) in wanted.zip layout do
++      require (label == key && raw.1.size == (runs.map (·.1.len)).sum) "changed version domain"
++      for (a,site) in runs do
++        let .inl p := site | continue
++        require (!raw.2.any (·.overlaps a)) "changed version availability"
++        let bytes := a.bytes raw.1
++        if staged.extract p (p+a.len) != bytes then extra := (p,bytes) :: extra
++    install extra (fun k => k == 0x6fffffff || k == 0x6ffffffe) (some (pages,wanted))
++      (.inr ⟨pages,old,wanted,x,y,rfl,rfl,computed⟩)
++
++/-- The emitted path keeps the original named and per-page tables, directly or under one
++    requester-local key exchange. Every byte enrolled by the original then keeps its value. -/
++def PathVersions (src out : ByteArray) (request : Request) : Prop :=
++  ∃ v refs reads original goal fresh, image src = .ok v ∧ v.references src = .ok refs ∧
++    v.editReads src refs request = .ok reads ∧ versionOriginal v src refs request = .ok original ∧
++    VersionRule src v refs original goal ∧ image out = .ok fresh ∧ versionAccepts src out fresh reads.2 goal
++
++
+ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
+-    E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
++    E { out // (Realizes src out request ∧ PathEffect src out request keepPool) ∧ PathVersions src out request } := do
+   let ⟨v,refs,rs,clean,pool,indices,hv,hr,hRs,hClean,_⟩ ← nameAssignment src request keepPool
+   let old := readings refs
+   let wanted := old.map request
+@@ -1235,8 +1547,10 @@
+   let indices ← retainIndices src pool rs.2 refs request keepPool indices
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+   let atSource := v.atPool clean
+-  let out := emit src (indices ++ atSource ++ placements)
+-  let ⟨fresh,hf⟩ ← witness (image out)
++  let ⟨basis,hb⟩ ← witness (versionOriginal v src refs request)
++  let ⟨out,fresh,target,hf,paid,law⟩ ← versionPath src (emit src (indices ++ atSource ++ placements)) v refs rs.2 basis
++  have ver {b g} (h : image b = .ok g) (p : versionAccepts src b g rs.2 target) : PathVersions src b request :=
++    ⟨v,refs,rs,basis,target,g,hv,hr,hRs,hb,law,h,p⟩
+   if keepPool && wanted != old then
+     let (dynamic,strings) ← namedPair (← Section.inSections out fresh.ss)
+     require (dynamic.base == fresh.dynamic.base && strings.base == fresh.strtab.base &&
+@@ -1252,19 +1566,20 @@
+     have stored : StoredPaths src out request keepPool :=
+       ⟨ws,by simp only [pathWindows,hv,hr,hRs,hf,hClean,bind,Except.bind,pure,Except.pure]; rfl,
+         fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
+-    let original : {f // Realizes src f request ∧ PathEffect src f request keepPool} :=
+-      ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,.inl stored⟩
++    let original : {f // (Realizes src f request ∧ PathEffect src f request keepPool) ∧ PathVersions src f request} :=
++      ⟨out,⟨⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,.inl stored⟩,ver hf paid⟩
+     if kept : keepPool = false then
+       if !clean.isEmpty && !placements.isEmpty then
+         if let some (oldWindow,_) := expected v fresh src out refs request rs.2 clean then
+           if held out oldWindow then return original
+           let file := emit out oldWindow
+           if let some ⟨f,geom⟩ := (witness (image file)).toOption then
+-            if yes : (expected v f src file refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
++            if paidFile : versionAccepts src file f rs.2 target then
++             if yes : (expected v f src file refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
+               if let some ⟨r,hr'⟩ := (witness (f.references file)).toOption then
+                 if same : readings r = wanted then
+-                  return ⟨file,⟨old,observedAt hv hr,(observedAt geom hr').trans (congrArg Except.ok same)⟩,
+-                    .inr ⟨kept,v,refs,rs,f,clean,hv,hr,hRs,hClean,geom,yes⟩⟩
++                  return ⟨file,⟨⟨old,observedAt hv hr,(observedAt geom hr').trans (congrArg Except.ok same)⟩,
++                    .inr ⟨kept,v,refs,rs,f,clean,hv,hr,hRs,hClean,geom,yes⟩⟩,ver geom paidFile⟩
+     return original
+   else throw "emitted ELF does not realize requested live names"
+ 
+@@ -1279,7 +1594,10 @@
+ 
+ theorem edit_reads {src out request pageSize keepPool} (success : edit src request pageSize keepPool = .ok out) :
+     Realizes src out request ∧ PathEffect src out request keepPool :=
+-  checkedProperty (realize src request pageSize keepPool) success
++  (checkedProperty (realize src request pageSize keepPool) success).1
++
++theorem edit_versions {src out request pageSize keepPool} (h : edit src request pageSize keepPool = .ok out) :
++    PathVersions src out request := (checkedProperty (realize src request pageSize keepPool) h).2
+ 
+ theorem edit_kept_paths {src out request page} (h : edit src request page true = .ok out) :
+     StoredPaths src out request true := (edit_reads h).2.resolve_right (fun bad => Bool.noConfusion bad.1)
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -1,8 +1,13 @@
+ import FileReading
+ open Editor Header Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
+-  image keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
++  image versionOriginal versionAccepts versionPath checkedVersion VersionChoice VersionChoice.mk keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
+ namespace Fit
++private theorem versionDirect {src out v refs keep before fresh}
++    (geom : image out = .ok fresh) (paid : versionAccepts src out fresh keep before) :
++    versionPath src out v refs keep before = .ok (VersionChoice.mk out fresh before geom paid (.inl rfl)) := by
++  simp only [versionPath,checkedVersion,witness_ok geom,bind,Except.bind,paid,dite_true,pure,Except.pure]
++
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+ theorem fromAssignment {src req page indices moves fresh again ws} (a : NameAssignment src req false)
+@@ -10,7 +15,8 @@
+     (unmarked : cacheMarker src = false) (permitted : retainIndices src a.pool a.support.2 a.rs req false a.tags = .ok indices)
+     (placed : place a.v src a.pool page (some a.support) false = .ok moves)
+     (ordered : indices ++ a.clean.map (fun (i,b) => ((Image.strtab a.v).file.pos+i,b)) ++ moves = ws)
+-    (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects a.v fresh src (emit src ws) = .ok ())
++    (geom : image (emit src ws) = .ok fresh) (basisRead : versionOriginal a.v src a.rs req = .ok basis)
++    (versionRead : versionAccepts src (emit src ws) fresh a.support.2 basis) (objects : keepDynamicObjects a.v fresh src (emit src ws) = .ok ())
+     (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings a.rs).map req)
+     (store : (windows a.v fresh (emit src ws) a.clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+     (fixed : (!a.clean.isEmpty && !moves.isEmpty) = false ∨
+@@ -26,7 +32,7 @@
+   set_option linter.unusedSimpArgs false in
+   all_goals
+     simp only [edit,realize,picked,bind,Except.bind,unmarked,Bool.not_false,Bool.or_true,yes,permitted,
+-      Bool.false_and,placed,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,
++      Bool.false_and,placed,witness_ok basisRead,versionDirect geom versionRead,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,
+       eq_self,store,and_self,dite_true]
+   · simp [fixed]; rfl
+   · split <;> try rfl
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -5,7 +5,7 @@
+ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
+   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
+   Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows expected held
+-  Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
++  versionOriginal versionAccepts Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+ open private role idx spelling from Resident
+ open private Image.operandQuery from Editor.Dynamic
+ namespace Wheel
+@@ -31,6 +31,8 @@
+   let ⟨fixed⟩ ← verified ((!retired.isEmpty && !move.isEmpty) = false ∨
+     (expected v fresh src (emit src ws) rs req support.2 retired).all (fun pair => held (emit src ws) pair.1))
+   let view := View.schedule src ws
++  let ⟨basis,basisRead⟩ ← acquire (versionOriginal v src rs req)
++  let ⟨versionRead⟩ ← verified (versionAccepts src view fresh support.2 basis = true)
+   let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
+   have ho : Image.operands fresh (emit src ws) = .ok ops := by
+     simpa only [view,View.schedule_eq,View.run_source,View.source_size,Image.operands] using hops
+@@ -54,7 +56,7 @@
+     simpa only [win,Fit.projected,View.schedule_eq,View.source,Area.bytes] using stored x hx
+   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
+       edit src req page = .ok (emit src ws) := by
+-    apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement rfl geom keeps reread wanted
++    apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement rfl geom basisRead (by simpa only [view,View.schedule_eq] using versionRead) keeps reread wanted
+       (List.all_eq_true.mpr fun w hw => decide_eq_true (each w hw)) fixed
+   finish (pool.size == (Image.pool v).size) ws fresh geom (by
+     constructor

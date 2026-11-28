@@ -170,6 +170,31 @@ def check(work, tool, historical, follow=None, require_candidate=False):
             CASE["moved_dependency"](follow,out,None,(before[-1],before[-2]))
         print(name,hex(ptr) if ptr is not None else "calls",actual)
 
+    if require_candidate:
+        # STT_OBJECT records a pre-relocation byte independently of the ABS64 destination.
+        for delta in [0, 1]:
+            raw = source(seed, True)
+            addr = ROOT + 2 + delta
+            symtab = CASE["get"](raw, CASE["get"](raw, 40) + 17*64 + 24)
+            struct.pack_into("<BBHQQ", raw, symtab + 17*24+4, 1, 0, 0xfff1, addr, 1)
+            src, out = work/f"held-{delta}", work/f"held-{delta}.out"
+            src.write_bytes(raw)
+            expected = (35, 99, 0 if delta else 4)
+            assert CASE["calls"](src, addr) == [expected]*2
+            for flags in [[], ["--print-rpath"]]:
+                out.write_bytes(b"CANARY")
+                r = sp.run([tool, *flags, "--set-rpath", "$ORIGIN/new", "--output", out, src], capture_output=True)
+                assert r.stdout == (b"$ORIGIN/old\n" if flags else b"")
+                if r.returncode:
+                    assert delta == 0 and out.read_bytes() == b"CANARY"
+                else:
+                    assert out.read_bytes()[addr-0x10000] == raw[addr-0x10000]
+                    assert sp.check_output([tool, "--print-rpath", out]) == b"$ORIGIN/new\n"
+                    assert CASE["calls"](out, addr) == [expected]*2
+            if out.read_bytes() != b"CANARY":
+                CASE["moved_dependency"](follow, out, addr, expected)
+            print(src.name, "declined" if r.returncode else "published", "initial byte", raw[addr-0x10000])
+
 
 if __name__=="__main__":
     if sys.argv[1:2]==["guest"]:
