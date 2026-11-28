@@ -1,0 +1,205 @@
+{
+  "subject": "Independent official script and source verification of the selected LP64 AArch64 external ABS64 request domain.",
+  "source_base": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+  "baseline_native": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab",
+  "candidate_native": "7f72072a27b06155e6140e6552708a28a9bbefc73ae1f74a8b282fb42492c9ae",
+  "candidate_bytes": 8828888,
+  "changed_source": {
+    "theory/ElfTheory/RelocationTargets.lean": "a089515297fdb097a5ca351aa9e2289c9c7095d08239889d455e5deccd8c21d8"
+  },
+  "relocation_domain": "Existing ordinary main RELA path, little-endian ELF64 AArch64, type 257, zero addend, nonzero symbol ordinal, SHN_UNDEF. The existing independent subscriber, nominal and mapped bounds, output and write checks still apply. Defined ABS64 and ABS64 in the PLT relocation table remain outside this extension.",
+  "official": {
+    "status": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "diff": {},
+    "map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "elapsed": 9.83,
+    "load": [
+      72.93408203125,
+      61.99365234375,
+      61.3173828125
+    ],
+    "revision": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "protocol": "75 pinned automake entries (74 distinct, empty-note.sh duplicated), AArch64, LC_ALL=C PATH=/usr/bin:/bin SEED=2085591 ITERS=25, make -j1, nice 10 CPU 11. Compiled only the C fixtures from the upstream archive and restored the pristine same-path snapshot before the full candidate run. All four original hashes and candidate digest verified before and after. Baseline compared via previously verified complete named vector, not rerun here.",
+    "named_inventory": "research/denotation/formats/assigned-header-suite.json#distinct_scripts_by_status (selected column); baseline 02280b24 is recorded in research/denotation/symbols/gnu-order-suite.json#suites.selected.",
+    "property": {
+      "first_failed_case_and_argv": "FAIL case 11: patchelf failed: --add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "first_layout": "comp=c++ ld=gold pie=-pie -fPIE layout='-Wl,-z,max-page-size=0x4000 -Wl,-z,max-page-size=0x4000'",
+      "first_sequence": [
+        "--add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "patchelf-theory: search path has no representation in the supported ELF domain"
+      ],
+      "failed_case_numbers": [
+        11,
+        12,
+        14,
+        15,
+        16,
+        26,
+        27,
+        29
+      ],
+      "result": "done: 17 passed, 8 failed, 5 skipped, 30 attempts (seed=2085591)"
+    },
+    "old_property": [
+      "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+      "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ],
+    "comparison": "Earlier baseline stopped at case 3 --add-needed libextra.so.0. The new first remaining failure is case 11 on an immediate long ADD-RPATH. The shell breaks a failed operation sequence before consuming its remaining random choices; the later numbered cases need not identify the same inputs between revisions."
+  },
+  "prior_experiment": {
+    "native": "aae3d3b0adad768e030312e305e671f26ceaa1ce6a2bd1c85a4f94f43230dbd2",
+    "source_sha256": "1a28415bdaf429d49c051ae6a69a209b701228a6b3e8c8b180e467f572b38d02",
+    "domain": "Maps ABS64 to GLOB_DAT for the existing scan, including defined symbols. Only this earlier broader eligibility was used for this separate property-only run.",
+    "test": "Pinned property-rewrite.sh under identical ENV with fresh work directory, exit 1. No full suite or fresh kernel on this revision.",
+    "property": {
+      "first_failed_case_and_argv": "FAIL case 11: patchelf failed: --add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "first_layout": "comp=c++ ld=gold pie=-pie -fPIE layout='-Wl,-z,max-page-size=0x4000 -Wl,-z,max-page-size=0x4000'",
+      "first_sequence": [
+        "--add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "patchelf-theory: search path has no representation in the supported ELF domain"
+      ],
+      "failed_case_numbers": [
+        11,
+        12,
+        14,
+        15,
+        16,
+        26,
+        27,
+        29
+      ],
+      "result": "done: 17 passed, 8 failed, 5 skipped, 30 attempts (seed=2085591)"
+    }
+  },
+  "scope": {
+    "command_and_adapter": [
+      52,
+      7369,
+      391584,
+      "d4360c33f782f6023aad7115c125cce5d7c9590395f0d4cd5ba27f8fb7dbb86a"
+    ],
+    "registered_plus_adapter": [
+      60,
+      8231,
+      440235,
+      "0d6daf461b0b7d3818337e9d25600eaf12f5a15893c95354480515f2e98e0250"
+    ],
+    "format": "project file count, physical lines, bytes and SHA256 of sorted paths and source separated by NUL, from research/denotation/symbols/gnu-order-suite.json#whole_source.selected_full_paths",
+    "delta_vs_02280b24": [
+      2,
+      116
+    ],
+    "registered_source_law": "ReplacementCmd passes the request through Addition.addWithCache?. Addition.from_source and addWithCache_prior still give same-size ordered publication and preservation of enrolled bytes from the qualified source. Addition.Source includes actual table acquisition, write-frame and row-capacity premises. The new source domain expands one original relocation scan used by Removal.subscribers?; deriving the remaining premises or proving arbitrary runtime symbol resolution requires additional evidence."
+  },
+  "proof": {
+    "independently_reelaborated": [
+      "theory/ElfTheory.lean",
+      "theory/ElfTheory/Addition.lean",
+      "theory/ElfTheory/CacheBuild.lean",
+      "theory/ElfTheory/CacheEdit.lean",
+      "theory/ElfTheory/CachedReplacement.lean",
+      "theory/ElfTheory/FirstPath.lean",
+      "theory/ElfTheory/FirstPathO32.lean",
+      "theory/ElfTheory/FirstPathPublication.lean",
+      "theory/ElfTheory/FirstPathSource.lean",
+      "theory/ElfTheory/FixedDebug.lean",
+      "theory/ElfTheory/FixedDebugProof.lean",
+      "theory/ElfTheory/PathFitting.lean",
+      "theory/ElfTheory/PathOperation.lean",
+      "theory/ElfTheory/PoolUses.lean",
+      "theory/ElfTheory/RelocationTargets.lean",
+      "theory/ElfTheory/Removal.lean",
+      "theory/ElfTheory/Replacement.lean",
+      "theory/ElfTheory/TableReplacement.lean",
+      "theory/ReplacementCmd.lean"
+    ],
+    "scope": "Unchanged dependencies from source-identical canonical SDK/project facets on Linux AArch64 (all 60 census sources checked). Every affected project module up to and including ordinary ReplacementCmd and registered ElfTheory rebuilt in an independent overlay using Lean 4.36.0-rc2, -j1 via LEAN_NUM_THREADS=1, -DwarningAsError=true -DmaxHeartbeats=1500000. Native was linked by implementer with the changed object and unchanged canonical native objects; this verifier checked the frozen file, not a second native build.",
+    "fresh_kernel": "leanchecker --fresh ElfTheory",
+    "exit": 0,
+    "strict_and_kernel_seconds": 218.56,
+    "facets_sha256": {
+      "ElfTheory/RelocationTargets.olean": "377e640715f74cf133cd35d1cec81926bbcda3795b9321428e995e904f0bd7d4",
+      "ElfTheory.olean": "2f005fd9c067448036d603b23cdd67a4b9bec6c0e19e85245de23895bd06f960",
+      "ReplacementCmd.olean": "f964f47d9ea90f406f2a1b96ae24d1676d1f2fc3fe6dfdbbe1b78aee9d8291d5"
+    }
+  },
+  "cleanup": {
+    "restored_upstream_tree_allocated_bytes": 30601216,
+    "private_overlay_bytes": 46575616
+  },
+  "frozen_patch": "4cd42732162718bd3b310a2faa878325f34addef:research/denotation/tests/growth/needed-abs64.patch",
+  "patch_sha256": "c1cb18a658cc00eef0c47270cd95afd1d5acd56908b20a962293965e966f9119",
+  "case_reproducer": "4cd427321:research/denotation/tests/growth/needed-abs64.py; its distinct controls retain two original DYNAMIC subscribers, NOTE and RELA data, withdrawal and following REMOVE/defined-symbol REPLACE.",
+  "source_witness": {
+    "command": "lean -DwarningAsError=true --run theory/tests/AdditionSource.lean APP libextra.so.0 over 7f72072a facets",
+    "test_source_sha256": "715211402dbe6b59d51271a9bf06e47acd38a772a2ed4c5e2a66e2aee7efff05",
+    "app_sha256": "d9c15ebc2c7604c998d6402f54b46c4653ae7f3a59b7208d71af394b043dd41f",
+    "exit": 0,
+    "meaning": "fromFile constructed Addition.Source for this original and applied Addition.from_source. This separate executable check uses the existing source test, outside maintained editor counts."
+  },
+  "first_original_argv": {
+    "source": "Property harness case 3 retained by implementation reviewer; copied input and providers. Absolute RPATH reflects that harness directory and differs from the independently measured full-suite random workdir.",
+    "input": "d9c15ebc2c7604c998d6402f54b46c4653ae7f3a59b7208d71af394b043dd41f",
+    "providers": {
+      "libdep.so.0": "5ed31392bdb2cbaf725b6ffdfce62881c4cc9fd5bd91d89a8614163f4421da2b",
+      "libextra.so.0": "5ed31392bdb2cbaf725b6ffdfce62881c4cc9fd5bd91d89a8614163f4421da2b"
+    },
+    "argv": [
+      "--add-needed",
+      "libextra.so.0"
+    ],
+    "commands": {
+      "old": {
+        "status": 1,
+        "out_sha256": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+        "stdout": "",
+        "stderr": "patchelf-theory: addition has no representation in the supported ELF domain\n"
+      },
+      "final": {
+        "status": 0,
+        "out_sha256": "092732b8829ae23d2bed0feb235a81cbd3e1c2473b937a17870e265dd7048a33",
+        "stdout": "",
+        "stderr": "",
+        "needed": [
+          "libextra.so.0",
+          "libdep.so.0",
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ]
+      }
+    },
+    "app_lazy": [
+      0,
+      "42",
+      ""
+    ],
+    "app_now": [
+      0,
+      "42",
+      ""
+    ],
+    "final-out_lazy": [
+      0,
+      "42",
+      ""
+    ],
+    "final-out_now": [
+      0,
+      "42",
+      ""
+    ]
+  }
+}
