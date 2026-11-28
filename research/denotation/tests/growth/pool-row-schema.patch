@@ -1,0 +1,166 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -200,6 +200,39 @@
+ 
+ def Format.putWord (f : Format) (base offset value : Nat) : Nat × ByteArray :=
+   (base+offset,f.encode value f.width)
++
++/-- One field schema describes the representation of each observed row component.
++    A byte reader uses its offset and width; a field correspondence may also use
++    its projection from the interpreted row. -/
++private def rowFields [Monad m] (f : Format) (program : Bool) (base : Nat)
++    (field : Nat → Nat → (Entry → Nat) → m Nat) (checkSize : Nat → Nat → Nat → m Unit) : m Entry := do
++  let kind ← field (if program then 0 else 4) 4 (·.kind)
++  let pos ← field (f.rowOffset program) f.width (·.file.pos)
++  let size ← field (f.rowSize program) f.width (·.file.len)
++  let va ← field (f.rowAddress program) f.width (·.va)
++  let extent ← if program then field f.memorySize f.width (·.extent) else pure size
++  let info ← field (f.rowInfo program) 4 (·.info)
++  let align ← field (f.rowAlignment program) f.width (·.alignment)
++  checkSize kind pos size
++  let name ← if program then pure 0 else field 0 4 (·.nameIndex)
++  return ⟨base,kind,⟨pos,size⟩,va,extent,info,align,name⟩
++
++def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
++    (field : Nat → Nat → (Entry → Nat) → Except String Nat) :=
++  rowFields f program base field fun kind pos size => do
++    unless (!program && kind == 8) || pos+size ≤ fileSize do throw "ELF extent exceeds file"
++
++/-- Interpret the directory reader's field projections at the original and desired
++    row. A changed scalar assigns its own wire range in the original row. -/
++def Format.rowChanges (f : Format) (program : Bool) (old fresh : Entry) : Writes :=
++  let assign off width proj : StateM Writes Nat := do
++    let value := proj fresh
++    if proj old != value then modify ((old.base+off,f.encode value width) :: ·)
++    return value
++  ((rowFields f program old.base assign (fun _ _ _ => pure ())).run []).2
++
++abbrev Entry.bound (s : Entry) (pos va size : Nat) : Entry :=
++  {s with file := ⟨pos,size⟩, va, extent := size}
+ 
+ def emit (src : ByteArray) (ws : Writes) : ByteArray :=
+   ws.foldl (fun b (i,raw) => raw.copySlice 0 b i raw.size) src
+@@ -254,7 +287,7 @@
+     let original := compatible ps page && filePagesWith ps page (accept fromLoad.info) old.file.pos old.va old.file.len
+     if original then filePagesWith ps page (accept load.info) pos va len else page != 4096)
+   if inside then return ⟨pos,va,⟨0,0⟩,[]⟩
+-  return ⟨pos,va,memory,[f.putWord load.base (f.rowSize true) size, f.putWord load.base f.memorySize size]⟩
++  return ⟨pos,va,memory,f.rowChanges true load (load.bound load.file.pos load.va size)⟩
+ 
+ structure TableSpec where
+   pos : Nat
+@@ -278,22 +311,6 @@
+ 
+ def withProgramTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat) :=
+   bases.filter fun n => (f.read ((Area.mk n 4).bytes src) 0 4).toOption == some kind
+-
+-/-- One field schema describes the representation of each observed row component.
+-    A byte reader uses its offset and width; a field correspondence may also use
+-    its projection from the interpreted row. -/
+-def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
+-    (field : Nat → Nat → (Entry → Nat) → Except String Nat) : Except String Entry := do
+-  let kind ← field (if program then 0 else 4) 4 (·.kind)
+-  let pos ← field (f.rowOffset program) f.width (·.file.pos)
+-  let size ← field (f.rowSize program) f.width (·.file.len)
+-  let va ← field (f.rowAddress program) f.width (·.va)
+-  let extent ← if program then field f.memorySize f.width (·.extent) else pure size
+-  let info ← field (f.rowInfo program) 4 (·.info)
+-  let align ← field (f.rowAlignment program) f.width (·.alignment)
+-  unless (!program && kind == 8) || pos+size ≤ fileSize do throw "ELF extent exceeds file"
+-  let name ← if program then pure 0 else field 0 4 (·.nameIndex)
+-  return ⟨base,kind,⟨pos,size⟩,va,extent,info,align,name⟩
+ 
+ def readEntry (f : Format) (fileSize : Nat) (program : Bool) (base : Nat) (bytes : ByteArray)
+     (rowStart : Nat := 0) : Except String Entry :=
+--- a/editor/Editor/SectionSymbols.lean
++++ b/editor/Editor/SectionSymbols.lean
+@@ -84,4 +84,11 @@
+             "changed implicit relocation addend"
+   return fields
+ 
++/-- Assign a section's changed directory fields and transport its registered section
++    symbols from their original definition. The two sets have different subscribers. -/
++def sectionBinding (src : ByteArray) (ss : Array Entry) (s : Entry) (idx : Nat)
++    (fresh : Entry) (held : List Area := []) : Except String (Writes × Writes) := do
++  return ((Header.format src).rowChanges false s fresh,
++    ← sectionSymbolFields src ss s idx fresh.va fresh.file.len held)
++
+ end Editor.Dynamic
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -872,9 +872,8 @@
+ 
+ private def poolFields (v : Image) (src : ByteArray) (pos va size : Nat) : E Writes := do
+   let f := Header.format src
+-  let fields := [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
+-    f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
+-  return (← sectionSymbolFields src v.ss v.strtab v.dynamic.info va size) ++ fields
++  let (fields,syms) ← sectionBinding src v.ss v.strtab v.dynamic.info (v.strtab.bound pos va size)
++  return syms ++ fields ++ [f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
+ 
+ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
+   let append := !stay && l.info == 4 && l.file.stop == src.size
+--- a/theory/ElfTheory/ExtendedLoad.lean
++++ b/theory/ElfTheory/ExtendedLoad.lean
+@@ -46,8 +46,7 @@
+ def programs := projected s.pre s.row s.post
+ def va := s.old.va + (pos-s.old.file.pos)
+ def writes : Writes :=
+-  let f := format src
+-  [f.putWord s.old.base (f.rowSize true) s.row.extent, f.putWord s.old.base f.memorySize s.row.extent]
++  (format src).rowChanges true s.old s.row
+ 
+ /-- A read of an old partial file page can see new bytes at EOF even when the
+     file origin is unchanged. Enroll original file spans, including origins
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -60,7 +60,7 @@
+   if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file
+ 
+ def Plan.sections (p : Plan src name) := p.original.root.sections.map fun s =>
+-  if s.base == p.pool.base then {s with file := ⟨p.pos,p.payload.size⟩, va := p.va, extent := p.payload.size}
++  if s.base == p.pool.base then s.bound p.pos p.va p.payload.size
+   else if s.base == p.tail.base then {s with file := p.tailArea} else s
+ 
+ def Plan.tailData (p : Plan src name) :=
+@@ -166,11 +166,9 @@
+   let directories ← directories? src
+   guard ((g.named.file::directories).Pairwise fun x y => !x.overlaps y)
+   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
+-  let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
++  let (fields,syms) ← (Dynamic.sectionBinding src g.sections pool g.named.info (pool.bound pos va width) (directories ++ foreignSegments)).toOption
+   guard (preserves src [tail.file] syms)
+-  let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
+-    f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
+-    f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
++  let head := loc.writes ++ fields ++ f.rowChanges false tail {tail with file := ⟨max (pos+width) tail.file.pos,tail.file.len⟩}
+   let writes := head ++ syms
+   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
+   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
+--- a/theory/ElfTheory/TableExtent.lean
++++ b/theory/ElfTheory/TableExtent.lean
+@@ -1,4 +1,5 @@
+ import Editor.Window
++import Editor.SectionSymbols
+ import ElfTheory.NeededRead
+ 
+ namespace ElfTheory.TableExtent
+@@ -76,13 +77,14 @@
+   let tail ← ps.toList.findSome? fun load => do
+     readableTail? src ps ss [header,ph,sh] {pool with file := original l, extent := (original l).len}
+       load n (!moved) (sameFlags := moved) (withinLoad := !moved)
+-  let mut words := [(d.pos,le n 8),(s.pos,le n 8)]
++  let held := [header,ph,sh] ++ ps.toList.filterMap fun p => if [1,6].contains p.kind then none else some p.file
++  let (fields,syms) ← (Editor.Dynamic.sectionBinding src ss pool declared.info (pool.bound tail.pos tail.va n) held).toOption
++  let mut words := [f.putWord d.pos 0 n]
+   if moved then
+     guard (dynamic.file.covers ⟨l.poolPointerWord,8⟩ &&
+       decide ([header,ph,sh,dynamic.file].Pairwise (fun a b => a.overlaps b = false)))
+-    words := words ++ [(l.poolPointerWord,le tail.va 8),f.putWord pool.base (f.rowAddress false) tail.va,
+-      f.putWord pool.base (f.rowOffset false) tail.pos]
+-  let fields := tail.writes ++ words
++    words := f.putWord l.poolPointerWord 0 tail.va :: words
++  let fields := tail.writes ++ words ++ fields ++ syms
+   guard (!moved || decide (fields.Pairwise (fun (p,x) (q,y) => (Area.mk p x.size).overlaps ⟨q,y.size⟩ = false)))
+   return ⟨⟨tail.pos,n⟩,fields,fileReaders ps [tail.memory]⟩
+ 
