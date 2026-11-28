@@ -115,4 +115,21 @@ def check(work, small, broad, stock, first, rows, env):
         obs = live(out,link,73)
         assert obs==newobs
         link.unlink()
+    # At st_name == sh_size-1 the name is empty; at sh_size the name is invalid.
+    # Neither is a reason to reject a spelling that fits without changing DYNAMIC.
+    assert raw[names[4]+names[5]-1] == 0
+    link = nextdir/first.name
+    shutil.copyfile(late,link)
+    for index in [names[5]-1,names[5]]:
+        variant = bytearray(raw)
+        struct.pack_into('<I',variant,pos,index)
+        src = moved/'name-control'
+        src.write_bytes(variant)
+        src.chmod(0o755)
+        assert live(src,first,42)==oldobs
+        outputs = [moved/'prior-fit',moved/'comparison-fit']
+        for tool,out in zip([small,broad],outputs):
+            edit(tool,src,out,'--set-rpath','$ORIGIN/release',True)
+            assert live(out,link,73)==oldobs
+        assert outputs[0].read_bytes()==outputs[1].read_bytes()
     print('gold _DYNAMIC (root, size, pool, index, fixed low byte)',oldobs,'->',newobs)
