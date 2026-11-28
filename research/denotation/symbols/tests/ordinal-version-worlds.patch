@@ -1,0 +1,74 @@
+--- a/theory/ElfTheory/RenamePlacement.lean
++++ b/theory/ElfTheory/RenamePlacement.lean
+@@ -13,6 +13,7 @@
+   names : Array ByteArray
+   descriptors : Array ByteArray
+   versions : Option ByteArray
++  activeVersions : List (Nat × ByteArray)
+   indices : List (Nat × SymbolHash.Index)
+   foreignNames : List ByteArray
+   controls : List (Nat × ByteArray)
+@@ -41,6 +42,7 @@
+   let named := fun (n : String) => (·.map Entry.base) <$> (scope.lookup? n.toUTF8).toOption
+   guard ((← named ".dynsym") == some sym.base && (← named ".dynstr") == some pool.base)
+   let mut versions := none
++  let mut activeVersions := []
+   let mut hashes := []
+   let mut indices := []
+   for (kind,tag,label) in [(5,4,".hash"),(0x6ffffff6,0x6ffffef5,".gnu.hash"),(0x6fffffff,0x6ffffff0,".gnu.version")] do
+@@ -49,12 +51,19 @@
+     let addresses := NeededRead.values o.rows tag
+     if sections.isEmpty && addresses.isEmpty then continue
+     let [s] := sections | none
+-    guard (addresses == [s.va] && (g.sections[s.info]?).map (·.base) == some sym.base &&
++    let [va] := addresses | none
++    guard ((g.sections[s.info]?).map (·.base) == some sym.base &&
+       ((NeededRead.mapped g.programs s.va s.file.len g.pages).run.run src).toOption == some s.file)
+     if kind == 0x6fffffff then
+       guard (s.file.len == 2*symbols.length && Word.readAt src (s.base+56) 8 == some 2)
+       versions := some (s.file.bytes src)
++      activeVersions ← g.pages.mapM fun q => do
++        let values ← (List.range symbols.length).foldlM (init := ByteArray.empty) fun out i => do
++          let (_,pieces) ← ((PoolUses.versionWord g.f src.size g.programs [q] va i).run.run src).toOption
++          return pieces.foldl (fun bytes part => bytes ++ part.2) out
++        return (q,values)
+     else
++      guard (va == s.va)
+       let ix ← (SymbolHash.observe g.f (kind != 5) (s.file.bytes src) names).toOption
+       indices := (kind,ix) :: indices
+       hashes := s :: hashes
+@@ -66,7 +75,7 @@
+     let ws := (indices.filter t.file.covers).map fun w => (w.pos-t.file.pos,g.f.encode 0 w.len)
+     (t.kind,emit (t.file.bytes src) ws)
+   let kept := others.map (·.old)
+-  return ⟨o,pool,layout,sites,hashes,⟨names,bodies,versions,indices,foreignNames,controls,kept⟩⟩
++  return ⟨o,pool,layout,sites,hashes,⟨names,bodies,versions,activeVersions,indices,foreignNames,controls,kept⟩⟩
+ 
+ def observe (src : ByteArray) := (source? src).map Source.reading
+ 
+@@ -173,7 +182,8 @@
+     Option (Realization src (requested s.reading m)) := do
+   let wanted := requested s.reading m
+   guard (!m.contains .empty && wanted.names.all (fun n => !n.data.contains 0))
+-  let _ ← (SymbolHash.separated s.o.root.f s.reading.names s.reading.descriptors wanted.names s.reading.versions).toOption
++  for versions in s.reading.versions :: s.reading.activeVersions.map (some ·.2) do
++    let _ ← (SymbolHash.separated s.o.root.f s.reading.names s.reading.descriptors wanted.names versions).toOption
+   let ss := s.o.root.sections
+   let owns := fun (t : Entry) => [5,6,11,0x6ffffff6,0x6ffffffd,0x6ffffffe].contains t.kind || t.base == s.pool.base
+   guard (ss.all fun a => !owns a || ss.all fun b => a.base == b.base || b.kind == 8 || !a.file.overlaps b.file)
+@@ -208,6 +218,15 @@
+   obtain ⟨s,h,rfl⟩ := Option.map_eq_some_iff.mp old
+   simp [publication?,checked?,h,same,Option.attach]
+ 
++/-- Every originally observed ordinal keeps its spelling under the simultaneous map. -/
++theorem unchanged_names (old : observe src = some r)
++    (stable : ∀ n ∈ r.names, m.getD n n = n) :
++    publication? src m = some (src,r.names.any m.contains) := by
++  apply unchanged old
++  have eq : r.names.map (fun n => m.getD n n) = r.names := by
++    exact (Array.map_congr_left (g := id) stable).trans (Array.map_id r.names)
++  simp [requested,eq]
++
+ theorem publishes (ok : publication? src m = some (out,matched)) :
+     ∃ r, observe src = some r ∧ observe out = some (requested r m) ∧
+       ResolutionNote.state src = ResolutionNote.state out := by
