@@ -1,0 +1,298 @@
+{
+  "subject": "Broader editor GNU version-key transport under a changing path. Two fresh runs of the public executables, not the selected command.",
+  "decision": {
+    "status": "Rejected. Passing all old suite entries does not establish live version binding.",
+    "counterexample": "Independent partial-version.py replay. A PT_LOAD with p_filesz=9 and p_memsz=16 at the five-word VERSYM reading 0x3fe8c supplies the final byte as initialized zero. Before SET the effective words (0,15,15,0,0) give calls (35,61). This candidate publishes (0,15,29,0,0); lazy and eager calls fail. When p_filesz=10 makes the complete array file-backed, the candidate points VERSYM at VA 766 and retains both calls. A wholly file-backed Option cannot distinguish the before and after partially backed memory arrays.",
+    "replay": "705922cc0:research/denotation/package-binding/partial-version.py",
+    "attribution": "Counterexample discovered separately by the package reviewers and independently reproduced here via partial-version.py CANDIDATE --historical: 9 0x3fe8c broken / 10 0x2fe preserved. Prebinding only DT_VERSYM on the same nine-byte source allows the ordinary SET to preserve both calls."
+  },
+  "sources": {
+    "base": "cea3ba766a7ee1d2b52b8eba3eb4a977f9c5782f",
+    "patch_sha256": "1966c3f4d8b64f3f62a451fef0b9b02d6b669745c31b1809ca2d58124b89dcb0",
+    "patch": "d9b17bc5c63a663867c2571e1b6322a8723e3ec3:research/denotation/package-binding/version-retag.patch",
+    "changed": {
+      "editor/Editor/Dynamic.lean": {
+        "base": "3d0b02860626bfe5548fd6e78a60abf34ef0ee41faa72c8cf058451b8743996a",
+        "trial": "024a75387901678e0f6d55286901037f085ee315eb72fc0581db0b6768b2e0f9"
+      },
+      "editor/proofs/FileRealization.lean": {
+        "base": "339bcaf739a14f8b6dc197ea95fc8cb288fa828efd1d3233ed8449cf30903a8e",
+        "trial": "c319f4f84757ec69ecba22bfea24678f57cd0fbaf17cc841289d9332155ac6cd"
+      },
+      "editor/proofs/WheelStage.lean": {
+        "base": "e075869079f4163ea2ad49617b3ca78bfa2c73662c67c5fb7f92e4ea6f605598",
+        "trial": "7287de3390170acabb6dcd0ffdeb78f6a64aa4f461886451cea875586bb57a01"
+      }
+    }
+  },
+  "upstream": {
+    "pin": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "setup": "research/denotation/symbols/gnu-order-suite.json#suites.setup",
+    "invocation": "make -j1 -C tests check. Both private copies replaced src/patchelf in the same fixed path. Restored pristine tests.tar before each role. PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25, single CPU 11, nice 10.",
+    "ordered_inventory": "research/denotation/symbols/effective-dynamic-suite.json#entries",
+    "inventory": "Automake credits 75 entries in 74 distinct script targets, with empty-note.sh listed twice.",
+    "status": {
+      "TOTAL": 75,
+      "PASS": 64,
+      "SKIP": 10,
+      "FAIL": 1,
+      "ERROR": 0
+    },
+    "named_verdict_changes": {},
+    "named_map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9",
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "property": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+    "remaining_failure": [
+      "patching ELF file 'scratch/invalid-elf/invalid-shrstrtab-idx'",
+      "not modified, but alwaysWrite=true",
+      "writing /dev/null",
+      "FAIL invalid-elf.sh (exit status: 1)"
+    ],
+    "rename_products_sha256": {
+      "libmapped.so": "0cf4ae8b6c3e2792e10251e660bc6bd621c4ef2659aa05dd37069bb5242009e6",
+      "libreversed.so": "be2169ac8330f1e787499a0180fe3755d25dc987c6b3aa98684a3a78be9d02f6",
+      "env/libmany-syms.so": "0a5a724436b63ae35a604aadbfc0d4effd76fe93831488aad5d2390159a8fe59",
+      "env/many-syms-main": "ffd9a08029e60f74984dc1d7f0eb1b12ba8a5bbb4aa965058cd11dc9eccde925",
+      "env/libnewrpath.so": "f82d9568df354243de5be0b2f1268f143851bcba5cbcdae229811b3542492472"
+    },
+    "binaries": {
+      "baseline": {
+        "sha256": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+        "bytes": 9002896,
+        "elapsed_seconds": 26.13,
+        "loadavg_at_start": [
+          78.07958984375,
+          56.64501953125,
+          37.6650390625
+        ]
+      },
+      "candidate": {
+        "sha256": "5efecd3e0de24f7c630cac430329ac38d0ae492f584c7bb24366023dcb13ead8",
+        "bytes": 9059248,
+        "elapsed_seconds": 27.64,
+        "loadavg_at_start": [
+          71.71875,
+          63.89599609375,
+          43.59765625
+        ]
+      }
+    }
+  },
+  "linked_provider": {
+    "fixture": "research/denotation/package-binding/version-index.py::prepare and calls, unmodified input, changed only the declared one-byte STT_OBJECT subscriber at VA 798 or 799. The prebound input also points DT_VERSYM to nominal VA 766.",
+    "ordinary_argv": "--print-rpath [--force-rpath] --set-rpath '$ORIGIN/new' --output DEST SOURCE",
+    "observations": "Every invocation first printed $ORIGIN/old. The produced file printed $ORIGIN/new on the following ordinary query. Values in the table are direct results of both lazy and eager original-ordinal calls and the original enrolled byte.",
+    "versions": {
+      "default-0-original.so": {
+        "original_sha256": "a28f96ca24b5b2d973075f31e3ff8ec8475e85232fb933acb5a88191d55f3e4b",
+        "baseline_sha256": "35f1d284da92362cc30751b89b701315730451ffec79a119f1f19bd010aad241",
+        "candidate_sha256": "493209d9126263be004dbe246a08123f6e8ab6088c797fe1529c3be5288d0a56",
+        "published_size": 67864,
+        "old_process": -11,
+        "candidate_process": [
+          35,
+          61,
+          15
+        ]
+      },
+      "force-0-original.so": {
+        "original_sha256": "a28f96ca24b5b2d973075f31e3ff8ec8475e85232fb933acb5a88191d55f3e4b",
+        "baseline_sha256": "3d8aad203740279f16929c9bf365b7c2776ac2d96038b201c738415802f6f061",
+        "candidate_sha256": "3d8aad203740279f16929c9bf365b7c2776ac2d96038b201c738415802f6f061",
+        "published_size": 67864,
+        "old_process": [
+          35,
+          61,
+          15
+        ],
+        "candidate_process": [
+          35,
+          61,
+          15
+        ]
+      },
+      "prebound-0-original.so": {
+        "original_sha256": "1773a36d32a3af0f145f71a8c068b72ac6860f8eb464eb82fd0e25d74c408b9c",
+        "baseline_sha256": "493209d9126263be004dbe246a08123f6e8ab6088c797fe1529c3be5288d0a56",
+        "candidate_sha256": "493209d9126263be004dbe246a08123f6e8ab6088c797fe1529c3be5288d0a56",
+        "published_size": 67864,
+        "old_process": [
+          35,
+          61,
+          15
+        ],
+        "candidate_process": [
+          35,
+          61,
+          15
+        ]
+      },
+      "default-1-original.so": {
+        "original_sha256": "e7ded3c606967282baefb7f7e955ba7244205ff6bfd9552b897bf4148a69a164",
+        "baseline_sha256": "a309206f7e497ed5b607bef5be5e3719fd19926bcdb4b37f02ecd55ef8308a17",
+        "candidate_sha256": "fe614dc1861b38bbe13e29faf0772ec08ce0bb108d1323c6e8783166f6b114e5",
+        "published_size": 67864,
+        "old_process": -11,
+        "candidate_process": [
+          35,
+          61,
+          0
+        ]
+      },
+      "force-1-original.so": {
+        "original_sha256": "e7ded3c606967282baefb7f7e955ba7244205ff6bfd9552b897bf4148a69a164",
+        "baseline_sha256": "16cc0a96f78fa85fc0e6120230118896b13ac882130366404942ab89cb539721",
+        "candidate_sha256": "16cc0a96f78fa85fc0e6120230118896b13ac882130366404942ab89cb539721",
+        "published_size": 67864,
+        "old_process": [
+          35,
+          61,
+          0
+        ],
+        "candidate_process": [
+          35,
+          61,
+          0
+        ]
+      },
+      "prebound-1-original.so": {
+        "original_sha256": "5ae9835e263b44a4bc312aa385ba0fac6a350759cf3d5187f40aa468e9d33a39",
+        "baseline_sha256": "fe614dc1861b38bbe13e29faf0772ec08ce0bb108d1323c6e8783166f6b114e5",
+        "candidate_sha256": "fe614dc1861b38bbe13e29faf0772ec08ce0bb108d1323c6e8783166f6b114e5",
+        "published_size": 67864,
+        "old_process": [
+          35,
+          61,
+          0
+        ],
+        "candidate_process": [
+          35,
+          61,
+          0
+        ]
+      }
+    },
+    "direct_rebind": "For both default sources the trial result is byte-identical to the previous successful prebound output. The four force/prebound results match the baseline byte for byte. These default outputs use the pointer-rebind form. The separately exercised occupied-key transport and following REPLACE have their controls in version-index.py.",
+    "fixture_source_revision": "0477186a8c2061340ad07617f4f46cb72e6c4116"
+  },
+  "whole_source": {
+    "units": "[number of files, physical newline count, bytes, sha256] for sorted path NUL content NUL. Inventory and five adapters are identical to research/denotation/symbols/gnu-order-suite.json#whole_source.broader_full_paths.",
+    "scopes": {
+      "broad_runtime": {
+        "before": [
+          24,
+          4603,
+          251061,
+          "d480b092391b1f1f74a88c960234b51b1a7baf4a273dee132b0bf9f51c20bde7"
+        ],
+        "after": [
+          24,
+          4751,
+          260145,
+          "e6931aaca39b7eb9a0d8c725bf78deba3be6d93a4a34565fd02d6d5cea1c1961"
+        ]
+      },
+      "broad_registered": {
+        "before": [
+          72,
+          7766,
+          441110,
+          "b89cfd680e20dd6d0b199812c0ebbbc92d27580b832b5f9a250fb2279bb19c42"
+        ],
+        "after": [
+          72,
+          7922,
+          451088,
+          "0253f6ecd1b1046cee560e7d6dfbf4f18fadeef6e31bec94aa77f25f40e2cbcd"
+        ]
+      },
+      "broad_with_adapters": {
+        "before": [
+          77,
+          7954,
+          448272,
+          "4e4288fc1664c2878cdaa1d8d2ec7833f00ffde67a6801e5033fbd662a25a454"
+        ],
+        "after": [
+          77,
+          8110,
+          458250,
+          "100de2e441f8979227fb6a4b67ea9023e26b7b0b2da4cd5d9c1bcc4eddef61a6"
+        ]
+      }
+    },
+    "selected": "None of the three changed modules occur in the selected editor inventory."
+  },
+  "proof": {
+    "registered_command": "Re-elaborate the changed sources and transitive Main / editor and proof clients with pinned Lean 4.36.0-rc2, warningAsError=true, maxHeartbeats=1500000. Reuse unchanged registered interfaces. Run leanchecker --fresh Audit with the resulting private facets first in LEAN_PATH.",
+    "strict_modules": [
+      "editor/Editor/Dynamic.lean",
+      "editor/Editor/DynamicPrefixProof.lean",
+      "editor/Editor/Interpreter.lean",
+      "editor/Editor/ResolutionCache.lean",
+      "editor/Editor/ResolutionNote.lean",
+      "editor/Editor/SymbolRename.lean",
+      "editor/Editor/SymbolVersion.lean",
+      "editor/Editor/TerminalRow.lean",
+      "editor/Main.lean",
+      "editor/proofs/AbiFile.lean",
+      "editor/proofs/Audit.lean",
+      "editor/proofs/ClearFile.lean",
+      "editor/proofs/ClearedWord.lean",
+      "editor/proofs/Compound.lean",
+      "editor/proofs/FileReading.lean",
+      "editor/proofs/FileRealization.lean",
+      "editor/proofs/FirstPath.lean",
+      "editor/proofs/FittingNames.lean",
+      "editor/proofs/FlagFile.lean",
+      "editor/proofs/ForceStage.lean",
+      "editor/proofs/ForcedGeometry.lean",
+      "editor/proofs/Local.lean",
+      "editor/proofs/Named.lean",
+      "editor/proofs/NeededGeometry.lean",
+      "editor/proofs/NixFixup.lean",
+      "editor/proofs/NixPackage.lean",
+      "editor/proofs/NoSort.lean",
+      "editor/proofs/OneInput.lean",
+      "editor/proofs/PathConstruction.lean",
+      "editor/proofs/ProjectedPath.lean",
+      "editor/proofs/Provider.lean",
+      "editor/proofs/Public.lean",
+      "editor/proofs/Published.lean",
+      "editor/proofs/RemoveFile.lean",
+      "editor/proofs/RemoveSource.lean",
+      "editor/proofs/Resident.lean",
+      "editor/proofs/Roster.lean",
+      "editor/proofs/Slot.lean",
+      "editor/proofs/SonameFile.lean",
+      "editor/proofs/SourceFile.lean",
+      "editor/proofs/VersionFields.lean",
+      "editor/proofs/Warning.lean",
+      "editor/proofs/WheelDirectory.lean",
+      "editor/proofs/WheelFile.lean",
+      "editor/proofs/WheelStage.lean",
+      "editor/proofs/Window.lean",
+      "editor/proofs/Winner.lean"
+    ],
+    "audit_source_sha256": "e9b8546effb88f410a1ffe98415a9a819e6fb3dee1bafb7c1192b453f3b5859a",
+    "audit_olean_sha256": "dbbdb3de04fa82114d8d821ee7774f9b02c55eb1d848cebd5c5c86c2d1629cc7",
+    "main_olean_sha256": "3cd794d1625cf7482779ffff9c92bbbe81a1935d409cc6a5501d988cf705c15b",
+    "fresh_kernel_exit": 0,
+    "source_and_kernel_seconds": 416.17,
+    "scope": {
+      "result": "Dynamic.edit_versions applies to every successful Dynamic.edit. For a changing path on an original that declares DT_VERSYM, it acquires the named and per-page SHT_GNU_versym/verneed/verdef payloads and compares them at fresh roots. The result keeps the original bytes at each enrolled file area. Its target is the original version reading or the result of one transposition computed on the original. With no such path/tag the optional version goal is empty.",
+      "exchange_domain": "The implemented exchange accepts two distinct requester-local keys 3..32767, preserves the hidden flag, rejects a changed defined-symbol ordinal and excludes advertised version definitions. It checks original Vernaux byte records and retains other subscribed fields. The postcondition describes table bytes and the original enrolment. Following versioned calls and provider withdrawal are separate process observations.",
+      "source_implication": "Fit.fromAssignment in FileRealization.lean now also requires the original version basis and versionAccepts on the proposed emitted image for its direct schedule. WheelStage checks that additional condition on View.schedule before deriving the ordinary result. No corresponding independently sufficient original-only capacity implication for a forced exchange follows from these two changed adapters."
+    }
+  },
+  "cleanup": {
+    "private_fixed_tree_allocated_before_removal": 35094528,
+    "private_proof_and_package_tree_allocated_before_removal": 127770624,
+    "loans_released": true
+  }
+}
