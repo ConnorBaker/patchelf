@@ -1,0 +1,66 @@
+{
+  "comparison": "Corrected public optional-argument wrappers rebuilt with every transitive project interface/object from the archived tree. Historical 9e84c8e2 used six rebuilt modules and precompiled client objects; that old source graph failed to elaborate Editor.Interpreter. Its raw binary and suite remain recorded only with that historical scope.",
+  "prior_mixed": "2b2ced9dc:research/denotation/formats/interpreter-roles-suite.json",
+  "prior_extended": "8d9b7dde3:research/denotation/formats/extended-interpreter-suite.json",
+  "assembly": [
+    "git archive 20bcc671913fae8ef0291678f8ba945a0e766a00 theory editor",
+    "Use the recorded resident-header-roles, assigned-header-roles, bounded-header-roles, joint-growth, joint-growth-repeat, interpreter-occurrences, extended-interpreter, interpreter-range, interpreter-roles-runtime patch sequence.",
+    "Apply dfb50b282:research/denotation/formats/interpreter-roles-{forward,proof}.patch in that order."
+  ],
+  "corrected": {
+    "forward_patch_sha256": "4a65d63b9f94841b5e51ec27a91cbb541efbbd5625a7d29a962a29350f1776da",
+    "proof_patch_sha256": "121372e14afed800ade89b06ef4c2d573019f605b1fb113188189e5145f694da",
+    "editor/Editor/SectionSymbols.lean": "0b9e37d3491e81eeff40ec73c50f2637d5ff125441904efc31f8150b47bcf31c",
+    "theory/HeaderRolesSource.lean": "bbde6e17a54b3c1f0d59763262e5d5934fdb94fe128db57ba6366571a9707afc"
+  },
+  "build": {
+    "source": "Pristine archived source, no .lake project facets and both LEAN_PATH and LEAN_SRC_PATH unset. Pinned Lean 4.36.0-rc2 SDK, LEAN_NUM_THREADS=1, nice 15, CPU 11. From theory/: lake -KwarningAsError=true --fail-fast build ElfTheory patchelf-theory +Editor.Interpreter:olean. Registered roots include HeaderRolesSource and JointGrowthSource. Build succeeded, 196 jobs. Lake reported two existing deprecated names in Editor.StringPool and Stack.",
+    "one_minute_load_before_after": [
+      70.59,
+      34.98
+    ],
+    "logical_cpus": 20,
+    "native_size": 8926960,
+    "native_sha256": "1f961686c570349bf33647581c9fd6ce0f6b165c6816b5790a7398a2902589c1",
+    "fresh_olean_sha256": {
+      "HeaderRolesSource.olean": "b1ce45d02f27305eb8163a5da96c851ed1452b5d15c48fbff50dfde0b8d4054e",
+      "JointGrowthSource.olean": "79eec109c79c58745e3523e673fbecd201afe727e790f3374ff47228f9f24b3b",
+      "Editor/Interpreter.olean": "3fbe827265000e05e894acaa4e64818c7e21ac8f6759c9ebf5f35370a1a0b26f",
+      "Editor/SectionSymbols.olean": "e0526413baa654da958bf599e435d5fd12333d63d5c4a57cae8cb961b7b88efb"
+    }
+  },
+  "suite": "The same pinned 2b4b49d36 upstream suite, separate absolute tree for tests at /tmp/elf-format-suite.CSK8BBKA/up, exact method and four fixture digests in prior_extended. Checked all four before and after, plus original tests/simple before. New native alone re-executed at nice 10, CPU 11, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25.",
+  "totals": {
+    "TOTAL": 75,
+    "PASS": 40,
+    "SKIP": 9,
+    "FAIL": 26,
+    "ERROR": 0
+  },
+  "map_sha256": "716a353bbe91b87f1fd60f24d7f580c9929537f9ee7eee955597714d3541602e",
+  "changes_from_mixed": {},
+  "changes_from_prior_extended": {
+    "contiguous-note-sections.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "scope": "All 74 distinct verdicts independently compared, including the twice-run empty-note.sh among 75 entries. GNU build-ID and interpreter checks for the contiguous-note output can be recovered from the byte-identical file recorded in prior_mixed. No newly passing script launches this particular foreign interpreter.",
+  "matched_output_sha256": {
+    "contiguous-note-sections.sh": "4f6bc926e9dbd1bbdb6f3cac0ff6dd583520f1be380d5dec66ad60f1eabc4155",
+    "set-interpreter-long": "514e4faed69c3a42c6cc85385472bdef139b3a2b91e15bf91dbcd26a34638654",
+    "set-interpreter-same": "b340f33ecaf3c89ce2cff0e3e6e10f8d498958e8450cbebe7763a6c7ee712666",
+    "no-rpath": "85a99e29491bbbf6ec2448e2c7ae31682652b3c5c756c376cf07ad47d3715ffa"
+  },
+  "property_log": [
+    "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.lqg4kB",
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "cleanup": {
+    "upstream_suite_allocated_bytes_removed": 28450816,
+    "build_allocated_bytes_removed": 83886080,
+    "loans": "Native and interface borrowers released. Suite, property and clean build directories removed and verified absent."
+  },
+  "proof_verification": "The independent integrator ran leanchecker --fresh separately on both recorded proof roots with these freshly built facets and verified the 79-file source, manifest and adapter inventory and project importArts of both proof roots, Editor.Interpreter, ElfTheory and ReplacementCmd."
+}
