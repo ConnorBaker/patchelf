@@ -1,0 +1,181 @@
+{
+  "subject": "Broader research editor. Pointwise GNU version table reads during a changing path edit.",
+  "baseline_source": "cea3ba766a7ee1d2b52b8eba3eb4a977f9c5782f",
+  "baseline_native": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+  "candidate_native": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+  "candidate_bytes": 9075928,
+  "historical_whole_extent_trial": "c9c6f800ebb08a5f387b04e843448b231a2d9cb8:research/denotation/package-binding/version-retag-suite.json",
+  "source_patch": "24d4e0136:research/denotation/package-binding/version-retag-pointwise.patch",
+  "patch_sha256": "df8d30de13da194a149f6c5a71ae4bc1ab8dd8d936e6594d31c93eeb2367084a",
+  "changed_sources_sha256": {
+    "editor/Editor/Dynamic.lean": "4bd33b876fbb56e6437adae5826d1185b3e8c2fd7a623da8da81c2f44997afcb",
+    "editor/proofs/FileRealization.lean": "c319f4f84757ec69ecba22bfea24678f57cd0fbaf17cc841289d9332155ac6cd",
+    "editor/proofs/WheelStage.lean": "7287de3390170acabb6dcd0ffdeb78f6a64aa4f461886451cea875586bb57a01"
+  },
+  "source_policy": "An active changed path with DT_VERSYM re-elects each section ordinal and effective byte for each original page world under main-program and DSO loading rules. It compares the byte value and readable/fault status. Physical file bytes and zero-initialized memory can satisfy the same read. A forced requester transposition excludes defined ordinals and restricts local keys to 2 < key < 0x7f00. The declared hidden bits and original enrolled bytes remain required. Fit.fromAssignment still requires the elected original version basis plus acceptance of the proposed direct output; WheelStage checks View.schedule. The public result certifies its own computed projection; these are distinct from a general theorem about every glibc symbol lookup.",
+  "upstream": {
+    "setup": "c9c6f800ebb08a5f387b04e843448b231a2d9cb8:research/denotation/package-binding/version-retag-suite.json#upstream (restored pristine fixed-path 2b4b49d36 fixtures in both new runs, AArch64, make -j1, CPU 11, nice 10).",
+    "all_entries": "research/denotation/symbols/effective-dynamic-suite.json#entries, all 75 unchanged including the duplicated empty-note.sh target, 74 separate shell script results.",
+    "status": {
+      "TOTAL": 75,
+      "PASS": 64,
+      "SKIP": 10,
+      "FAIL": 1,
+      "ERROR": 0
+    },
+    "changes_vs_baseline": [],
+    "changes_vs_5efecd3e": [],
+    "map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9",
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "property": [
+      "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ],
+    "five_rename_outputs": "All five identical to the exact hashes stored in c9c6f800ebb08a5f387b04e843448b231a2d9cb8:research/denotation/package-binding/version-retag-suite.json#upstream.rename_products_sha256",
+    "failure": [
+      "patching ELF file 'scratch/invalid-elf/invalid-shrstrtab-idx'",
+      "not modified, but alwaysWrite=true",
+      "writing /dev/null",
+      "FAIL invalid-elf.sh (exit status: 1)"
+    ]
+  },
+  "single_run_timing": {
+    "baseline_seconds": 13.574,
+    "candidate_seconds": 14.04,
+    "load_at_start": [
+      [
+        29.89306640625,
+        50.22265625,
+        47.72412109375
+      ],
+      [
+        25.2216796875,
+        48.20068359375,
+        47.10302734375
+      ]
+    ],
+    "three_largest_increases_seconds": [
+      [
+        "build-resolution-cache-edits.sh",
+        0.201,
+        0.6113
+      ],
+      [
+        "no-rpath-s390.sh",
+        0.0996,
+        0.2846
+      ],
+      [
+        "no-rpath-armel.sh",
+        0.0987,
+        0.1577
+      ]
+    ],
+    "three_largest_decreases_seconds": [
+      [
+        "property-rewrite.sh",
+        3.335,
+        3.1456
+      ],
+      [
+        "repeated-updates.sh",
+        1.0692,
+        0.9598
+      ],
+      [
+        "rename-dynamic-symbols.sh",
+        5.241,
+        5.207
+      ]
+    ],
+    "method": "Monotonic elapsed until each make PASS/FAIL/SKIP line. Includes intervening harness work. One baseline then one candidate run; no statistical estimation or general speed claim."
+  },
+  "partial_load": {
+    "command": "python3 -B research/denotation/package-binding/partial-version.py CANDIDATE --require-candidate",
+    "script_sha256": "a0170e44fe48ce772c58b8455e0848e0049b02917bd381f2197fd8d94309151e",
+    "public_results": [
+      "9 0x2fe preserved",
+      "10 0x2fe preserved"
+    ],
+    "scope": "On both nine and ten initialized file bytes the source and output retain five VERSYM words (0,15,15,0,0) and calls anchor=61, api=35 under lazy and immediate binding. Each normal SET pivots DT_VERSYM to VA 766. The prior trial broke the nine-byte input."
+  },
+  "package": {
+    "script_sha256": "046e75ed6d0ddd531485d0663fa980daa468a4bf2184d696b10a4959c8adeae9",
+    "command": "version-index.py --old BASELINE --candidate CANDIDATE --require-candidate --follow-up CANDIDATE, including moved REPLACE, provider withdrawal and repeated REPLACE checks. Called check() in a private directory to also fingerprint the files.",
+    "sources_and_outputs": {
+      "original-0": {
+        "input_sha256": "a28f96ca24b5b2d973075f31e3ff8ec8475e85232fb933acb5a88191d55f3e4b",
+        "output_sha256": "493209d9126263be004dbe246a08123f6e8ab6088c797fe1529c3be5288d0a56"
+      },
+      "original-1": {
+        "input_sha256": "e7ded3c606967282baefb7f7e955ba7244205ff6bfd9552b897bf4148a69a164",
+        "output_sha256": "fe614dc1861b38bbe13e29faf0772ec08ce0bb108d1323c6e8783166f6b114e5"
+      },
+      "pointer-original-0": {
+        "input_sha256": "dc8b0b8c5a39df761458264befe099858681a04bc0fd61b34d925b0cbbc78e80",
+        "output_sha256": "68481e12a407ff906cc0e911f037932bcef1bb3da29f653e34fcbca8944b59b4"
+      },
+      "pointer-original--1": {
+        "input_sha256": "c3113b6ed45de8d5cc81a41e1944275729d1b3a582d6a90a728b2403b6f54f14",
+        "output_sha256": "e0af765b4f1320983e4ec81410bf9f54f79920776e45f2c5a80a2daab9fbac6c"
+      },
+      "occupied-subscriber-0": {
+        "input_sha256": "fa4cad30868bec1a1abb0eb4e8c7644f74823436c4c8e91e040854b459f8ce8d",
+        "output_sha256": "c4efed588a41fffd5b7b048828211af9bdbb776526606a63688afcfcfded559d"
+      },
+      "occupied-subscriber--1": {
+        "input_sha256": "2084d20ca3ca56f54e4f21202ef823aa034b9425eac2bb3e8dc7d1fb037bdc76",
+        "output_sha256": "806ec5a4eae7c28421a7c582ddf09a4fc307b3a679b01f19bae3cf960d55ed89"
+      }
+    },
+    "controls": "Printed and bare ordinary SET produce the same file for all six. Forced and prebound path SETs on both neighboring original subscribers also reproduce the exact four earlier successful outputs. The two default results match the first trial on these wholly file-backed sources."
+  },
+  "whole_source": {
+    "inventory": "c9c6f800ebb08a5f387b04e843448b231a2d9cb8:research/denotation/package-binding/version-retag-suite.json#whole_source",
+    "scopes": {
+      "broad_runtime": [
+        24,
+        4776,
+        261617,
+        "5b4b81acb1819fff4e012aa9d444d7ac577c61de6eca61feddc1654a6b1ebf2a"
+      ],
+      "broad_registered": [
+        72,
+        7947,
+        452560,
+        "f9ca553f0019ad68e1a5041b1c8ac5bdfaee62be340c026d75c083b9ea18784b"
+      ],
+      "broad_with_adapters": [
+        77,
+        8135,
+        459722,
+        "e1d32bd041e5bb9ae515674a83a92b582080e999550abe42c98c618a370aa970"
+      ]
+    },
+    "delta_to_broader_baseline": {
+      "lines": 181,
+      "bytes": 11450
+    },
+    "delta_to_5efecd3e": {
+      "lines": 25,
+      "bytes": 1472
+    },
+    "selection": "These three source paths are absent from the selected editor graph."
+  },
+  "kernel": {
+    "toolchain": "Lean 4.36.0-rc2, one thread, CPU 11, nice 10",
+    "scope": "Strictly recompiled the same 47 project source modules as c9c6f800ebb08a5f387b04e843448b231a2d9cb8:research/denotation/package-binding/version-retag-suite.json#proof.strict_modules, including ordinary Main and both proof adapters, using source-matched unaffected interfaces. Ran leanchecker --fresh Audit on the resulting graph. The read-only loan supplied the ordinary binary. This was not a second native link.",
+    "status": 0,
+    "elapsed_seconds_including_source_and_kernel": 375.07,
+    "main_olean_sha256": "e9938597178bd269f3b3e201c4039fccec0a8f5ccdb3fca5cb07a50d44158453",
+    "audit_olean_sha256": "dbbdb3de04fa82114d8d821ee7774f9b02c55eb1d848cebd5c5c86c2d1629cc7"
+  },
+  "cleanup": {
+    "fixed_suite_allocated_before_removal": 43147264,
+    "private_proof_and_package_tree_allocated_before_removal": 130105344
+  }
+}
