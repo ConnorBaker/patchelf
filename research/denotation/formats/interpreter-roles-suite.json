@@ -15,7 +15,8 @@
     "range_patch_sha256": "ff4068e84126a1859a53b5cccf958946efdba9e8028e8c3d2ae45f88e3708e3a",
     "following_runtime_delta_sha256": "1f08bef9f32cf5291c24ed1299ef6c43a73b990d6f30ca4d00537773b9410eb1",
     "one_build": "Pinned Lean 4.36.0-rc2, strict six-module elaboration; source module replacement with the canonical selected object export/link response and Editor.Stack. Sequential nice 15, pinned CPU 11, one-minute load before/after 32.90/34.39 on 20 logical CPUs. No earlier editor binary rebuilt.",
-    "following_runtime_delta": "research/denotation/formats/interpreter-roles-runtime.patch"
+    "following_runtime_delta": "research/denotation/formats/interpreter-roles-runtime.patch",
+    "compatibility": "This measured binary reused previously compiled transitive client objects. A subsequent clean client build rejected Editor.Interpreter: two SectionSymbols wrapper declarations had specialized their previous optional held/payload parameters. The 40-pass observation applies to this mixed-facet 9e84c8e2 executable. Clean source compatibility and the result of a corrected complete rebuild require separate evidence."
   },
   "method": "AArch64, fresh upstream archive at 2b4b49d36b62690860414dd127f567be4f1f3208 using the same absolute /tmp/elf-format-suite.CSK8BBKA/up path and compiler flags as prior. Freshly built upstream test dependencies at nice 10, make -j1. Checked all four fixture SHA-256 values and the upstream simple binary against the prior receipt, reran normal independent-argv-suite.py::suite on CPU 11 with PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25. Old verdicts come from the prior frozen receipt.",
   "fixtures_sha256": {
