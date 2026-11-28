@@ -1,4 +1,7 @@
-"""AArch64 GNU/Linux, GNU ld and cc. Give one or more ordinary patchelf binaries."""
+"""AArch64 GNU/Linux, GNU ld/cc and a built pinned theory with lake on PATH.
+Give one or more historical ordinary editors, or select the expected public
+contract with --uniform (single physical version origin) or --candidate (per world).
+"""
 import ctypes
 import os
 from pathlib import Path
@@ -36,7 +39,31 @@ def observe(lazy=False):
         print("missing api@V1")
 
 
-def main(work, tools, inspect=None):
+def scattered(src, tag, vers):
+    buf = bytearray(src)
+    buf.extend(bytes(0x35000-len(buf)))
+    word = buf[vers[4]:vers[4]+vers[5]]
+    for start in (0x20000,0x30000):
+        buf[start:start+len(word)] = word
+    ph = struct.Struct("<IIQQQQQQ")
+    assert [ph.unpack_from(buf,64+n*56)[0] for n in (3,4)] == [4,0x6474e550]
+    ph.pack_into(buf,64+3*56,1,4,0x20000,0x30000,0x30000,4096,4096,65536)
+    struct.pack_into("<Q",buf,tag+8,0x30000)
+    for name,offset in (("single",0x23000),("split",0x33000),("split-distinct",0x33000)):
+        ph.pack_into(buf,64+4*56,1,4,offset,0x33000,0x33000,4096,4096,65536)
+        if name == "split-distinct":
+            struct.pack_into("<H",buf,0x30002,29)
+        Path(name).write_bytes(buf)
+
+
+def world_reads(file):
+    root = script.parents[4]
+    raw = subprocess.check_output(["lake","env","lean","--run",script.with_name("VersionWordWorlds.lean"),
+                                   Path(file).resolve()],cwd=root/"theory",text=True)
+    return [tuple(map(int,line.split())) for line in raw.splitlines()]
+
+
+def main(work, tools, inspect=None, mode="old", worlds=False):
     os.chdir(work)
     def cc(code, out, *args):
         subprocess.run(["cc","-shared","-nostdlib","-fPIC","-Wl,--hash-style=gnu",*args,
@@ -93,6 +120,8 @@ def main(work, tools, inspect=None):
                 assert result.stdout == ("35 None 35\nmissing api@V1\n" if changed else "35 35 None\n35\n"),result
         if inspect:
             inspect(Path(file).resolve(),changed)
+    if worlds:
+        scattered(Path("disjoint").read_bytes(),tags[0x6ffffff0],vers)
     for tool in tools:
         def edit(src, dst, *flags):
             subprocess.run([tool,*flags,"--set-rpath","$ORIGIN/new","--output",dst,src],check=True)
@@ -100,7 +129,7 @@ def main(work, tools, inspect=None):
         for name in ("disjoint","alias"):
             check(name,False)
             edit(name,"out")
-            check("out",name == "alias")
+            check("out",name == "alias" and mode == "old")
         edit("out","repeated")
         assert Path("out").read_bytes() == Path("repeated").read_bytes()
         edit("alias","forced","--force-rpath")
@@ -112,7 +141,32 @@ def main(work, tools, inspect=None):
         struct.pack_into("<Q",good,tags[0x6ffffff0]+8,vers[3])
         Path("repair").write_bytes(good)
         check("repair",False)
-        print(f"{tool}: original/disjoint/forced/repaired api@V1=35, converted alias api@V2=35, api@V1 absent")
+        if mode != "old":
+            # Keep the old copy installed and withdraw only the new one.
+            Path("provider.so").write_bytes(Path("out").read_bytes())
+            Path("new/libmarker.so").rename("new/withdrawn")
+            attempt = subprocess.run([sys.executable,script,"--observe"],capture_output=True,text=True)
+            assert attempt.returncode != 0 and "libmarker.so" in attempt.stderr, attempt
+            Path("new/withdrawn").rename("new/libmarker.so")
+        if worlds:
+            for name in ("single","split","split-distinct"):
+                check(name,False)
+                source = world_reads(name)
+                expected_pos = [0x20002]*2 + [0x20002 if name == "single" else 0x30002]*3
+                expected_words = [15]*2 + [29 if name == "split-distinct" else 15]*3
+                assert source == list(zip([4096,8192,16384,32768,65536],expected_pos,expected_words)), source
+                dst = name+".out"
+                Path(dst).unlink(missing_ok=True)
+                result = subprocess.run([tool,"--set-rpath","$ORIGIN/new","--output",dst,name],capture_output=True)
+                if mode == "uniform" and name != "single":
+                    assert result.returncode == 1 and not Path(dst).exists(), result
+                    continue
+                assert result.returncode == 0,result
+                assert subprocess.check_output([tool,"--print-rpath",dst]) == b"$ORIGIN/new\n"
+                published = world_reads(dst)
+                assert [(q,v) for q,_,v in published] == [(q,v) for q,_,v in source], published
+                check(dst,False)
+        print(f"{tool}: passed original, published, repeat, forced and repair checks ({mode})")
 
 
 if __name__ == "__main__":
@@ -121,6 +175,9 @@ if __name__ == "__main__":
         observe(len(sys.argv)>2)
     else:
         assert sys.argv[1:], "supply the ordinary editor executable"
-        tools = [Path(arg).resolve() for arg in sys.argv[1:]]
+        args = sys.argv[1:]
+        mode = args.pop(0)[2:] if args[0] in ("--candidate","--uniform") else "old"
+        tools = [Path(arg).resolve() for arg in args]
+        assert tools, "supply the ordinary editor executable"
         with TemporaryDirectory(prefix="elf-export-version-") as work:
-            main(work,tools)
+            main(work,tools,mode=mode,worlds=True)
