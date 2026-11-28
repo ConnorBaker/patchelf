@@ -15,7 +15,7 @@ SOURCES = REPO / "research/production-cli-parity/runtime-path-stop/version-symbo
 PROBE = """
 def renameApi (s : Name) := if s == "api".toUTF8 then "kit".toUTF8 else s
 def realm := world [(("$ORIGIN/new".toUTF8, "libhiapi.so".toUTF8),0)] [] []
-def renamed o s v := changed.lookup (o,s,v)
+def renamed o (i : Import) := changed.lookup (o,i.symbol,i.version)
 private theorem admitted : SymbolCorrespondence realm original renameApi renamed := by
   unfold SymbolCorrespondence
   decide +kernel
@@ -90,7 +90,7 @@ def check(root):
         rows = [client(original, sym) for sym in ("api", "anchor")]
         sites = [r["slot"] for r in rows]
         obs = [next(x for s, ver, x in old["definitions"] if (s, ver) == (r["symbol"], r["version"])) for r in rows]
-        imports = lean_list("⟨" + ",".join(n(r[k]) for k in ("owner", "symbol", "version")) + "⟩" for r in rows)
+        imports = lean_list("⟨" + ",".join(n(r[k]) for k in ("owner", "symbol", "version")) + ",false⟩" for r in rows)
         text = ["import ElfInput", "open PackageBinding", *facts({"provider": old}), WORLD,
                 facts({"provider": new})[-1].replace("def symbols", "def changed"),
                 "def original : Package := { (" + package(rows[0]) + " : Package) with imports := " + imports + " }",

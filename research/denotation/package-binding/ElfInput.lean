@@ -44,7 +44,8 @@ private def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := 
       let hash := SymbolHash.sysvHash name
       unless !owner.isEmpty && (flags == 0 || flags == 2) && hash != 0 && (← get (word-8) 4) == hash do
         throw "unsupported version requirement"
-      result := result.push ((← get (word-2) 2) &&& 0x7fff, flags, owner, name)
+      let other ← get (word-2) 2
+      result := result.push (other &&& 0x7fff, decide (other ≥ 0x8000), flags, owner, name)
   return result.toList
 
 private abbrev Tags := Nat → List Nat
@@ -103,13 +104,13 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
       unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
       unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
       let slot := (← versionWord b f ps vers ordinal) &&& 0x7fff
-      let (_,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
+      let (_,hidden,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
       unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
-      imports := imports.push (query, Import.mk owner symbol name)
+      imports := imports.push (query, Import.mk owner symbol name hidden)
   let observed ← watched.mapM fun n => do
     return (← unique (imports.toList.filter (·.1 == n)) "missing or duplicate watched JUMP_SLOT").2
   return ⟨dirs,observed,needed,
-    versions.filterMap fun (_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
+    versions.filterMap fun (_,_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
 /-- Read a direct package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
 def read (b : ByteArray) (watched : List Name) := withStrings b (imports (fun _ symbol => symbol) b watched)
 

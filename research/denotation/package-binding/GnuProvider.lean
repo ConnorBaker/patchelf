@@ -8,11 +8,11 @@ namespace PackageBinding.GnuProvider
 structure Definition where
   ordinal : Nat
   word : Nat
-  label : ByteArray
+  label : Option ByteArray
   value : Nat
 
 inductive Demand where
-  | explicit (version : ByteArray)
+  | explicit (version : ByteArray) (hidden : Bool := true)
   | legacy
   | newest
 
@@ -20,7 +20,7 @@ inductive Demand where
     version comparisons and its per-object fallback to a single visible version. -/
 def winner (rows : List Definition) (demand : Demand) : Option Definition :=
   match demand with
-  | .explicit v => rows.find? (·.label == v)
+  | .explicit v hidden => rows.find? fun r => r.label.elim (!hidden && r.word < 32768) (· == v)
   | .legacy | .newest =>
     let threshold := match demand with | .legacy => 3 | _ => 2
     (rows.find? (fun r => r.word % 32768 < threshold)).orElse fun _ =>
@@ -67,16 +67,19 @@ def read (src : ByteArray) (watched : List ByteArray) : Except String (List (Byt
     unless (← f.read src (d+4) 1) == 18 && (← f.read src (d+5) 1) % 4 == 0 &&
       0 < sectionIndex && sectionIndex < 0xff00 && value != 0 do throw "outside ordinary strong functions"
     let word ← ElfInput.versionWord src f ps vers i
-    let [(k,label)] := vs.filter (·.1 == word%32768) | throw "ambiguous or missing version slot"
-    unless k ≥ 2 do throw "outside named provider version slots"
+    let k := word % 32768
+    let label ← if k == 1 then pure none else do
+      let [(_,v)] := vs.filter (·.1 == k) | throw "ambiguous or missing version slot"
+      unless k ≥ 2 do throw "reserved provider version slot"
+      pure (some v)
     proposals := proposals.push (name,⟨i,word,label,value⟩)
   return proposals.toList
 
 def named (entries : List (ByteArray × Definition)) (s : ByteArray) :=
   entries.filterMap fun (name,row) => if name == s then some row else none
 
-private def extracted (entries : List (ByteArray × Definition)) (_ : Nat) (s v : Name) :=
-  (winner (named entries s) (.explicit v)).map Definition.value
+def definition (entries : List (Name × Definition)) (i : Import) :=
+  (winner (named entries i.symbol) (.explicit i.version i.hidden)).map Definition.value
 
 /-- The requester has one dependency reached through one directory and the watched providers
     share their advertised versions. Both files must acquire every demanded function. -/
@@ -93,8 +96,8 @@ private def comparePair (p q : Package) (src dst : ByteArray) (σ : Name → Nam
     before := [], after := [], object := id, scope := (·.map Prod.snd)
     openAt := fun d k => if d == dir && k == owner then some 0 else none
     advertises := fun _ v => vs.any fun (_,label) => v == label
-    definition := extracted before }
-  let d := extracted after
+    definition := fun _ => definition before }
+  let d := fun (_ : Nat) => definition after
   letI : Decidable (SymbolCorrespondence w p σ d) := by unfold SymbolCorrespondence; infer_instance
   let certified : Option (PLift (interpret w p = interpret {w with definition := d} (renameSymbols σ p))) :=
     if h : SymbolCorrespondence w p σ d then some ⟨interpret_renameSymbols w p σ d h⟩ else none

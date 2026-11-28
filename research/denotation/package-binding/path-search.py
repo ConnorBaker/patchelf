@@ -54,9 +54,9 @@ end PackageBinding.ElfInput
         before := env, after := [], resident := rs, object := id, scope := (·.map Prod.snd)
         openAt := fun d n => if n == owner then ["$ORIGIN/old".toUTF8,"$ORIGIN/new".toUTF8,"environment".toUTF8].idxOf? d else none
         advertises := fun o v => (providers[o]?.map (·.1.any fun (_,name) => name == v)).getD false
-        definition := fun o s v => do
+        definition := fun o i => do
           let (_,entries) ← providers[o]?
-          return (← GnuProvider.winner (GnuProvider.named entries s) (.explicit v)).value }
+          GnuProvider.definition entries i }
       let bs ← IO.ofExcept ((interpret w p).mapError (toString ∘ repr))
       unless bs.length == 2 && bs.all (fun b => b.named == b.defining) do throw (IO.userError "expected two bindings")
       IO.println (String.intercalate " " (bs.map fun b => toString b.defining ++ ":" ++ toString b.value))

@@ -8,8 +8,8 @@ private def w : World Nat Nat where
   sonames id := if id == 10 then [n "B"] else []
   advertises id ver := id == 10 && ver == n "V1"
   scope roster := 77 :: roster.map Prod.snd
-  definition id s v := if id == 77 && s == n "foo" && v == n "V1" then some 79 else none
-private def i : Import := ⟨n "B",n "foo",n "V1"⟩
+  definition id i := if id == 77 && i.symbol == n "foo" && i.version == n "V1" then some 79 else none
+private def i : Import := ⟨n "B",n "foo",n "V1",false⟩
 private def p : Package := ⟨⟨[],false⟩,[i],[n "A",n "B"],[(n "B",n "V1")]⟩
 #guard (interpret w p).toOption == some [⟨10,77,79⟩]
 -- The Verneed owner can name an acquired SONAME which never occurs in NEEDED.

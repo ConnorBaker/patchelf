@@ -70,3 +70,23 @@ The sufficient equation on this profile is `newTable[e(k)] = oldTable[k]` for ea
 ```sh
 python3 -B research/denotation/package-binding/mixed-version.py theory/.lake/build/bin/patchelf-theory
 ```
+
+## When may an unversioned definition fill an explicitly versioned relocation?
+
+At a requester's relocation ordinal, VERSYM supplies the low 15-bit key. The corresponding Vernaux supplies the name, hash, owner and a separate hidden flag in bit 15 of `vna_other`. For the GNU provider domain below, an exact name and hash match wins. An ordinary unversioned definition can also win when the request is visible, the candidate version entry has zero hash, and the candidate's own VERSYM hidden bit is clear. This is observable even when the named dependency supplies every requested version marker. The glibc `dlvsym` interface sets the request hidden flag. [glibc requester slot construction](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L306-L313) · [Candidate comparison](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-lookup.c#L99-L122) · [Explicit-version API](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-sym.c#L165-L183)
+
+The research interpreter carries that bit on `Import`. The scope visits each defining object with the same import. The GNU provider follows its hash-qualified rows in order using Lean's `List.find?`. A provider symbol at the reserved global version slot 1 contributes an unversioned candidate. The admitted profile uses strong, default-visible, section-defined functions in an ELF64 GNU-only provider with valid VERSYM and VERDEF, a global version slot with zero hash, and validated nonzero hashes for named definitions. Providers with no version tables and arbitrary weak, TLS or IFUNC resolution lie outside the reader. The startup version check still consults the named object's advertised versions. The checked selection equation on previously accepted, entirely named rosters recovers exact-only lookup for either request bit. [Requester reading](ElfInput.lean) · [Scope and correspondence](../PackageBinding.lean) · [Provider reading](GnuProvider.lean) · [Compatibility proof and executable interpretation](VernauxFallback.lean)
+
+| Provider available for `api@VERS_1` | Visible request | Hidden request |
+|---|---|---|
+| Named dependency with both exact definitions | 35, named object | 35, named object |
+| Earlier object with plain `api` and real VERS_1 marker, then exact named dependency | 73, earlier object | 35, named object |
+| Named dependency with plain `api` and real VERS_1 marker | 73, named object | Missing `api@VERS_1` |
+
+Each file has two JUMP_SLOTs. The other call, `anchor@VERS_1`, returns 61. In the last hidden case eager binding fails at load and lazy binding succeeds through the call to `anchor` before failing at `api`. For each success the replay compares the package interpretation's named object, defining object and object-relative function value with the resident dependency and the two actual GOT target offsets. It runs fresh processes on each of the two original RPATH files, on the ordinary SET outputs, and on those outputs after independently transposing local key 15 to 29 in both VERSYM consumers and the Vernaux producer. At each key the two inputs differ by byte 799 alone. The SET output hashes begin `2eac9893` and `53396fbc`; the exchanged outputs begin `b033bdf7` and `76df603e`. The transport obligation is to carry the original high bit with the reached version payload at its new key. Checking only the exact provider in the first row would accept losing it. [Native guest and file construction](vernaux-hidden.py) · [Original-key transport](VersionTransport.lean)
+
+From `eae52ae8c`, the complete research reader/proof import closure rooted at `GnuProvider` is 17 project files, 4,133 → 4,138 lines and 222,952 → 223,106 bytes. Including its external Batteries source gives 4,299 → 4,304 lines and 229,866 → 230,020 bytes. Five other tracked proof/reader adapters (`Read.lean`, `controls.lean.inc`, `compare.py`, `path-search.py`, `symbol-rename.py`) have the same total line count and add 23 bytes in aggregate. The two new witness files add 167 lines and 8,711 bytes. This is a research interpretation measurement. The ordinary editor has no source change in this comparison. Earlier GNU explicit, dlsym and legacy row checks, paired rename and direct RUNPATH/RPATH search cases were rerun with their existing callers. [Raw GNU modes](raw-symbols.py) · [Paired rename](symbol-rename.py) · [Path lookup](path-search.py)
+
+```sh
+python3 -B research/denotation/package-binding/vernaux-hidden.py theory/.lake/build/bin/patchelf-theory
+```

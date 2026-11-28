@@ -16,6 +16,7 @@ structure Import where
   owner : Name
   symbol : Name
   version : Name
+  hidden : Bool := false
   deriving BEq
 
 /-- Absent RUNPATH permits the enclosing loaders' RPATHs even when this list is empty. -/
@@ -38,7 +39,7 @@ structure World (obj val : Type) where
   object : Nat → obj
   advertises : obj → Name → Bool
   scope : List (Name × obj) → List obj
-  definition : obj → Name → Name → Option val
+  definition : obj → Import → Option val
   resident : List (Resident Name) := []
   sonames : Nat → List Name := fun _ => []
   inherited : List Name := [] -- enclosing RPATHs in loader-chain order, including main if applicable
@@ -71,7 +72,7 @@ private def checkVersion (w : World obj val) (rs : List (Resident Name)) (r : Na
 
 private def binding (w : World obj val) (rs : List (Resident Name)) (loaded : List (Name × obj)) (i : Import) : Except Failure (Binding obj val) := do
   let some named := resident i.owner rs | throw .ownerMismatch
-  let some result := (w.scope loaded).findSome? (fun p => (w.definition p i.symbol i.version).map (Binding.mk (w.object named) p))
+  let some result := (w.scope loaded).findSome? (fun p => (w.definition p i).map (Binding.mk (w.object named) p))
     | throw .missingSymbol
   return result
 
@@ -109,7 +110,7 @@ structure Available (w : World obj val) (p : Package) (ids : Name → Nat) (fina
   files : Files w p.path ids final w.resident p.needed
   versions : ∀ r ∈ p.strong, resident r.1 final = some (ids r.1) ∧ w.advertises (w.object (ids r.1)) r.2
   symbols : ∀ i ∈ p.imports, resident i.owner final = some (ids i.owner) ∧ (calls i).named = w.object (ids i.owner) ∧
-    First (w.scope (p.needed.map fun n => (n,w.object (ids n)))) (w.definition · i.symbol i.version)
+    First (w.scope (p.needed.map fun n => (n,w.object (ids n)))) (w.definition · i)
       (calls i).defining (calls i).value
 
 private theorem traverse (xs : List α) (f : α → Except ε β) (g : α → β) (h : ∀ x ∈ xs, f x = .ok (g x)) :
@@ -161,7 +162,7 @@ theorem interprets {w : World obj val} (h : Available w p ids final calls) : int
   apply traverse
   intro i enrolled
   obtain ⟨owner,named,pre,post,scope,hit,miss⟩ := h.symbols i enrolled
-  have chosen : (w.scope loaded).findSome? (fun d => (w.definition d i.symbol i.version).map (Binding.mk (w.object (ids i.owner)) d)) =
+  have chosen : (w.scope loaded).findSome? (fun d => (w.definition d i).map (Binding.mk (w.object (ids i.owner)) d)) =
       some (calls i) := by
     exact List.findSome?_eq_some_iff.mpr ⟨pre,(calls i).defining,post,scope,by simp [hit,← named],fun d hd => by simp [miss d hd]⟩
   simp only [binding,owner,chosen,pure,Except.pure]
@@ -211,15 +212,15 @@ private theorem lookup_congr (xs : List obj) (f g : obj → Option val) (tag : o
 
 /-- Check the renamed providers' declarations for each reached caller query. -/
 def SymbolCorrespondence (w : World obj val) (p : Package) (σ : Name → Name)
-    (defs : obj → Name → Name → Option val) : Prop :=
+    (defs : obj → Import → Option val) : Prop :=
   let r := run (search w p.path) ⟨p.needed,none⟩ w.resident
   let scope := w.scope (p.needed.zip (r.selected.map w.object))
   r.stop = .done → p.strong.findSome? (checkVersion w r.residents) = none →
     ∀ i ∈ p.imports, (resident i.owner r.residents).isSome →
-    ∀ o ∈ Consulted scope (w.definition · i.symbol i.version), w.definition o i.symbol i.version = defs o (σ i.symbol) i.version
+    ∀ o ∈ Consulted scope (w.definition · i), w.definition o i = defs o {i with symbol := σ i.symbol}
 
 theorem interpret_renameSymbols (w : World obj val) (p : Package) (σ : Name → Name)
-    (defs : obj → Name → Name → Option val) (h : SymbolCorrespondence w p σ defs) :
+    (defs : obj → Import → Option val) (h : SymbolCorrespondence w p σ defs) :
     interpret w p = interpret {w with definition := defs} (renameSymbols σ p) := by
   unfold SymbolCorrespondence at h
   simp only [interpret,renameSymbols,show search {w with definition := defs} p.path = search w p.path from rfl,
@@ -234,7 +235,7 @@ theorem interpret_renameSymbols (w : World obj val) (p : Package) (σ : Name →
     cases owner : resident i.owner front.residents with
     | none => simp [binding,renameI,owner]
     | some n =>
-      have past := lookup_congr (w.scope loaded) (w.definition · i.symbol i.version) (defs · (σ i.symbol) i.version)
+      have past := lookup_congr (w.scope loaded) (w.definition · i) (defs · (renameI i))
         (fun o => Binding.mk (w.object n) o) (h dep ver i mem (show (resident i.owner front.residents).isSome by simp [owner]))
       simp only [binding,renameI,owner,past]
   simpa using (List.mapM_subtype (l := p.imports.attach) (f := fun i => binding w front.residents loaded i.val)

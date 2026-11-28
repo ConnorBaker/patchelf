@@ -31,7 +31,7 @@ def n(s):
 
 
 def package(row):
-    imp = "⟨" + ",".join(n(row[k]) for k in ("owner", "symbol", "version")) + "⟩"
+    imp = "⟨" + ",".join(n(row[k]) for k in ("owner", "symbol", "version")) + ",false⟩"
     strong = lean_list("(" + n(owner) + "," + n(ver) + ")" for owner, ver in row["strong"])
     path = "⟨" + lean_list(map(n, row["runpath"])) + "," + str(row["inherit_rpath"]).lower() + "⟩"
     return ("{ path := " + path + ", imports := [" + imp + "], needed := "
@@ -62,7 +62,7 @@ def world (files : List ((ByteArray × ByteArray) × Nat)) (loaded : List (ElfDe
   sonames k := (aliases.lookup k).getD []
   object k := roles[k]?.getD "unregistered"
   advertises o v := versions.contains (o,v)
-  definition o s v := symbols.lookup (o,s,v)
+  definition o i := symbols.lookup (o,i.symbol,i.version)
   scope loaded := globals ++ loaded.map Prod.snd
 
 def showCase (w : World String Nat) (p : Package) : String :=
