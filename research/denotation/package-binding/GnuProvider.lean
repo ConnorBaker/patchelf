@@ -82,7 +82,7 @@ private def extracted (entries : List (ByteArray × Definition)) (_ : Nat) (s v 
     share their advertised versions. Both files must acquire every demanded function. -/
 private def comparePair (p q : Package) (src dst : ByteArray) (σ : Name → Name) := do
   let [owner] := p.needed | throw "expected one direct dependency"
-  let [dir] := p.runpath | throw "expected one RUNPATH component"
+  let [dir] := p.path.dirs | throw "expected one embedded directory"
   let vs ← labels src
   unless vs == (← labels dst) && (← ElfInput.soname src) == some owner &&
       (← ElfInput.soname dst) == some owner && renameSymbols σ p == q do throw "package context differs"

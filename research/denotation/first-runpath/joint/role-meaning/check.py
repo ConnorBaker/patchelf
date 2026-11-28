@@ -90,7 +90,7 @@ def check(work, native, fixtures=None):
                            compare.metadata.read(file,"-r"),re.M)
         return int(slot,16)
     slots = [watched(original if not label.startswith(("existing","nodeflib")) else fixtures/"zlib-existing") for label in subjects]
-    env, closure = compare.compile_reader(work)
+    env, closure = compare.compile_reader(work, research_revision=base)
     assert (work / "ElfInput.lean").read_bytes() == subprocess.check_output(
         ["git", "show", f"{base}:research/denotation/package-binding/ElfInput.lean"], cwd=compare.native.REPO)
     subprocess.run(["patch", "-s", "-p1", "-i", HERE / "reader.patch"], cwd=work, check=True)

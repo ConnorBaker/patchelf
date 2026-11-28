@@ -4,7 +4,7 @@ import Editor.SearchPath
 import Editor.SymbolHash
 import Batteries.Tactic.OpenPrivate
 
-/-! A direct AArch64 package view on 4 KiB pages. RUNPATH expansion and provider scope
+/-! A direct AArch64 package view on 4 KiB pages. Path expansion and provider scope
 come from the supplied world. Call-site enrollment supplies the destination of a working
 GOT read. This view reads relocation demands, leaving actual code and other relocations
 to the caller. The GNU version-chain interpreter reads only the individual mapped fields.
@@ -63,14 +63,15 @@ def withStrings (b : ByteArray) (use : FromStrings α) : E α := do
   let pool := (← region ps (← one 5) (← one 10)).bytes b
   use f ps values one pool
 
-private def withSearch (values : Tags) (pool : ByteArray) (use : List Name → List Name → E α) := do
+private def withSearch (values : Tags) (pool : ByteArray) (use : List Name → DirectPath → E α) := do
   let needed ← (values 1).mapM (StringPool.lookup pool)
-  unless needed.all (fun n => !n.isEmpty && !n.data.contains 47) &&
-    (values 15).isEmpty && (values 29).length ≤ 1 do throw "outside direct RUNPATH profile"
-  let paths ← (values 29).mapM (StringPool.lookup pool)
-  use needed (paths.flatMap (SearchPath.components · true))
+  unless needed.all (fun n => !n.isEmpty && !n.data.contains 47) do throw "expected direct dependency names"
+  let runpath := (values 29).getLast?
+  let idx := runpath.orElse fun _ => (values 15).getLast?
+  let paths ← idx.mapM (StringPool.lookup pool)
+  use needed ⟨paths.toList.flatMap (SearchPath.components · true),runpath.isNone⟩
 
-/-- Ordered direct dependencies and RUNPATH directories, also for an unversioned requester. -/
+/-- Ordered direct dependencies and their effective GNU path, also for an unversioned requester. -/
 def dependencies (b : ByteArray) := withStrings b fun _ _ values _ pool =>
   withSearch values pool fun needed dirs => pure (needed,dirs)
 
@@ -109,7 +110,7 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
     return (← unique (imports.toList.filter (·.1 == n)) "missing or duplicate watched JUMP_SLOT").2
   return ⟨dirs,observed,needed,
     versions.filterMap fun (_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
-/-- Read a direct RUNPATH package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
+/-- Read a direct package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
 def read (b : ByteArray) (watched : List Name) := withStrings b (imports (fun _ symbol => symbol) b watched)
 
 /-- Read the imports writing the enrolled GOT virtual addresses, including a change to the selected symbol. -/

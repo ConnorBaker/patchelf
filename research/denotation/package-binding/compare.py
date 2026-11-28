@@ -33,7 +33,8 @@ def n(s):
 def package(row):
     imp = "⟨" + ",".join(n(row[k]) for k in ("owner", "symbol", "version")) + "⟩"
     strong = lean_list("(" + n(owner) + "," + n(ver) + ")" for owner, ver in row["strong"])
-    return ("{ runpath := " + lean_list(map(n, row["runpath"])) + ", imports := [" + imp + "], needed := "
+    path = "⟨" + lean_list(map(n, row["runpath"])) + "," + str(row["inherit_rpath"]).lower() + "⟩"
+    return ("{ path := " + path + ", imports := [" + imp + "], needed := "
             + lean_list(map(n, row["needed_order"])) + ", strong := " + strong + " }")
 
 
@@ -102,7 +103,7 @@ def script(clients, objects, cases, paths):
     return "\n".join(lines) + "\n"
 
 
-def compile_reader(w):
+def compile_reader(w, research_revision=None):
     """Return a clean Lean environment and the hashes of the recompiled reader closure."""
     env = {"PATH": str(SDK) + ":" + os.defpath, "LEAN_PATH": str(w), "LC_ALL": "C"}
     compiled = {}
@@ -125,7 +126,9 @@ def compile_reader(w):
                        check=True, stdout=sys.stderr)
         compiled[name] = hashlib.sha256(data).hexdigest()
     for src in (ELECTION, MODEL, READER):
-        build(src.stem, src.read_bytes())
+        data = (subprocess.check_output(["git", "-C", native.REPO, "show", f"{research_revision}:{src.relative_to(native.REPO)}"])
+                if research_revision else src.read_bytes())
+        build(src.stem, data)
     return env, compiled
 
 

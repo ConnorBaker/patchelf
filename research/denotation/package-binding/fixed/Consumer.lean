@@ -11,9 +11,9 @@ def laterLoads (world : World obj val) (subject second : ByteArray) (path : Name
     Except String (Option Name × List (Binding obj val) × List Nat) := do
   let (alias,p) ← ElfInput.offeringSlots subject sites
   let w := {world with sonames := fun key => if key == id then alias.toList else world.sonames key}
-  let (_,opened) := register (search w []) path id w.resident
+  let (_,opened) := register (search w p.path) path id w.resident
   let bound ← (interpret {w with resident := opened} p).mapError (toString ∘ repr)
-  let reached := run (search w p.runpath) ⟨p.needed,none⟩ opened
+  let reached := run (search w p.path) ⟨p.needed,none⟩ opened
   let (names,dirs) ← ElfInput.dependencies second
   let later := run (search w dirs) ⟨names,none⟩ reached.residents
   unless later.stop matches .done do throw "second requester could not load its dependencies"

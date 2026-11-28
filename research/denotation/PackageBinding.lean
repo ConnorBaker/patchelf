@@ -18,16 +18,22 @@ structure Import where
   version : Name
   deriving BEq
 
+/-- Absent RUNPATH permits the enclosing loaders' RPATHs even when this list is empty. -/
+structure DirectPath where
+  dirs : List Name
+  inheritRpath : Bool
+  deriving BEq
+
 structure Package where
-  runpath : List Name
+  path : DirectPath
   imports : List Import
   needed : List Name
   strong : List (Name × Name)
   deriving BEq
 
 structure World (obj val : Type) where
-  before : List Name
-  after : List Name
+  before : List Name -- effective LD_LIBRARY_PATH in this process
+  after : List Name -- eligible cache and default probes for this request
   openAt : Name → Name → Option Nat
   object : Nat → obj
   advertises : obj → Name → Bool
@@ -35,6 +41,7 @@ structure World (obj val : Type) where
   definition : obj → Name → Name → Option val
   resident : List (Resident Name) := []
   sonames : Nat → List Name := fun _ => []
+  inherited : List Name := [] -- enclosing RPATHs in loader-chain order, including main if applicable
 
 structure Binding (obj val : Type) where
   named : obj
@@ -46,9 +53,13 @@ inductive Failure where
   | ownerMismatch | missingDependency | missingVersion | missingSymbol
   deriving BEq, Repr
 
-private def search (w : World obj val) (dirs : List Name) : Env Name (Name × Name) Empty where
+/-- GNU direct search after a miss in the resident namespace. -/
+def DirectPath.order (p : DirectPath) (w : World obj val) :=
+  (if p.inheritRpath then p.dirs ++ w.inherited ++ w.before else w.before ++ p.dirs) ++ w.after
+
+private def search (w : World obj val) (path : DirectPath) : Env Name (Name × Name) Empty where
   expand n := .ok n
-  prepare _ n := .ok ((w.before ++ dirs ++ w.after).map (fun d => (d,n)))
+  prepare _ n := .ok ((path.order w).map (fun d => (d,n)))
   probe dn := ((w.openAt dn.1 dn.2).map Probe.hit).getD .continue
   canonical := id
   sonames := w.sonames
@@ -66,7 +77,7 @@ private def binding (w : World obj val) (rs : List (Resident Name)) (loaded : Li
 
 /-- Elect every direct dependency, validate all strong Verneed entries, then bind the watched imports. -/
 def interpret (w : World obj val) (p : Package) : Except Failure (List (Binding obj val)) := do
-  let front := run (search w p.runpath) ⟨p.needed,none⟩ w.resident
+  let front := run (search w p.path) ⟨p.needed,none⟩ w.resident
   unless front.stop matches .done do throw .missingDependency
   let loaded := p.needed.zip (front.selected.map w.object)
   if let some e := p.strong.findSome? (checkVersion w front.residents) then throw e
@@ -78,7 +89,7 @@ def substitute (f : Name → Name) (p : Package) := {p with
 def rename (old fresh : Name) := substitute fun n => if n == old then fresh else n
 /-- Parsed map order, with the final command-line value first for duplicate keys. -/
 def replaceNeeded (pairs : List (Name × Name)) := substitute fun n => (pairs.lookup n).getD n
-def setRunpath (path : List Name) (p : Package) := {p with runpath := path}
+def setRunpath (path : List Name) (p : Package) := {p with path := ⟨path,false⟩}
 theorem substitute_setRunpath : substitute f (setRunpath ds p) = setRunpath ds (substitute f p) := rfl
 
 /-- The lookup succeeds at this occurrence and every earlier candidate misses. -/
@@ -86,16 +97,16 @@ def First (xs : List α) (probe : α → Option β) (a : α) (b : β) :=
   ∃ pre post, xs = pre ++ a :: post ∧ probe a = some b ∧ ∀ x ∈ pre, probe x = none
 
 /-- A disk hit introduces its SONAME into the namespace used by later names. -/
-inductive Files (w : World obj val) (path : List Name) (ids : Name → Nat) (final : List (Resident Name)) :
+inductive Files (w : World obj val) (path : DirectPath) (ids : Name → Nat) (final : List (Resident Name)) :
     List (Resident Name) → List Name → Prop where
   | nil : Files w path ids final final []
   | reused (hit : resident n rs = some (ids n)) (tail : Files w path ids final rs ns) : Files w path ids final rs (n :: ns)
-  | opened (miss : resident n rs = none) (chosen : First (w.before ++ path ++ w.after) (w.openAt · n) dir (ids n))
+  | opened (miss : resident n rs = none) (chosen : First (path.order w) (w.openAt · n) dir (ids n))
       (tail : Files w path ids final (addAlias w.sonames n (ids n) rs) ns) : Files w path ids final rs (n :: ns)
 
 /-- Independent file, version-table and symbol probes for an installation. -/
 structure Available (w : World obj val) (p : Package) (ids : Name → Nat) (final : List (Resident Name)) (calls : Import → Binding obj val) : Prop where
-  files : Files w p.runpath ids final w.resident p.needed
+  files : Files w p.path ids final w.resident p.needed
   versions : ∀ r ∈ p.strong, resident r.1 final = some (ids r.1) ∧ w.advertises (w.object (ids r.1)) r.2
   symbols : ∀ i ∈ p.imports, resident i.owner final = some (ids i.owner) ∧ (calls i).named = w.object (ids i.owner) ∧
     First (w.scope (p.needed.map fun n => (n,w.object (ids n)))) (w.definition · i.symbol i.version)
@@ -201,7 +212,7 @@ private theorem lookup_congr (xs : List obj) (f g : obj → Option val) (tag : o
 /-- Check the renamed providers' declarations for each reached caller query. -/
 def SymbolCorrespondence (w : World obj val) (p : Package) (σ : Name → Name)
     (defs : obj → Name → Name → Option val) : Prop :=
-  let r := run (search w p.runpath) ⟨p.needed,none⟩ w.resident
+  let r := run (search w p.path) ⟨p.needed,none⟩ w.resident
   let scope := w.scope (p.needed.zip (r.selected.map w.object))
   r.stop = .done → p.strong.findSome? (checkVersion w r.residents) = none →
     ∀ i ∈ p.imports, (resident i.owner r.residents).isSome →
@@ -211,9 +222,9 @@ theorem interpret_renameSymbols (w : World obj val) (p : Package) (σ : Name →
     (defs : obj → Name → Name → Option val) (h : SymbolCorrespondence w p σ defs) :
     interpret w p = interpret {w with definition := defs} (renameSymbols σ p) := by
   unfold SymbolCorrespondence at h
-  simp only [interpret,renameSymbols,show search {w with definition := defs} p.runpath = search w p.runpath from rfl,
+  simp only [interpret,renameSymbols,show search {w with definition := defs} p.path = search w p.path from rfl,
     show checkVersion {w with definition := defs} = checkVersion w from rfl]
-  generalize run (search w p.runpath) ⟨p.needed,none⟩ w.resident = front at h ⊢
+  generalize run (search w p.path) ⟨p.needed,none⟩ w.resident = front at h ⊢
   let loaded := p.needed.zip (front.selected.map w.object)
   let renameI (i : Import) := {i with symbol := σ i.symbol}
   cases dep : front.stop <;> simp only [reduceCtorEq, ↓reduceIte, bind, Except.bind] <;> try rfl

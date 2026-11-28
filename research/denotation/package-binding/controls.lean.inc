@@ -10,7 +10,7 @@ private def w : World Nat Nat where
   scope roster := 77 :: roster.map Prod.snd
   definition id s v := if id == 77 && s == n "foo" && v == n "V1" then some 79 else none
 private def i : Import := ⟨n "B",n "foo",n "V1"⟩
-private def p : Package := ⟨[],[i],[n "A",n "B"],[(n "B",n "V1")]⟩
+private def p : Package := ⟨⟨[],false⟩,[i],[n "A",n "B"],[(n "B",n "V1")]⟩
 #guard (interpret w p).toOption == some [⟨10,77,79⟩]
 -- The Verneed owner can name an acquired SONAME which never occurs in NEEDED.
 #guard (interpret w {p with needed := [n "A"]}).toOption == some [⟨10,77,79⟩]
@@ -21,4 +21,8 @@ private def p : Package := ⟨[],[i],[n "A",n "B"],[(n "B",n "V1")]⟩
   | .error .missingVersion => true | _ => false)
 #guard (replaceNeeded [(n "A",n "B"),(n "B",n "C")] p).needed == [n "B", n "C"]
 #guard (rename (n "B") (n "C") (rename (n "A") (n "B") p)).needed == [n "C", n "C"]
+-- Ancestry is gated by the presence of RUNPATH, even when it contains no directories.
+private def inherited := {w with inherited := [n "/ancestor"], after := [n "/default"]}
+#guard (DirectPath.mk [] true).order inherited == [n "/ancestor",n "/dir",n "/default"]
+#guard (DirectPath.mk [] false).order inherited == [n "/dir",n "/default"]
 end Controls

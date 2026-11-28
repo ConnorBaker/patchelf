@@ -10,8 +10,8 @@ def read(file, flag):
 
 
 def headers(file):
-    entries = re.findall(r"\((NEEDED|RUNPATH|SONAME)\).*?\[([^\]]*)\]", read(file, "-d"))
-    return {kind: [value for k, value in entries if k == kind] for kind in ("NEEDED", "RUNPATH", "SONAME")}
+    entries = re.findall(r"\((NEEDED|RPATH|RUNPATH|SONAME)\).*?\[([^\]]*)\]", read(file, "-d"))
+    return {kind: [value for k, value in entries if k == kind] for kind in ("NEEDED", "RPATH", "RUNPATH", "SONAME")}
 
 
 def functions(file):
@@ -23,8 +23,8 @@ def functions(file):
 def client(file, watched=None):
     dyn = headers(file)
     needed, = dyn["NEEDED"]
-    assert len(dyn["RUNPATH"]) <= 1
-    paths = dyn["RUNPATH"][0].split(":") if dyn["RUNPATH"] else []
+    paths = dyn["RUNPATH"] or dyn["RPATH"]
+    dirs = paths[-1].split(":") if paths and paths[-1] else []
     relocation = re.findall(r"^\s*([0-9a-f]+)\s+([0-9a-f]+)\s+R_\w+_JUMP_SLOT\s+\S+\s+(\S+)", read(file, "-r"), re.M)
     if watched is not None:
         relocation = [r for r in relocation if r[2].split("@")[0] == watched]
@@ -48,7 +48,7 @@ def client(file, watched=None):
     assert required == version and flags == "none"
     return {"slot": int(slot, 16), "needed": needed, "owner": owner, "symbol": symbol, "version": version,
             "other": [name for i, obj, name, flag in requirements if obj == owner and i != index and flag == "none"],
-            "runpath": paths, "needed_order": dyn["NEEDED"],
+            "runpath": dirs, "inherit_rpath": not dyn["RUNPATH"], "needed_order": dyn["NEEDED"],
             "strong": [[obj, name] for _, obj, name, flag in requirements if flag == "none"]}
 
 
