@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T14:45:08Z",
+  "updated_utc": "2026-11-28T14:48:49Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -2862,7 +2862,8 @@
           "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/no-rpath.sh",
           "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/no-rpath-prebuild.sh"
         ],
-        "cleanup_receipt_sha256": "802478958d1be296d8115532f57ec7ae54627b966a190b2a3c111608eca7a5da"
+        "cleanup_receipt_sha256": "802478958d1be296d8115532f57ec7ae54627b966a190b2a3c111608eca7a5da",
+        "assignment_counterexample": "Two ordinary first RUNPATHs on the same 61-byte-pool AMD64 source give operands 16 and 61, with original-resident and newly extended pools respectively. The old pool length is the operand of a FirstPath.Plan; the normal entry first tries Addition.setPath?. The official MIPS and MIPSel long SET both assign operand 133 at offset 652. Their file bytes are 00 00 00 85 and 85 00 00 00, giving different C strings when read from the word start. Qualify the actual selected assignment, serialized bytes and complete fresh mapping. The old header-only grant calls for a spelling in the intermediate and excludes a name supplied by the requested path write. FirstPath.alternatePath? requires an already present path, so the absent-path source law need not cover that alternative."
       }
     },
     "detached_first_build": {
