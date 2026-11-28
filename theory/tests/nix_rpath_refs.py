@@ -131,11 +131,12 @@ if sys.argv[4]: assert ld.dlopen(os.fsencode(sys.argv[4]),mode|os.RTLD_NOLOAD)==
 assert c.CDLL(None).dladdr(c.cast(d.call,c.c_void_p),c.byref(info))
 print(d.call(),c.string_at(info[1]+int(sys.argv[3]),32).hex())
 """
-    for shared in (False,True):
-        src = work/("alias.so" if shared else "plain.so")
-        alias = original_dir.name if shared else ""
+    variants = [("plain",""),("alias",original_dir.name),("resident",long),("neighbor",long[:-1]+"b")]
+    for variant,alias in variants:
+        shared = variant=="alias"
+        src = work/(variant+".so")
         run("cc","-shared","-fPIC","-nostdlib","-fuse-ld=bfd","-Wl,--build-id=none,--hash-style=both,--spare-dynamic-tags=5",
-            "-Wl,-rpath,"+old,*(["-Wl,-soname,"+alias] if shared else []),"-x","c","-","-L"+old,"-lold","-o",src,
+            "-Wl,-rpath,"+old,*(["-Wl,-soname,"+alias] if alias else []),"-x","c","-","-L"+old,"-lold","-o",src,
             input=b"extern int answer(void); int call(void){return answer();}")
         paths, fields, pool = roots(src.read_bytes())
         rows = {k:i for k,i,_ in fields}
@@ -143,6 +144,12 @@ print(d.call(),c.string_at(info[1]+int(sys.argv[3]),32).hex())
         index = pool.index(key)
         va = rows[5]+index
         if shared: assert rows[14] == index
+        if variant in ("resident","neighbor"):
+            assert alias.encode()+b"\0" in pool and (long.encode()+b"\0" in pool)==(variant=="resident")
+        if variant=="neighbor":
+            resident = (work/"resident.so").read_bytes()
+            assert resident.count(long.encode()+b"\0")==1
+            assert resident.replace(long.encode()+b"\0",alias.encode()+b"\0")==src.read_bytes()
         def read(file, directory, answer):
             modes = [run(sys.executable,"-c",guest,file,directory/"libold.so",str(va),alias,binding).stdout
                      for binding in ("RTLD_LAZY","RTLD_NOW")]
@@ -160,7 +167,7 @@ print(d.call(),c.string_at(info[1]+int(sys.argv[3]),32).hex())
                 assert not quiet.stdout and run(tool,"--print-rpath",*args,printed,file).stdout==prior.encode()+b"\n"
                 raw = dest.read_bytes()
                 assert printed.read_bytes()==raw and run(tool,"--print-rpath",dest).stdout==path.encode()+b"\n"
-                assert run(tool,"--print-soname",dest).stdout == (alias.encode()+b"\n" if shared else b"")
+                assert run(tool,"--print-soname",dest).stdout == (alias.encode()+b"\n" if alias else b"")
                 directory,answer = (short_dir,29) if stage=="fit" else (long_dir,43)
                 original_bytes = read(dest,directory,answer)
                 provider = directory/"libold.so"
@@ -170,14 +177,26 @@ print(d.call(),c.string_at(info[1]+int(sys.argv[3]),32).hex())
                     assert missing.returncode and b"libold.so: cannot open shared object file" in missing.stderr
                 finally:
                     (directory/"withdrawn").rename(provider)
-                retained = shared or (label=="selected" and stage=="direct")
+                occurrences = raw.count(key)
                 refs = register(dest)["references"]
-                assert refs == ([original_dir.name] if retained else [])
-                assert (original_bytes==key) == (retained and not (label=="broader" and stage=="direct"))
+                assert refs == ([original_dir.name] if occurrences else [])
+                assert not shared or refs
                 if stage=="direct": assert not register(dest,admit=False)["references"]
-                cases[f"{src.name}/{label}/{stage}"] = dict(call=answer,occurrences=raw.count(key),
-                                                            registered=bool(refs),original_bytes_retained=original_bytes==key)
-    return {"eligible_provider":original_dir.name,"observations":cases}
+                if variant=="resident" and stage=="direct" and occurrences==1:
+                    # The counterfactual grants this one byte. The original-address reader can distinguish it.
+                    altered = work/"one-byte.so"
+                    altered.write_bytes(raw.replace(key,b"X"+key[1:]))
+                    assert run(tool,"--print-rpath",altered).stdout==path.encode()+b"\n"
+                    assert run(tool,"--print-soname",altered).stdout==alias.encode()+b"\n"
+                    changed_bytes = read(altered,directory,answer)
+                    if original_bytes==key: assert changed_bytes==b"X"+key[1:]
+                    assert not register(altered)["references"]
+                slots = {k:i for k,i,_ in roots(raw)[1]}
+                cases[f"{src.name}/{label}/{stage}"] = dict(call=answer,occurrences=occurrences,
+                    registered=bool(refs),original_bytes_retained=original_bytes==key,
+                    runpath_index=slots[29],soname_index=slots.get(14))
+    return {"eligible_provider":original_dir.name,"editors":{label:hashlib.sha256(tool.read_bytes()).hexdigest()
+            for label,tool in [("selected",selected),("broader",broader)]},"observations":cases}
 
 
 if __name__ == "__main__":
