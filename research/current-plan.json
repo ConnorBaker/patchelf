@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T13:50:04Z",
+  "updated_utc": "2026-11-28T14:01:45Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3579,8 +3579,30 @@
             ]
           ],
           "control": "Same before and after version reads. Adding --print-rpath gave the original path and byte-identical output. Fresh path new. Native default and V1 api calls both returned 35, V2 absent, separate versioned external client returned 35. Disposable independent input/output generation removed (1,552,384 allocated bytes).",
-          "pending": "Ordinary V2 on this exact selected output, matched and unmatched map, and scoped candidate comparing the named and independently mapped readings."
-        }
+          "pending": "Full V2/V3 75-entry receipts on the revised branch and whole changed-file success from original resources. The ordinary binary and subsequent callers now have independent native evidence.",
+          "ordinary_comparison": {
+            "v2": "7648e290231515097a0a28bd4d9d30371dcb02983ba5a66b58133a320e7465d6",
+            "per_world": "0a3945cd68fde8978be9e7ac23675b4e64660f89cddb193aeb3f734a045f4182",
+            "patch": "c049c9e7506e0a3beddbe954f503ea7504d712fd861c331b5a26fe086baba593",
+            "source_domain": "V2 refuses both genuinely matching and unmatched requests before or after SET. The per-world reading retains the named bytes and separately reads complete version words at each ordinal in each supported page mapping. Its original-source theorem gives identity when every originally read name is fixed by the map. The changing case reopens the computed output.",
+            "replay": "Both prior and current print the original path. All V2 refusals retained the destination. All V3 unmatched maps reproduce original bytes. The mapped [15,15,29,29,29] vector and named 15 survive the matching api to zip edit. The separate zip@V1 caller returns 35 in eager and lazy mode and the installed GOT target equals dlvsym. The stale api@V1 caller fails in both modes.",
+            "set_then_rename": "a9c6903c6813eb72a90d1db959bec27276cf8339c315cc1a5124cacbc51b2887",
+            "rename_then_set": "4d2f5dbda8efafcc2b54f9bffec47b398071a257a374e4015a1a06ccfc99bd29",
+            "independent_named_control": {
+              "source": "02dcceedf2ab3e44a74aa29b9c7f566d72c235f6fb696f0e1a3939c287d6dc15",
+              "published": "30e5e3e15102df514e824d5fc1e578d4d8a513b23d95c9cf0b6316dd7ef8d16f",
+              "reading": "Changing only the named version to 29 leaves the 4 KiB runtime value 15. Both readings and the external call survive the actual map."
+            },
+            "full_cost_reported": {
+              "lines": 8695,
+              "bytes": 465108,
+              "increase_vs_selected_lines": 466,
+              "increase_vs_selected_bytes": 25099
+            },
+            "status": "Experimental source and verified ordinary package behavior. Selected product remains 329904b57."
+          }
+        },
+        "gnu_search_control": "A directly requested DSO with empty RUNPATH and one with the tag removed each print an empty line. Only removal re-enables the caller’s RPATH. The selected and upstream commands passed all four modes and the complete path_policy.py. In a separate versioned package the native results were empty [127,73], removed [41,41], forced own [29,29] and RUNPATH own [29,73] without/with LD_LIBRARY_PATH. This requires an original direct-path interpretation that retains tag presence. See ../theory/tests/path_policy.py::dependent_search and denotation/package-binding/path-search.py."
       }
     }
   },

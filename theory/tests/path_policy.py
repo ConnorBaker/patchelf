@@ -61,6 +61,38 @@ def guest(file, search=None):
     return p.returncode
 
 
+def dependent_search(tool, src):
+    """The middle DSO's empty RUNPATH can suppress its parent's RPATH."""
+    main = declared(src, [(RPATH, b"A")])
+    root = src.parent
+    middle = root / "A/libmiddle-path.so"
+    original = middle.read_bytes()
+    empty = root / "middle-empty.so"
+    run("cc", "-shared", "-fPIC", "-nostdlib", "-Wl,-soname,libmiddle-path.so",
+        "-Wl,--enable-new-dtags,-rpath,", "-x", "c", "-", "-L"+str(root/"A"),
+        "-lleaf-path", "-o", empty, input=b"extern int leaf(void); int middle(void){return leaf();}")
+    own = root / "own"
+    own.mkdir(exist_ok=True)
+    run("cc", "-shared", "-fPIC", "-nostdlib", "-Wl,-soname,libleaf-path.so", "-x", "c", "-",
+        "-o", own/"libleaf-path.so", input=b"int leaf(void){return 53;}")
+    path = b"$ORIGIN/../own"
+    cases = [([], [(RUNPATH, b"")], (127, 79)),
+             (["--remove-rpath"], [], (31, 31)),
+             (["--force-rpath", "--set-rpath", path], [(RPATH, path)], (53, 53)),
+             (["--set-rpath", path], [(RUNPATH, path)], (53, 79))]
+    try:
+        for flags, tags, expected in cases:
+            if flags:
+                run(tool, *flags, "--output", middle, empty)
+            else:
+                shutil.copyfile(empty, middle)
+            assert roots(middle.read_bytes())[0] == tags
+            assert run(tool, "--print-rpath", middle).stdout == (tags[0][1] if tags else b"") + b"\n"
+            assert (guest(main), guest(main, "B")) == expected, (flags, expected)
+    finally:
+        middle.write_bytes(original)
+
+
 def store_reference(tool, root):
     old = STORE_PATH
     store_hash = old.split(b"/")[3].split(b"-")[0]
@@ -184,6 +216,8 @@ if __name__ == "__main__":
         exercise(reference,src,reference=True)
         assert store_reference(reference,work) == [0,1]
         exercise(COMMAND,src)
+        for tool in (reference, COMMAND):
+            dependent_search(tool, src)
         counts = store_reference(COMMAND,work)
         assert counts[1] == 1
         print("store hash occurrences after replacing unshared and SONAME-shared paths:",counts)
