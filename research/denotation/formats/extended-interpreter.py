@@ -44,6 +44,7 @@ def reads(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary",type=Path)
+    parser.add_argument("--retains-note", action="store_true", help="expect the complete original mapped carrier to survive")
     parser.add_argument("--lean",type=Path, help="Lean environment with the patched sources built")
     args = parser.parse_args()
     binary = args.binary.resolve()
@@ -75,7 +76,7 @@ def main():
                 rows = sp.check_output([args.lean,"--run",SOURCE,src,name],text=True).splitlines()
                 assert any(line.split()[1] == "true" for line in rows) == accepted, rows
                 if note_scope:
-                    assert f"{tail} true false" in rows and f"{tail+len(foreign)} true true" in rows, rows
+                    assert f"{tail} {'false' if args.retains_note else 'true'} false" in rows and f"{tail+len(foreign)} true true" in rows, rows
             if not accepted:
                 assert out.read_bytes() == b"prior destination"
                 return
@@ -92,7 +93,8 @@ def main():
             if name == long:
                 assert sp.run([out],capture_output=True,check=True).stdout.strip() == b"Hello World"
             if note_scope:
-                assert result[tail:tail+len(foreign)] != foreign and result[note:note+56] == data[note:note+56]
+                assert (result[tail:tail+len(foreign)] == foreign) == args.retains_note
+                assert result[note:note+56] == data[note:note+56]
 
         for name in ("a"*30,long):
             check(name,original,True,tail)
@@ -112,7 +114,7 @@ def main():
         alias[tail:tail+len(foreign)] = foreign
         struct.pack_into("<QQQQ",alias,note+16,va,va,len(foreign),len(foreign))
         os.symlink(old,long)
-        check(long,alias,True,tail,note_scope=True)
+        check(long,alias,True,tail+(len(foreign) if args.retains_note else 0),note_scope=True)
         # Use the same AT_PHDR and dlopen observer, electing the original NOTE.
         probe = Path(__file__).with_name("interpreter-size-byte.c").read_bytes()
         tag = b"p_type == 0x60000042"
@@ -120,7 +122,7 @@ def main():
         observer = tmp/"note.so"
         sp.run(["cc","-fPIC","-shared","-x","c","-","-o",observer,"-ldl"],
                input=probe.replace(tag,b"p_type == PT_NOTE"),check=True)
-        for file,loader,byte in [(src,old,4),(out,long,ord("/"))]:
+        for file,loader,byte in [(src,old,4),(out,long,4 if args.retains_note else ord("/"))]:
             env = os.environ | {"LD_PRELOAD":str(observer),"TEST_INTERP":loader}
             output = sp.check_output([file],env=env,text=True)
             assert f"byte={byte} registered=1\nHello World" in output, output

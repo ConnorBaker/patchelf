@@ -139,6 +139,30 @@ def check(binary, temp, counted_only, source_lean=None, kernel_at_named=False, c
                     outputs.append(out.read_bytes())
                 assert outputs[0]==outputs[1]
             print("nominal byte",j,"=",data[loc[4]+j],"offset",loc[4],"named",label[4],"old offers",answer.strip())
+        if candidate:
+            # Hold both file offsets while changing only the declared section's byte count.
+            struct.pack_into("<QQ",data,named+8,label[2] & ~2,0)
+            struct.pack_into("<4Q",data,second+8,0,0,p+8,8)
+            struct.pack_into("<QQ",data,second+48,1,0)
+            sym = sec[b".dynsym"][1]
+            cell = next(i for i in range(sym[4],sym[4]+sym[5],sym[9]) if data[i+4] % 16 == 3)
+            sht = struct.unpack_from("<Q",data,40)[0]
+            index = (named-sht)//64
+            for cursor in (None,len(target),label[5]-1):
+                control = bytearray(data)
+                if cursor is not None:
+                    struct.pack_into("<HQ",control,cell+6,index,cursor)
+                src.write_bytes(control)
+                verify(src,old,j)
+                out.write_bytes(b"prior")
+                reply = subprocess.run([candidate,"--set-interpreter",new,"--output",out,src],capture_output=True,env=env)
+                if cursor is not None and cursor > len(target):
+                    assert reply.returncode and out.read_bytes() == b"prior"
+                else:
+                    assert reply.returncode == 0, reply.stderr
+                    verify(out,new,j)
+                    assert out.read_bytes()[cell:cell+24] == control[cell:cell+24]
+                print("stationary unallocated section cursor",cursor,"exit",reply.returncode)
         return
 
     assert observe(src, old) == os.fsencode(old)
