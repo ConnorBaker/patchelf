@@ -95,29 +95,32 @@ def check(a,w):
             assert target.read_bytes()==b'keep'
         return target.read_bytes()
     def following(moved,registered,upstream_byte,tail=False):
-        for tool in (a.broader,a.upstream,a.selected):
+        use_public = tail and a.public_tail
+        broader = a.public_tail if use_public and a.public_family=='broader' else a.broader
+        selected = a.public_tail if use_public and a.public_family=='selected' else a.selected
+        for tool in (broader,a.upstream,selected):
             rename = ['--replace-needed','libfoo.so','libmoo.so']
-            changed = edit(tool,moved,rename,tool!=a.selected)
-            if tool==a.selected:
+            changed = edit(tool,moved,rename,tool!=selected)
+            if tool==selected:
                 continue
             assert run(tool,'--print-needed',save('after',changed))[0] == b'libmoo.so\nlibc.so.6\n'
-            assert list(map(len,notes(changed))) == ([68] if tool==a.broader else [36,32])
+            assert list(map(len,notes(changed))) == ([68] if tool==broader else [36,32])
             alias = lib/'libmoo.so'
             guest(changed,127)
             guest(monitor(changed,CELL,pointer=True),127)
             guest(monitor(changed,WATCH),127)
             alias.symlink_to('libfoo.so')
-            guest(changed,(124 if tool==a.broader else upstream_byte) if registered else 46)
+            guest(changed,(124 if tool==broader else upstream_byte) if registered else 46)
             guest(monitor(changed,CELL,pointer=True),1)
-            guest(monitor(changed,WATCH),124 if tool==a.broader else upstream_byte)
+            guest(monitor(changed,WATCH),124 if tool==broader else upstream_byte)
             if tail:
-                if tool==a.broader:
+                if tool==broader:
                     assert owned(changed,6)[:2]==owned(moved,6)[:2]
                     assert owned(changed,53)[:2]==owned(moved,53)[:2]
                     if registered:
                         assert owned(changed,45)[:2]==(WATCH,0xfff1)
                 abi = monitor(changed,0x400214)  # A byte inside the original __abi_tag.
-                guest(abi,2 if tool==a.broader else 167,True)
+                guest(abi,2 if tool==broader else 167,True)
             alias.unlink()
     source = bytearray(gzip.decompress((packet/'source.gz').read_bytes()))
     add = ['--add-debug-tag']
@@ -208,10 +211,12 @@ def check(a,w):
             guest(image,124 if registered else 46)
             guest(monitor(image,CELL,pointer=True),1)
             guest(monitor(image,WATCH),124)
-    if a.tail_lean:
+    if a.tail_lean or a.public_tail:
         def trial(original,error=None):
+            if a.public_tail:
+                return edit(a.public_tail,original,add,not error)
             target = save('trial',b'keep')
-            _, err = run('env','LEAN_PATH='+str(HERE.parents[2]/'editor/.lake/build/lib/lean'),
+            _, err = run('env','LEAN_PATH='+str(a.tail_editor_root/'.lake/build/lib/lean'),
                          a.tail_lean,'--run',HERE/'DynamicTail.lean',save('input',original),target,
                          rc=1 if error else 0)
             if error:
@@ -233,9 +238,14 @@ def check(a,w):
             moved = trial(original)
             newpos, newva, newrows, newtail = dynamic(moved)
             _, _, previous, oldtail = dynamic(original)
-            assert (newpos,newva,len(moved)) == (0x7d8,0x4007d8,len(original))
+            if a.public_tail:
+                target = w/'with-print'
+                assert run(a.public_tail,'--print-needed',*add,'--output',target,save('input',original))[0] == b'libfoo.so\nlibc.so.6\n'
+                assert target.read_bytes()==moved
+            if a.tail_lean:
+                assert (newpos,newva,len(moved)) == (0x7d8,0x4007d8,len(original))
             target = base+15*8+previous[15][1]
-            assert previous[15]==(REL,0x1fd7c) and newrows[16]==(REL,0x1f7b8)
+            assert previous[15]==(REL,0x1fd7c) and newrows[16][0]==REL
             assert target==newva+16*8+newrows[16][1]==CELL
             assert newrows == [(DEBUG,0)]+previous[:15]+[newrows[16]]+previous[16:] and newtail==oldtail
             assert notes(moved)==notes(original) and moved[pos:pos+272]==original[pos:pos+272]
@@ -250,7 +260,7 @@ def check(a,w):
                 for data,code in ((moved,124 if registered else 46),(monitor(moved,CELL,True),1),
                                   (monitor(moved,WATCH),124),(monitor(moved,0x400214),2)):
                     guest(data,code,eager)
-            assert edit(a.broader,moved,add)==moved and edit(a.upstream,moved,add)==moved
+            assert edit(a.public_tail or a.broader,moved,add)==moved and edit(a.upstream,moved,add)==moved
             if original!=dormant:
                 following(moved,registered,19,True)
         # A live subscriber to the proposed file-backed RX page distinguishes a
@@ -264,6 +274,104 @@ def check(a,w):
             out = trial(original,None if delta else b'original subscriber changes')
             if delta:
                 guest(out,0)
+        if a.public_tail:
+            # A canonical symbol with an absolute binding can label the active
+            # root. An unrelated absolute word at that address is independent.
+            _,_,root = owned(source,53)
+            label = source.copy()
+            HALF.pack_into(label,root+14,0xfff1)
+            stale = a.absolute_debug_root=='stale'
+            out = trial(label)
+            _,published,_,_ = dynamic(out)
+            expect_label = base if stale else published
+            assert owned(out,53)[:2]==(expect_label,0xfff1)
+            for wordpos,value in ((root+4,base+4),(root,word(source,owned(source,38)[2]))):
+                other = label.copy()
+                WORD.pack_into(other,wordpos,value)
+                result = trial(other)
+                assert word(result,root+4)==word(other,root+4)
+            weak = label.copy()
+            weak[root+12] = 0x21
+            trial(weak,None if stale else b'unsupported canonical label')
+            for neighbor in (False,True):
+                # Map .symtab read-only so the program can observe st_value
+                # separately from the byte observed through that symbol.
+                file_at = root+4+(2 if neighbor else 0)
+                mapped = monitor(label,0x3000000+file_at-0x10000,enroll=True)
+                HALF.pack_into(mapped,sym+14,0xfff1)
+                extra, = programs(mapped,0)
+                extent = len(mapped)-0x10000
+                struct.pack_into('<8I',mapped,extra,1,0x10000,0x3000000,0x3000000,extent,extent,4,0x10000)
+                guest(mapped,mapped[file_at])
+                result = trial(mapped,None if neighbor or stale else b'subscribed label word')
+                if neighbor or stale:
+                    guest(result,mapped[file_at])
+            # The operation carries the stopped raw tape, even if the program
+            # separately reads its unused second word or a dormant row follows.
+            stopped = source.copy()
+            PAIR.pack_into(stopped,pos+len(old)*8,0,73)
+            PAIR.pack_into(stopped,pos+(len(old)+1)*8,DEBUG,211)
+            stop_monitor = monitor(stopped,stop+4,enroll=True)
+            HALF.pack_into(stop_monitor,sym+14,0xfff1)
+            guest(stop_monitor,73)
+            result = trial(stop_monitor)
+            assert dynamic(result)[3]==dynamic(stopped)[3]
+            guest(result,73)
+            ph, = programs(source,2)
+            rx = programs(source,1)[0]
+            def physical(data,base):
+                return word(data,base+12)
+            for delta in (None,0x100000):
+                original = source.copy()
+                for header in ((ph,) if delta is None else (ph,rx)):
+                    value = 0 if delta is None else physical(original,header)+delta
+                    WORD.pack_into(original,header+12,value)
+                out = trial(original)
+                _, va, _, _ = dynamic(out)
+                assert physical(out,programs(out,2)[0]) == (0 if delta is None else va+delta)
+                guest(out,46)
+            # An exclusive interval endpoint of 2^32 is valid. Only the
+            # neighboring placement makes a represented physical byte wrap.
+            new = trial(source)
+            published_rx = programs(new,1)[0]
+            length = word(new,published_rx+16)
+            for extra in (0,1):
+                original = source.copy()
+                load_base = (1<<32)-length+extra
+                WORD.pack_into(original,rx+12,load_base)
+                WORD.pack_into(original,ph+12,load_base+base-word(source,rx+8))
+                guest(original,46)
+                result = trial(original,b'physical extent overflow' if extra and not stale else None)
+                if not extra or stale:
+                    load = programs(result,1)[0]
+                    assert word(result,load+12)+word(result,load+16)==(1<<32)+extra
+                    guest(result,46)
+            # The absolute file-offset subscriber distinguishes the changed byte
+            # of the PT_DYNAMIC row from its unchanged most significant byte.
+            addr = 0x400000+ph+4
+            for delta in (0,3):
+                original = monitor(source,addr+delta,enroll=True)
+                HALF.pack_into(original,sym+14,0xfff1)
+                guest(original,source[ph+4+delta])
+                out = trial(original,None if delta else b'held original PHT field')
+                if delta:
+                    guest(out,source[ph+4+delta])
+            unregistered = monitor(source,0x4007d8)
+            guest(unregistered,0)
+            out = trial(unregistered)
+            byte = out[backing(out,0x4007d8,4096)]
+            guest(out,byte)
+            print('Unregistered guest read at the original RX tail:',0,'->',byte)
+            if a.cross_strip:
+                stripped = w/'stripped'
+                run(a.cross_strip,'--strip-all','-o',stripped,save('input',source))
+                original = stripped.read_bytes()
+                assert all(word(original,s+4)!=2 for s in directory(original,False))
+                guest(original,46)
+                changed = trial(original)
+                guest(changed,46)
+                guest(monitor(changed,CELL,True),1)
+                guest(monitor(changed,WATCH),124,True)
         print('Original RX tail, both fixed-address subscribers, distinct symbol roles and later rename verified.')
     print('Ordered DEBUG, original byte, r_debug, NOTE grouping and later three-editor rename verified.')
 
@@ -272,7 +380,14 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for option in ('selected','broader','upstream','qemu','sysroot','trial'):
         parser.add_argument('--'+option,type=lambda p: Path(p).resolve(),required=option!='trial')
-    parser.add_argument('--tail-lean',type=lambda p: Path(p).resolve())
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--tail-lean',type=lambda p: Path(p).resolve())
+    mode.add_argument('--public-tail',type=lambda p: Path(p).resolve())
+    parser.add_argument('--public-family',choices=('broader','selected'),default='broader')
+    parser.add_argument('--absolute-debug-root',choices=('transported','stale'),default='transported',
+                        help='stale replays the first candidate, including its physical-start-only bound')
+    parser.add_argument('--cross-strip',type=lambda p: Path(p).resolve())
+    parser.add_argument('--tail-editor-root',type=lambda p: Path(p).resolve(),default=HERE.parents[2]/'editor')
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     with TemporaryDirectory(prefix='elf-debug-rows-') as directory_name:
         check(parser.parse_args(),Path(directory_name))
