@@ -3,7 +3,7 @@ import WheelStage
 open Editor Header Dynamic Acquisition
 open private PackageBinding.ElfInput.saved from ElfInput
 
-open private Image Image.ss Image.ps Image.strtab Image.dynamic Image.references Image.active Image.value Image.relocationReads sourcePages image Row Row.tag Row.value Row.operand Role.isPath Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width from Editor.Dynamic
+open private Image Image.ss Image.ps Image.strtab Image.dynamic Image.references Image.active Image.value Image.operandQuery Image.relocationQuery Image.relativeReferent Image.relocationReads sourcePages image Row Row.tag Row.value Row.operand Role.isPath Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width from Editor.Dynamic
 
 structure Evidence where
   words : List (Nat × Nat × Nat × ByteArray)
@@ -64,10 +64,33 @@ def framed? (src name : ByteArray) (q : Reading α) (wanted : α) (old : q.run.r
       return ⟨emit src ws,delivered.1.1,(Fit.Local.same q.run src ws h).trans old⟩
     none
 
+/-- The same paid fetches need not give the same answer after the query's Image is re-elected. -/
+private def compareQueries (x y : ByteArray) (name : ByteArray) (held : List Area) : IO Unit := do
+  let some ws := Wheel.withWrites x (setSearchPath true name) fun _ writes _ _ _ _ => some writes
+    | throw (IO.userError "missing ordinary schedule")
+  unless emit x ws == y do throw (IO.userError "schedule differs from public output")
+  let original ← IO.ofExcept (image x)
+  let fresh ← IO.ofExcept (image y)
+  let rel (v : Image) (b : ByteArray) : Except String (Reading MemorySupport) := do
+    let [sym] := (Image.ss v).toList.filter (·.kind == 11) | throw "missing DYNSYM"
+    return Image.relocationQuery v (b.extract 0 64) (sym.file.len/24) true [4096] (Image.relativeReferent v [4096])
+  let check {α : Type} (a b : Reading α) : IO (α × α × Nat) := do
+    unless a.run.spans x == b.run.spans y && Fit.Local.permits a.run x ws do throw (IO.userError "changed query inputs")
+    return (← IO.ofExcept (a.run.run x), ← IO.ofExcept (b.run.run y), (a.run.spans x).length)
+  let (o,n,reads) ← check (← IO.ofExcept (rel original x)) (← IO.ofExcept (rel fresh y))
+  let (p,q,ops) ← check (Image.operandQuery original x.size) (Image.operandQuery fresh y.size)
+  let numeric (rows : List Operand) := rows.map fun r => (Operand.role r, Operand.offset r, Operand.index r, Operand.width r)
+  let [ptr] := (Image.active original).filter (fun r => Row.tag r == 0x6ffffff0) | throw (IO.userError "missing VERSYM")
+  let root := Area.mk (Row.operand ptr) (Header.format x).width
+  unless o.ranges == n.ranges && o.destinations == n.destinations && numeric p != numeric q &&
+      held.all (!root.overlaps ·) do throw (IO.userError "expected captured-root counterexample")
+  IO.println s!"equal relocation support over {reads} held reads; different operand answers over {ops}; VERSYM operand {root.pos} outside frame"
+
 def main (args : List String) : IO Unit := do
   let [p,name,q] := args | throw (IO.userError "expected original, requested forced path, ordinary result")
   let x ← IO.FS.readBinFile p; let y ← IO.FS.readBinFile q
   let l ← IO.ofExcept (evidence x); let r ← IO.ofExcept (evidence y)
+  compareQueries x y name.toUTF8 l.fileReads
   let query : Reading (List ByteArray) := l.fileReads.mapM fetch
   let ⟨observed,initial⟩ ← IO.ofExcept (Dynamic.witness (query.run.run x))
   let some output := framed? x name.toUTF8 query observed initial | throw (IO.userError "no source-qualified ordinary result")
