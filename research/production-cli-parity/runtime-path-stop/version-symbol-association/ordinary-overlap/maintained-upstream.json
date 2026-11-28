@@ -1,0 +1,44 @@
+{
+  "test": "Maintained selected ordinary path contract against the pinned 75 upstream test entries.",
+  "source_revision": "329904b57e8dd103f9c887e0fc7a13260174a6ac",
+  "changed_ElfTheory_source_sha256": {
+    "FirstPath.lean": "637fa34ade4d8c99f8f4afebb2b3bc9264d2b9e2aaa20f0763d247f9a55fac6b",
+    "LoadMapping.lean": "b5e29ba209d862d1b210a1caed3c28290bdfe957491d3cd251d0aa87d230428f",
+    "PoolUses.lean": "b7dbf9a3c6d90284353e540c3c989d251bccf08a7f4401cd85a28134003264ab"
+  },
+  "native_sha256": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0",
+  "baseline_native_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+  "predecessor_native_sha256": "07771d606d7a78ecf00e03ef4ede48343f4d3b471dca78af2b533f642aeb6ccd",
+  "baseline_and_predecessor_receipt": "93e1ee204:roles-upstream.json in this directory",
+  "pinned_fixture_revision": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "protocol": "Same configured absolute fixture path, runner, environment, one CPU and priority as roles-upstream.json. Compiled fresh fixtures, then ran only the maintained command. The two referenced earlier commands were measured in the paired receipt.",
+  "fixture_sha256_before_and_after": {
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+  },
+  "totals": {
+    "TOTAL": 75,
+    "PASS": 30,
+    "SKIP": 9,
+    "FAIL": 36,
+    "ERROR": 0
+  },
+  "distinct": 74,
+  "duplicate_entry": "empty-note.sh",
+  "map_source": "research/denotation/formats/assigned-header-suite.json (selected column plus the following changes)",
+  "changes_vs_selected_and_per_page_predecessor": {},
+  "named_map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+  "property": {
+    "header": "seed=2085591 iters=25 linkers='default bfd gold'",
+    "first_failure": "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "result": "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  },
+  "wall_seconds": 30.64,
+  "begin_host_load_1m_5m_15m": [
+    135.54052734375,
+    120.71484375,
+    90.14599609375
+  ]
+}
