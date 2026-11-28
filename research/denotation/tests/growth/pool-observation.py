@@ -1,6 +1,7 @@
 """Can the expanded pool reading determine the ordinary reading at the selected growing REPLACE?"""
 import ctypes as c
 import argparse
+from hashlib import sha256
 import os
 from pathlib import Path
 import struct
@@ -34,7 +35,58 @@ def live(file, watched, original_va, width):
         tags[tag] = value
     begin = tags[5] - m.base
     print(library.call(), getattr(library, "old.so")(), begin, tags[10], int(begin <= watched < begin + tags[10]),
-          c.string_at(m.base + watched, 1).hex(), c.string_at(m.base + original_va, width).hex())
+          c.string_at(m.base + watched, 1).hex(), c.string_at(m.base + original_va, width).hex(),
+          tags[23] - m.base, c.string_at(tags[23], tags[2]).hex())
+
+
+def plt_table(raw):
+    ps, ss = READERS["rows"](raw)
+    rows, _, _, _, _, pool = READERS["roots"](raw, ps, ss)
+    tags = {tag: (value, word) for tag, value, word in rows}
+    va, pointer = tags[23]
+    width = tags[2][0]
+    assert tags[20][0] == 7 and width == 24
+    labels = ss[struct.unpack_from("<H", raw, 62)[0]][1]
+    (index, row, table), = [(i, row, s) for i, (row, s) in enumerate(ss)
+        if READERS["spelling"](raw[labels[4]:labels[4]+labels[5]], s[0]) == b".rela.plt"]
+    assert (table[1], table[3], table[5], table[9]) == (4, va, width, width)
+    (ph, load), = [(p, l) for p, l in ps if l[0] == 1 and l[3] <= va and va+width <= l[3]+l[5]]
+    assert table[4] == load[2]+va-load[3]
+    wire = raw[table[4]:table[4]+width]
+    dest, info, addend = struct.unpack("<QQq", wire)
+    sym = ss[table[6]][1]
+    assert (sym[1], sym[3], sym[9]) == (11, tags[6][0], tags[11][0]) and (info & 0xffffffff, addend) == (1026, 0)
+    name = struct.unpack_from("<I", raw, sym[4]+sym[9]*(info >> 32))[0]
+    assert READERS["spelling"](pool, name) == b"answer" and any(
+        p[0] == 1 and p[1] & 2 and p[3] <= dest < p[3]+p[6] for _, p in ps)
+    return index, row, table, ph, load, pointer, wire
+
+
+def move_plt(raw):
+    index, row, table, ph, load, pointer, wire = plt_table(raw)
+    ps, ss = READERS["rows"](raw)
+    fields, _, sz, pool_row, start, pool = READERS["roots"](raw, ps, ss)
+    needed, = [p for tag, _, p in fields if tag == 1]
+    pos, va = load[2]+load[5], load[3]+load[6]
+    pool_end, width = start+len(pool), len(wire)
+    assert load[1] == 5 and load[5] == load[6] and raw[pos:pos+width] == bytes(width)
+    assert pool_end <= table[4] < pool_end+4 <= table[4]+width
+    assert all(s[1] == 8 or not s[5] or s[4] >= pos+width or s[4]+s[5] <= pos for _, s in ss)
+    b = bytearray(raw)
+    b[pos:pos+width] = wire
+    b[pool_end:pool_end+4] = b"box\0"
+    words = [(ph+32, load[5]+width), (ph+40, load[6]+width), (row+16, va), (row+24, pos),
+             (pointer, va), (sz, len(pool)+4), (pool_row+32, len(pool)+4), (needed, len(pool))]
+    cursors = [at for _, s in ss if s[1] in [2, 11] for at in range(s[4], s[4]+s[5], s[9])
+               if raw[at+4] & 15 == 3 and struct.unpack_from("<H", raw, at+6)[0] == index]
+    cursor, = cursors
+    assert struct.unpack_from("<Q", raw, cursor+8)[0] == table[3]
+    for at, value in [*words, (cursor+8, va)]:
+        struct.pack_into("<Q", b, at, value)
+    fresh = plt_table(b)
+    assert fresh[2][3:6] == (va, pos, width) and fresh[2][6:] == table[6:] and fresh[-1] == wire and len(b) == len(raw)
+    assert all(b[s[4]:s[4]+s[5]] == raw[s[4]:s[4]+s[5]] for _, s in ss if s[1] in [5, 11, 0x6ffffff6])
+    return b, table[3], va, wire
 
 
 def check(tmp, args):
@@ -79,7 +131,7 @@ def check(tmp, args):
                 env["LD_BIND_NOW"] = "1"
             result = subprocess.check_output([sys.executable, "-B", __file__, "--live", path,
                 str(watched), str(pool_va), str(len(pool))], env=env, text=True).split()
-            assert result == list(map(str, expected)), (path, result)
+            assert result[:len(expected)] == list(map(str, expected)), (path, result)
     dest = root / "published"
     replace(original, dest, True)
     result = dest.read_bytes()
@@ -104,6 +156,20 @@ def check(tmp, args):
         if exe:
             replace(old, dest, True, exe)
             observe(dest, pool_va + 1, [79, 46, va, 35, 0, byte, prefix.hex()])
+    # A second source-derived placement preserves the watched byte AND membership.
+    source = old.read_bytes()
+    both, old_rela, new_rela, wire = move_plt(source)
+    dest.write_bytes(both)
+    assert sum(a != b for a, b in zip(source, both, strict=True)) == 21
+    if sha256(source).hexdigest() == "e8126a60b5a72ff6f84939e0f7d4480f975d2e4fb236500a71c3d44370bb8ddd":
+        assert sha256(both).hexdigest() == "1a8e69559f26d3befd5c436abf4c539a3f8d1c3b0cb30e33b8a2dbb2b8aff594"
+    assert subprocess.check_output([COMMAND, "--print-needed", dest]) == b"box\n"
+    subprocess.run(["lake", "env", "lean", "--run", HERE / "EnrolledPool.lean", "--compare",
+                    old, dest, "libold.so", "box"], cwd=THEORY, check=True)
+    for path, value, width, via in [(old, 31, len(pool), old_rela), (dest, 79, len(pool)+4, new_rela)]:
+        for at, initial, final in [(pool_va+1, 99, 99), (old_rela, 0, 111), (new_rela+2, 0, 2)]:
+            observe(path, at, [value, 46, pool_va, width, int(pool_va <= at < pool_va+width),
+                                f"{initial if path == old else final:02x}", pool.hex(), via, wire.hex()])
 
 
 if __name__ == "__main__":
