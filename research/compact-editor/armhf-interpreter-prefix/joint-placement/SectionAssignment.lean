@@ -4,9 +4,22 @@ import Editor.Interpreter
 namespace SectionAssignment
 open Editor Editor.Header ElfTheory
 
-/-- The complete opaque payload and the named counted field use one ordinal. -/
+/-- Apply the kernel's actual field interpretation to a section's complete bytes
+    when a later consumer binds that section to PT_INTERP. -/
+def rebound (raw : ByteArray) : Option (List UInt8) :=
+  let last := raw.size-1
+  let field : ElfTheory.Interpreter.Field Nat := ⟨(List.range last).map Sum.inl, .inl last⟩
+  field.read fun i => raw[i]?.getD 0
+
+def agrees (kernelNext : Bool) (raw name : ByteArray) :=
+  Interpreter.counted raw == name && (!kernelNext || rebound raw == some name.data.toList)
+
 theorem share_iff (old name : ByteArray) :
     (∃ raw, Interpreter.counted raw = name ∧ raw = old) ↔ Interpreter.counted old = name := by simp
+
+theorem share_next_iff (kernelNext : Bool) (old name : ByteArray) :
+    (∃ raw, Interpreter.counted raw = name ∧ (kernelNext → rebound raw = some name.data.toList) ∧
+      raw = old) ↔ agrees kernelNext old name := by cases kernelNext <;> simp [agrees]
 
 /-- Only a distinct, nonempty key already bounded by the section name table is a resource. -/
 def spareKey? (keys : List ByteArray) (pool : ByteArray) :=
@@ -52,7 +65,7 @@ def Assignment.wire (a : Assignment src path interp) : Area :=
 
 /-- Generate the directory edits from the original roles and the underlying
     name/pool placement. Growth is granted in bytes beyond the base proposal. -/
-def assignment? (src path interp : ByteArray) (extraRoom : Nat) (held : List Area) : Option (Assignment src path interp) := do
+def assignment? (src path interp : ByteArray) (extraRoom : Nat) (held : List Area) (kernelNext := false) : Option (Assignment src path interp) := do
   let s ← ElfPairExtent.acquire src path interp
   let b ← ElfPairExtent.proposals src path interp s
   let f := s.original.root.f
@@ -60,12 +73,13 @@ def assignment? (src path interp : ByteArray) (extraRoom : Nat) (held : List Are
   let row := s.interpSection
   let staged := emit src b.writes
   let old := row.file.bytes src
+  let shared := row.kind == 7 && agrees kernelNext old interp
   let directory : Option Writes := do
     if row.kind != 7 then return []
     let cells ← owners? src s
     let stride := f.stride false
     let a : Area := ⟨row.base,stride⟩
-    if Interpreter.counted old == interp then
+    if shared then
       -- Keep the entire NOTE and its old relative symbols, including an ignored final byte.
       return (row.base,a.bytes src) :: cells.map fun c =>
         let p := c+f.pick 4 8
@@ -89,6 +103,6 @@ def assignment? (src path interp : ByteArray) (extraRoom : Nat) (held : List Are
   let edits ← directory
   let writes := b.writes ++ edits
   guard ((held++b.held).all (·.stop ≤ src.size) && preserves src (held++b.held) writes)
-  return ⟨b,edits,if row.kind == 7 && Interpreter.counted old == interp then some row.file else none⟩
+  return ⟨b,edits,if shared then some row.file else none⟩
 
 end SectionAssignment
