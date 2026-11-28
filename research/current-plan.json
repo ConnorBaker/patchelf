@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T03:57:04Z",
+  "updated_utc": "2026-11-28T05:02:12Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/ordered_relocation_release",
+    "measurements": "../theory/tests/upstream-suite.json#/fixed_assignment_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -163,8 +163,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected 5b49dbd56, AArch64 native c01f89d29c, passes 28/75 (38 fail, 9 skip), with all six cache scripts passing. Pinned upstream passes 65 (0 fail, 10 skip). Ordered startup reads on i386 admit seven first SETs versus four, including a relocated GNU/Linux process and a subsequent upstream rename. No official script changes. 7,041 reachable and 7,764 maintained lines, +38 on each. Whole-editor concision, joint interpreter/path edits on 16 upstream originals, and cache BUILD on Nix libraries lacking a live NOTE remain open. A separate whole-command experiment, native 0d8a554b, passes 36/75 (30 fail, 9 skip). It retains the seven path-only results and gains seven of 16 mixed upstream scripts. The eighth new pass is no-rpath.sh. Its complete maintained source grows to 7,971. The selected executable stays at 7,764.",
-    "next_action": "Carry the shared fixed-point law for SONAME and SET-RUNPATH to the selected command, prove every previously successful setter result stays byte-identical, and price it on the five previously refused ELF32 repeats and the complete suite. For changed storage, use the actual string-table bytes and index returned by StringPool.Choice, permitted width, and separate section footprints. The gABI excludes the overlap search; only the adjacent endpoint remains for two distinct positive-width sections in the new pool. Test the full-pool original and both actual DT_STRSZ byte subscribers, the next dependency rename including its section retirement, and the 16 ordinary upstream cases. Compare the entire caller and source implication with the 7,945-line broader command and the current selected proof domain before choosing a writer to retire. Use the full public option inventory for the next choice. The earlier cache placement comparison is closed at its measured union.",
+    "status": "Selected 39c32eaf3, native 9da62279, has 7,067 reachable and 7,790 maintained lines, up 26. SET-RUNPATH and SET-SONAME use the same original occurrence fixed-point equation. All seven of the 16 pristine executables that accept first RUNPATH now accept repetition with identical bytes. Five ELF32 repeats previously refused. All old successful path and SONAME file results are preserved for every input. A relocated MIPSel program runs before and after a later upstream dependency rename. The AArch64 suite stays at 28 of 75 (38 fail, 9 skip), with all six cache scripts passing. Pinned upstream passes 65 (0 fail, 10 skip). The 16 official interpreter/first-path combinations remain open in the selected editor. The separated string-table experiment passes 36 (30 fail, 9 skip) at 8,074 maintained lines. Its width, index and legal section footprints expand the source domain. Its pool-first restriction excludes working aligned layouts. The separate later broader editor passes 64 at 7,945 lines with different guarantees. The small whole-editor goal and a general changed-file source construction remain open.",
+    "next_action": "Compare the two complete operations that move the dynamic string table: setting a first RUNPATH and replacing a versioned dependency. Interpret a requested table together with the section links, DYNAMIC address and size words, string offsets, and independently retained original reads. Ask whether a single substitution derived from these readers can replace both growth constructions. The four candidate modules contain 904 lines. FirstPathPublication lines 225–318 serve existing fitting, SHRINK and retag guarantees. This leaves at most 810 lines exposed before charging other clients and all new code; eliminating all 810 could leave no fewer than 6,980 maintained lines. The existing setters already share TableExtent preparation for some placements. Measure actual retirements and every replacement proof. The earlier two-operation construction used sectionless, unversioned inputs. Exercise named/linked and runtime roots, a genuinely versioned provider, the old-address MIPSel reader and a following package operation. Preserve each qualified original success and its requested observations. Different legal representations may satisfy this contract. Close the experiment if it only shares an index or a record, moves verification onto the proposed file, or leaves the maintained editor larger without a newly covered public behavior. Revisit the full command inventory at that point.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1050,10 +1050,36 @@
       "next_decision": "/current_gate/next_action",
       "previous_review": "6da947964:research/current-plan.json#/current_gate/review_at_pause",
       "current_alignment": {
-        "baseline": "The 38-line i386 release widens first SET from four to seven originals and leaves the official score unchanged. Current size and parity still miss the objective.",
+        "baseline": "39c32eaf3 adds 26 maintained lines and admits five previously failed repeated path setters plus a fixed SONAME on ELF32. Every previous successful file output is preserved. Zero official scripts changed. The change advances the original-source requirement for fixed assignments. Whole-editor concision and upstream parity remain unmet.",
         "corrections": "Stopped the i386 lane, ruled out normalized Entry arrays with real GNU flags, distinguished library LOAD ownership from process mappings with device and inode, and checked the actual compiled 120-line relocation baseline when pricing the two cache constructions. Replacing one grant lost three working packages; the combined 122-line extension retained them at higher whole-editor cost.",
         "source": "/current_gate/detached_first_build/directory_ablation/combined_public",
-        "prior": "a6fec8e11:research/current-plan.json#/current_gate/review_at_pause"
+        "prior": "a6fec8e11:research/current-plan.json#/current_gate/review_at_pause",
+        "fixed_assignment": "The fact that a guest runs once did not establish structural ELF validity. Distinct named sections overlap in the shorter MIPSel and i386 trials. A disjoint MIPSel pool preserves the supplied reading and the next normal rename can still start the package. Keep the named invariant and observation phase alongside the proof and cost.",
+        "closed_alternatives": {
+          "state_traversal": "At 39c32eaf3 a full List.filterMapM/StateM substitution retained all occurrence results but increased the maintained graph by 14 lines and 844 bytes. Mathlib.List.replaceIf cannot change length. Original per-tag lists alone do not determine the raw stop operand read by a subscriber. Removing the old immediate recursion and its projection without replacement could save only 16 lines.",
+          "ordered_source": "denotation/ordered-row-template/README.md",
+          "section_order": "At bb6a0fcbf the measured 8,074-line trial computes width and index independently and passes 36 of 75. All affected fixtures and every official script were independently rerun. Two four-aligned sections with a constrained width refute mandatory pool-first order. Swapping their order and using released storage produce independent successful files. Those alternatives were computed from a qualified neighboring output, and the ordinary source-to-file constructor for the strict original remains open.",
+          "placements": "compact-editor/armhf-interpreter-prefix/joint-placement/separated-choice.md",
+          "mathlib": "compact-editor/armhf-interpreter-prefix/joint-placement/AlignmentOrder.lean",
+          "literal_assignment": "On two linked AArch64 libraries differing only in an unused DT_NULL operand (0 or 0xffffffff), the selected SET-SONAME and ADD-NEEDED both succeed. The public provider after ADD changes from 31 to 79 on both. Requiring that the old operand already name a string rejects the latter source. This refutes reusing the existing REPLACE inverse unchanged for literal assignment. Exchanging only the resident index selection could retire at most 59 lines.",
+          "literal_source": "denotation/tests/growth/needed-prefix.md#does-assigning-a-literal-require-the-destination-to-name-something-already",
+          "low_level_ceiling": "Changing the single resident choice can reach at most 59 lines. Spelling and Emit together contain 158 lines. Other modules still use Word, Coordinates and Dependent. These are gross bounds on selected pieces and give no net saving. The next decision instead compares two whole operations.",
+          "earlier_two_operation_domain": {
+            "local_archive": "49-shared-growing-name-construction.md",
+            "local_report_sha256": "28dc82782edd7ad7e637857b43bfd07b162764c77497d67e6e3b4755bf537175",
+            "definition": "denotation/denotational-redesign/growth-map-design/simultaneous-growth-design/experiment/ArenaOperationContract.lean, Profile",
+            "definition_sha256": "59a4097fa868d2a8251ba36ddc6d02093719180ee32eb9d51e66ec10776d2c4e",
+            "scope": "The historical working copy requires e_shoff, e_shnum and e_shstrndx zero and excludes version roles on the changed branch. Its AArch64 pair cannot alone establish the two current public operations. The original report and definition are locally preserved outside this branch’s tracked files."
+          }
+        },
+        "comparison_controls": [
+          "../theory/ElfTheory/FirstPathPublication.lean#L225",
+          "../theory/ElfTheory/TableReplacement.lean#L50",
+          "../theory/tests/ExtentSource.lean",
+          "../theory/tests/table_extent.py#L180",
+          "denotation/tests/growth/needed-prefix.md#which-file-can-realize-the-readings",
+          "compact-editor/armhf-interpreter-prefix/joint-placement/copied-pool-guest.md"
+        ]
       }
     },
     "placement_preview": {

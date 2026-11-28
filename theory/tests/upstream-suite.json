@@ -1,6 +1,6 @@
 {
-  "theory_source": "5b49dbd567f42e27932fa46df4dcc4bf5123c38f",
-  "theory_native_sha256": "c01f89d29cf6436d91bad8d24f5aca278fc4b99f4dd4ee03a4a05eca05a6cbdc",
+  "theory_source": "39c32eaf35b52f76f648102bc8feba7f15c28e96",
+  "theory_native_sha256": "9da622796c29a037c90585d64fd88cdd30fb182113602b3b6b6676c977b34e8a",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
@@ -12,7 +12,7 @@
     "./configure CXXFLAGS=\"-g -O2 -ffile-prefix-map=$PWD=.\"",
     "make -C src -j4",
     "make -C tests -j4 check",
-    "replace src/patchelf with the theory executable, remove prior .trs results and repeat make -C tests -j4 check"
+    "restore the same pristine configured upstream tree at the same path for the previous and selected Lean executable separately, install each as src/patchelf, and run make -C tests -j4 check as for upstream"
   ],
   "upstream": {
     "TOTAL": 75,
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "Selected first-RUNPATH SET gains three i386 originals. Every test-script result agrees with dc2ab44a3. The official suite exercises an additional interpreter operation on each of the 16 original files.",
+  "scope": "Original-occurrence fixed assignments for SET-RUNPATH and SET-SONAME. All previous successful file-setter outputs retain their exact bytes. Five previously refused ELF32 path repetitions now succeed. First-RUNPATH admission stays at seven of 16 originals. All 74 distinct Automake script results match the preceding selected editor.",
   "upstream_head_check": "2026-11-28 UTC. git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned 2b4b49d36b62690860414dd127f567be4f1f3208 for master and no unstable head.",
-  "previous_receipt": "4b55b953d:theory/tests/upstream-suite.json",
+  "previous_receipt": "34c75f205:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -2810,5 +2810,269 @@
       "FirstPathCertificate.lean"
     ],
     "remaining": "All 16 combined interpreter/first-RUNPATH scripts still fail. The selected BUILD also refuses first publication on the Nix libpng with no active program note. These results establish a bounded coverage gain and increase the maintained size."
+  },
+  "fixed_assignment_release": {
+    "source": "39c32eaf35b52f76f648102bc8feba7f15c28e96",
+    "binary": "9da622796c29a037c90585d64fd88cdd30fb182113602b3b6b6676c977b34e8a",
+    "binary_bytes": 8681936,
+    "module": "theory/ElfTheory/Addition.lean",
+    "module_sha256": "599dcc21a6c328e889aaa70c156259e016305b44551d773ca9612ed13b848283",
+    "source_verification": {
+      "files": 58,
+      "sha256": "a943d8e75d8ea814a42d7a0323d0432511e5e4a11dee02aabd14540d00f870e8",
+      "previous_sha256": "1fe2ec14399e642a72c3047e451f6e5e8ad1c0613454a10ad3b68d8d9306033a",
+      "method": "Sort repository-relative path strings lexicographically. Hash the concatenation of each path, one space, lowercase SHA256 of its contents and LF. All files matched the source commit, an independently archived build and the ordinary worktree. The old checksum was recomputed by the same method. The 169-job cold build and ordinary Lake build gave the same AArch64 native.",
+      "fresh_kernel": "The independent cold build passed lake env leanchecker --fresh ElfTheory and lake env leanchecker --fresh ReplacementCmd under Lean 4.36.0-rc2.",
+      "axioms": "The two fixed-point theorems, FirstPath.prior, both old-output implication theorems and both read-only-domain theorems for formats outside the previous writer reported propext, Classical.choice and Quot.sound."
+    },
+    "measurement": {
+      "local": {
+        "files": 32,
+        "lines": 4996,
+        "bytes": 271689
+      },
+      "shared": {
+        "files": 18,
+        "lines": 1951,
+        "bytes": 97831
+      },
+      "all_local": {
+        "files": 39,
+        "lines": 5719,
+        "bytes": 312355
+      },
+      "reachable": {
+        "files": 51,
+        "lines": 7067,
+        "bytes": 374486
+      },
+      "maintained": {
+        "files": 58,
+        "lines": 7790,
+        "bytes": 415152
+      },
+      "replays": {
+        "files": 44,
+        "lines": 4412,
+        "bytes": 222434
+      },
+      "both_products_and_proofs": {
+        "files": 112,
+        "lines": 13596,
+        "bytes": 757748
+      }
+    },
+    "previous_release": "#/ordered_relocation_release",
+    "increment": {
+      "maintained_lines": 26,
+      "maintained_bytes": 1462,
+      "reachable_lines": 26,
+      "reachable_bytes": 1462,
+      "binary_bytes": -592
+    },
+    "additional_evidence_cost": {
+      "historical_comparison_outside_product": {
+        "path": "research/compact-editor/armhf-interpreter-prefix/joint-placement/FixedAssignmentCompat.lean",
+        "lines": 204,
+        "bytes": 9643,
+        "sha256": "9b6875dd301b09a7b4299bf0466b8158a8cbc6e242fe0ea8339a6cd5383b90bd"
+      },
+      "selected_plus_historical_comparison_lines": 7994,
+      "new_public_replay_in_measurement_replays": {
+        "path": "theory/tests/fixed_assignment.py",
+        "lines": 154,
+        "bytes": 8032,
+        "sha256": "dc74b9159ffdcd94e47ed8b9aa8bef017647335b271b09fb465f59c7821de97c",
+        "source": "b78e355bf9c840d62d398f38e554b9e5c246f082"
+      }
+    },
+    "source_law": "Selection.replace acts independently on the ordered names in the named, section-linked and runtime-mapped pools. If all three readings already satisfy it, Addition.soname_fixed on ET_DYN and Addition.path_fixed with a nonempty requested tag and absent opposite tag yield some src. FirstPath.prior carries the latter to FirstPath.set?. These assumptions refer to the original decoding. Byte identity preserves every observation of the returned file. Process argv, prints, prior file validation and IO additionally belong to ReplacementCmd.",
+    "retired": "Replaced the two separately written checks of final names with the existing occurrence-assignment equation. Changed storage still uses the previous constructors.",
+    "compatibility": "Historical first_extends and soname_extends prove every earlier successful public file-setter result has exactly its previous bytes for every source and name, including the earlier EOF fallback. path_read_only and soname_read_only prove the widened fixed-assignment branches only return the original outside the old ELF64 little-endian domain. The regression verifies the earlier setter definitions against the pinned Git blobs. Lean checked the replay with warnings promoted to errors.",
+    "official": {
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "SKIP": 10,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "previous": {
+        "TOTAL": 75,
+        "PASS": 28,
+        "SKIP": 9,
+        "FAIL": 38,
+        "ERROR": 0
+      },
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 28,
+        "SKIP": 9,
+        "FAIL": 38,
+        "ERROR": 0
+      },
+      "distinct_scripts": 74,
+      "changed_scripts": [],
+      "status_sha256": {
+        "upstream": "8c99a1b0500d675276d6e21e8ff59319a7d96f9c53b7f98a51095edebdecfc82",
+        "previous": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
+        "selected": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1"
+      },
+      "fixture_sha256_on_each_run": {
+        "main": "2923176da0eff0c46738c20af673cd66b62e6c2e7d7248e5b954401f6f9da3c8",
+        "main-no-pie-rpath": "ba972dd11ea6eb592f0aff74c91e065d1fce3b5ab9f5d9629269a8f0ae6e8bc6",
+        "libfoo.so": "7042fd79e6d1ea2cf98c61f7985d96630c6c2380e75c1fa99a1ed7c374b3c4e3",
+        "libbar.so": "00c6e268d5efbe830037571a8716aff41f6b32c08b5217374e501c95fde45de9"
+      },
+      "seed": 2085591,
+      "iters": 25,
+      "locale": "C",
+      "PATH": "/usr/bin:/bin",
+      "runner": "research/production-resolution-cache/independent-argv-suite.py::suite",
+      "independent_replay": "Each of the three executables also completed a separate 75-entry run from restored originals. All per-script outcomes and the four fixture hashes agreed with the fixed-seed run."
+    },
+    "originals": {
+      "first_qualified": [
+        "amd64",
+        "hurd-i386",
+        "i386",
+        "kfreebsd-amd64",
+        "kfreebsd-i386",
+        "mips",
+        "mipsel"
+      ],
+      "newly_accepted_repeat": [
+        "hurd-i386",
+        "i386",
+        "kfreebsd-i386",
+        "mips",
+        "mipsel"
+      ],
+      "previously_accepted_repeat": [
+        "amd64",
+        "kfreebsd-amd64"
+      ],
+      "first_file_comparison": "All 16 fresh requests had the same status and actual output bytes as the previous product. The nine refusals preserved the sentinel. The seven successful repeated requests with and without prints returned the original bytes. Declared file-backed section intervals are in bounds and disjoint on all sixteen original files and all seven outputs. The structural check covers file bounds and section disjointness."
+    },
+    "combined_i386": {
+      "input": "clang/LLD -nostdlib -shared --target=i386-linux-gnu --hash-style=both, SONAME libfixed.so, RUNPATH A, with one DT_NEEDED libp.so. Ordinary command requests both existing names plus all three prints. Both libraries were linked from C sources.",
+      "calls": {
+        "prior": {
+          "returncode": 1,
+          "stdout": "libfixed.so\n",
+          "file": "sentinel"
+        },
+        "selected": {
+          "returncode": 0,
+          "stdout": "libfixed.so\nA\nlibp.so\n",
+          "file": "original"
+        },
+        "upstream": {
+          "returncode": 0,
+          "stdout": "libfixed.so\nA\nlibp.so\n",
+          "file": "original"
+        },
+        "wrong_mode": {
+          "returncode": 1,
+          "stdout": "libfixed.so\nA\n",
+          "file": "sentinel"
+        }
+      }
+    },
+    "mipsel_package": {
+      "original": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+      "first_set": "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88",
+      "repeated_set": "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88",
+      "upstream_subsequent_rename": "e828dc8ce74b9f422294de2740522703a3e41b95048774c63230baff876e8e65",
+      "tools": {
+        "qemu-mipsel": "49465d8d5688b2c00899ef077ab75cc93d3d927eee3e5ee6e5eddc68f5849420",
+        "ld.so.1": "48fd5c16742995e6bcfce125be7a65397825397192526c9488dea9c95bc5f0c3",
+        "libc.so.6": "12df122000c095939643d7207c28521501a77f28fcc75bba97a90059fb7c8206"
+      },
+      "public_stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\nlibc.so.6\n",
+      "runtime": "In a private QEMU root, original (LD_LIBRARY_PATH=/foo), first SET, repeated SET and the subsequent rename all printed Hello world and exited 0 with lazy and immediate binding. Removing /foo/lib-fixed.so.6 after the rename gave exit 127 under both modes."
+    },
+    "nix_reference_replay": {
+      "nix": "nix-store (Nix) 2.37.0pre20261123_6bc0ca8",
+      "old_reference_count_in_every_original": 1,
+      "selected_counts": {
+        "unshared": 0,
+        "shared": 1,
+        "hash32_suffix": 1,
+        "hash31_suffix": 0
+      },
+      "upstream_counts": {
+        "unshared": 0,
+        "shared": 1,
+        "hash32_suffix": 1,
+        "hash31_suffix": 1
+      },
+      "test": "nix_rpath_refs.py --require-retirement --suffix-boundary"
+    },
+    "verification": [
+      "With the pinned SDK and host tools on PATH, run from theory/: python3 -B tests/fixed_assignment.py OLD SELECTED UPSTREAM --proof BUILT_THEORY --mipsel-runtime KIT (KIT contains qemu-mipsel, ld.so.1 and libc.so.6).",
+      "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/FixedAssignmentCompat.lean",
+      "nix_rpath_refs.py",
+      "../../research/measure-theory.py"
+    ],
+    "remaining": "All 16 official compound interpreter and first-RUNPATH scripts still fail on the selected product. The shared identity law is an original-only source result. Changed storage and a general original-resource implication for compound edits remain open, as does a smaller full product at matched behavior and guarantees.",
+    "changed_storage_trial": {
+      "research_source": "bb6a0fcbf",
+      "binary": "bd4795103a74f51651fa99821dd52b856ea4ca21410637d2135aaeaf5e514ae9",
+      "suite": {
+        "TOTAL": 75,
+        "PASS": 36,
+        "SKIP": 9,
+        "FAIL": 30,
+        "ERROR": 0
+      },
+      "per_script_differences_from_selected": {
+        "no-rpath-amd64.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-hurd-i386.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-i386.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-kfreebsd-amd64.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-kfreebsd-i386.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-mips.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-mipsel.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath.sh": [
+          "FAIL",
+          "PASS"
+        ]
+      },
+      "status_sha256": "9da15b41f6ee30c4f010d61412fa96457947ab9b76b0a9141b1263864a7f9a57",
+      "conditions": "Same fixed seed, 25 iterations, configured upstream tree, PATH, locale and four recorded fixture digests as the main comparison.",
+      "reachable": {
+        "lines": 7464,
+        "bytes": 395154
+      },
+      "maintained": {
+        "lines": 8074,
+        "bytes": 429697
+      },
+      "source_scope": "The index/width proof prices the actual compound binder. Mixed success still tests original-to-proposed section separation and the freshly interpreted path. A source-wide theorem that a feasible file is selected remains open.",
+      "evidence": "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/separated-choice.md",
+      "cold_build": "A separate reconstruction from 61bba291543c1733892bcf045bc08300dac908d2 and the five archived patches built 179 Lake jobs and reproduced the full native digest."
+    }
   }
 }
