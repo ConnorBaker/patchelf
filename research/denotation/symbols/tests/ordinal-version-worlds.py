@@ -81,26 +81,31 @@ def edit(tool, source, out, *args, success=True):
     return call.stdout
 
 
-def note_control(tool, src, client):
-    b = src.read_bytes()
+def note_source(b, tail, copy=None):
     ph, sh = directories(b)
     note, = (s for s in sh if s[1] == 7)
     gnu, = (s for s in sh if s[1] == 0x6ffffff6)
     stack = next(i for i,p in enumerate(ph) if p[0] == 0x6474e551)
-    for last in (0, 1):
-        size = gnu[3] - note[3] + last
+    size = gnu[3] - note[3] + tail
+    if copy is None:
         copy = len(b) - 256
-        held = bytearray(b)
-        assert not any(held[copy:copy+size])
-        held[copy:copy+size] = held[note[4]:note[4]+size]
-        struct.pack_into("<II6Q", held, 64 + stack*56, 4, 4, copy, note[3], note[3], size, size, 4)
+    held = bytearray(b)
+    assert not any(held[copy:copy+size])
+    held[copy:copy+size] = held[note[4]:note[4]+size]
+    struct.pack_into("<II6Q", held, 64 + stack*56, 4, 4, copy, note[3], note[3], size, size, 4)
+    return held, copy, note[4], size
+
+
+def note_control(tool, src, client):
+    for last in (0, 1):
+        held, copy, origin, size = note_source(src.read_bytes(), last)
         source, out = Path("note-held"), Path("note-result")
         source.write_bytes(held)
         run_guest(source, Path("consumer.so"), "api")
         edit(tool, source, out, "--rename-dynamic-symbols", "matching", success=last == 0)
         if last == 0:
             data = out.read_bytes()
-            assert data[copy:copy+size] == data[note[4]:note[4]+size] == held[copy:copy+size]
+            assert data[copy:copy+size] == data[origin:origin+size] == held[copy:copy+size]
             run_guest(out, client, "zip")
 
 
