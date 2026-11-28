@@ -30,7 +30,7 @@ def source(work):
     return src,old,slack,dyn,cell
 
 
-def exchange(work, selected):
+def exchange(work, selected, candidate=None):
     """Try assigning RUNPATH to the old STRSZ word and check both original subscribers."""
     src, old, _, _, cell = source(work)
     original = src.read_bytes()
@@ -83,6 +83,16 @@ def exchange(work, selected):
             old.unlink(missing_ok=True)
         return int(next(line[5:] for line in output.splitlines() if line.startswith(b"CELL=")))
 
+    def moved(command, assigned, moved):
+        (moved/"p").mkdir(parents=True)
+        new = moved/"p"/package.NEW
+        shutil.copy2(work/"build"/package.NEW,new)
+        final = moved/"program"
+        package.run(command,"--replace-needed",package.OLD,package.NEW,"--output",final,assigned)
+        observe(final,new,(1,0))
+        new.unlink()
+        observe(final,new,(1,0),missing=True)
+
     for label, watch in (("ordinary",None),("held-pointer",ptr),("held-tag",old_va-8),("held-size",old_va)):
         data = bytearray(original)
         if watch is not None:
@@ -119,6 +129,26 @@ def exchange(work, selected):
         assert package.tags(assigned)[0] == package.tags(source_file)[0]
         observe(normal,providers/package.OLD,(0,1))
         observe(assigned,providers/package.OLD,(1,0))
+        if candidate:
+            actual = work/(label+".actual")
+            actual.write_bytes(b"previous")
+            run = subprocess.run([candidate,"--print-rpath","--set-rpath",package.RUNPATH,
+                                  "--output",actual,source_file],capture_output=True)
+            if run.returncode:
+                assert run.returncode == 1 and watch == old_va-8 and actual.read_bytes() == b"previous"
+            else:
+                assert run.stdout == b"\n" and package.path(actual) == [package.RUNPATH.encode()]
+                assert shared["alias"]["named_interp"](actual.read_bytes())[1] == kernel+b"\0"
+                observe(actual,providers/package.OLD,(1,0))
+                if watch is not None:
+                    before = guest_byte(source_file,watch,package.ENV | {"LD_LIBRARY_PATH":str(providers)})
+                    assert guest_byte(actual,watch,package.ENV) == before
+                else:
+                    moved(candidate,actual,work/"actual-relocated")
+                again = work/(label+".repeat")
+                package.run(candidate,"--set-rpath",package.RUNPATH,"--output",again,actual)
+                assert again.read_bytes() == actual.read_bytes()
+            print(label,"ordinary candidate status",run.returncode)
         if watch is not None:
             before = guest_byte(source_file,watch,package.ENV | {"LD_LIBRARY_PATH":str(providers)})
             kept = guest_byte(normal,watch,package.ENV)
@@ -134,15 +164,7 @@ def exchange(work, selected):
         repeated = work/"repeated"
         package.run(selected,"--set-rpath",package.RUNPATH,"--output",repeated,assigned)
         assert repeated.read_bytes() == output
-        moved = work/"relocated"
-        (moved/"p").mkdir(parents=True)
-        new = moved/"p"/package.NEW
-        shutil.copy2(work/"build"/package.NEW,new)
-        final = moved/"program"
-        package.run(selected,"--replace-needed",package.OLD,package.NEW,"--output",final,assigned)
-        observe(final,new,(1,0))
-        new.unlink()
-        observe(final,new,(1,0),missing=True)
+        moved(selected,assigned,work/"relocated")
 
 
 def replay(work,args):
@@ -257,12 +279,12 @@ def replay(work,args):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--exchange",action="store_true",help="check two assignments on the selected ordinary SET")
-    for opt in ("trial","selected","lean","setup"):
+    for opt in ("trial","selected","lean","setup","candidate"):
         cli.add_argument("--"+opt,type=lambda p:Path(p).resolve(),required=opt=="selected")
     args=cli.parse_args()
     with TemporaryDirectory(prefix="elf-interp-wire.") as d:
         if args.exchange:
-            exchange(Path(d),args.selected)
+            exchange(Path(d),args.selected,args.candidate)
         elif args.trial and args.lean:
             replay(Path(d),args)
         else:

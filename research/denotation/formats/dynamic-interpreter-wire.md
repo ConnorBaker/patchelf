@@ -41,6 +41,10 @@ The exchange changes six bytes of the selected output and leaves the complete PT
 python3 -B research/denotation/formats/dynamic-interpreter-wire.py --exchange --selected theory/.lake/build/bin/patchelf-theory
 ```
 
+The first Lean implementation of that choice, `f449b708`, costs 46 additional maintained lines. Its ordinary SET keeps the registered name on the pristine package and the pointer subscriber, accepts the formerly refused size-value subscriber and refuses the incompatible tag subscriber. The accepted outputs survive repeat SET. The ordinary private package also survives REPLACE-NEEDED and relocation. Pass `--candidate PATH` to the exchange replay to exercise the actual public command on each original. All 75 official verdicts match the selected editor. [ELF package replay](dynamic-interpreter-wire.py)
+
+The candidate still rejects a valid originally zero-filled name. The last file byte and the first writable BSS byte in the pinned AArch64 `no-rpath` program each give glibc an empty registered name. GDB read zero at both addresses. The selected SET preserves it on both originals. The candidate accepts the last file byte and refuses the first BSS byte. A string can also end across that boundary. Giving the last file byte the value `Z` leaves the live name empty when an existing RELATIVE relocation overwrites it. Changing the matching addend makes the live name `Z`, terminated by the first BSS zero. The original and the selected SET agree on both process readings. A usable registration interpretation must read the bytes that the ELF mapping supplies and state the phase at which relocation writes have taken effect. [Live loader name, original ELF and adjacent cases](interpreter-zero-edge.py) · [System V load segments](https://gabi.xinuos.com/elf/07-pheader.html#segment-types) · [Linux partial-page comparison](../first-insertion-shared/retirement/placement-meaning/observed-writes/README.md)
+
 Run the replay on AArch64 in the bounded trial's Lean build environment with its imported `HeaderRoles` module. An incremental source overlay can supply its module setup with `--setup`.
 
 ```sh
