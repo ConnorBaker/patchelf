@@ -25,7 +25,7 @@ def guest(file, mode, pointer):
         print(c.CFUNCTYPE(c.c_int)(base+entry)(),flush=True)
 
 
-def check(w, editor, historical):
+def check(w, editor, historical, require_candidate):
     src, tags = CASE["prepare"](w)
     assert src[CASE["ROW"]-4:CASE["ROW"]+6] == struct.pack("<5H",0,15,15,0,0)
     slot = 64+4*56
@@ -64,9 +64,14 @@ def check(w, editor, historical):
         out.unlink(missing_ok=True)
         q = sp.run([editor,"--print-rpath","--set-rpath","$ORIGIN/new","--output",out,srcfile],capture_output=True)
         assert q.stdout==b"$ORIGIN/old\n",q
+        bare = w/"bare"
+        bare.unlink(missing_ok=True)
+        plain = sp.run([editor,"--set-rpath","$ORIGIN/new","--output",bare,srcfile], capture_output=True)
+        assert plain.returncode == q.returncode and not plain.stdout, plain
         if q.returncode:
-            assert n==9 and not historical and not out.exists(),q
+            assert n==9 and not historical and not require_candidate and not out.exists() and not bare.exists(),q
             print(n,"refused"); continue
+        assert bare.read_bytes() == out.read_bytes()
         assert sp.check_output([editor,"--print-rpath",out])==b"$ORIGIN/new\n"
         elected = process(out,not (n==9 and historical))
         if historical:
@@ -79,4 +84,4 @@ if __name__=="__main__":
         guest(sys.argv[2],int(sys.argv[3]),int(sys.argv[4]))
     else:
         with tempfile.TemporaryDirectory(prefix="elf-partial-version-") as work:
-            check(Path(work),Path(sys.argv[1]).resolve(),"--historical" in sys.argv[2:])
+            check(Path(work),Path(sys.argv[1]).resolve(),"--historical" in sys.argv[2:],"--require-candidate" in sys.argv[2:])
