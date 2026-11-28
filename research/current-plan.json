@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T16:56:18Z",
+  "updated_utc": "2026-11-28T16:58:40Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3954,7 +3954,23 @@
             ],
             "product_lines_retired": 0
           },
-          "public_source_obligation": "The ordinary broader source still records each relocation destination both as a written address and a range of initial bytes to preserve. This blocks the fixed-address offer. An explicit RELA store does not consult the old value itself; independent source reads and storage placement/writability still constrain the destination. A qualifying public chooser and its success theorem remain open."
+          "public_source_obligation": "The ordinary broader source still records each relocation destination both as a written address and a range of initial bytes to preserve. This blocks the fixed-address offer. An explicit RELA store does not consult the old value itself; independent source reads and storage placement/writability still constrain the destination. A qualifying public chooser and its success theorem remain open.",
+          "finite_roster_successor": {
+            "source": "denotation/package-binding/startup-phase.md#is-a-missing-version-key-an-unversioned-request",
+            "revision": "a21e49386",
+            "result": "A shared Option-valued saved-slot interpretation now distinguishes missing allocation, an allocated zero-hash fallback and a named version. The GNU provider applies its existing unversioned lookup to the allocated empty slot, matching all 28 phase runs. For original allocated k, a consistent injective relabel transports its saved descriptor exactly when the destination is also allocated. The equivalence is tied to the maximum key computed by the actual chooser with Lean List.foldl_max; whole-array length equality is unnecessary.",
+            "union_scope_before_after_lines_bytes": [
+              [
+                4395,
+                237323
+              ],
+              [
+                4476,
+                241563
+              ]
+            ],
+            "scope": "Union of research requester, provider command and related proofs only; no production code retired."
+          }
         },
         "first_phase_public_choice": {
           "native": "19896c00fd95bceb4e96537dc8ef0c076d5a0875f7b3abe6e7015f08734fca4c",
@@ -3993,7 +4009,14 @@
           "regressions": "Eight previous official passes were lost. The first lost operation in the pinned test order was the second forced ADD-RPATH at tests/add-rpath.sh:14; first insertion passed. Two SHRINK calls, four SETs following a successful resolution-cache BUILD, and property case 3 following dependency removal/addition also failed. Property attempts: 11 pass, 14 fail, 4 skip. The unchanged broader official suite is 64/1/10. Independently the same stronger-than-required version read refused the second ordinary path edit on three upstream prebuilt amd64, i386 and ARMhf executables; these are separate two-edit controls. At the actual AArch64 conda-build fixup the executable SET failed and the DSO SET succeeded. conda-build ignored the exit code and still produced an archive. The actual install and move are recorded separately below.",
           "scope": "The post-relocation model assumes the supported loader, page size, bias, earlier stores and admitted initialization phase. The study has no source law transporting arbitrary user callbacks before a lazy invocation. Positive named lookup tests do not establish that other ABI and package admissions survive.",
           "suite_receipt": "denotation/package-binding/version-retag-startup-suite.json",
-          "conda": "The Conda package was built even though its executable force-RPATH edit returned 1. Its unchanged binary retained a prefix placeholder. Each independent installation rewrote that placeholder and the installed process returned 73. Moving the first installed prefix made the executable exit 127 with its private library still present; withdrawing or restoring that library kept 127. Explicit LD_LIBRARY_PATH to the moved lib restored 73. The earlier broader, interval and upstream package controls survived the move. The failing operation is the actual package relocation."
+          "conda": "The Conda package was built even though its executable force-RPATH edit returned 1. Its unchanged binary retained a prefix placeholder. Each independent installation rewrote that placeholder and the installed process returned 73. Moving the first installed prefix made the executable exit 127 with its private library still present; withdrawing or restoring that library kept 127. Explicit LD_LIBRARY_PATH to the moved lib restored 73. The earlier broader, interval and upstream package controls survived the move. The failing operation is the actual package relocation.",
+          "whole_with_source_to_argv_lines_bytes": [
+            8657,
+            493066
+          ],
+          "source_admission": "On the exact 5c857eab product, independently sufficient origin and scheduled local phase reads predict the public fixed-size pivot on the 9/10-byte originals, pointer neighbor and startup-write neighbor. Three originals select exchange and one selects the direct path; the pivot certificate declines those. Compared with the interval plus its matching law, the result adds 174 lines and 10,797 bytes. This is a sufficient original-to-file law in the indicated phase domain.",
+          "conda_receipt": "denotation/package-binding/version-retag-startup-conda.json.gz",
+          "conda_recheck": "Root independently reconstructed the two actual installed executable digests c812eabe817fb740 and 7591ab2fa12891c4 from the original installed-prefix substitution. Each failed at a third, moved prefix (127) and executed (73) when explicitly supplied a matching-version provider. This independent repeat used an ABI-equivalent DSO. The receipt records the exact shipped DSO and both actual micromamba installs."
         }
       }
     }
