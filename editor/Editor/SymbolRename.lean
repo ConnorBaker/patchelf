@@ -18,6 +18,7 @@ structure Reading where
   versions : Option ByteArray
   indices : List SymbolHash.Index
   otherNames : Dynamic.Observations
+  notes : ResolutionNote.NoteState
   deriving DecidableEq
 
 def read (src : ByteArray) : E Reading := do
@@ -27,7 +28,7 @@ def read (src : ByteArray) : E Reading := do
   let rs ← Dynamic.symbolRows src sym strings version fun _ p n => pure (n,src.extract (p+4) (p+width))
   let (names,descriptors) := rs.unzip
   let indices ← hashes.mapM fun h => SymbolHash.observe f (h.kind != 5) (h.file.bytes src) names
-  return ⟨names,descriptors,version.map (fun v => v.file.bytes src),indices,← Dynamic.observe src⟩
+  return ⟨names,descriptors,version.map (fun v => v.file.bytes src),indices,← Dynamic.observe src, ResolutionNote.state src⟩
 
 def renamed (r : Reading) (renames : NameMap) : Reading :=
   {r with names := r.names.map (fun n => renames.getD n n), otherNames := r.otherNames.map (request renames)}

@@ -39,6 +39,7 @@ def check(reference, compact, work, library, sections, run):
             assert (result.returncode, result.stdout, result.stderr) == (1, b'', b'patchelf: ' + os.fsencode(mapping) + error + b'\n')
     probe = d / 'lookup'
     run(['cc', '-Wall', '-Werror', Path(__file__).with_name('rename_lookup.c'), '-ldl', '-o', probe])
+    swapped_gnu_buckets(reference, compact, d, probe, library, sections, run)
     streamed_map(reference, compact, d, library, probe, run)
     for style in ('gnu', 'sysv', 'both'):
         original = d / (style+'.so')
@@ -89,6 +90,70 @@ def check(reference, compact, work, library, sections, run):
         cleared_versions(reference, compact, original, probe, style, index, run)
     empty_buckets(compact, d, probe, library, sections, run)
     watched_hash_bytes(compact, d, library, sections, run)
+
+
+def swapped_gnu_buckets(reference, compact, work, probe, library, sections, run):
+    source, mapping = work / 'two-exports.so', work / 'swap-exports'
+    library(source, 'int foo(void){return 11;} int bar(void){return 22;}', '-Wl,--hash-style=gnu,-s,--eh-frame-hdr')
+    mapping.write_text('foo bar\nbar foo\n')
+
+    def heads(path):
+        data = path.read_bytes()
+        table, = (s for s in sections(data)[2] if s[1] == 0x6ffffff6)
+        count, _, bloom, _ = struct.unpack_from('<4I', data, table[4])
+        slots = struct.unpack_from(f'<{count}I', data, table[4] + 16 + 8*bloom)
+        return [i for i in slots if i]
+
+    def calls(path):
+        return [int(run([probe, path, name]).stdout) for name in ('foo', 'bar')]
+
+    def programs(data):
+        start, = struct.unpack_from('<Q', data, 32)
+        stride, count = struct.unpack_from('<HH', data, 54)
+        return [(pos, struct.unpack_from('<II6Q', data, pos)) for pos in range(start, start+stride*count, stride)]
+
+    def note_bytes(data):
+        entries = [p for _, p in programs(data)]
+        note, = (p for p in entries if p[0] == 4)
+        assert note[5:7] == (1, 1)
+        page = os.sysconf('SC_PAGE_SIZE')
+        va = note[3]
+        load = next(p for p in reversed(entries) if p[0] == 1 and p[6] and
+                    p[3]//page <= va//page <= (p[3]+p[6]-1)//page)
+        return data[note[2]], data[(load[2]//page)*page + va - (load[3]//page)*page]
+
+    assert len(heads(source)) == 2 and calls(source) == [11, 22]
+    for tool in (reference, compact):
+        forward, printed, reverse = (work / (name + '.so') for name in ('swapped', 'printed-swap', 'reversed-swap'))
+        for target, flags in ((forward, []), (printed, ['--print-rpath'])):
+            result = run([tool, *flags, '--rename-dynamic-symbols', mapping, '--output', target, source])
+            assert result.stdout == ('\n' if flags else '')
+        assert printed.read_bytes() == forward.read_bytes()
+        run([tool, '--rename-dynamic-symbols', mapping, '--output', reverse, forward])
+        for path, expected in ((forward, [22, 11]), (reverse, [11, 22])):
+            active = heads(path)
+            assert calls(path) == expected and active and active == sorted(active), (path, active)
+
+    # The NOTE file payload is a copy. Its virtual reader sees the original bucket count.
+    raw = source.read_bytes()
+    gnu, = (s for s in sections(raw)[2] if s[1] == 0x6ffffff6)
+    slot = next(pos for pos, p in programs(raw) if p[0] == 0x6474e550)
+    for delta in (0, 1):
+        held, output = work / f'count-note-{delta}.so', work / 'count-note-result.so'
+        at, va = gnu[4] + delta, gnu[3] + delta
+        data = bytearray(raw)
+        data.append(raw[at])
+        struct.pack_into('<II6Q', data, slot, 4, 4, len(raw), va, va, 1, 1, 1)
+        held.write_bytes(data)
+        old_note = note_bytes(data)
+        assert old_note == (raw[at], raw[at]) and calls(held) == [11, 22]
+        output.write_bytes(b'prior output')
+        result = run([compact, '--rename-dynamic-symbols', mapping, '--output', output, held], ok=False)
+        if result.returncode:
+            assert delta == 0 and output.read_bytes() == b'prior output'
+            continue
+        assert note_bytes(output.read_bytes()) == old_note
+        assert heads(output) == sorted(heads(output)) and calls(output) == [22, 11]
 
 
 def streamed_map(reference, compact, work, library, probe, run):

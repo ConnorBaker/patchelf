@@ -19,21 +19,21 @@ private def words (f : Header.Format) (b : ByteArray) (off width count : Nat) :=
 private def appendWords (f : Header.Format) (b : ByteArray) (width : Nat) (values : Array Nat) :=
   values.foldl (fun raw n => raw ++ f.encode n width) b
 
-/-- A positive bucket head starts exactly one contiguous run in dynsym order. -/
-private def heads? (hashes : Array Nat) (first buckets : Nat) : Option (Array Nat) := do
+/-- Each readable bucket occupies one run. A writer also orders the runs by bucket. -/
+private def heads? (ordered : Bool) (hashes : Array Nat) (first buckets : Nat) : Option (Array Nat) := do
   let mut heads := Array.replicate buckets 0
   let mut prev := buckets
   for i in [:hashes.size] do
     let key := hashes[i]! % buckets
     if key != prev then
-      guard (heads[key]! == 0)
+      guard (if ordered then prev == buckets || prev < key else heads[key]! == 0)
       heads := heads.set! key (first+i)
       prev := key
   return heads
 
 /-- Keep the source table's capacity and dynsym ordinals. Test at most one bucket
     count per bit of the original count. A previously empty index stays empty. -/
-private def gnuTable (f : Header.Format) (original : ByteArray) (names : Array ByteArray) :
+private def gnuTable (ordered : Bool) (f : Header.Format) (original : ByteArray) (names : Array ByteArray) :
     Except String (ByteArray × Option Nat) := do
   let buckets ← f.read original 0 4
   let first ← f.read original 4 4
@@ -49,7 +49,7 @@ private def gnuTable (f : Header.Format) (original : ByteArray) (names : Array B
   let hashes := (names.extract first names.size).map gnuHash
   let mut k := buckets
   for _ in [:buckets.log2+1] do
-    if let some heads := heads? hashes first k then
+    if let some heads := heads? ordered hashes first k then
       let mut bits ← words f original 16 f.width bloom
       let nbits := 8*f.width
       let mut chains := #[]
@@ -93,7 +93,7 @@ private def sysvTable (f : Header.Format) (original : ByteArray) (names : Array 
   return (appendWords f (appendWords f (original.extract 0 8) 4 newHeads) 4 links, order)
 
 def gnu (f : Header.Format) (table : ByteArray) (names : Array ByteArray) : Except String ByteArray :=
-  Prod.fst <$> gnuTable f table names
+  Prod.fst <$> gnuTable true f table names
 
 def sysv (f : Header.Format) (table : ByteArray) (names : Array ByteArray) : Except String ByteArray :=
   Prod.fst <$> sysvTable f table names
@@ -110,7 +110,7 @@ inductive Index
 def observe (f : Header.Format) (isGNU : Bool) (table : ByteArray) (names : Array ByteArray) :
     Except String Index := do
   if isGNU then
-    let (built, first) ← gnuTable f table names
+    let (built, first) ← gnuTable false f table names
     unless built == table do throw "GNU hash does not index these symbols"
     return .gnu first
   let (built, order) ← sysvTable f table names
