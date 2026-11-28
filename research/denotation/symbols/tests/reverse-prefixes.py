@@ -3,6 +3,7 @@ import ctypes
 import os
 from pathlib import Path
 import runpy
+import shutil
 import struct
 import subprocess
 import sys
@@ -20,6 +21,15 @@ def observed(file, va):
 
 
 def check(w, source, rules, requester, broader):
+    root = here.parents[3]
+    env = dict(os.environ)
+    env['LEAN_PATH'] = os.pathsep.join(map(str, [w, root/'theory/.lake/build/lib/lean',
+        root/'editor/.lake/build/lib/lean', root/'editor/proofs/.lake/packages/batteries/.lake/build/lib/lean']))
+    interval = root/'research/production-resolution-cache/IntervalAssignments.lean'
+    for unit in [interval, here/'SpellingBatch.lean', here/'PrefixWriter.lean', here/'PrefixSource.lean']:
+        shutil.copy2(unit,w)
+        subprocess.run(['lean','-DwarningAsError=true','-o',unit.stem+'.olean',unit.name],
+                       cwd=w, env=env, check=True)
     src = source.read_bytes()
     refs, pool, pos = fixture['roles'](src)
     _, _, sections = fixture['sections'](src)
@@ -48,10 +58,10 @@ def check(w, source, rules, requester, broader):
             va = dynstr[3]+pool.index(b'f1_special_suffix\0')+delta
             struct.pack_into('<HQ', raw, sym+6, sections.index(dynstr), va)
         image.write_bytes(raw)
-        p = subprocess.run(['lean','-DwarningAsError=true','--run',here/'ReversePrefixes.lean',image,rules,new], capture_output=True)
+        p = subprocess.run(['lean','-DwarningAsError=true','--run',here/'ReversePrefixes.lean',image,rules,new], capture_output=True, env=env)
         assert (p.returncode == 0) == (delta != 2)
         if delta == 2:
-            assert b'changes observed storage' in p.stderr and not new.exists()
+            assert b'source changes observed storage' in p.stderr and not new.exists()
         if new.exists():
             data = new.read_bytes()
             assert len(data) == len(raw)
