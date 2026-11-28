@@ -1,0 +1,234 @@
+{
+  "subject": "Independent comparison of the broader GNU-version frame with value-only keys for separately elected strings. Frozen native tested once; earlier runs retained on their own sources.",
+  "baseline": "cea3ba766a7ee1d2b52b8eba3eb4a977f9c5782f plus 5ad2f4587:research/denotation/package-binding/version-retag-frame.patch",
+  "delta": "research/denotation/package-binding/version-retag-frame-values.patch",
+  "delta_sha256": "77751746a1509d0779f4bdf578e029f8955f2e1711b320e73539b345589060c4",
+  "native_sha256": "550d1f08759a905d9a66d2631b28ca7504aadd513353130ce78fa2b02ed3d89d",
+  "native_bytes": 9245464,
+  "changed_sources_vs_original_sha256": {
+    "editor/Editor/Dynamic.lean": "9549a9893089feac9b4816a271cef1e0a91dca8f6cb8fc35b3ee0e2af19f2ed3",
+    "editor/proofs/FileRealization.lean": "c319f4f84757ec69ecba22bfea24678f57cd0fbaf17cc841289d9332155ac6cd",
+    "editor/proofs/WheelStage.lean": "7287de3390170acabb6dcd0ffdeb78f6a64aa4f461886451cea875586bb57a01"
+  },
+  "prior": "ed8f314dd:research/denotation/package-binding/version-retag-frame-suite.json",
+  "prior_native": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
+  "official": {
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "setup": "Restore pristine fixed tests tree at /tmp/elf-format-suite.CSK8BBKA/up/tests, replace ../src/patchelf with the SHA-verified candidate and run make -j1 -C tests check. CPU 11, nice 10, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25, AArch64. Only this candidate ran the full suite here. Compared complete stored vectors and verified matching fixture hashes.",
+    "inventory": "Apply the changes above to research/denotation/symbols/effective-dynamic-suite.json#entries. The list has 75 entries and 74 distinct scripts; empty-note.sh is listed twice.",
+    "pristine_fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "verdicts": {
+      "TOTAL": 75,
+      "PASS": 64,
+      "SKIP": 10,
+      "FAIL": 1,
+      "ERROR": 0
+    },
+    "map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9",
+    "vs_64_1_10_broad_and_interval": {},
+    "vs_61_4_10_frame": {
+      "build-resolution-cache-edits.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache-symtab.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "property-rewrite.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "vs_56_9_10_startup": {
+      "add-rpath.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "set-rpath-library.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "shrink-rpath-with-allowed-prefixes.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache-stale.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache-edits.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache-symtab.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "property-rewrite.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "existing_failure": "invalid-elf.sh on scratch/invalid-elf/invalid-shrstrtab-idx, unchanged",
+    "property": {
+      "result": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "first_failed_trace": [],
+      "failed_case_ids": [],
+      "earlier_frame_result": "done: 14 passed, 11 failed, 8 skipped, 33 attempts (seed=2085591)"
+    },
+    "rename_five_output_sha256_match": true,
+    "elapsed_seconds": 48.601,
+    "load_at_start": [
+      53.15625,
+      38.9580078125,
+      38.28564453125
+    ],
+    "timing_scope": "The single timed make invocation refreshed its configured Makefile before testing. The pinned fixture ELFs were already built, with verified identical SHA-256 before and after."
+  },
+  "foreign_two_command_results": {
+    "amd64": {
+      "status": 0,
+      "stderr": "",
+      "source": "508736c6e930bd64e6ac03ed6e0fe7fd7198f60c38c326b8765583248ae1cc09",
+      "published": "c3153c2fb0d8be7e629bf732059bdfe984aaf06c2357bbf7cf12cbffcea52eac",
+      "identical_to_working_baseline": true
+    },
+    "i386": {
+      "status": 0,
+      "stderr": "",
+      "source": "4645f0c0f4a5caf911c90ca36084131ceddede967b0618e7a13aa0331e4ac626",
+      "published": "d59bba9f38c2b7ad3d47e5a9f155354e3ff0af86bbda4ecd97635cca6aa8fa9f",
+      "identical_to_working_baseline": true
+    },
+    "armhf": {
+      "status": 0,
+      "stderr": "",
+      "source": "51aa17d8de8afa2960e6c7276f6101acf46e9c37e0297a5c76511c00f9216c01",
+      "published": "72877c782b84d6c19efd3439c6f833ec579c1158aaa75953a61db99c466a872a",
+      "identical_to_working_baseline": true
+    }
+  },
+  "scope": {
+    "source": "In Image.versionFrameQuery, the original file and proposed file each resolve the nonpath operand spelling and verify its terminated bytes on its own mapped interval. The frame key for such strings drops its VA, and the controls omit numeric DT_STRTAB. Other table coordinates and earlier startup/extent protections remain. A consumer of the original DT_STRTAB word separately observes relocation; the former receipt gives two running inputs. The registered direct source law still requires versionAccepts for its supplied write schedule.",
+    "census_inventory": "research/denotation/symbols/gnu-order-suite.json#whole_source.broader_full_paths",
+    "scopes": {
+      "broad_runtime": [
+        24,
+        4962,
+        273561,
+        "ec6b302226a12c404c1e28792dec4d4847b0f6e70ac2fbe134ebd0e73aeccd34"
+      ],
+      "broad_registered": [
+        72,
+        8133,
+        464504,
+        "65d4fd428b73f7f86d44230a1bfa7462f2e54f94d93add5c5ecaf6d59a8a2325"
+      ],
+      "broad_with_adapters": [
+        77,
+        8321,
+        471666,
+        "b993fcff8cfb24654bbfa49546b3a3bee12b19966a89b2c2728c0b760ded6933"
+      ]
+    },
+    "format": "project files, newline count, bytes, SHA256 of sorted (path,NUL,contents,NUL)",
+    "vs_a265": [
+      0,
+      33
+    ],
+    "independent_additional_source_law": {
+      "source": "f49eff158:research/denotation/package-binding/version-pivot-source/README.md",
+      "pivot_guarantee": [
+        8694,
+        495701
+      ],
+      "both_forced_public_guarantees": [
+        8811,
+        503181
+      ],
+      "two_public_imports_only": [
+        46,
+        6811,
+        385477
+      ],
+      "domain": "Separately verified by proof reviewer. The old eight pivot and two forced source certificates replay. The new two official cached edits succeed via ordinary CLI. Their old-byte source framing premise fails at the newly written GLIBC_2.34 terminated string. The registered Audit here is separate."
+    }
+  },
+  "proof": {
+    "strict_paths": [
+      "editor/Editor/Dynamic.lean",
+      "editor/Editor/DynamicPrefixProof.lean",
+      "editor/Editor/Interpreter.lean",
+      "editor/Editor/ResolutionCache.lean",
+      "editor/Editor/ResolutionNote.lean",
+      "editor/Editor/SymbolRename.lean",
+      "editor/Editor/SymbolVersion.lean",
+      "editor/Editor/TerminalRow.lean",
+      "editor/Main.lean",
+      "editor/proofs/AbiFile.lean",
+      "editor/proofs/Audit.lean",
+      "editor/proofs/ClearFile.lean",
+      "editor/proofs/ClearedWord.lean",
+      "editor/proofs/Compound.lean",
+      "editor/proofs/FileReading.lean",
+      "editor/proofs/FileRealization.lean",
+      "editor/proofs/FirstPath.lean",
+      "editor/proofs/FittingNames.lean",
+      "editor/proofs/FlagFile.lean",
+      "editor/proofs/ForceStage.lean",
+      "editor/proofs/ForcedGeometry.lean",
+      "editor/proofs/Local.lean",
+      "editor/proofs/Named.lean",
+      "editor/proofs/NeededGeometry.lean",
+      "editor/proofs/NixFixup.lean",
+      "editor/proofs/NixPackage.lean",
+      "editor/proofs/NoSort.lean",
+      "editor/proofs/OneInput.lean",
+      "editor/proofs/PathConstruction.lean",
+      "editor/proofs/ProjectedPath.lean",
+      "editor/proofs/Provider.lean",
+      "editor/proofs/Public.lean",
+      "editor/proofs/Published.lean",
+      "editor/proofs/RemoveFile.lean",
+      "editor/proofs/RemoveSource.lean",
+      "editor/proofs/Resident.lean",
+      "editor/proofs/Roster.lean",
+      "editor/proofs/Slot.lean",
+      "editor/proofs/SonameFile.lean",
+      "editor/proofs/SourceFile.lean",
+      "editor/proofs/VersionFields.lean",
+      "editor/proofs/Warning.lean",
+      "editor/proofs/WheelDirectory.lean",
+      "editor/proofs/WheelFile.lean",
+      "editor/proofs/WheelStage.lean",
+      "editor/proofs/Window.lean",
+      "editor/proofs/Winner.lean"
+    ],
+    "method": "Git archive of base + SHA-verified patch; parsed imports and compared every full-inventory source against pinned Git. Unchanged facets from the source-identical broad build; all transitive changed Main, proof and Audit clients independently elaborated to a private overlay.",
+    "flags": "Lean 4.36.0-rc2, -DwarningAsError=true -DmaxHeartbeats=1500000; one thread.",
+    "fresh_command": "leanchecker --fresh Audit",
+    "exit": 0,
+    "seconds_including_source": "797.59",
+    "facets_sha256": {
+      "editor/Editor/Dynamic.olean": "a2ef13ff151fe30d45ed2c00b7d5e9f179dd6b8ccea5621bd46e334ba4589e94",
+      "editor/Main.olean": "3cd794d1625cf7482779ffff9c92bbbe81a1935d409cc6a5501d988cf705c15b",
+      "proofs/Audit.olean": "dbbdb3de04fa82114d8d821ee7774f9b02c55eb1d848cebd5c5c86c2d1629cc7"
+    }
+  },
+  "cleanup": {
+    "fixed_path_allocated_before_removal": 35266560,
+    "verifier_overlay_allocated_before_removal": 132161536,
+    "scope": "Includes the reused source and interface subtrees transferred from the preceding comparison. Count their storage once across both runs."
+  },
+  "incremental_patch_revision": "ab424ca91a"
+}
