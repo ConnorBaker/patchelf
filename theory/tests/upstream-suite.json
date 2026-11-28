@@ -1,15 +1,15 @@
 {
-  "theory_source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
-  "theory_native_sha256": "e5903e52fdca4c1aeea5a103dcbc612be76b50dae0aebf14475192547f744b7d",
+  "theory_source": "5b49dbd567f42e27932fa46df4dcc4bf5123c38f",
+  "theory_native_sha256": "c01f89d29cf6436d91bad8d24f5aca278fc4b99f4dd4ee03a4a05eca05a6cbdc",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "8f656e1ebe18ea03647b28abbbdd53efc11a3ead09a7bed18a3e9304f5a293b9",
+  "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
   "build": [
     "git archive the pinned upstream revision into a temporary directory",
     "sh bootstrap.sh",
-    "./configure",
+    "./configure CXXFLAGS=\"-g -O2 -ffile-prefix-map=$PWD=.\"",
     "make -C src -j4",
     "make -C tests -j4 check",
     "replace src/patchelf with the theory executable, remove prior .trs results and repeat make -C tests -j4 check"
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "The selected command passes the full cache-edits script with ordered NEEDED and path removal on marked sources. This is the sole script change from abd100c44 at the fixed seed and PATH. Independent carrier observations and retained original bytes are checked separately on real packages.",
+  "scope": "Selected first-RUNPATH SET gains three i386 originals. Every test-script result agrees with dc2ab44a3. The official suite exercises an additional interpreter operation on each of the 16 original files.",
   "upstream_head_check": "2026-11-28 UTC. git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned 2b4b49d36b62690860414dd127f567be4f1f3208 for master and no unstable head.",
-  "previous_receipt": "6da947964:theory/tests/upstream-suite.json",
+  "previous_receipt": "4b55b953d:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -2695,5 +2695,119 @@
       "add_needed.py with all four upstream original sources, cached_retag.py with its source witness, needed_cache.py including both protected replacements, cache_build.py and public-phases.py",
       "Both orders of REMOVE-RPATH and REMOVE-NEEDED with optional printing and BUILD on four originals gave the same final file for each input and requested dependency."
     ]
+  },
+  "ordered_relocation_release": {
+    "source": "5b49dbd567f42e27932fa46df4dcc4bf5123c38f",
+    "binary": "c01f89d29cf6436d91bad8d24f5aca278fc4b99f4dd4ee03a4a05eca05a6cbdc",
+    "binary_bytes": 8682528,
+    "module_sha256": "372511769c294f0f765c2c0131b7905fd62d783787ec4a238173dd81b124f739",
+    "source_verification": {
+      "files": 58,
+      "sha256": "1fe2ec14399e642a72c3047e451f6e5e8ad1c0613454a10ad3b68d8d9306033a",
+      "method": "Sorted relative maintained-closure paths, one space, SHA256 of the file, and LF. Each source matched both the cold build and the committed Git blob. The independently built executable matched the selected executable byte for byte."
+    },
+    "measurement": {
+      "local": {
+        "files": 32,
+        "lines": 4970,
+        "bytes": 270227
+      },
+      "shared": {
+        "files": 18,
+        "lines": 1951,
+        "bytes": 97831
+      },
+      "all_local": {
+        "files": 39,
+        "lines": 5693,
+        "bytes": 310893
+      },
+      "reachable": {
+        "files": 51,
+        "lines": 7041,
+        "bytes": 373024
+      },
+      "maintained": {
+        "files": 58,
+        "lines": 7764,
+        "bytes": 413690
+      },
+      "replays": {
+        "files": 43,
+        "lines": 4258,
+        "bytes": 214402
+      },
+      "both_products_and_proofs": {
+        "files": 112,
+        "lines": 13570,
+        "bytes": 756286
+      }
+    },
+    "previous_release": "#/cached_row_removal_release",
+    "increment": {
+      "reachable_lines": 38,
+      "maintained_lines": 38,
+      "maintained_bytes": 2274
+    },
+    "suite": {
+      "theory": {
+        "ERROR": 0,
+        "FAIL": 38,
+        "PASS": 28,
+        "SKIP": 9,
+        "TOTAL": 75
+      },
+      "pinned_upstream": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 65,
+        "SKIP": 10,
+        "TOTAL": 75
+      },
+      "seed": 2085591,
+      "iters": 25,
+      "locale": "C",
+      "PATH": "/usr/bin:/bin",
+      "unchanged_distinct_scripts": 74,
+      "changed_scripts": [],
+      "four_fixture_sha256": {
+        "libbar.so": "d9e38ff7847989cf8236a7122b1b3e1c0eb453416f685ee99cb2d0a64c10acd0",
+        "libfoo.so": "7e5a9f5701c3980ab46e821197c32520e80836bfac2d827ed52b03684487849b",
+        "main": "2c13a31b40179806288ea90a6b513af378345a7b0da014cbff004f428604a8c5",
+        "main-no-pie-rpath": "d99c30471fc062a525aa2874ad8621aae1dc4a728770e5355964a073af379e4d"
+      },
+      "script_map_sha256": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
+      "cache_scripts_passing": 6
+    },
+    "public_set": {
+      "request": "/foo:/bar:/xxxxxxxxxxxxxxx",
+      "pristine_originals": 16,
+      "baseline_successes": 4,
+      "successes": {
+        "no-rpath-amd64": "57ccfbecbdd938ac4bf3ecf77f31a11b9690458cecf39897455b760eb022a12d",
+        "no-rpath-hurd-i386": "2ad312448e5856d71ed5a94a8fdb5e444beb4d927daa9f4138b8680af026b18a",
+        "no-rpath-i386": "021d7214f37a01d4749e28a0f0a5169e78f1f377f5b78643cabd13c292091237",
+        "no-rpath-kfreebsd-amd64": "267d6d4e440feaafe6242506e5bfc087a966d9a06dd537808d22ba5f4457bcd8",
+        "no-rpath-kfreebsd-i386": "463e81319ae3152ad6491b23221d25b2d3c9a993318af425d4e6d86dc0353461",
+        "no-rpath-mips": "586f7d4c42d98cd6b25678638e5b0184f8f279f5da0ffc168a468eb7822d95b2",
+        "no-rpath-mipsel": "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88"
+      },
+      "retained": "Every earlier success emits the same bytes. With --print-rpath --print-needed, all 16 keep the same final file or refusal sentinel. Success prints the original path and dependency list; refusal after printing the path does not print the later NEEDED list. Reopening a successful edit returns the requested path and the original dependencies."
+    },
+    "source_law": "FirstPath.set_from_original supplies actual ordinary SET success and a fresh Published reading given an original row, a qualified LOAD extension, a bound plan, permitted writes, a certified metadata stage and a miss on the earlier fitting setter. The source checker qualified all seven successful originals, including for both MIPS byte orders. A retained application subread requires explicit enrollment. No theorem here asserts arbitrary process equivalence.",
+    "backend_scope": "The two old ELF64 little-endian adaptive relocation queries for AArch64 and AMD64 are definitionally equal to the legacy definitions for all arguments. On ELF32 the selected ordinary caller is the growing first RUNPATH. Code and examples qualify x86 REL, fixed ET_EXEC and ordinary glibc binding without auditing or profiling; the Hurd and kFreeBSD additions are file-level observations.",
+    "counterexamples": [
+      "A fixed-address i386 RELATIVE adds zero. The same and partly overlapping lazy inputs run in the admitted ELF. On a genuine PIE an earlier overlapping write broke lazy execution while eager execution returned 42.",
+      "Separate MAP_PRIVATE virtual mappings can share an original file byte and read 0 and 104 after relocation. Treating those mappings as one writable input rejected a feasible edit.",
+      "At the active DT_DEBUG address the loader changed the relocation input at startup. Reading the same file bytes through a separate private mapping permitted the ordinary edit and both guest executions.",
+      "Registering a lazy input pointer does not retain the low DT_STRSZ byte checked by some application code. Enrolling that original virtual byte ruled out the failing placement; its high neighbor permitted the exact ordinary result."
+    ],
+    "verification": [
+      "../../research/compact-editor/strict-shorter/program-extent/StartupCompatibility.lean",
+      "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/i386-word-updates.py",
+      "../../research/compact-editor/armhf-interpreter-prefix/joint-placement/i386-startup.py",
+      "FirstPathCertificate.lean"
+    ],
+    "remaining": "All 16 combined interpreter/first-RUNPATH scripts still fail. The selected BUILD also refuses first publication on the Nix libpng with no active program note. These results establish a bounded coverage gain and increase the maintained size."
   }
 }

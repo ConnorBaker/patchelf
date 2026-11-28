@@ -105,6 +105,32 @@
       "RelocationTargets_sha256": "9644968cbc649fc826eeecdb24e2dbfd245db11ac3fb1aa13e9aa5ceba80b4e0",
       "script_map_sha256": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
       "scope": "Loader word; the caller already frames declared section bytes. Application bytes at separately enrolled addresses have their own observation."
+    },
+    "ordered_virtual_inputs": {
+      "source": "5b49dbd567f42e27932fa46df4dcc4bf5123c38f",
+      "RelocationTargets_sha256": "372511769c294f0f765c2c0131b7905fd62d783787ec4a238173dd81b124f739",
+      "native_sha256": "c01f89d29cf6436d91bad8d24f5aca278fc4b99f4dd4ee03a4a05eca05a6cbdc",
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 38,
+        "PASS": 28,
+        "SKIP": 9,
+        "TOTAL": 75
+      },
+      "script_map_sha256": "e07a8c2c16e3a70eeef4e8d36e74826630276795f87fb48402eb5c0ce03dfcb1",
+      "measurement": {
+        "reachable": {
+          "files": 51,
+          "lines": 7041,
+          "bytes": 373024
+        },
+        "maintained": {
+          "files": 58,
+          "lines": 7764,
+          "bytes": 413690
+        }
+      },
+      "verification": "Same separate cold executable as the public receipt. The 118-line precursor admitted the active DT_DEBUG table; the selected 120-line reader refuses the runtime-mutated original and admits the private copy."
     }
   },
   "continued_edit": "../../armhf-interpreter-prefix/joint-placement/i386-startup.py",
@@ -148,5 +174,6 @@
       "sections_from_file_status": 0,
       "output_sha256": "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88"
     }
-  }
+  },
+  "published_receipt": "../../../../theory/tests/upstream-suite.json#/ordered_relocation_release"
 }
