@@ -34,8 +34,8 @@ private def check (src : ByteArray) (split : Bool) (folder : System.FilePath) : 
   need (!(noteState s.out.size |>.spans s.out).any (·.overlaps named)) "retired bytes read by NOTE"
   let some oldNames := (Section.scope mid).toOption | throw (IO.userError "ordinary directory")
   let some otherNames := (Section.scope s.out).toOption | throw (IO.userError "certified directory")
-  let empty (x : ByteArray) := (((Section.named? x ByteArray.empty).toOption.join).map (·.base))
-  need ((empty src).isNone && (empty mid).isNone && empty s.out == some b.named.base) "empty section-name lookup"
+  let empty (x : ByteArray) := (Section.named? x ByteArray.empty).toOption.map (Option.map Entry.base)
+  need (empty src == some none && empty mid == some none && empty s.out == some (some b.named.base)) "empty section-name lookup"
   need ((SectionZero.labels oldNames).length+1 == (SectionZero.labels otherNames).length) "different active row counts"
   for (key,out) in [("ordinary",mid),("shared",s.out),("positive",positive)] do IO.FS.writeBinFile (folder/key) out
   IO.println s!"split={split} nominal={r.bytes.size} residual={r.foreign.size} retained={named.len} misses={misses}"
