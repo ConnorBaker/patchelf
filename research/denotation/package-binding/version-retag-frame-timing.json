@@ -1,0 +1,52 @@
+{
+  "cpu": 19,
+  "nice": 12,
+  "warmups_each": 1,
+  "operation": "Reverse the two original RUNPATH entries of installed GCC 16.2 libstdc++, with --set-rpath --output. Child user + system CPU.",
+  "library": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib/libstdc++.so.6.0.36",
+  "source": "581148a57cedf7132c2b22ccc46b40f38a10946e8b12490e9e42e22085f7e126",
+  "output": "b517c5be625d529f4d07d785959786469a8b2498ccd729c057444006e8feaf3d",
+  "native": {
+    "broader": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+    "frame": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe"
+  },
+  "blocks_ms": [
+    {
+      "broader": 99.205,
+      "frame": 149.732
+    },
+    {
+      "frame": 151.22,
+      "broader": 98.808
+    },
+    {
+      "broader": 97.659,
+      "frame": 153.174
+    },
+    {
+      "frame": 235.284,
+      "broader": 288.077
+    },
+    {
+      "broader": 138.605,
+      "frame": 156.869
+    },
+    {
+      "frame": 157.244,
+      "broader": 120.859
+    },
+    {
+      "broader": 114.984,
+      "frame": 212.308
+    },
+    {
+      "frame": 143.878,
+      "broader": 96.627
+    }
+  ],
+  "median_ms": {
+    "broader": 107.0945,
+    "frame": 155.0215
+  },
+  "load_one_minute_at_end": 36.80517578125
+}
