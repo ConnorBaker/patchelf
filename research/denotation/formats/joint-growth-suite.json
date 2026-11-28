@@ -5,7 +5,7 @@
     "JointRepeat.lean": "99b93525e32f2a15f8c6403448b99e55382770e7fd78993dcafd35dc5c1bffb7",
     "ReplacementCmd.lean": "fb04fa7689e70d7270324f430182900d659ea13b4ab62616adb72324373b28dd"
   },
-  "source": "research/denotation/formats/{joint-growth.patch,joint-growth-repeat.patch} in order on the d1c3d3250 bounded header trial",
+  "source": "0f571878f:research/denotation/formats/{joint-growth.patch,joint-growth-repeat.patch} in order on the d1c3d3250 bounded header trial",
   "method": "One fresh run of independent-argv-suite.py::suite at pinned 2b4b49d36b62690860414dd127f567be4f1f3208 on AArch64. Rebuilt just the test fixtures in the exact prior absolute tree, installed this candidate as src/patchelf, and checked all four recorded fixture SHA-256 values before and after. No C++ or earlier Lean reruns. PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25; one nice 10 compilation job, normal make -C tests -j4 check at nice 10 on one CPU.",
   "prior_assigned": "c071b1bec:research/denotation/formats/assigned-header-suite.json",
   "prior_bounded": "51ac882ad:research/denotation/formats/bounded-header-suite.json",
@@ -37,7 +37,18 @@
     "mixed_bytes": 197143,
     "path_only_sha256": "1ac9dfda00eff9b2ff75ede01d36d43e9774635e0171dfdc1c2ae5ca9d90ffaf",
     "path_only_bytes": 72320,
-    "actual_readers": "GNU readelf reported identical interpreter and requested RUNPATH; DT_STRTAB differs, 0x30000 in the mixed output and 0x8b4 after the singleton path SET. Both processes printed Hello world. Repeating the mixed request through the CLI on each of these two files produced its respective original bytes."
+    "actual_readers": "GNU readelf reported identical interpreter and requested RUNPATH; DT_STRTAB differs, 0x30000 in the mixed output and 0x8b4 after the singleton path SET. Both processes printed Hello world. Repeating the mixed request through the CLI on each of these two files produced its respective original bytes.",
+    "file_observations": {
+      "interpreter": "Decoded the complete .interp (section 1, section header at 70080), PT_INTERP (program row 1 at 120, both extents 27), and each byte at the original virtual address. Original, singleton and mixed files each give [568,595) in both file and VA coordinates, containing the same 26-byte /lib/ld-linux-aarch64.so.1 and NUL. For each source and each 4/8/16/32/64 KiB page world, all 27 virtual bytes resolve through LOAD 2 to those same offsets.",
+      "stack": "All three files elect GNU_STACK row 7, flags at offset 460, value 6 (X clear).",
+      "dynamic": "The named and PT_DYNAMIC rows identify no original RUNPATH and one published DT_RUNPATH at index 146 in each result. Decoding that index from the named, linked and mapped string tables in each result gives the 26-byte request and NUL. Their file and VA pool intervals are [936,1082) originally, [2228,2401) in the singleton and [196608,196781) in the mixed file."
+    },
+    "source_replay": {
+      "ordinary": "Addition.direct? refused. (Addition.prepare? src [path] (Addition.pathSelection false)).map (·.rows.output), Addition.setPath? src path and FirstPath.set? src path each reproduce the singleton bytes. (FirstPath.choose? src path).map (·.output) gives the mixed bytes.",
+      "header_grant": "From HeaderRoles.prepare src (some wire) none, JointGrowth.origins yields only (568,568). Its actual Task.offer ranges (136,8), (568,27), (594,1) emit exactly src, and JointGrowth.sameSource is true.",
+      "two_plans": "Enumerating actual FirstPath.candidate? o pool path [⟨568,27⟩] i inFile over the original PHT gives exactly two results on LOAD 2. inFile=true yields the singleton bytes; false yields the mixed bytes. JointGrowth.license old ws p is true for each with the actual header writes; FirstPath.Plan.certificate?.isSome is also true on each. JointGrowth.from_source implies existence of a successful public edit for either resource. The mixed search visits false first.",
+      "scope": "Addition.SlotReads (Addition.lean) carries path/NEEDED, DYNAMIC roots, original mapping and enrolled-byte obligations. The separate mixed observation re-elects the full interpreter and the GNU stack. The two schedules agree on these observations on this file. Changing winner order saves no maintained editor lines."
+    }
   },
   "fifteen_foreign_scripts": "Each regular prebuild script first ran --page-size 4096 --print-rpath INPUT. All 15 exited at this call with the empty-filename diagnostic; none reached the mixed edit. This is the observed first public action, separate from any available layout.",
   "pie_powerpc": {
