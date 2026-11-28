@@ -1,0 +1,222 @@
+diff --git a/theory/ElfTheory/LoadMapping.lean b/theory/ElfTheory/LoadMapping.lean
+--- a/theory/ElfTheory/LoadMapping.lean
++++ b/theory/ElfTheory/LoadMapping.lean
+@@ -97,9 +97,12 @@
+   else none
+ 
+ /-- Project original virtual subscriptions onto the permitted file-backed pages. -/
+-def originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
++def originalAreas? (size : Nat) (before : Array Entry) (pages : List Nat) (areas : List Area)
+     (flagsMask := 4) : Option (List Area) :=
+-  (pieces pages areas).mapM (sourceFile? src.size before flagsMask)
++  (pieces pages areas).mapM (sourceFile? size before flagsMask)
++
++abbrev originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
++    (flagsMask := 4) := originalAreas? src.size before pages areas flagsMask
+ 
+ private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = some ys) (m : x ∈ xs) :
+     ∃ y ∈ ys, f x = some y := by
+diff --git a/theory/ElfTheory/PoolUses.lean b/theory/ElfTheory/PoolUses.lean
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -1,5 +1,6 @@
+ import ElfTheory.VersionOwners
+ import ElfTheory.RelocationTargets
++import ElfTheory.LoadMapping
+ import Editor.SymbolHash
+ 
+ namespace ElfTheory.PoolUses
+@@ -32,25 +33,41 @@
+     if k == 0 then return (names.toList,roots.toList)
+     if [14,0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains k then
+       names := names.push (← spelling f pool (← field f (p+8) 8))
+-    else if [2,3,4,5,6,7,8,9,11,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6ffffef5,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
++    else if [2,3,4,5,6,7,8,9,11,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
+       roots := roots.push (k,← field f (p+8) 8)
+     else unless [1,10,12,13,15,16,21,22,24,25,26,27,28,29,30,
+-      32,33,0x6ffffff0,0x6ffffffb].contains k do
++      32,33,0x6ffffffb].contains k do
+       throw "uninterpreted dynamic tag"
+   throw "unterminated dynamic table"
+ 
++abbrev Object := Area × List (Area × ByteArray)
++
++/-- Import requirements and exported definitions select the same ordinal-indexed version word. -/
++def versionWord (f : Format) (size : Nat) (ps : Array Entry) (pages : List Nat) (base index : Nat) : Reading Object := do
++  let word := Area.mk (base+2*index) 2
++  unless word.stop ≤ f.limit do throw "version word outside the address space"
++  let some pieces := LoadMapping.originalAreas? size ps pages [word] | throw "unreadable version word"
++  if pieces.isEmpty then throw "no supported version-word mapping"
++  return (word,← pieces.mapM fun a => return (a,← fetch a))
++
++private def indexedAt (i : Nat) : Editor.SymbolHash.Index → Bool
++  | .gnu first => first.any (· ≤ i)
++  | .sysv ranks => (ranks[i]?.join).isSome
++
+ /-- Check active hash and relocation consumers against the declared symbol
+     roster. A relocation can demand an ordinal omitted by both hash and section counts. -/
+-private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (f : Format) (ps ss : Array Entry) (sym : Option Nat)
+-    (vals : Nat → List Nat) (names : Array ByteArray) : Reading σ := do
++private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (size : Nat) (f : Format) (ps ss : Array Entry) (sym : Option Entry)
++    (vals : Nat → List Nat) (names : Array ByteArray) : Reading (σ × Array Object) := do
+   let mut acc := initial
++  let mut indices := #[]
++  let mut imported : Std.HashSet Nat := ∅
+   for (tag,kind) in [(4,5),(0x6ffffef5,0x6ffffff6)] do
+     if (vals tag).isEmpty then continue
+     let va ← unique (vals tag)
+     let h ← unique (ss.toList.filter (fun s => s.kind == kind && s.va == va))
+-    unless sym.isSome && (ss[h.info]?.map (·.base)) == sym &&
++    unless sym.isSome && (ss[h.info]?.map (·.base)) == sym.map (·.base) &&
+         (← mapped ps va h.file.len) == h.file do throw "symbol hash roots disagree"
+-    discard <| liftExcept (Editor.SymbolHash.observe f (tag != 4) (← fetch h.file) names)
++    indices := indices.push (← liftExcept (Editor.SymbolHash.observe f (tag != 4) (← fetch h.file) names))
+   for (ptr,sizeTag,strideTag) in [(7,8,9),(17,18,19),(23,2,20)] do
+     if (vals ptr).isEmpty && (vals sizeTag).isEmpty then continue
+     let va ← unique (vals ptr)
+@@ -70,8 +87,27 @@
+       let ordinal := a.pos+i*width+f.width+(if f.big then 0 else f.pick 1 4)
+       let index ← field f ordinal (f.pick 3 4)
+       unless index < limit do throw "relocation escapes symbol roster"
++      if index != 0 && !(vals 0x6ffffff0).isEmpty then
++        let ty := a.pos+i*width+f.width+(if f.big then f.pick 3 4 else 0)
++        if (← field f ty (f.pick 1 4)) != 0 then
++          imported := imported.insert index
+       acc ← step ordinal index acc
+-  return acc
++  let some table := sym | return (acc,#[])
++  if (vals 0x6ffffff0).isEmpty then return (acc,#[])
++  let base ← unique (vals 0x6ffffff0)
++  let pages := pageSizes.filter (compatible ps)
++  let mut versions := #[]
++  for i in [:names.size] do
++    unless imported.contains i do
++      unless i != 0 && indices.any (indexedAt i) && !names[i]!.isEmpty do continue
++      let row := table.file.pos+i*f.pick 16 24
++      let bind := (← field f (row+f.pick 12 4) 1)/16
++      let vis := (← field f (row+f.pick 13 5) 1)%4
++      unless [1,2,10].contains bind && [0,3].contains vis do continue
++      if (← field f (row+f.pick 14 6) 2) == 0 then
++        if (← field f (row+f.width) f.width) == 0 then continue
++    versions := versions.push (← versionWord f size ps pages base i)
++  return (acc,versions)
+ 
+ private def symbolDomain := symbolFold () (fun _ _ _ => pure ())
+ 
+@@ -100,8 +136,6 @@
+     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+   return some (obj,← spans.mapM fun a => return (a,← fetch a))
+ 
+-abbrev Object := Area × List (Area × ByteArray)
+-
+ private def symbolObjects (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+     Reading (Array Nat × Array Object) := do
+   let stride := f.pick 16 24
+@@ -124,17 +158,17 @@
+       unless n == f.pick 16 24 do throw "invalid dynamic symbol root or stride"
+       let s ← unique (ss.toList.filter fun s => s.kind == 11 && s.va == va)
+       unless (← mapped ps va s.file.len) == s.file do throw "runtime symbol table selects different bytes"
+-      pure (some s.base)
++      pure (some s)
+     | _, _ => throw "invalid dynamic symbol root or stride"
+-  if runtime.isNone then symbolDomain f ps ss none vals #[]
++  if runtime.isNone then discard <| symbolDomain size f ps ss none vals #[]
+   let mut objects := #[]
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+       unless s.file.stop ≤ size do throw "symbol table outside file"
+       let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
+-      if runtime == some s.base then
++      if runtime.map (·.base) == some s.base then
+         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
+-        symbolDomain f ps ss runtime vals (← symbolNames f pool rows)
++        objects := objects ++ (← symbolDomain size f ps ss runtime vals (← symbolNames f pool rows)).2
+       objects := objects ++ subscriptions
+   return objects.toList
+ 
+@@ -213,7 +247,9 @@
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+         let names ← symbolNames f bound rows
+         if s.kind == 11 then
+-          if ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names then
++          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals names
++          objects := objects ++ versions
++          if lookup then
+             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
+             for (address,spans) in claims do
+               if spans.any (fun a => targets.any a.overlaps) then
+diff --git a/theory/ElfTheory/FirstPath.lean b/theory/ElfTheory/FirstPath.lean
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -293,8 +293,70 @@
+     | none => simp [choose?,inp,found] at ok
+     | some r => simp [choose?,inp,found] at ok; exact ok ▸ r.property
+ 
++abbrev VersionInputs := ByteArray × List ByteArray × List ByteArray × List (Nat × ByteArray)
++
++private structure VersionBinding where
++  pointer : Nat
++  declared : Entry
++  active : Area
++  meaning : VersionInputs
++
++/-- Source and fresh readers use their own mapped version address. The tested alternate
++    holds the complete version, hash and symbol declarations and their bounded names. -/
++private def versions? (o : Removal.Original src) : Option VersionBinding := do
++  let g := o.root
++  let [((_,va),i)] := o.rows.zipIdx.filter (fun r => r.1.1 == 0x6ffffff0) | none
++  let [tab] := g.sections.toList.filter (·.kind == 0x6fffffff) | none
++  let some sym := g.sections[tab.info]? | none
++  guard (sym.kind == 11 && NeededRead.values o.rows 6 == [sym.va] && NeededRead.values o.rows 11 == [24] &&
++    tab.file.len == 2*(sym.file.len/24) && tab.file.stop ≤ src.size && tab.file.len != 0)
++  let mapped := fun v => ((NeededRead.mapped g.programs v tab.file.len g.pages).run.run src).toOption
++  let active ← mapped va
++  guard (active.stop ≤ src.size && (← mapped tab.va) == tab.file)
++  let layout ← VersionOwners.Runtime.route src
++  let (names,_) ← ((PoolUses.query src.size layout).run src).toOption
++  let owners ← (layout.refs.filter (·.role == .owner)).mapM (·.name src)
++  let declarations := g.sections.toList.filterMap fun s =>
++    if [4,5,9,11,0x6ffffff6,0x6ffffffd,0x6ffffffe].contains s.kind then some (s.kind,s.file.bytes src) else none
++  return ⟨g.named.file.pos + (2*i+1)*g.f.width,tab,active,active.bytes src,names,owners,declarations⟩
++
++def versionInputs? (src : ByteArray) : Option VersionInputs := do
++  return (← versions? (← Removal.original? src)).meaning
++
++def VersionResult (src out : ByteArray) :=
++  (∃ v, versionInputs? src = some v ∧ versionInputs? out = some v) ∧
++  ∃ (o : Removal.Original src) (ws : Writes) (kept : List Area), out = emit src ws ∧
++    Removal.subscribers? src o.root (o.rows.filter fun r => r.1 != 0x6ffffff0) (CacheEdit.targets ws) = some kept ∧
++    ∀ a ∈ kept, a.bytes out = a.bytes src
++
++/-- Rebind to an existing equal version table before invoking the ordinary row inverse.
++    Only the dependent version source can move. Its independent physical subscribers
++    from the author's file participate in the complete joined assignment. -/
++def alternatePath? (src name : ByteArray) (force : Bool) : Option {out // VersionResult src out} := do
++  guard (Addition.changesPath? src name force == some true)
++  let o ← Removal.original? src
++  guard (o.rows.any fun r => r.1 == 15 || r.1 == 29)
++  let ⟨old,orig⟩ ← (versions? o).attach
++  guard (old.active != old.declared.file && old.active.bytes src == old.declared.file.bytes src)
++  let pivot := (old.pointer,o.root.f.encode old.declared.va o.root.f.width)
++  let mid := emit src [pivot]
++  let m ← Removal.original? mid
++  let held ← Removal.protected? src o.root o.rows m.rows false
++  guard (preserves src (o.routing ++ held) [pivot] && ResolutionNote.state src == ResolutionNote.state mid &&
++    Addition.changesPath? mid name force == some true)
++  let schedule ← Addition.pathSchedule? mid name force (Addition.direct? mid name force)
++  let joined := pivot :: schedule.val
++  let ⟨fixed,original⟩ ← (Removal.subscribers? src o.root (o.rows.filter fun r => r.1 != 0x6ffffff0) (CacheEdit.targets joined)).attach
++  let out := emit src joined
++  let f ← Removal.original? out
++  let ⟨fresh,observed⟩ ← (versions? f).attach
++  if paid : (∀ a ∈ fixed, a.stop ≤ src.size) ∧ preserves src fixed joined ∧ fresh.meaning = old.meaning then
++    return ⟨out, ⟨old.meaning,by simp [versionInputs?,o.selected,orig],by simp [versionInputs?,f.selected,observed,paid.2.2]⟩,
++      o,joined,fixed,rfl,original,fun a h => OldStorage.emit_keeps _ _ _ _ paid.2.1 h (paid.1 a h)⟩
++  else none
++
+ def set? (src name : ByteArray) (force := false) :=
+-  Addition.setPath? src name force <|> if force then none else (choose? src name).map Plan.output
++  Addition.setPath? src name force <|> (if force then none else (choose? src name).map Plan.output) <|> (alternatePath? src name force).map Subtype.val
+ 
+ theorem set_from {o : Removal.Original src true} {pool : Entry}
+     (original : original? src name = some (o,pool)) (member : idx < o.root.programs.size)

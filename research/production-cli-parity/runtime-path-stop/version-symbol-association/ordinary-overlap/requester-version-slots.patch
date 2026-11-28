@@ -1,0 +1,88 @@
+diff --git a/theory/ElfTheory/PoolUses.lean b/theory/ElfTheory/PoolUses.lean
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -32,18 +32,29 @@
+     if k == 0 then return (names.toList,roots.toList)
+     if [14,0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains k then
+       names := names.push (← spelling f pool (← field f (p+8) 8))
+-    else if [2,3,4,5,6,7,8,9,11,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6ffffef5,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
++    else if [2,3,4,5,6,7,8,9,11,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffd,0x6ffffffe,0x6fffffff].contains k then
+       roots := roots.push (k,← field f (p+8) 8)
+     else unless [1,10,12,13,15,16,21,22,24,25,26,27,28,29,30,
+-      32,33,0x6ffffff0,0x6ffffffb].contains k do
++      32,33,0x6ffffffb].contains k do
+       throw "uninterpreted dynamic tag"
+   throw "unterminated dynamic table"
++
++abbrev Object := Area × List (Area × ByteArray)
++
++/-- A symbol-using relocation reads its imported version at its ordinal in DT_VERSYM. -/
++private def versionWord (ps : Array Entry) (vals : Nat → List Nat) (index : Nat) : Reading Object := do
++  let va := (← unique (vals 0x6ffffff0)) + 2*index
++  let a ← mapped ps va 2
++  let raw ← fetch a
++  unless raw.size == 2 do throw "short mapped version word"
++  return (⟨va,2⟩,[(a,raw)])
+ 
+ /-- Check active hash and relocation consumers against the declared symbol
+     roster. A relocation can demand an ordinal omitted by both hash and section counts. -/
+ private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (f : Format) (ps ss : Array Entry) (sym : Option Nat)
+-    (vals : Nat → List Nat) (names : Array ByteArray) : Reading σ := do
++    (vals : Nat → List Nat) (names : Array ByteArray) : Reading (σ × Array Object) := do
+   let mut acc := initial
++  let mut versions := #[]
+   for (tag,kind) in [(4,5),(0x6ffffef5,0x6ffffff6)] do
+     if (vals tag).isEmpty then continue
+     let va ← unique (vals tag)
+@@ -70,8 +81,12 @@
+       let ordinal := a.pos+i*width+f.width+(if f.big then 0 else f.pick 1 4)
+       let index ← field f ordinal (f.pick 3 4)
+       unless index < limit do throw "relocation escapes symbol roster"
++      if index != 0 && !(vals 0x6ffffff0).isEmpty then
++        let ty := a.pos+i*width+f.width+(if f.big then f.pick 3 4 else 0)
++        if (← field f ty (f.pick 1 4)) != 0 then
++          versions := versions.push (← versionWord ps vals index)
+       acc ← step ordinal index acc
+-  return acc
++  return (acc,versions)
+ 
+ private def symbolDomain := symbolFold () (fun _ _ _ => pure ())
+ 
+@@ -100,8 +115,6 @@
+     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+   return some (obj,← spans.mapM fun a => return (a,← fetch a))
+ 
+-abbrev Object := Area × List (Area × ByteArray)
+-
+ private def symbolObjects (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+     Reading (Array Nat × Array Object) := do
+   let stride := f.pick 16 24
+@@ -126,7 +139,7 @@
+       unless (← mapped ps va s.file.len) == s.file do throw "runtime symbol table selects different bytes"
+       pure (some s.base)
+     | _, _ => throw "invalid dynamic symbol root or stride"
+-  if runtime.isNone then symbolDomain f ps ss none vals #[]
++  if runtime.isNone then discard <| symbolDomain f ps ss none vals #[]
+   let mut objects := #[]
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+@@ -134,7 +147,7 @@
+       let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
+       if runtime == some s.base then
+         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
+-        symbolDomain f ps ss runtime vals (← symbolNames f pool rows)
++        objects := objects ++ (← symbolDomain f ps ss runtime vals (← symbolNames f pool rows)).2
+       objects := objects ++ subscriptions
+   return objects.toList
+ 
+@@ -213,7 +226,9 @@
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+         let names ← symbolNames f bound rows
+         if s.kind == 11 then
+-          if ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names then
++          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s.base) vals names
++          objects := objects ++ versions
++          if lookup then
+             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
+             for (address,spans) in claims do
+               if spans.any (fun a => targets.any a.overlaps) then

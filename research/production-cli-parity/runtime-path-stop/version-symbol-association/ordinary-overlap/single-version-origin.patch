@@ -1,0 +1,100 @@
+diff --git a/theory/ElfTheory/LoadMapping.lean b/theory/ElfTheory/LoadMapping.lean
+--- a/theory/ElfTheory/LoadMapping.lean
++++ b/theory/ElfTheory/LoadMapping.lean
+@@ -97,12 +97,9 @@
+   else none
+ 
+ /-- Project original virtual subscriptions onto the permitted file-backed pages. -/
+-def originalAreas? (size : Nat) (before : Array Entry) (pages : List Nat) (areas : List Area)
++def originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
+     (flagsMask := 4) : Option (List Area) :=
+-  (pieces pages areas).mapM (sourceFile? size before flagsMask)
+-
+-abbrev originalFiles? (src : ByteArray) (before : Array Entry) (pages : List Nat) (areas : List Area)
+-    (flagsMask := 4) := originalAreas? src.size before pages areas flagsMask
++  (pieces pages areas).mapM (sourceFile? src.size before flagsMask)
+ 
+ private theorem member {f : α → Option β} {xs : List α} (h : xs.mapM f = some ys) (m : x ∈ xs) :
+     ∃ y ∈ ys, f x = some y := by
+diff --git a/theory/ElfTheory/PoolUses.lean b/theory/ElfTheory/PoolUses.lean
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -1,6 +1,5 @@
+ import ElfTheory.VersionOwners
+ import ElfTheory.RelocationTargets
+-import ElfTheory.LoadMapping
+ import Editor.SymbolHash
+ 
+ namespace ElfTheory.PoolUses
+@@ -43,12 +42,12 @@
+ abbrev Object := Area × List (Area × ByteArray)
+ 
+ /-- Import requirements and exported definitions select the same ordinal-indexed version word. -/
+-def versionWord (f : Format) (size : Nat) (ps : Array Entry) (pages : List Nat) (base index : Nat) : Reading Object := do
+-  let word := Area.mk (base+2*index) 2
+-  unless word.stop ≤ f.limit do throw "version word outside the address space"
+-  let some pieces := LoadMapping.originalAreas? size ps pages [word] | throw "unreadable version word"
+-  if pieces.isEmpty then throw "no supported version-word mapping"
+-  return (word,← pieces.mapM fun a => return (a,← fetch a))
++def versionWord (ps : Array Entry) (base index : Nat) : Reading Object := do
++  let va := base + 2*index
++  let a ← mapped ps va 2
++  let raw ← fetch a
++  unless raw.size == 2 do throw "short mapped version word"
++  return (⟨va,2⟩,[(a,raw)])
+ 
+ private def indexedAt (i : Nat) : Editor.SymbolHash.Index → Bool
+   | .gnu first => first.any (· ≤ i)
+@@ -56,7 +55,7 @@
+ 
+ /-- Check active hash and relocation consumers against the declared symbol
+     roster. A relocation can demand an ordinal omitted by both hash and section counts. -/
+-private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (size : Nat) (f : Format) (ps ss : Array Entry) (sym : Option Entry)
++private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (f : Format) (ps ss : Array Entry) (sym : Option Entry)
+     (vals : Nat → List Nat) (names : Array ByteArray) : Reading (σ × Array Object) := do
+   let mut acc := initial
+   let mut indices := #[]
+@@ -95,7 +94,6 @@
+   let some table := sym | return (acc,#[])
+   if (vals 0x6ffffff0).isEmpty then return (acc,#[])
+   let base ← unique (vals 0x6ffffff0)
+-  let pages := pageSizes.filter (compatible ps)
+   let mut versions := #[]
+   for i in [:names.size] do
+     unless imported.contains i do
+@@ -106,7 +104,7 @@
+       unless [1,2,10].contains bind && [0,3].contains vis do continue
+       if (← field f (row+f.pick 14 6) 2) == 0 then
+         if (← field f (row+f.width) f.width) == 0 then continue
+-    versions := versions.push (← versionWord f size ps pages base i)
++    versions := versions.push (← versionWord ps base i)
+   return (acc,versions)
+ 
+ private def symbolDomain := symbolFold () (fun _ _ _ => pure ())
+@@ -160,7 +158,7 @@
+       unless (← mapped ps va s.file.len) == s.file do throw "runtime symbol table selects different bytes"
+       pure (some s)
+     | _, _ => throw "invalid dynamic symbol root or stride"
+-  if runtime.isNone then discard <| symbolDomain size f ps ss none vals #[]
++  if runtime.isNone then discard <| symbolDomain f ps ss none vals #[]
+   let mut objects := #[]
+   for s in ss do
+     if s.kind == 11 || s.kind == 2 then
+@@ -168,7 +166,7 @@
+       let (rows,subscriptions) ← symbolObjects untyped f ps ss targets s
+       if runtime.map (·.base) == some s.base then
+         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
+-        objects := objects ++ (← symbolDomain size f ps ss runtime vals (← symbolNames f pool rows)).2
++        objects := objects ++ (← symbolDomain f ps ss runtime vals (← symbolNames f pool rows)).2
+       objects := objects ++ subscriptions
+   return objects.toList
+ 
+@@ -247,7 +245,7 @@
+         let bound := if s.kind == 11 then l.dynamicPool else pool.file
+         let names ← symbolNames f bound rows
+         if s.kind == 11 then
+-          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals names
++          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) f ps ss (some s) vals names
+           objects := objects ++ versions
+           if lookup then
+             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
