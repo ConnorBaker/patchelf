@@ -1,0 +1,45 @@
+# Which program-header readings constrain a new stack marker?
+
+A stack request can change which dynamic loader glibc reports, while the kernel still launches the same program and patchelf still prints the same interpreter. The broader editor at `393c467df` could also reject all stack-marker placements after testing just the first all-zero PT_NULL. The trial qualifies each candidate against the original readings before choosing its ordinal. It shares the actual Linux pathname field reader with the interpreter setter. It changes only the missing-marker branch of the ordinary stack operation. [Candidate source](stack-interpreter.patch) · [Native inputs and assertions](stack-interpreter.py)
+
+## What the inverse consumes
+
+For an existing stack marker, patchelf reads the first marker and Linux uses the last. The program-table layout, four-byte tag fields and chosen flag bytes suffice. The named interpreter instead follows a section label, Linux opens the first PT_INTERP's bounded *file* range, and the loader can register a string from the interpreter's *virtual address*. The existing interpreter setter also charges mapped subscribers, section symbols and layout when changing that spelling. On a running native executable, an unused PT_NULL with a nonsensical file range left both stack editors working. Even an identity interpreter SET refused when it decoded that unused row. Both stack editors also work with an unreadable section directory when a marker already exists. Requiring either full directory in the common entry would lose those public inputs. The older schema experiment handles an existing first stack marker; it does not supply missing-marker placement or the later Linux marker. [Existing section-independent cases](../../../editor/tests/stack.py) · [Program row reader and entry bounds](../../../editor/Editor/Header.lean) · [Earlier schema experiment](README.md)
+
+For a missing marker, the trial elects an originally all-zero PT_NULL whose prescribed writes are compatible with the enrolled original spans. It computes those writes once per tested placement. They encode the four-byte type, the low flags byte and the low alignment byte. A raw subscriber constrains only byte values in the intersection. Program-directory bounds and the read of both directories still qualify this branch. For other allocated consumers, the trial keeps the SHT, all non-NOBITS section payloads, and the opaque program payloads previously protected by the broader operation, with the existing LOAD and self-describing PHDR exceptions. [Stack.receipts, Stack.elect and Stack.set](stack-interpreter.patch)
+
+The nominal interpreter demands the prefix through the first NUL and the final NUL in its 2–4096-byte field. `kernelReading_iff` derives precisely this equation for the broader setter's actual read using `StringPool.lookup_iff_wire`. It shows why intermediate padding may change. The mapping demand independently obtains the origin for each supported compatible page size, finds its first zero, and verifies the readable file backing through that zero. It does not use the nominal field length as the bound for glibc's registered name. If a contiguous mapped spelling cannot be established, the trial conservatively retains the file-backed contributors at and above that VA. Failed nominal reads keep their original declared range. Reading every PT_INTERP's spans can impose extra obligations on a nonstandard multiple-interpreter file. [Shared field and mapped receipt](stack-interpreter.patch) · [Kernel field equivalence and retention](KernelRetention.lean)
+
+## Running comparisons
+
+On Ubuntu AArch64 the native GNU-linked `cat` has two usable zero rows at 400 and 456 in these variants. A single interpreter named `ld` launches via a relative symlink to the genuine loader. Its split counterpart can name `i` at p_offset and register `ld` at p_vaddr. Every source actually executes with a nonexecutable stack. Successful changed files print the expected interpreter and `execstack: X`; the running process reads `rwxp` in its stack mapping. The glibc name below comes from `LD_DEBUG=libs` during real initialization with `LD_BIND_NOW=1`. The program also opens and reads `/proc/self/exe`. [Fixture derivation, process checks and withdrawal](stack-interpreter.py)
+
+| Source read | Earlier broader command | Trial result |
+|---|---|---|
+| `ld` terminator at 400; both rows vacant | Refuses | Writes 456 |
+| Kernel first NUL before 400; its final NUL at unchanged byte 408 | Refuses | Writes 400 |
+| Same, with raw section payload at 404 | Refuses | Writes 456; the process still reads zero at 404 |
+| Same, raw payload at 405 | Refuses | Writes 400; 405 stays zero |
+| Only row 400 available | Refuses all three cases | Reads above admit the padding case, veto the terminator and raw-404 cases |
+| Both nominal and mapped names `ld` at different origins | Writes 400, glibc registers bytes `6c 64 51 e5 74 64 07` | Writes 456; glibc still registers `ld` |
+| Nominal `i`; mapped name `ld` needs a NUL beyond p_filesz=2 | Same registration change | Writes 456; kernel still opens `i`, and glibc retains `ld` |
+| Different-origin agreement, with only 400 available | Publishes the changed registration | Refuses and preserves the destination |
+
+Withdrawing only the `ld` alias in the clipped case still let both original and edited files run and glibc report `ld`. Withdrawing `i` prevented both from launching. Bare and print-interpreter edits emitted identical bytes. Repeating SET produced identical bytes, clearing produced a present negative marker and a real nonexecutable stack. Combining print-execstack and SET selected the existing query-only mode and emitted the original file. On all 16 upstream prebuilt originals the earlier and trial executables matched on exit code, stdout, stderr and every byte for PRINT, SET and CLEAR (44 successes, four refusals). [Exact command replay](stack-interpreter.py)
+
+**An existing-marker edit can still break the loader name.** On the clipped input, make the first spare already be GNU_STACK with flags 6 and point p_vaddr at the last type byte. Glibc registers `64 06`; the kernel opens `i`. Both broader commands set the flags byte to 7, grant an executable stack, and change the registered name to `64 07`. Preserving that byte at its original VA and setting PF_X in this fixed unique marker is inconsistent. This establishes an obstruction for those fixed coordinates. Moving a reader or a marker is a separate representation question. [Marked native control](stack-interpreter.py)
+
+## Proof and whole-operation cost
+
+`StackSource.from_original` assumes an original PHT layout with no stack marker, readable original directories, one all-zero PT_NULL whose prescribed values respect the original receipts, and the source row/frame bounds. It proves the ordinary setter emits a specific chosen row's assignment, the fresh file has the same layout and exactly one stack marker with the requested bit, the public query succeeds, and each bounded original receipt keeps its bytes. Isolating the selection fields at every vacant candidate is an additional sufficient condition. It carries no final-state acceptance premise. The local field lemma proves the nominal-string equation; a general file-level glibc registration theorem and safety of arbitrary mutations of existing markers are open. [Public source implication](StackSource.lean) · [Executable source check](StackSourceCheck.lean) · [Field lemma](KernelRetention.lean)
+
+| Broader source scope | Baseline `393c467df` | Trial |
+|---|---:|---:|
+| Ordinary Lean command | 4,602 lines / 250,890 B | 4,632 / 252,213 B |
+| All registered Lean sources | 7,765 / 440,939 B | 7,795 / 442,262 B |
+| Registered sources and native/build adapters | 7,953 / 448,101 B | 7,983 / 449,424 B |
+| With optional 180-line source theorem and 22-line field law | | 8,185 / 461,423 B |
+
+The new runtime costs 30 lines and 1,323 bytes in the complete broader editor, with zero selected CLI additions. No complete interpreter or stack family retires. The change earns genuinely missing behavior and a justified new refusal in the existing broader missing-marker operation. It provides no basis for requiring a single eagerly decoded program table for both families. [Current broader measurement](../../../theory/tests/upstream-suite.json) · [Program layout trials](PROGRAM-UPDATE-ABLATION.md)
+
+The patch SHA-256 is `d677919f0fa1ac42ac99391ebc10cb97553a1af07ac756cb14943b840b508ac4`; the compared AArch64 native digests are `7144901123af3edc378850f627909c421c7eee73e7229cf50e7a6bec3c4392e2` and `ce54382827350472d117c2c3c5d4220b97b1e9fc072f19cbe416c4232237acf7`. Apply the patch to an archive of `393c467df` and build the existing `editor` target with its pinned toolchain. Run `python3 -B research/denotation/formats/stack-interpreter.py BASELINE CANDIDATE` on the matching native GNU/Linux host. The script creates and deletes its own temporary inputs. Check the optional Lean files with the patched editor's Lake environment. [Patch](stack-interpreter.patch) · [Process replay](stack-interpreter.py)

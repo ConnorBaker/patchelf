@@ -1,0 +1,112 @@
+diff --git a/editor/Editor/Interpreter.lean b/editor/Editor/Interpreter.lean
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -1,5 +1,6 @@
+ import Editor.Dynamic
+ import Editor.Section
++import Editor.InterpreterField
+ 
+ namespace Editor.Interpreter
+ 
+@@ -23,10 +24,7 @@
+ def firstInterp (table : Table) : E Entry :=
+   (table.2.find? (·.kind == 3)).elim (.error "missing PT_INTERP") .ok
+ 
+-private def kernelPath (bytes : ByteArray) : E ByteArray := do
+-  unless 2 ≤ bytes.size && bytes.size ≤ 4096 && bytes.data.back? == some 0 do
+-    throw "invalid Linux interpreter pathname"
+-  StringPool.lookup bytes 0
++private def kernelPath (bytes : ByteArray) : E ByteArray := kernelReading bytes
+ 
+ /-- First PT_INTERP in file order, with Linux pathname length and final-NUL checks. -/
+ def runtime (src : ByteArray) : E ByteArray := do
+diff --git a/editor/Editor/InterpreterField.lean b/editor/Editor/InterpreterField.lean
+new file mode 100644
+--- /dev/null
++++ b/editor/Editor/InterpreterField.lean
+@@ -0,0 +1,10 @@
++import Editor.StringPool
++
++namespace Editor.Interpreter
++
++@[simp] def kernelReading (bytes : ByteArray) : Except String ByteArray := do
++  unless 2 ≤ bytes.size && bytes.size ≤ 4096 && bytes.data.back? == some 0 do
++    throw "invalid Linux interpreter pathname"
++  StringPool.lookup bytes 0
++
++end Editor.Interpreter
+diff --git a/editor/Editor/Stack.lean b/editor/Editor/Stack.lean
+--- a/editor/Editor/Stack.lean
++++ b/editor/Editor/Stack.lean
+@@ -1,4 +1,5 @@
+ import Editor.Header
++import Editor.InterpreterField
+ import Init.Data.UInt.Bitwise
+ 
+ namespace Editor.Stack
+@@ -24,23 +25,44 @@
+ private def write (src : ByteArray) (i : Nat) (want : Bool) : ByteArray :=
+   ⟨src.data.setIfInBounds i (changeByte (flagsByte src i) want)⟩
+ 
+-private def fill (src : ByteArray) (f : Format) (base : Nat) (want : Bool) : E ByteArray := do
+-  let row : Area := ⟨base,f.stride true⟩
+-  let (p,s) ← Header.readDirectory src
+-  unless (row.bytes src).data.all (· == 0) && !row.overlaps s.1 &&
+-    s.2.all (fun r => r.kind == 8 || !row.overlaps r.file) &&
+-    p.2.all (fun r => r.kind == 1 || (r.kind == 6 && r.file == p.1) || !row.overlaps r.file)
+-    do throw "occupied spare program header"
+-  let pos := base+(f.rowAlignment true)+f.lowByte f.width
+-  return Header.emit src [(base,f.encode tag 4),(byteOffset f base,⟨#[if want then 7 else 6]⟩),(pos,⟨#[1]⟩)]
++def assignment (f : Format) (base : Nat) (want : Bool) : Header.Writes :=
++  [(base,f.encode tag 4),(byteOffset f base,⟨#[if want then 7 else 6]⟩),
++   (base+f.rowAlignment true+f.lowByte f.width,⟨#[1]⟩)]
++
++def vacant (src : ByteArray) (f : Format) (base : Nat) :=
++  ((Area.mk base (f.stride true)).bytes src).data.all (· == 0)
++
++private def interpreterReads (src : ByteArray) (ps : Array Header.Entry) (r : Header.Entry) :=
++  let nominal := match Interpreter.kernelReading (r.file.bytes src) with
++    | .ok name => [⟨r.file.pos,name.size+1⟩,⟨r.file.stop-1,1⟩]
++    | .error _ => [r.file]
++  let mapped := (Header.pageSizes.filter (Header.compatible ps)).mapM fun page => do
++    let (_,pos) ← Header.filePage? ps page r.va (r.va+1)
++    let stop ← src.findIdx? (· == 0) pos
++    let field : Area := ⟨pos,stop+1-pos⟩
++    guard (Header.filePagesWith ps page (fun flags => flags &&& 4 != 0) pos r.va field.len)
++    return field
++  nominal ++ match mapped with
++    | some spans => spans
++    | none => Header.fileReaders ps [⟨r.va,(Header.format src).limit-r.va⟩]
++
++def receipts (src : ByteArray) (p s : Area × Array Header.Entry) : List Area :=
++  s.1 :: (s.2.toList.filter (·.kind != 8)).map (·.file) ++ p.2.toList.flatMap fun r =>
++    if r.kind == 1 || (r.kind == 6 && r.file == p.1) then []
++    else if r.kind == 3 then interpreterReads src p.2 r else [r.file]
++
++def elect (src : ByteArray) (f : Format) (bases : List Nat) (held : List Area) (want : Bool) :=
++  bases.find? (fun base => vacant src f base && Header.preserves src held (assignment f base want))
+ 
+ def set (src : ByteArray) (want : Bool) (keepOld := false) : E ByteArray := do
+   let (f,bases) ← layout (src.extract 0 64) src.size
+   match withTag src f bases tag with
+   | [] =>
+-    let some base := (withTag src f bases 0).find? (fun n =>
+-      ((Area.mk n (f.stride true)).bytes src).data.all (· == 0)) | throw "no spare program header for GNU_STACK"
+-    fill src f base want
++    let unused := withTag src f bases 0
++    unless unused.any (vacant src f) do throw "no spare program header for GNU_STACK"
++    let (p,s) ← Header.readDirectory src
++    let some base := elect src f unused (receipts src p s) want | throw "occupied spare program header"
++    return Header.emit src (assignment f base want)
+   | first :: rest =>
+     if keepOld && rest.getLast?.any (fun last => bit (flagsByte src (byteOffset f last)) != want) then
+       throw "another GNU_STACK marker would require a change"
+@@ -56,7 +78,7 @@
+   simp only [Area.bytes,ByteArray.data_extract]
+   rw [show b.data.setIfInBounds i x = b.data.set i x h by simp [Array.setIfInBounds,bound]]
+   rw [Array.extract_set]
+-  split <;> (first | rfl | rw [dif_neg (by omega)])
++  split <;> (first | rfl | rw [dite_eq_right (by omega)])
+ 
+ /-- One originally elected stack row, with its flags byte outside the election
+     fields, suffices for the actual edit and fresh query on both ELF classes/orders. -/
