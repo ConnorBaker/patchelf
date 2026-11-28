@@ -54,6 +54,16 @@ def declarations(lib):
     return desc
 
 
+def compile_cached(root):
+    paths = [root] + [p / ".lake/build/lib/lean" for p in
+                      (REPO / "editor/proofs", REPO / "editor", REPO / "editor/proofs/.lake/packages/batteries")]
+    env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, paths)))
+    for source in (ELECTION, MODEL, READER):
+        shutil.copyfile(source, root / source.name)
+        sp.run([SDK / "lean", "-DwarningAsError=true", "-o", source.stem + ".olean", source.name], cwd=root, env=env, check=True)
+    return env
+
+
 def check(root):
     before, staged, moved = (root / n for n in ("original", "staged", "moved"))
     for p in (before, staged):
@@ -74,12 +84,7 @@ def check(root):
     staged.rename(moved)
     old, new = [declarations(p / lib) for p in (before, moved)]
     assert (old["soname"], old["versions"]) == (new["soname"], new["versions"])
-    paths = [root] + [p / ".lake/build/lib/lean" for p in
-                      (REPO / "editor/proofs", REPO / "editor", REPO / "editor/proofs/.lake/packages/batteries")]
-    env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, paths)))
-    for source in (ELECTION, MODEL, READER):
-        shutil.copyfile(source, root / source.name)
-        sp.run([SDK / "lean", "-DwarningAsError=true", "-o", source.stem + ".olean", source.name], cwd=root, env=env, check=True)
+    env = compile_cached(root)
     for v, call in (("VERS_1", 35), ("VERS_2", 88)):
         original, changed = [p / (v + ".so") for p in (before, moved)]
         rows = [client(original, sym) for sym in ("api", "anchor")]

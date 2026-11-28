@@ -124,7 +124,7 @@ def merged_versions(work, mapping):
     print("Two explicit relocations 2211 -> 2211, dlsym(vBA) 22 -> 22, unversioned JUMP_SLOT(vBA) 22 -> 11")
 
 
-def run_all(work):
+def build_guest(work):
     run("cc","-x","c","-","-o",work/"guest","-ldl",input=b"""#include <dlfcn.h>
 #include <stdio.h>
 int main(int argc, char **argv) {
@@ -134,6 +134,10 @@ int main(int argc, char **argv) {
     if (!both) return 126;
     printf("%d\\n",both()); return 0;
 }""",check=True)
+
+
+def run_all(work):
+    build_guest(work)
     original_law = work/"OriginLaw.lean"
     original_law.write_bytes((EDITOR/"Editor/SymbolHash.lean").read_bytes() + (HERE/"GnuHash.lean.inc").read_bytes())
     run("lake","env","lean","-DwarningAsError=true",original_law,cwd=EDITOR,check=True)
