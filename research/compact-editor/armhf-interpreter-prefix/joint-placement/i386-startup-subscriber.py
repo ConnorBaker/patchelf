@@ -19,6 +19,76 @@ SECTION_TRIALS = {
 }
 
 
+def relative_alias(tool, work, qemu, guest, providers, raw):
+    def install(name, contents):
+        dest = work / name
+        dest.write_bytes(contents)
+        dest.chmod(0o755)
+        return dest
+
+    def compare(src, bias, statuses, from_path=False):
+        entry = struct.unpack_from("<I", src.read_bytes(), 24)[0]
+        search = [] if from_path else ["-E", f"LD_LIBRARY_PATH={providers}"]
+        for flags, status in zip([[], ["-E", "LD_BIND_NOW=1"]], statuses, strict=True):
+            out, _ = run(qemu, "-L", guest, *search, *flags, "-E", "LD_SHOW_AUXV=1", src, status=status)
+            actual, = (int(l.split()[1], 16) for l in out.splitlines() if l.startswith(b"AT_ENTRY:"))
+            assert actual == entry + bias
+            if status == 0:
+                assert out.endswith(b"Hello world\n")
+        print(src.name, f"e_entry={entry:#x} AT_ENTRY={entry+bias:#x}", "lazy/eager", statuses)
+
+    # On the upstream ET_EXEC, replace the old GLOB_DAT with RELATIVE to puts' lazy slot.
+    old = struct.pack("<II", 0x8049634, 0x206)
+    alias = struct.pack("<II", 0x8049644, 8)
+    assert raw[0x298:0x2a0] == old and raw[0x2a0:0x2a8] == struct.pack("<II", 0x8049644, 0x107)
+    source = install("fixed-alias", raw[:0x298] + alias + raw[0x2a0:])
+    compare(source, 0, [0, 0])
+    run(tool, "--set-rpath", PATH, "--output", work / "stock-edited", fixture["FIXTURES"] / "no-rpath-i386")
+    ordinary = (work / "stock-edited").read_bytes()
+    assert ordinary[0x298:0x2a0] == old
+    feasible = install("fixed-feasible", ordinary[:0x298] + alias + ordinary[0x2a0:])
+    assert run(tool, "--print-rpath", "--print-needed", feasible)[0] == b"$ORIGIN/providers\nlibc.so.6\n"
+    compare(feasible, 0, [0, 0], from_path=True)
+    refusal = work / "fixed-refusal"
+    run(tool, "--set-rpath", PATH, "--output", refusal, source, status=1)
+    assert not refusal.exists()
+
+    # A PIC PIE calls exactly one private provider. Its RELATIVE initially applies to .data.
+    sdk = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin"
+    for name, asm in [("main", """.text
+.globl _start
+.hidden _start
+_start: call 1f
+1: popl %ebx
+   addl $_GLOBAL_OFFSET_TABLE_+(.-1b), %ebx
+   call example@PLT
+   movl %eax, %ebx
+   movl $1, %eax
+   int $0x80
+.data
+.long _start
+"""), ("provider", ".globl example\n.type example,@function\nexample: movl $42, %eax\nret\n")]:
+        source = work / (name+".s")
+        source.write_text(asm)
+        run(sdk/"clang", "-target", "i386-linux-gnu", "-c", source, "-o", work/(name+".o"))
+    library = providers / "libexample.so"
+    run(sdk/"ld.lld", "-m", "elf_i386", "-shared", "-soname", library.name, "-o", library, work/"provider.o")
+    pie = work / "pie"
+    run(sdk/"ld.lld", "-m", "elf_i386", "-pie", "--dynamic-linker", "/lib/ld-linux.so.2",
+        "-o", pie, work/"main.o", library)
+    compare(pie, 0x400000, [42, 42])
+    data = bytearray(pie.read_bytes())
+    elf = fixture["Elf"](data)
+    _, rel = elf.section(b".rel.dyn")
+    _, plt = elf.section(b".rel.plt")
+    assert rel[5] == 8 and plt[5] == 8
+    original, kind = struct.unpack_from("<II", data, rel[4])
+    target, info = struct.unpack_from("<II", data, plt[4])
+    assert kind == 8 and info & 255 == 7 and target != original
+    struct.pack_into("<I", data, rel[4], target)
+    compare(install("pie-alias", data), 0x400000, [-signal.SIGSEGV, 42])
+
+
 def check(tool, work):
     qemu, guest, _, library = fixture["guest_kit"](work)
     providers = work / "providers"
@@ -26,6 +96,7 @@ def check(tool, work):
     (providers / "libc.so.6").symlink_to(library)
     stock = fixture["FIXTURES"] / "no-rpath-i386"
     raw = stock.read_bytes()
+    relative_alias(tool, work, qemu, guest, providers, raw)
     original, edited = work / "original", work / "edited"
 
     def observe(file, lazy_status=0):
