@@ -1,0 +1,75 @@
+{
+  "cpu": 19,
+  "nice": 12,
+  "warmups_each": 1,
+  "operation": "Reverse the two original RUNPATH entries of installed GCC 16.2 libstdc++, with --set-rpath --output. Child user + system CPU.",
+  "library": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib/libstdc++.so.6.0.36",
+  "source": "581148a57cedf7132c2b22ccc46b40f38a10946e8b12490e9e42e22085f7e126",
+  "output": "b517c5be625d529f4d07d785959786469a8b2498ccd729c057444006e8feaf3d",
+  "order": "All six permutations after one warmup per binary.",
+  "native": {
+    "f484": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+    "550d": "550d1f08759a905d9a66d2631b28ca7504aadd513353130ce78fa2b02ed3d89d",
+    "d39f": "d39f0a31b4fa6a83dccf197ea030a52d87b70a656380501299562a9ae80edd65"
+  },
+  "blocks_ms": [
+    {
+      "f484": 264.941,
+      "550d": 251.438,
+      "d39f": 218.541
+    },
+    {
+      "f484": 180.859,
+      "d39f": 309.155,
+      "550d": 241.448
+    },
+    {
+      "550d": 269.475,
+      "f484": 100.076,
+      "d39f": 315.9
+    },
+    {
+      "550d": 310.2,
+      "d39f": 247.937,
+      "f484": 214.148
+    },
+    {
+      "d39f": 212.637,
+      "f484": 108.224,
+      "550d": 277.926
+    },
+    {
+      "d39f": 318.55,
+      "550d": 155.902,
+      "f484": 97.771
+    }
+  ],
+  "median_ms": {
+    "f484": 144.5415,
+    "550d": 260.4565,
+    "d39f": 278.546
+  },
+  "one_min_load_start": 49.61865234375,
+  "one_min_load_end": 49.48876953125,
+  "earlier_two_way_same_d39f": {
+    "order": "One warmup each, six alternating AB/BA blocks on CPU 19 at nice 12, same request, digests and CPU units.",
+    "rounds_ms": {
+      "550d": [
+        241.208,
+        183.655,
+        299.79,
+        172.308,
+        171.078,
+        195.605
+      ],
+      "d39f": [
+        146.58,
+        145.799,
+        254.857,
+        295.915,
+        166.736,
+        137.904
+      ]
+    }
+  }
+}

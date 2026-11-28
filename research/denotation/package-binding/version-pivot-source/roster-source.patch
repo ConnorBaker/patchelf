@@ -1,0 +1,254 @@
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -1,13 +1,15 @@
+ import FileReading
+ open Editor Header Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
+-  image versionOriginal versionAccepts VersionRule versionPath checkedVersion VersionChoice VersionChoice.mk keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
++  image versionOriginal versionAccepts versionAcceptsUsing Image.referenceChoice VersionRule versionPath checkedVersion VersionChoice VersionChoice.mk keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
+ namespace Fit
+ private theorem versionDirect {src out v refs keep before fresh}
+     (geom : image out = .ok fresh) (paid : versionAccepts src out fresh keep before) :
+-    versionPath src out v refs keep before = .ok (VersionChoice.mk out fresh before geom paid (.inl rfl)) := by
++    versionPath src out v refs keep before = .ok (VersionChoice.mk out fresh before geom ⟨(Image.referenceChoice fresh out).1,rfl⟩ paid (.inl rfl)) := by
++  unfold versionAccepts at paid
+   simp only [versionPath,checkedVersion,witness_ok geom,bind,Except.bind,paid,dite_true,pure,Except.pure]
+ 
++set_option maxHeartbeats 1000000 in
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+ theorem fromChoice {src req page indices moves fresh again ws} (a : NameAssignment src req false)
+@@ -18,7 +20,7 @@
+     (geom : image out = .ok fresh) (basisRead : versionOriginal a.v src a.rs req = .ok basis)
+     (paid : versionAccepts src out fresh a.support.2 target)
+     (rule : VersionRule src a.v a.rs basis target)
+-    (delivered : versionPath src (emit src ws) a.v a.rs a.support.2 basis = .ok (VersionChoice.mk out fresh target geom paid rule))
++    (delivered : versionPath src (emit src ws) a.v a.rs a.support.2 basis = .ok (VersionChoice.mk out fresh target geom ⟨(Image.referenceChoice fresh out).1,rfl⟩ paid rule))
+     (objects : keepDynamicObjects a.v fresh src out = .ok ())
+     (reference : Image.references fresh out = .ok again) (names : readings again = (readings a.rs).map req)
+     (store : (windows a.v fresh out a.clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+@@ -30,6 +32,7 @@
+   have picked : nameAssignment src req false = .ok ⟨v,rs,support,clean,pool,tags,hi,hr,hs,hc,hq⟩ := by
+     simp only [nameAssignment,witness_ok hi,bind,Except.bind,witness_ok hr,program,Bool.true_or,yes,
+       witness_ok hs,witness_ok hc,witness_ok hq,pure,Except.pure]
++  change (Image.referenceChoice fresh out).1.get = .ok again at reference
+   subst ws
+   rcases fixed with fixed | stable
+   set_option linter.unusedSimpArgs false in
+@@ -43,6 +46,7 @@
+     rename_i h
+     simp only [h,Option.all] at stable
+     split <;> first | rfl | contradiction
++set_option maxHeartbeats 1000000 in
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+ theorem fromAssignment {src req page indices moves fresh again ws} (a : NameAssignment src req false)
+--- a/Pivot.lean
++++ b/Pivot.lean
+@@ -4,12 +4,12 @@
+ import Editor.ResolutionCache
+ import Editor.Window
+ open Editor Header Dynamic Acquisition FileReading
+-open private Image Image.versionExtents Image.versionReadings Image.bindingVersions VersionData VersionState VersionState.mk VersionState.raw VersionState.frame VersionState.binding VersionState.agrees versionKept VersionValue VersionLabel VersionRun versionBytes from Editor.Dynamic
++open private Image Reference Image.references Image.versionExtents Image.versionReadings Image.bindingVersions VersionData VersionState VersionState.mk VersionState.raw VersionState.frame VersionState.binding VersionState.agrees versionKept VersionValue VersionLabel VersionRun versionBytes from Editor.Dynamic
+ 
+ open private Image Image.mk Image.ss Image.ps Image.pool Image.strtab Image.dynamic Image.metadata Image.active
+   Image.references Image.operands Image.operandQuery Image.dynamicObjects Image.objectValues Image.has Image.value
+   geometryLoad geometryOwners geometryQuery imageAt image Row Row.tag Row.value Row.operand rowsAt unique
+-  VersionGoal VersionChoice VersionChoice.mk VersionChoice.out versionOriginal versionAccepts checkedVersion versionPath
++  VersionGoal VersionChoice VersionChoice.mk VersionChoice.out versionOriginal versionAccepts versionAcceptsUsing Image.referenceChoice checkedVersion versionPath
+   VersionRule Reference readings keepDynamicObjects windows retainIndices place expected held hasProgram
+   from Editor.Dynamic
+ open private oneDirectory from NeededGeometry
+@@ -124,7 +124,7 @@
+     apply Bool.or_eq_true_iff.mpr (.inl ?_)
+     exact List.all_eq_true.mpr fun a h => beq_iff_eq.mpr (retained license a (List.mem_append_left _ h)).symm
+   rw [View.schedule_eq] at phase
+-  simp only [versionAccepts,Option.all_some,obj,Bool.and_true,Image.versionReadings,shapes bounded,layout,
++  simp only [versionAccepts,versionAcceptsUsing,Option.all_some,obj,Bool.and_true,Image.versionReadings,shapes bounded,layout,
+     framedValues license,bind,Except.bind,initial,Except.toOption,Option.any_some,VersionState.agrees,
+     ← stat,beq_self_eq_true,phase,agreed,pure,Except.pure]
+   split <;> simp_all
+@@ -139,7 +139,7 @@
+     intro eq
+     apply diff
+     rw [eq,List.getElem?_map,member,Option.map_some,View.schedule_eq]
+-  simp [versionAccepts,Image.versionReadings,shapes bounded,layout,bind,Except.bind]
++  simp [versionAccepts,versionAcceptsUsing,Image.versionReadings,shapes bounded,layout,bind,Except.bind]
+   split <;> simp_all [Except.toOption,pure,Except.pure,throw,throwThe,MonadExceptOf.throw,VersionState.agrees,Id.run]
+ 
+ private def foreign (g : Image) := Image.metadata g ++ (Image.ss g).toList.filterMap fun s =>
+@@ -156,6 +156,9 @@
+   have yes : max p a.pos ≥ min (p+word.size) a.stop := of_decide_eq_true free
+   apply Bool.or_eq_true_iff.mpr
+   exact .inl (decide_eq_true yes)
++
++private def cache (g : Image) (b : ByteArray) :
++    {ns : Thunk (Except String (List Reference)) // ns.get = Image.references g b} := ⟨(Image.referenceChoice g b).1,rfl⟩
+ 
+ private theorem pivot {src staged v refs keep pages old fresh regions f sec ptr final}
+     (hd : image staged = .ok fresh) (hno : ¬versionAccepts src staged fresh keep (some (pages,old)))
+@@ -167,11 +170,12 @@
+     (ho : image (emit staged [(Row.operand ptr,f.encode sec.va f.width)]) = .ok final)
+     (paid : versionAccepts src (emit staged [(Row.operand ptr,f.encode sec.va f.width)]) final keep (some (pages,old))) :
+     versionPath src staged v refs keep (some (pages,old)) =
+-      .ok (VersionChoice.mk _ final _ ho paid (.inl rfl)) := by
++      .ok (VersionChoice.mk (emit staged [(Row.operand ptr,f.encode sec.va f.width)]) final (some (pages,old)) ho (cache final _) paid (.inl rfl)) := by
++  unfold versionAccepts at hno paid
+   subst f
+   simp [foreign] at free
+   set_option linter.unusedSimpArgs false in
+-  simp [versionPath,checkedVersion,witness_ok hd,hd,hno,hl,hs,hp,free,witness_ok ho,paid,
++  simp [cache,versionPath,checkedVersion,witness_ok hd,hd,hno,hl,hs,hp,free,witness_ok ho,paid,
+         bind,Except.bind,pure,Except.pure,require,OrElse.orElse]
+   rfl
+ 
+@@ -180,8 +184,8 @@
+     {px : versionAccepts b x fresh keep target} {py : versionAccepts b y fresh keep target}
+     {rule : VersionRule b v refs before target}
+     {act : Except String (VersionChoice b v refs keep before)}
+-    (h : act = .ok (VersionChoice.mk x fresh target ax px rule)) :
+-    act = .ok (VersionChoice.mk y fresh target ay py rule) := by subst y; exact h
++    (h : act = .ok (VersionChoice.mk x fresh target ax ⟨(Image.referenceChoice fresh x).1,rfl⟩ px rule)) :
++    act = .ok (VersionChoice.mk y fresh target ay ⟨(Image.referenceChoice fresh y).1,rfl⟩ py rule) := by subst y; exact h
+ 
+ /-- These are the input-side guards that send bare SET through the unmarked, single existing RPATH branch. -/
+ structure Publication (src requested : ByteArray) where
+--- a/StableForced.lean
++++ b/StableForced.lean
+@@ -1,7 +1,8 @@
+ import Pivot
++import RosterFrame
+ import WheelStage
+ open Editor Header Dynamic Acquisition FileReading VersionPivot
+-open private Image Image.versionExtents Image.versionFrame Image.versionFrameQuery Image.versionReadings
++open private Image Image.versionExtents Image.versionFrame Image.versionFrameQuery Image.versionReadings Image.referenceChoice versionAcceptsUsing
+   VersionGoal VersionState VersionState.raw VersionState.frame VersionState.agrees VersionState.mk
+   VersionLabel VersionValue versionBytes versionAccepts versionKept from Editor.Dynamic
+ open private slices kept retained framedValues dsoVersion from Pivot
+@@ -19,13 +20,13 @@
+   let ⟨equal,paid⟩ ← verified (raw = (VersionState.raw old : List (VersionLabel × VersionValue)) ∧ kept src ws (keep ++ rs.flatMap slices))
+   let some ⟨initial,basis⟩ := (raw.lookup dsoVersion).attach | none
+   let some ⟨frame,orig⟩ := (VersionState.frame old ()).attach | none
+-  let query := Image.versionFrameQuery g src.size initial
++  let query := RosterFrame.query g src.size initial
+   let ⟨answer,reached⟩ ← Wheel.acquire (query.run.run src)
+   let ⟨same,installed⟩ ← verified ((answer == frame) = true ∧ Fit.Local.permits query.run src ws)
+   have reading : query.run.run (emit src ws) = .ok frame :=
+     (Fit.Local.same query.run src ws installed).trans (reached.trans (congrArg Except.ok (beq_iff_eq.mp same)))
+-  have stable : Image.versionFrame g view initial = .ok frame := by
+-    change (Image.versionFrameQuery g view.size initial).run.run view = _
++  have stable : Image.versionFrame g view initial (Image.referenceChoice g view).2 = .ok frame := by
++    rw [← RosterFrame.run]
+     rw [size]
+     change query.run.run view = _
+     rw [show view = View.source (emit src ws) from View.schedule_eq ..]
+@@ -39,7 +40,7 @@
+   return ⟨by
+     change versionAccepts src view g keep goal = true
+     rw [hg]
+-    simp only [versionAccepts,Option.all_some,keptValues,Bool.and_true,Image.versionReadings,shape,values,basis,
++    simp only [versionAccepts,versionAcceptsUsing,Option.all_some,keptValues,Bool.and_true,Image.versionReadings,shape,values,basis,
+       Except.toOption,bind,Except.bind,pure,Except.pure,Option.any_some,VersionState.agrees,← equal,
+       beq_self_eq_true,orig,stable]
+     rfl⟩
+--- a/ForcedCheck.lean
++++ b/ForcedCheck.lean
+@@ -17,7 +17,7 @@
+   let g ← IO.ofExcept (image out)
+   let layout ← IO.ofExcept (Image.versionExtents g src [4096])
+   let some x := (layout.map (versionBytes src)).lookup dsoVersion | throw (IO.userError "missing original modeled version")
+-  let query := (Image.versionFrameQuery g src.size x).run
++  let query := (RosterFrame.query g src.size x).run
+   unless (query.spans src).length == fetches && Fit.Local.permits query src grant.writes do
+     throw (IO.userError "different source trace")
+   IO.println s!"{name}: {grant.writes.length} writes preserve {fetches} original reads"
+@@ -40,7 +40,7 @@
+   let g ← IO.ofExcept (image out)
+   let rs ← IO.ofExcept (Image.versionExtents g inner [4096])
+   let some x := (rs.map (versionBytes inner)).lookup dsoVersion | throw (IO.userError "missing initial version")
+-  let q := (Image.versionFrameQuery g inner.size x).run
++  let q := (RosterFrame.query g inner.size x).run
+   let some last := (q.spans inner).getLast? | throw (IO.userError "missing original access")
+   unless (q.run inner).toOption.isNone && (q.run out).isOk && last.pos == 3490 && last.len == 11 &&
+     (last.bytes inner).data.all (· == 0) && last.bytes out == "GLIBC_2.34".toUTF8.push 0 do throw (IO.userError "different moved spelling")
+--- /dev/null
++++ b/RosterFrame.lean
+@@ -0,0 +1,19 @@
++import Batteries.Tactic.OpenPrivate
++import Editor.Dynamic
++open Editor Header Dynamic Acquisition
++open private Image Operand Reference Operand.index Operand.role Reference.mk Role.isPath Image.pool Image.referenceChoice Image.referenceNames
++  Image.versionFrameQuery Image.operandQuery Image.versionFrame VersionValue VersionFrame from Editor.Dynamic
++namespace RosterFrame
++
++/-- Compose the operand acquisition into the query so its original trace remains visible to locality. -/
++def query (g : Image) (size : Nat) (x : VersionValue) : Reading VersionFrame := ExceptT.mk <|
++  (Image.operandQuery g size).run.bind fun ops =>
++    (Image.versionFrameQuery g size x (Image.referenceNames g (Thunk.pure ops)).2).run
++
++theorem run (g : Image) (v : View) (x : VersionValue) :
++    (query g v.size x).run.run v = Image.versionFrame g v x (Image.referenceChoice g v).2 := by
++  unfold query
++  change (Query.bind _ _).run v = _
++  rw [Query.run_bind]
++  rfl
++end RosterFrame
+--- /dev/null
++++ b/RosterFault.lean
+@@ -0,0 +1,55 @@
++import Batteries.Tactic.OpenPrivate
++import Editor.Dynamic
++open Editor Header Dynamic
++open private Image Image.pool Image.strtab image imageAt geometryQuery from Editor.Dynamic
++
++private theorem acquired {src : ByteArray} {v : Image} (read : image src = .ok v) :
++    Image.pool v = (Image.strtab v).file.bytes src := by
++  unfold image imageAt at read
++  cases tabs : readDirectory (src : View) <;> simp [tabs,bind,Except.bind] at read
++  rename_i tabs'
++  cases geom : (geometryQuery tabs').run.run (src : View) <;> simp [geom,pure,Except.pure] at read
++  subst v
++  rfl
++
++example {src : ByteArray} {v : Image} {i : Nat} {name : ByteArray} (read : image src = .ok v)
++    (selected : StringPool.lookup (Image.pool v) i = .ok name) :
++    let start := (Image.strtab v).file.pos
++    src.extract (start+i) (start+(i+(name.size+1))) = name.push 0 := by
++  rw [acquired read] at selected
++  obtain ⟨fits,bytes⟩ := StringPool.lookup_wire selected
++  simp only [Area.bytes,ByteArray.extract_extract] at bytes
++  simp only [Area.bytes,ByteArray.size_extract,Area.stop] at fits
++  simp only [Area.stop,Nat.min_eq_left (by omega :
++    (Image.strtab v).file.pos + (i + (name.size+1)) ≤ (Image.strtab v).file.pos+(Image.strtab v).file.len)] at bytes
++  exact bytes
++
++open private Image.active Image.references Image.referenceChoice Image.editReads versionOriginal versionAccepts checkedVersion
++  Image.versionReadings VersionState.frame VersionChoice.out Row.tag Row.operand from Editor.Dynamic
++
++#eval show IO Unit from do
++  let src ← IO.FS.readBinFile "pair/before"
++  let v ← IO.ofExcept (image src)
++  let refs ← IO.ofExcept (Image.references v src)
++  let req := setSearchPath true "$ORIGIN/else".toUTF8
++  let keep := (← IO.ofExcept (Image.editReads v src refs req)).2
++  let some slot := (Image.active v).find? (fun r => Row.tag r == 15) | throw (IO.userError "missing original path")
++  let bad := emit src [(Row.operand slot,(format src).encode src.size (format src).width)]
++  let fresh ← IO.ofExcept (image bad)
++  let readers := Image.referenceChoice fresh bad
++  let goal ← IO.ofExcept (versionOriginal v src refs req)
++  let choice ← IO.ofExcept (checkedVersion src bad v refs keep goal goal (Or.inl rfl))
++  let some (qs,state) := goal | throw (IO.userError "version frame absent")
++  let observed ← IO.ofExcept (Image.versionReadings fresh bad qs readers.2)
++  let some oldFrame := VersionState.frame state () | throw (IO.userError "original frame absent")
++  unless VersionState.frame observed () == some oldFrame && (VersionChoice.out choice) == bad && (readers.1.get matches .error "invalid string-table reference") &&
++    ((readers.2 ()).toOption.any fun xs => !xs.isEmpty) && versionAccepts src bad fresh keep goal do
++    throw (IO.userError "mixed-demand stage changed")
++  IO.FS.writeBinFile "bad-path" bad
++  IO.println s!"Original path operand {Row.operand slot}, staged invalid index {src.size}, {keep.length} original byte holds. The version choice accepts; full names return invalid string-table reference."
++  if let some native ← IO.getEnv "VERSION_PIVOT_EDITOR" then
++    let sentinel := "unpublished".toUTF8
++    IO.FS.writeBinFile "bad-output" sentinel
++    let p ← IO.Process.output {cmd := native, args := #["--force-rpath","--set-rpath","a","--output","bad-output","bad-path"]}
++    unless p.exitCode == 1 && p.stdout.isEmpty && p.stderr == "patchelf: string table index out of bounds\n" &&
++      (← IO.FS.readBinFile "bad-output") == sentinel do throw (IO.userError "unexpected malformed-source public result")

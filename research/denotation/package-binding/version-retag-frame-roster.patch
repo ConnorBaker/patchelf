@@ -1,0 +1,161 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1390,7 +1390,7 @@
+ 
+ /-- Positive observations at stable virtual coordinates before user callbacks on GNU/Linux.
+     Earlier ordinary writes miss all consumed tables, terminated names and relocation inputs. -/
+-private def Image.versionFrameQuery (v : Image) (size : Nat) (initial : VersionValue) : Reading VersionFrame := do
++private def Image.versionFrameQuery (v : Image) (size : Nat) (initial : VersionValue) (names : Unit → E (List Reference)) : Reading VersionFrame := do
+   let head ← fetch ⟨0,64⟩
+   let f := Header.format head
+   let machine ← f.read head 18 2
+@@ -1407,10 +1407,9 @@
+       sites := (tag,⟨← v.value tag,s.file.len⟩,none) :: sites
+   for (tag,len) in [(7,8),(17,18),(23,2)] do
+     if v.has tag then sites := (tag,← v.relocationArea tag len,none) :: sites
+-  for op in ← v.operandQuery size do
+-    unless op.role.isPath do
+-      let name ← StringPool.lookup v.pool op.index
+-      sites := (5,⟨v.strtab.va+op.index,name.size+1⟩,some (name.push 0)) :: sites
++  for r in ← names () do
++    unless r.role.isPath do
++      sites := (5,⟨v.strtab.va+r.index,r.name.size+1⟩,some (r.name.push 0)) :: sites
+   let areas := Header.unionAreas (sites.map (·.2.1))
+   let support ← v.relocationQuery head (initial.1.size/2) true [4096] (v.relativeReferent [4096])
+   let mut slots := support.destinations
+@@ -1435,8 +1434,20 @@
+   let flags := f.pick 36 48
+   return ((head.extract 0 20 ++ head.extract flags (flags+4),dyn.info,v.ps.any (·.kind == 3)),controls,values)
+ 
+-private def Image.versionFrame (v : Image) (b : Header.View) (initial : VersionValue) :=
+-  (v.versionFrameQuery b.size initial).run.run b
++/-- Keep the full and nonpath interpretations of the same numeric operands. A path-name
++    failure can still admit the version frame before the final full-name check. -/
++private def Image.referenceNames (v : Image) (ops : Thunk (E (List Operand))) : Thunk (E (List Reference)) × (Unit → E (List Reference)) :=
++  let look (op : Operand) : E Reference := return ⟨op,← StringPool.lookup v.pool op.index⟩
++  let all := Thunk.mk fun _ => do (← ops.get).mapM look
++  (all, fun _ : Unit => match all.get with
++    | .ok rs => .ok rs
++    | .error _ => do ((← ops.get).filter (!·.role.isPath)).mapM look)
++
++private def Image.referenceChoice (v : Image) (b : Header.View) :=
++  v.referenceNames (Thunk.mk fun _ => (v.operandQuery b.size).run.run b)
++
++private def Image.versionFrame (v : Image) (b : Header.View) (initial : VersionValue) (names : Unit → E (List Reference)) :=
++  (v.versionFrameQuery b.size initial names).run.run b
+ 
+ private abbrev VersionData := List (VersionLabel × VersionValue)
+ private structure VersionState where
+@@ -1444,10 +1455,10 @@
+   frame : Unit → Option VersionFrame
+   binding : Unit → E VersionData
+ 
+-private def Image.versionReadings (v : Image) (b : Header.View) (pages : List Nat) : E VersionState := do
++private def Image.versionReadings (v : Image) (b : Header.View) (pages : List Nat) (names : Unit → E (List Reference)) : E VersionState := do
+   let raw := (← v.versionExtents b pages).map (versionBytes b)
+   let some initial := raw.lookup ((0x6fffffff,some (Sum.inr (false,4096))) : VersionLabel) | throw "no runtime version view"
+-  return ⟨raw,fun _ => (v.versionFrame b initial).toOption,fun _ => do
++  return ⟨raw,fun _ => (v.versionFrame b initial names).toOption,fun _ => do
+     return raw ++ [((0x6fffffff,none),← v.bindingVersions b initial)]⟩
+ 
+ private abbrev VersionGoal := List Nat × VersionState
+@@ -1461,7 +1472,7 @@
+ private def versionOriginal (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) : E (Option VersionGoal) := do
+   if !v.has 0x6ffffff0 || !refs.any (fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)) then return none
+   let pages := sourcePages v.ps none
+-  return some (pages,← v.versionReadings src pages)
++  return some (pages,← v.versionReadings src pages (fun _ => .ok refs))
+ 
+ /-- The physical grant for initial version bytes. Storage placement still uses every destination.
+     A null-symbol explicit AArch64 store reads none of the bytes it overwrites. Re-elect the
+@@ -1473,8 +1484,12 @@
+     require ((← v.placementReads src).2 == keep) "extra initial subscriber"
+     return held (← v.placementReads src true false).2).toOption == some true
+ 
++private def versionAcceptsUsing (src : ByteArray) (out : Header.View) (fresh : Image) (keep : List Area) (target : Option VersionGoal)
++    (names : Unit → E (List Reference)) :=
++  target.all fun (pages,wanted) => (fresh.versionReadings out pages names).toOption.any wanted.agrees && versionKept src out keep
++
+ private def versionAccepts (src : ByteArray) (out : Header.View) (fresh : Image) (keep : List Area) (target : Option VersionGoal) :=
+-  target.all fun (pages,wanted) => (fresh.versionReadings out pages).toOption.any wanted.agrees && versionKept src out keep
++  versionAcceptsUsing src out fresh keep target (fresh.referenceChoice out).2
+ 
+ /-- Apply the same exchange of two nonreserved keys to each undefined ordinal and each
+     Vernaux key. All other record and ordinal bytes, including the high flag, are retained. -/
+@@ -1523,13 +1538,15 @@
+   fresh : Image
+   target : Option VersionGoal
+   found : image out = .ok fresh
++  names : {ns : Thunk (E (List Reference)) // ns.get = fresh.references out}
+   paid : versionAccepts src out fresh keep target
+   rule : VersionRule src v refs before target
+ 
+ private def checkedVersion (src out : ByteArray) (v : Image) (refs : List Reference) (keep : List Area) (before goal : Option VersionGoal)
+     (rule : VersionRule src v refs before goal) : E (VersionChoice src v refs keep before) := do
+   let ⟨fresh,found⟩ ← witness (image out)
+-  if paid : versionAccepts src out fresh keep goal then return ⟨out,fresh,goal,found,paid,rule⟩
++  let names := fresh.referenceChoice out
++  if paid : versionAcceptsUsing src out fresh keep goal names.2 then return ⟨out,fresh,goal,found,⟨names.1,rfl⟩,paid,rule⟩
+   throw "version assignment changes a subscribed byte or a version reading"
+ 
+ private def versionPath (src staged : ByteArray) (v : Image) (refs : List Reference) (keep : List Area)
+@@ -1589,7 +1606,7 @@
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+   let atSource := v.atPool clean
+   let ⟨basis,hb⟩ ← witness (versionOriginal v src refs request)
+-  let ⟨out,fresh,target,hf,paid,law⟩ ← versionPath src (emit src (indices ++ atSource ++ placements)) v refs rs.2 basis
++  let ⟨out,fresh,target,hf,names,paid,law⟩ ← versionPath src (emit src (indices ++ atSource ++ placements)) v refs rs.2 basis
+   have ver {b g} (h : image b = .ok g) (p : versionAccepts src b g rs.2 target) : PathVersions src b request :=
+     ⟨v,refs,rs,basis,target,g,hv,hr,hRs,hb,law,h,p⟩
+   if keepPool && wanted != old then
+@@ -1601,7 +1618,8 @@
+     require (v.strtab.file.bytes out == emit v.pool clean && v.ss.all (fun s => s.kind == 8 ||
+       s.base == v.strtab.base || s.file.bytes out == s.file.bytes staged)) "changed original section outside its path assignment"
+   keepDynamicObjects v fresh src out
+-  let ⟨again,ha⟩ ← witness (fresh.references out)
++  let ⟨again,ha⟩ ← witness names.val.get
++  have ha := names.property.symm.trans ha
+   let ws := windows v fresh out clean
+   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
+     have stored : StoredPaths src out request keepPool :=
+@@ -1615,9 +1633,10 @@
+           if held out oldWindow then return original
+           let file := emit out oldWindow
+           if let some ⟨f,geom⟩ := (witness (image file)).toOption then
+-            if paidFile : versionAccepts src file f rs.2 target then
++            let ns := f.referenceChoice file
++            if paidFile : versionAcceptsUsing src file f rs.2 target ns.2 then
+              if yes : (expected v f src file refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
+-              if let some ⟨r,hr'⟩ := (witness (f.references file)).toOption then
++              if let some ⟨r,hr'⟩ := (witness ns.1.get).toOption then
+                 if same : readings r = wanted then
+                   return ⟨file,⟨⟨old,observedAt hv hr,(observedAt geom hr').trans (congrArg Except.ok same)⟩,
+                     .inr ⟨kept,v,refs,rs,f,clean,hv,hr,hRs,hClean,geom,yes⟩⟩,ver geom paidFile⟩
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -1,13 +1,15 @@
+ import FileReading
+ open Editor Header Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
+-  image versionOriginal versionAccepts versionPath checkedVersion VersionChoice VersionChoice.mk keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
++  image versionOriginal versionAccepts versionAcceptsUsing Image.referenceChoice versionPath checkedVersion VersionChoice VersionChoice.mk keepDynamicObjects windows hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
+ namespace Fit
+ private theorem versionDirect {src out v refs keep before fresh}
+     (geom : image out = .ok fresh) (paid : versionAccepts src out fresh keep before) :
+-    versionPath src out v refs keep before = .ok (VersionChoice.mk out fresh before geom paid (.inl rfl)) := by
++    versionPath src out v refs keep before = .ok (VersionChoice.mk out fresh before geom ⟨(Image.referenceChoice fresh out).1,rfl⟩ paid (.inl rfl)) := by
++  unfold versionAccepts at paid
+   simp only [versionPath,checkedVersion,witness_ok geom,bind,Except.bind,paid,dite_true,pure,Except.pure]
+ 
++set_option maxHeartbeats 1000000 in
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+ theorem fromAssignment {src req page indices moves fresh again ws} (a : NameAssignment src req false)
+@@ -27,6 +29,7 @@
+   have picked : nameAssignment src req false = .ok ⟨v,rs,support,clean,pool,tags,hi,hr,hs,hc,hq⟩ := by
+     simp only [nameAssignment,witness_ok hi,bind,Except.bind,witness_ok hr,program,Bool.true_or,yes,
+       witness_ok hs,witness_ok hc,witness_ok hq,pure,Except.pure]
++  change (Image.referenceChoice fresh (emit src ws)).1.get = .ok again at reference
+   subst ws
+   rcases fixed with fixed | stable
+   set_option linter.unusedSimpArgs false in

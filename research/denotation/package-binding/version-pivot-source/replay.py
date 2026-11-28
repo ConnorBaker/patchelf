@@ -77,7 +77,7 @@ def run(work, args):
         target.parent.mkdir(exist_ok=True, parents=True)
         target.write_bytes(sp.check_output(["git", "show", f"{BASE}:{source}"], cwd=ROOT))
     patch(HERE.parent / f"version-retag-{flavor}.patch")
-    if args.frame == "values":
+    if args.frame in ("values", "roster"):
         patch(HERE.parent / "version-retag-frame-values.patch")
     patch(HERE / "from-choice.patch")
     for module in ("Pivot.lean", "PivotFile.lean", "Check.lean"):
@@ -91,6 +91,10 @@ def run(work, args):
         patch(HERE / "wheel-authorize.patch")
         for module in ("StableForced.lean", "Forced.lean", "ForcedCheck.lean"):
             shutil.copyfile(HERE / module, work / module)
+    if args.frame == "roster":
+        sp.run(["git", "apply", "--include=editor/Editor/Dynamic.lean",
+                HERE.parent / "version-retag-frame-roster.patch"], cwd=work, check=True)
+        patch(HERE / "roster-source.patch")
     lib = EDITOR / ".lake/build/lib/lean"
     editor = work / "Editor"
     editor.mkdir()
@@ -103,6 +107,7 @@ def run(work, args):
     env["VERSION_PIVOT_STARTUP"] = str(int(bool(phase)))
     if args.native:
         expected = {"pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+                    "roster": "d39f0a31b4fa6a83dccf197ea030a52d87b70a656380501299562a9ae80edd65",
                     "values": "550d1f08759a905d9a66d2631b28ca7504aadd513353130ce78fa2b02ed3d89d",
                     "frame": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
                     "startup": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
@@ -118,6 +123,8 @@ def run(work, args):
         lean("-o", "Editor/Dynamic.olean", "Editor/Dynamic.lean")
     shutil.copyfile(work / INPUTS[1], work / "FileRealization.lean")
     mods = ["FileRealization", "Pivot", "PivotFile"]
+    if args.frame == "roster":
+        mods.append("RosterFrame")
     if args.frame:
         shutil.copyfile(work / INPUTS[2], work / "WheelStage.lean")
         mods.extend(["WheelStage", "StableForced", "Forced"])
@@ -130,6 +137,8 @@ def run(work, args):
     if args.frame:
         sp.run(["bash", HERE.parent / "stable-version-inputs.sh", "--prepare", work / "pair"], cwd=ROOT, check=True)
         lean("-o", "ForcedCheck.olean", "ForcedCheck.lean")
+        if args.frame == "roster":
+            lean("RosterFault.lean")
         kernel_root = "ForcedCheck"
     if args.kernel:
         sp.run(["leanchecker", "--fresh", kernel_root], cwd=work, env=env, check=True)
@@ -143,6 +152,8 @@ if __name__ == "__main__":
     flavor.add_argument("--startup", action="store_true", help="bounded startup version semantics and fixed-size pivot theorem")
     flavor.add_argument("--frame", action="store_const", const="frame", help="version-frame source laws for the pivot, forced ADD, and forced SET")
     flavor.add_argument("--frame-values", dest="frame", action="store_const", const="values", help="preserve fully read non-path names through a relocated string pool")
+    flavor.add_argument("--frame-roster", dest="frame", action="store_const", const="roster",
+                        help="share the original and fresh name acquisitions and retain their positive source proofs")
     parser.add_argument("--native", type=Path, help="ordinary frozen executable, independently checked byte for byte")
     parser.add_argument("--facet", type=Path, help="optional prebuilt Dynamic.olean from the exact chosen frozen patch")
     with tempfile.TemporaryDirectory(prefix="elf-pivot-source-") as temp:
