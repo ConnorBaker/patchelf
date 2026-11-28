@@ -173,10 +173,11 @@ def check(w,old=None,candidate=None):
         if candidate:
             dst=w/f'pointer-public-{delta}'; dst.write_bytes(b'CANARY')
             r=subprocess.run([candidate,'--print-rpath','--set-rpath','$ORIGIN/new','--output',dst,src],capture_output=True)
+            assert r.stdout==b'$ORIGIN/old\n'
             if r.returncode:
                 assert dst.read_bytes()==b'CANARY'
             else:
-                assert r.stdout==b'$ORIGIN/old\n' and calls(dst,addr)==[(35,61,held)]*2
+                assert calls(dst,addr)==[(35,61,held)]*2
                 fresh_path(dst)
             print(f'pointer VA {addr}, original byte {held}: candidate exit {r.returncode}, transported keys retain both calls')
     return files
