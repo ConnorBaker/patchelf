@@ -8,13 +8,13 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from needed_version import upstream
+from needed_version import provider as versioned_provider, upstream
 from path_policy import roots
 from replacement_command import COMMAND
-from needed_wire import run
+from needed_wire import ENV, run
 
 
-def exercise(work, theory, reference, suffixes=False):
+def exercise(work, theory, reference, suffixes=False, growth=None):
     store = work / "store"
     env = {"PATH":os.environ["PATH"], "LC_ALL":"C", "NIX_REMOTE":"local",
            "NIX_CONFIG":"sandbox = false\nbuild-users-group =\nsubstituters =\n"}
@@ -26,6 +26,8 @@ def exercise(work, theory, reference, suffixes=False):
         return subprocess.run(args, env=env, capture_output=True, text=True, check=True).stdout.strip()
     provider = work / "provider"
     (provider / "lib").mkdir(parents=True)
+    if growth:
+        versioned_provider(provider,"libold.so",17,"PACKAGE_1")
     target = Path(nix("nix-store","--add",provider))
     assert target.parent == store
     old = str(target / "lib").encode()
@@ -50,6 +52,9 @@ def exercise(work, theory, reference, suffixes=False):
         assert (str(target) in nix("nix-store","-q","--requisites",output).splitlines()) == bool(refs)
         return {"sha256":hashlib.sha256(output.read_bytes()).hexdigest(),
                 "references":[Path(ref).name for ref in sorted(refs)]}
+
+    if growth:
+        return growing_paths(work,theory,growth,target,register)
 
     def check_output(tool, file, soname):
         assert run(tool,"--print-rpath",file).stdout == b"A\n"
@@ -100,6 +105,81 @@ def exercise(work, theory, reference, suffixes=False):
     return {"nix":nix("nix-store","--version"), "admitted_provider":target.name, "cases":cases}
 
 
+def growing_paths(work, selected, broader, original_dir, register):
+    """Use the same original for a direct growth or a fitting edit followed by growth."""
+    short, long = "$ORIGIN/p", "$ORIGIN/"+"a"*110
+    short_dir, long_dir = work/"p", work/("a"*110)
+    for directory, answer in [(short_dir,29),(long_dir,43)]:
+        directory.mkdir()
+        versioned_provider(directory,"libold.so",answer,"PACKAGE_1")
+    old = str(original_dir)
+    key = original_dir.name[:32].encode()
+    cases = {}
+    guest = """import ctypes as c, os, sys
+ld=c.CDLL(None)
+ld.dlopen.argtypes=[c.c_char_p,c.c_int]
+ld.dlopen.restype=c.c_void_p
+ld.dlerror.restype=c.c_char_p
+mode=getattr(os,sys.argv[5])
+handle=ld.dlopen(os.fsencode(sys.argv[1]),mode)
+if not handle: sys.exit(os.fsdecode(ld.dlerror()))
+d=c.CDLL(None,handle=handle)
+info=(c.c_void_p*4)()
+assert c.CDLL(None).dladdr(c.cast(d.answer,c.c_void_p),c.byref(info))
+assert os.path.samefile(c.string_at(info[0]),sys.argv[2])
+if sys.argv[4]: assert ld.dlopen(os.fsencode(sys.argv[4]),mode|os.RTLD_NOLOAD)==handle
+assert c.CDLL(None).dladdr(c.cast(d.call,c.c_void_p),c.byref(info))
+print(d.call(),c.string_at(info[1]+int(sys.argv[3]),32).hex())
+"""
+    for shared in (False,True):
+        src = work/("alias.so" if shared else "plain.so")
+        alias = original_dir.name if shared else ""
+        run("cc","-shared","-fPIC","-nostdlib","-fuse-ld=bfd","-Wl,--build-id=none,--hash-style=both,--spare-dynamic-tags=5",
+            "-Wl,-rpath,"+old,*(["-Wl,-soname,"+alias] if shared else []),"-x","c","-","-L"+old,"-lold","-o",src,
+            input=b"extern int answer(void); int call(void){return answer();}")
+        paths, fields, pool = roots(src.read_bytes())
+        rows = {k:i for k,i,_ in fields}
+        assert paths == [(29,old.encode())] and src.read_bytes().count(key)==1
+        index = pool.index(key)
+        va = rows[5]+index
+        if shared: assert rows[14] == index
+        def read(file, directory, answer):
+            modes = [run(sys.executable,"-c",guest,file,directory/"libold.so",str(va),alias,binding).stdout
+                     for binding in ("RTLD_LAZY","RTLD_NOW")]
+            values = modes[0].split()
+            assert modes[0]==modes[1] and int(values[0])==answer
+            return bytes.fromhex(values[1].decode())
+        assert read(src,original_dir,17)==key and register(src)["references"]==[original_dir.name]
+        for label,tool in [("selected",selected),("broader",broader)]:
+            fit = work/"fitting.so"
+            for stage,file,path,prior,dest in [("fit",src,short,old,fit),("sequential",fit,long,short,work/"seq.so"),
+                                              ("direct",src,long,old,work/"direct.so")]:
+                args = ["--set-rpath",path,"--output"]
+                quiet = run(tool,*args,dest,file)
+                printed = work/"printed.so"
+                assert not quiet.stdout and run(tool,"--print-rpath",*args,printed,file).stdout==prior.encode()+b"\n"
+                raw = dest.read_bytes()
+                assert printed.read_bytes()==raw and run(tool,"--print-rpath",dest).stdout==path.encode()+b"\n"
+                assert run(tool,"--print-soname",dest).stdout == (alias.encode()+b"\n" if shared else b"")
+                directory,answer = (short_dir,29) if stage=="fit" else (long_dir,43)
+                original_bytes = read(dest,directory,answer)
+                provider = directory/"libold.so"
+                provider.rename(directory/"withdrawn")
+                try:
+                    missing = subprocess.run([sys.executable,"-c",guest,dest,provider,str(va),alias,"RTLD_NOW"],env=ENV,capture_output=True)
+                    assert missing.returncode and b"libold.so: cannot open shared object file" in missing.stderr
+                finally:
+                    (directory/"withdrawn").rename(provider)
+                retained = shared or (label=="selected" and stage=="direct")
+                refs = register(dest)["references"]
+                assert refs == ([original_dir.name] if retained else [])
+                assert (original_bytes==key) == (retained and not (label=="broader" and stage=="direct"))
+                if stage=="direct": assert not register(dest,admit=False)["references"]
+                cases[f"{src.name}/{label}/{stage}"] = dict(call=answer,occurrences=raw.count(key),
+                                                            registered=bool(refs),original_bytes_retained=original_bytes==key)
+    return {"eligible_provider":original_dir.name,"observations":cases}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--theory", type=Path, default=COMMAND)
@@ -108,9 +188,13 @@ if __name__ == "__main__":
                         help="require Nix to drop the unshared provider and, with --suffix-boundary, the 31-character case")
     parser.add_argument("--suffix-boundary", action="store_true",
                         help="also retain SONAME suffixes containing 32 or 31 of the provider hash characters")
+    parser.add_argument("--growth-broader",type=Path,help="compare direct and successive RUNPATH growth against this broader editor")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="nix-rpath-") as tmp:
         work = Path(tmp)
+        if args.growth_broader:
+            print(json.dumps(exercise(work,args.theory.resolve(),None,growth=args.growth_broader.resolve()),indent=2))
+            sys.exit(0)
         cpp = args.upstream.resolve() if args.upstream else upstream(work)
         result = exercise(work,args.theory.resolve(),cpp,args.suffix_boundary)
         print(json.dumps(result, indent=2))
