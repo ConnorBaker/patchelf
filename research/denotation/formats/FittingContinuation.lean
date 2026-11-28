@@ -42,7 +42,22 @@ private def supplied (src name : ByteArray) (wire : Area) : Option (FirstPath.Pl
     guard (p.permitted && p.certificate?.isSome)
     return p
 
+/-- STACK retains the name glibc took from the original PT_INTERP. The growth
+    may supply a different mapped address for those same bytes. -/
+private def keepRegistered (src path : ByteArray) : Option ByteArray := do
+  let before ← HeaderRoles.prepare src none (some true)
+  let (_, name, _) ← before.pointer
+  let mid ← FirstPath.set? src path
+  let after ← HeaderRoles.prepare mid none (some true)
+  let (p, _, pos) ← after.pointer
+  let granted := {after with pointer := some (p, name, pos)}
+  return emit mid (← granted.choose mid)
+
 def main (args : List String) : IO Unit := do
+  if let ["keep-registered",src,path,dst] := args then
+    let some out := keepRegistered (← IO.FS.readBinFile src) (← IO.FS.readBinFile path)
+      | throw <| IO.userError "no retained registration"
+    return ← IO.FS.writeBinFile dst out
   let [srcfile,namefile,pathfile,outfile] := args | throw <| IO.userError "source name path alternate"
   let src ← IO.FS.readBinFile srcfile
   let name ← IO.FS.readBinFile namefile
