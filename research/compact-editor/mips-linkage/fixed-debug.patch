@@ -1,0 +1,356 @@
+--- a/theory/ElfTheory/Removal.lean
++++ b/theory/ElfTheory/Removal.lean
+@@ -91,8 +91,8 @@
+ theorem Original.observed (o : Original src) : observe src = some (o.rows,o.lines) := by
+   rw [observe,o.selected]; rfl
+ 
+-def Original.routing (o : Original src) :=
+-  (roots src.size).run.spans src ++ (pools o.root (key o.rows)).run.spans src
++def Original.routing (o : Original src anyFormat) :=
++  (roots src.size anyFormat).run.spans src ++ (pools o.root (key o.rows)).run.spans src
+ 
+ /-- Original protected file origins and startup locations. The effective PHT mapping
+     and every foreign declared section, including both symbol tables, stay fixed. -/
+@@ -124,9 +124,9 @@
+ def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) (unmarked := true) :=
+   if raw == o.root.named.file.bytes src then some [] else protected? src o.root o.rows after unmarked
+ 
+-private abbrev Original.write (o : Original src) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
+-
+-def licensed (o : Original src) (raw : ByteArray) (extra : List Area) : Bool :=
++private abbrev Original.write (o : Original src anyFormat) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
++
++def licensed (o : Original src anyFormat) (raw : ByteArray) (extra : List Area) : Bool :=
+   let held := o.routing ++ extra
+   raw.size == o.root.named.file.len && o.root.named.file.stop ≤ src.size &&
+     held.all (·.stop ≤ src.size) && preserves src held (o.write raw)
+@@ -148,27 +148,37 @@
+ /-- Full-file transport of a source-derived row table. Both selectors reacquire
+     their directories, the strict scan stops on the emitted NULL, and the string
+     tables are independently fetched through the retained source coordinates. -/
++theorem Original.captureRows (o : Original src anyFormat) (raw : ByteArray) (after : List Row)
++    (encoded : DynamicRows.scan o.root.f raw = .ok after) (samePools : key after = key o.rows)
++    (lines : List (List ByteArray)) (namesAfter : names o.tables after = some lines)
++    (extra : List Area) (framePaid : licensed o raw extra) :
++    let out := emit src (o.write raw)
++    out.size = src.size ∧ (∃ fresh : Original out anyFormat, fresh.root = o.root ∧
++      fresh.rows = after ∧ fresh.tables = o.tables ∧ fresh.lines = lines) ∧
++    ∀ a ∈ o.routing ++ extra, a.bytes out = a.bytes src := by
++  obtain ⟨⟨⟨width,room⟩,bounds⟩,frame⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] using framePaid :
++      ((raw.size = o.root.named.file.len ∧ o.root.named.file.stop ≤ src.size) ∧
++      (o.routing ++ extra).all (fun a => decide (a.stop ≤ src.size))) ∧ preserves src _ _)
++  have kept : ∀ a ∈ o.routing ++ extra, a.bytes (emit src (o.write raw)) = a.bytes src := fun a m =>
++    OldStorage.emit_keeps _ _ _ _ frame m (of_decide_eq_true (List.all_eq_true.mp bounds a m))
++  let a := o.root.named.file
++  obtain ⟨pre,original,post,start,oldSize,source,written⟩ := splitWrite src raw a.pos (by simpa [a,width,Area.stop] using room)
++  change pre ++ raw ++ post = (emit src (o.write raw)) at written
++  have size : (emit src (o.write raw)).size = src.size := (congrArg ByteArray.size written).symm.trans (by simpa [oldSize] using congrArg ByteArray.size source)
++  have payload : a.bytes (emit src (o.write raw)) = raw := by
++    rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
++  have dirEq := (roots src.size anyFormat).run.locality src (emit src (o.write raw)) fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
++  have poolEq := (pools o.root (key o.rows)).run.locality src (emit src (o.write raw)) fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
++  refine ⟨size,⟨⟨o.root,after,o.tables,lines,?_,?_,?_,namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
++  · rw [size,dirEq,o.directory]
++  · simpa only [show o.root.named.file.bytes (emit src (o.write raw)) = raw from payload] using encoded
++  · rw [samePools,poolEq,o.poolRead]
++
+ theorem FilePlan.capture (p : FilePlan src unmarked) :
+     p.output.size = src.size ∧ (∃ fresh : Original p.output, fresh.root = p.input.root ∧
+       fresh.rows = p.after ∧ fresh.tables = p.input.tables ∧ fresh.lines = p.lines) ∧
+-    ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
+-  obtain ⟨⟨⟨width,room⟩,bounds⟩,frame⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] using p.frame :
+-      ((p.raw.size = p.input.root.named.file.len ∧ p.input.root.named.file.stop ≤ src.size) ∧
+-      (p.input.routing ++ p.extra).all (fun a => decide (a.stop ≤ src.size))) ∧ preserves src _ _)
+-  have kept : ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := fun a m =>
+-    OldStorage.emit_keeps _ _ _ _ frame m (of_decide_eq_true (List.all_eq_true.mp bounds a m))
+-  let a := p.input.root.named.file
+-  obtain ⟨pre,original,post,start,oldSize,source,written⟩ := splitWrite src p.raw a.pos (by simpa [a,width,Area.stop] using room)
+-  change pre ++ p.raw ++ post = p.output at written
+-  have size : p.output.size = src.size := (congrArg ByteArray.size written).symm.trans (by simpa [oldSize] using congrArg ByteArray.size source)
+-  have payload : a.bytes p.output = p.raw := by
+-    rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+p.raw.size) pre.size)]
+-  have dirEq := (roots src.size).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
+-  have poolEq := (pools p.input.root (key p.input.rows)).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
+-  refine ⟨size,⟨⟨p.input.root,p.after,p.input.tables,p.lines,?_,?_,?_,p.namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
+-  · rw [size,dirEq,p.input.directory]
+-  · simpa only [show p.input.root.named.file.bytes p.output = p.raw from payload] using p.encoded
+-  · rw [p.samePools,poolEq,p.input.poolRead]
++    ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src :=
++  p.input.captureRows p.raw p.after p.encoded p.samePools p.lines p.namesAfter p.extra p.frame
+ 
+ theorem FilePlan.realizes (p : FilePlan src unmarked) :
+     p.output.size = src.size ∧ observe src = some (p.input.rows,p.input.lines) ∧
+--- /dev/null
++++ b/theory/ElfTheory/FixedDebug.lean
+@@ -0,0 +1,64 @@
++import ElfTheory.FirstPathO32
++
++namespace ElfTheory.FixedDebug
++open Editor Header ElfTheory
++
++def shift (f : Format) (mips : Bool) (δ : BitVec (8*f.width)) (r : Nat × Nat) :=
++  if mips && r.1 == 0x70000035 then (r.1,(BitVec.ofNat _ r.2 + δ).toNat) else r
++
++def prepend (f : Format) (mips : Bool) (old : List (Nat × Nat)) :=
++  (21,0) :: old.map (shift f mips (-.ofNat _ (2*f.width)))
++
++def meaning (f : Format) (mips : Bool) (va : Nat) (rows : List (Nat × Nat)) :=
++  rows.mapIdx fun i => shift f mips (.ofNat _ (va+2*f.width*i))
++
++/-- Select the stopped numeric tape without demanding any string pool. -/
++def numeric (src : ByteArray) : Except String (List Removal.Row) := do
++  let dyn := (← Section.site src ".dynamic".toUTF8).entry
++  let (_,ps) ← Section.rows src true
++  let [p] := ps.toList.filter (·.kind == 2) | throw "requires one PT_DYNAMIC"
++  let f := format src
++  Dynamic.require (p.file == dyn.file && p.va == dyn.va && dyn.kind == 6 && p.file.len ≤ p.extent)
++    "named and runtime DYNAMIC differ"
++  let _ ← Dynamic.Linkage.backing ps dyn
++  Dynamic.require (Dynamic.Linkage.visibleWith 4 ps (pageSizes.filter (compatible ps)) dyn.file.pos dyn.va dyn.file.len)
++    "unmapped DYNAMIC prefix"
++  let bytes := dyn.file.bytes src
++  Dynamic.require (bytes.size % (2*f.width) == 0) "invalid DYNAMIC extent"
++  DynamicRows.scan f bytes
++
++def wanted (o : Removal.Original src true) : List Removal.Row :=
++  prepend o.root.f (o.root.machine == 8) o.rows
++
++def payload (o : Removal.Original src true) :=
++  DynamicRows.write o.root.f (o.root.named.file.bytes src) (wanted o)
++
++def retained? (o : Removal.Original src true) : Option (List Area) := do
++  let g := o.root
++  let mips := g.machine == 8
++  let targets := [g.named.file]
++  let held ← if mips then FirstPathO32.protect? src g o.rows g.programs targets
++    else Removal.subscribers? src g o.rows targets
++  Removal.licensesStartup? src g o.rows (if mips then o.rows else wanted o)
++    held (processorTag := fun tag => mips && Dynamic.Linkage.o32Tag tag)
++
++def frame (src : ByteArray) (areas : List Area) := (ResolutionNote.noteState src.size).spans src ++ areas
++
++/-- All decisions refer to the original and the prescribed serialized table. -/
++def granted (o : Removal.Original src true) (areas : List Area) : Bool :=
++  o.rows.length+1 ≤ (o.root.named.file.bytes src).size/(2*o.root.f.width) &&
++    Removal.licensed o (payload o) (frame src areas)
++
++def output (o : Removal.Original src true) := emit src [(o.root.named.file.pos,payload o)]
++
++def change (o : Removal.Original src true) : Except String ByteArray := do
++  let some held := retained? o | throw "original startup subscribers"
++  if granted o held then return output o else throw "no compatible fixed DYNAMIC encoding"
++
++def edit (src : ByteArray) : Except String ByteArray := do
++  let tape ← numeric src
++  if tape.any (·.1 == 21) then return src
++  let some o := Removal.original? src true | throw "original DYNAMIC and pools"
++  if o.rows = tape then change o else throw "inconsistent DYNAMIC selection"
++
++end ElfTheory.FixedDebug
+--- /dev/null
++++ b/theory/ElfTheory/FixedDebugProof.lean
+@@ -0,0 +1,130 @@
++import ElfTheory.FixedDebug
++
++namespace ElfTheory.FixedDebug
++open Editor Header ElfTheory
++
++theorem meaning_prepend (f : Format) (mips : Bool) (va : Nat) (old : List (Nat × Nat)) :
++    meaning f mips va (prepend f mips old) = (21,0) :: meaning f mips va old := by
++  simp only [meaning,prepend,List.mapIdx_cons]
++  apply List.cons_eq_cons.mpr
++  refine ⟨by simp [shift],List.ext_getElem (by simp) (fun i _ valid => ?_)⟩
++  simp only [List.getElem_mapIdx,List.getElem_map]
++  have bound : i < old.length := by simpa using valid
++  generalize old[i]'bound = r
++  rcases r with ⟨tag,val⟩
++  by_cases rel : mips && tag == 0x70000035 <;>
++    simp only [shift,rel,Bool.false_eq_true,ite_true,ite_false,Prod.mk.injEq,true_and,
++      BitVec.ofNat_toNat,BitVec.setWidth_eq]
++  have addr : va+2*f.width*(i+1) = va+2*f.width*i+2*f.width := by rw [Nat.mul_add]; omega
++  rw [addr,BitVec.ofNat_add]
++  apply congrArg BitVec.toNat
++  rw [BitVec.add_comm (BitVec.ofNat _ (va+2*f.width*i)),← BitVec.add_assoc,← BitVec.sub_eq_add_neg,BitVec.sub_add_cancel]
++
++theorem null_operand (f : Format) (mips : Bool) (δ : BitVec (8*f.width)) (v : Nat) :
++    shift f mips δ (0,v) = (0,v) := by simp [shift]
++
++private theorem filter_prepend (f : Format) (mips : Bool) (rows : List Removal.Row)
++    (view : Removal.Row → Option α) (debug : view (21,0) = none)
++    (relative : ∀ v, view (0x70000035,v) = none) :
++    (prepend f mips rows).filterMap view = rows.filterMap view := by
++  simp only [prepend,List.filterMap_cons,debug,List.filterMap_map]
++  congr 1
++  funext ⟨t,v⟩
++  by_cases h : mips && t == 0x70000035
++  · obtain ⟨rfl,rfl⟩ : mips = true ∧ t = 0x70000035 := by simpa using h
++    simp [shift,relative]
++  · simp only [Function.comp_apply,shift,h,Bool.false_eq_true,ite_false]
++
++theorem key_prepend (f : Format) (mips : Bool) (rows : List Removal.Row) :
++    Removal.key (prepend f mips rows) = Removal.key rows := by
++  simp only [Removal.key,← List.filterMap_eq_filter]
++  exact filter_prepend _ _ _ _ rfl (fun _ => rfl)
++
++theorem values_prepend (f : Format) (mips : Bool) (rows : List Removal.Row) :
++    NeededRead.values (prepend f mips rows) 1 = NeededRead.values rows 1 :=
++  filter_prepend _ _ _ _ rfl (fun _ => rfl)
++
++theorem names_prepend (f : Format) (mips : Bool) (tables : List ByteArray) (rows : List Removal.Row) :
++    Removal.names tables (prepend f mips rows) = Removal.names tables rows := by
++  simp only [Removal.names,Removal.roleNames,values_prepend]
++
++theorem write_prepend {f : Format} {table : ByteArray} {rows : List Removal.Row} (mips : Bool)
++    (source : DynamicRows.scan f table = .ok rows) (room : rows.length+1 ≤ table.size/(2*f.width)) :
++    let new := prepend f mips rows
++    (DynamicRows.write f table new).size = table.size ∧
++      DynamicRows.scan f (DynamicRows.write f table new) = .ok new := by
++  obtain ⟨active,term,rfl,_,live,cells⟩ := Dynamic.scanned source
++  let set := shift f mips (-BitVec.ofNat _ (2*f.width))
++  have tag (r : Removal.Row) : (set r).1 = r.1 := by simp [set,shift]; split <;> rfl
++  have bound (r : Removal.Row) (hr : r ∈ active ++ [(0,term)]) :
++      r.1 < 256^f.width ∧ r.2 < 256^f.width := by
++    obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp hr
++    exact Dynamic.Named.cellAt_bounded (eq ▸ cells i hi)
++  let added : List Removal.Row := (21,0) :: active.map set
++  have zero := null_operand f mips (-BitVec.ofNat _ (2*f.width)) term
++  have same : prepend f mips (active ++ [(0,term)]) = added ++ [(0,term)] := by simp [prepend,added,set,zero]
++  rw [same]
++  apply DynamicRows.write_reads f table added term
++  · simp only [added,List.forall_mem_cons,List.forall_mem_map,tag]
++    exact ⟨by decide,live⟩
++  · simp [added] at room ⊢; omega
++  · simp only [added,List.forall_mem_append,List.forall_mem_cons,List.forall_mem_map,List.not_mem_nil,
++      false_implies,implies_true,and_true,tag]
++    have small : 21 < 256^f.width := by cases f with | mk w b => cases w <;> simp [Format.width,Format.pick]
++    refine ⟨⟨⟨small,by omega⟩,?_⟩,bound (0,term) (by simp)⟩
++    intro p mem
++    obtain ⟨ht,hv⟩ := bound p (List.mem_append_left _ mem)
++    refine ⟨ht,?_⟩
++    by_cases rel : mips && p.1 == 0x70000035
++    · simp only [set,shift,rel,ite_true]
++      exact (show 2^(8*f.width) = 256^f.width by rw [Nat.pow_mul]) ▸ BitVec.isLt _
++    · simpa [set,shift,rel] using hv
++
++/-- Both directory electors, every stopped row, all three original NEEDED readers,
++    complete NOTE state and the byte ranges charged to original subscribers. -/
++theorem captures (o : Removal.Original src true)
++    (paid : granted o held) :
++    (output o).size = src.size ∧
++    (∃ f : Removal.Original (output o) true, f.root = o.root ∧ f.rows = wanted o ∧
++      f.tables = o.tables ∧ f.lines = o.lines ∧
++      meaning f.root.f (f.root.machine == 8) f.root.runtime.va f.rows =
++        (21,0) :: meaning o.root.f (o.root.machine == 8) o.root.runtime.va o.rows) ∧
++    ResolutionNote.state (output o) = ResolutionNote.state src ∧
++    ∀ a ∈ o.routing ++ frame src held, a.bytes (output o) = a.bytes src := by
++  obtain ⟨room,license⟩ := Bool.and_eq_true_iff.mp paid
++  let mips := o.root.machine == 8
++  have wire := (write_prepend mips o.scan (of_decide_eq_true room)).2
++  have names := (names_prepend o.root.f mips o.tables o.rows).trans o.nameRead
++  obtain ⟨sz,f,keep⟩ := o.captureRows (payload o) (wanted o) wire
++    (key_prepend o.root.f mips o.rows) o.lines names (frame src held) license
++  obtain ⟨fresh,root,rows,pools,lines⟩ := f
++  refine ⟨sz,⟨fresh,root,rows,pools,lines,?_⟩,?_,keep⟩
++  · rw [root,rows]; exact meaning_prepend ..
++  · change (ResolutionNote.noteState (output o).size).run (output o) = _
++    rw [show (output o).size = src.size from sz]
++    exact (ResolutionNote.noteState src.size).locality src (output o) fun a ha =>
++      keep a (List.mem_append_right _ (List.mem_append_left _ ha))
++
++theorem present (original : numeric src = .ok tape) (active : tape.any (·.1 == 21)) :
++    edit src = .ok src := by simp [edit,original,active,bind,Except.bind,pure,Except.pure]
++
++/-- Independent source conditions suffice for the actual file operation and its new readings. -/
++theorem from_source (o : Removal.Original src true) (read : numeric src = .ok o.rows)
++    (missing : o.rows.any (·.1 == 21) = false) (payment : retained? o = some held) (paid : granted o held) :
++    edit src = .ok (output o) := by
++  simp [edit,change,read,missing,o.selected,payment,paid,bind,Except.bind,pure,Except.pure]
++
++theorem success_iff : edit src = .ok out ↔
++    (∃ rs, numeric src = .ok rs ∧ rs.any (·.1 == 21) ∧ out = src) ∨
++    ∃ (o : Removal.Original src true) (areas : List Area), numeric src = .ok o.rows ∧
++      o.rows.any (·.1 == 21) = false ∧ retained? o = some areas ∧ granted o areas ∧ out = output o := by
++  constructor
++  · intro ok
++    cases read : numeric src <;> simp only [edit,change,read,bind,Except.bind,pure,Except.pure] at ok
++    all_goals repeat' first | split at ok | contradiction
++    all_goals grind
++  · rintro (⟨rs,e,has,rfl⟩ | ⟨o,areas,e,missing,g,paid,rfl⟩)
++    · exact present e has
++    · exact from_source o e missing g paid
++
++end ElfTheory.FixedDebug
+--- a/theory/ElfTheory.lean
++++ b/theory/ElfTheory.lean
+@@ -6,3 +6,4 @@
+ import ElfTheory.CachedReplacement
+ import ElfTheory.Addition
+ import ElfTheory.FirstPathPublication
++import ElfTheory.FixedDebugProof
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -3,7 +3,7 @@
+ import ElfTheory.CachedReplacement
+ import ElfTheory.CacheBuild
+ import Editor.SearchPath
+-import Editor.NamedDynamic
++import ElfTheory.FixedDebug
+ 
+ private abbrev Bytes := ByteArray
+ 
+@@ -17,6 +17,7 @@
+   if name[0]? == some 64 then readFile (name.extract 1 name.size) else pure name
+ 
+ private structure Request where
++  addDebug : Bool := false
+   buildCache : Bool := false
+   printPath : Bool := false
+   forcePath : Bool := false
+@@ -55,6 +56,8 @@
+       let path ← argument name
+       if word == "--add-rpath".toUTF8 then parse {req with addPath := some path} tail
+       else parse {req with setPath := some path} tail
++    else if word == "--add-debug-tag".toUTF8 then
++      parse {req with addDebug := true} rest
+     else if word == "--build-resolution-cache".toUTF8 then
+       parse {req with buildCache := true} rest
+     else if word == "--shrink-rpath".toUTF8 then
+@@ -81,15 +84,15 @@
+     let req ← parse {} args
+     let pathArg := req.setPath <|> req.addPath
+     let readsPath := req.printPath || req.shrink || req.removePath || pathArg.isSome
+-    if req.buildCache && req.files.isEmpty then throw <| IO.userError "missing filename"
++    if (req.addDebug || req.buildCache) && req.files.isEmpty then throw <| IO.userError "missing filename"
+     if req.buildCache && req.forcePath then
+       throw <| IO.userError "--build-resolution-cache cannot be combined with --force-rpath"
+-    if req.buildCache && req.output.isSome && req.files.length != 1 then
++    if (req.addDebug || req.buildCache) && req.output.isSome && req.files.length != 1 then
+       throw <| IO.userError "--output option only allowed with single input file"
+     if req.setPath.isSome && req.addPath.isSome then
+       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
+-    unless (req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+-      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--build-resolution-cache] [--output FILE] INPUT"
++    unless (req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
++      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--output FILE] INPUT"
+     for file in req.files.reverse do
+       let src ← readFile file
+       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
+@@ -98,7 +101,7 @@
+           | throw <| IO.userError (name ++ " has no representation in the supported ELF domain")
+         return out
+       let mut b := src
+-      if req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
++      if req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
+         IO.ofExcept (Editor.Header.check src)
+         let f := Editor.Header.format src
+         let ph ← IO.ofExcept (Editor.Header.tableSpec src true)
+@@ -143,7 +146,8 @@
+       let renamed ← step "replacement" req.pairs.isEmpty
+         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
+       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.addWithCache? · req.add) renamed
+-      let out ← if req.buildCache then ElfTheory.CacheBuild.build added else pure added
++      let tagged ← if req.addDebug then IO.ofExcept (ElfTheory.FixedDebug.edit added) else pure added
++      let out ← if req.buildCache then ElfTheory.CacheBuild.build tagged else pure tagged
+       if req.output.isSome || out != src then
+         let dest := req.output.getD file
+         publish (dest.push 0) out
