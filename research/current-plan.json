@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T20:22:58Z",
+  "updated_utc": "2026-11-28T20:31:50Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -194,7 +194,7 @@
   },
   "current_gate": {
     "status": "Selected 7a6c9795e derives the two old path-spelling writes from other elected uses. Ordinary long ADD on the gold executable and the next SET now qualify on the measured source. The selected graph is 7,422 reachable lines / 395,123 bytes and 8,284 maintained lines / 443,774 bytes. The same-source broader graph is 7,959 / 448,488. The 75 upstream entries gave selected 30 pass, 35 fail, 10 skip and broader 64/1/10. Only verdef-relocate.sh changed verdict, from failure to skip. The seeded selected property run gave 19/6/5, with ADD-NEEDED now the first refusal at case 12.",
-    "next_action": "Compare the actual table assignments and fresh reader elections in Addition.input?, FirstPath.bind? and TableReplacement.Input.prepare? at the same public coverage and original-source guarantees. Identify a complete caller or publication proof that a common assignment could replace. The existing sectionBinding and exact byte comparison are already shared. A candidate must handle the original pool read at a fixed address, a newly elected hash whose old backing is released, and the destination already containing the desired packet. Keep the source qualifier independent of a successful final file; use original resources and the elected LOAD and DYNAMIC constraints. Measure the registered 60-file closure and the 118-file union against the present product. Check other missing operation families in the upstream inventory if these different phases require separate constructions. The +63 candidate and the next long RPATH in its single failing script are evidence for this design comparison. Full parity, a small editor and stronger source-only grants remain open.",
+    "next_action": "Test one binding derived from each elected section, its runtime pointer and its independent former-address subscribers at the shared TableExtent.acquire?/Input.prepare? entry. Use ordinary ADD on the gold GNU hash and ordinary REPLACE on the BFD RELA source. Require the latter to keep the original whole pool, its byte at 577 and its live membership while selecting provider 79, with genuine old/new-location vetoes. Compare against the current release, the +63 ADD-specific trial and an explicit fixed-byte-only contract. Prove the earlier successful domain keeps its promises, and derive new admissions from original resources. Measure the complete registered editor and whole union. The two feasible original-derived byte files and the factorization counterexample supply directly observable targets. Full parity and a substantially smaller complete editor remain open.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2056,7 +2056,7 @@
         "production-resolution-cache/residual-file.md"
       ],
       "parser_design": "FrameStream treats the ordered records and unread tail as the executable interpretation. An original full cursor and a unique descriptor imply successful removal and complete fresh rescanning. FrameAgreement and EraseAgreement recover the earlier scanner projections, cursor, selected span and exact option-valued removal output on arbitrary bytes and either mode. The complete command with the new scanner is larger. Compatibility proof and full command costs are reported separately.",
-      "current_result": "/current_gate/gold_needed_table_binding",
+      "current_result": "/current_gate/original_byte_and_live_table",
       "path_search": "A path request may be a function of the original file and the provider probes it actually reaches. Reuse the lawful-monad directory fold with an unavailable probe to identify paths whose targets need no filesystem actions on any original NEEDED roster. An absolute directory can make the ordered probe names observable. One file-level constructor receives the resulting SET target. Qualifying sources and the full proof cost are recorded in ../theory/tests/upstream-suite.json#/shrink_release.",
       "previous_interpreter_result": "/current_gate/interpreter_and_first_path/joint_readers",
       "standing_goal_example": "The directory/NOTE-row comparison named at the end of the standing goal is archived under /current_gate/detached_first_build (production-resolution-cache/row-table.md). The current decision is /current_gate/next_action."
@@ -4301,6 +4301,24 @@
           "../theory/tests/upstream-suite.json#/released_terminal_trial"
         ]
       }
+    },
+    "original_byte_and_live_table": {
+      "comparison": "Two running consumers distinguish the value of the byte at original VA 577 from its membership of the currently elected DT_STRTAB. The closely related pool queries are already one maintained implementation. Two admitted inputs give the same complete expanded observation and different ordinary observations, refuting Function.FactorsThrough for a projection taking solely the expanded result. A traversal can still record additional enrollment information. Test both fresh elections on an actual rebind.",
+      "ordinary": "On the 67,496-byte gold-independent GNU BFD library (source e8126a60b5a72ff6f84939e0f7d4480f975d2e4fb236500a71c3d44370bb8ddd) the loaded provider returns 31, suffix export 46, and byte 577 is 99 in the active pool 576..607. Selected REPLACE libold.so→box refuses and keeps the existing destination. Rebinding the pool to 816 gives 79/46 and retains all 31 original bytes, but 577 lies outside the active pool. A live glibc dlinfo consumer sees this membership change. The ordinary broader editor also gives 79/46, pool 816, byte 99. Pinned upstream master gives 79/46, pool 197776, old byte 90, and fills all 31 old bytes with 0x5a. These are different contracts for the same observable provider replacement.",
+      "stronger_source_choice": "A second assignment derived solely from the same original keeps both promises: rebind the adjacent 24-byte RELA packet (one JUMP_SLOT), DT_JMPREL, its section and one STT_SECTION from 608 to 816, and extend the containing LOAD from 816 to 840. Keep DT_STRTAB at 576 and grow its extent from 31 to 35 for the terminated name. Only 21 bytes change; source-derived output 1a8e69559f26d3befd5c436abf4c539a3f8d1c3b0cb30e33b8a2dbb2b8aff594 is the same size. Root independently reopened the dependency and relocation and ran 79/46 under both lazy and eager binding. Byte 577=99 remains in the active table and every byte of the original pool agrees. An independent read at 608 changes from 0 to 111; at 818 it changes from 0 to 2. The current ordinary Lean REPLACE has no construction of this file.",
+      "reuse": "case-12 ADD preserved a GNU hash table while releasing its old backing. This REPLACE preserves the selected relocation records and their target slots while releasing different old backing. Both need to re-elect the section and a DYNAMIC pointer. Preserve separately subscribed old bytes and future loader writes. Reuse existing sectionBinding, original mapping readers, Header.preserves and the finite assignment law. The 48-line ADD-only staging branch is private research. Its elimination from a successor alone would be a saving against a trial.",
+      "source_domain": "Compare the common binding at TableExtent.acquire?/Input.prepare? across the two ordinary callers. Keep the current full-prefix and public fresh reading guarantees on the earlier REPLACE domain. Compare additional origin-role and explicit membership contracts separately. Establish the placement from the original file/request/resources, including a real conflict at the released or proposed address. A standalone successful construction, equality of a wider reading, and a proof conditional on successful publication each leave part of this obligation open.",
+      "evidence": [
+        "denotation/tests/growth/common-pool-command.md#does-the-expanded-pool-reading-determine-the-ordinary-one",
+        "denotation/tests/growth/PoolObservation.lean",
+        "denotation/tests/growth/pool-observation.py",
+        "denotation/tests/growth/gold-needed-packet.md",
+        "denotation/tests/growth/gold-copy-origin.sh",
+        "../theory/ElfTheory/TableExtent.lean",
+        "../theory/ElfTheory/TableReplacement.lean",
+        "../editor/Editor/SectionSymbols.lean",
+        "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Logic/Function/Basic.lean#L846"
+      ]
     }
   },
   "research_plan": {
