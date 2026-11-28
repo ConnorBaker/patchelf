@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from needed_version import upstream
-from table_extent import COMMAND, ENV, run, tags
+from table_extent import ENV, run, tags
 
 
 def exercise(tool, directory):
@@ -52,8 +52,9 @@ def exercise(tool, directory):
         assert edit(*opts,source=added) == ([b"bar.so",*bare],97)
 
 
-def cached_add(tool, suite, directory):
+def cached_add(theory, suite, directory):
     """Use the private libraries and main from the upstream resolution-cache test."""
+    tool = theory/".lake/build/bin/patchelf-theory"
     here = Path(__file__).resolve().parent
     readers = runpy.run_path(str(here.parents[1]/"research/production-resolution-cache/original-path-claims.py"))
     lib = directory/"libsC"
@@ -76,8 +77,8 @@ def cached_add(tool, suite, directory):
         (source, ["libbar.so", "libfoo.so", "libbar.so"], out, 46), (fresh, ["libbar.so"], out, 46),
     ]:
         if src == source:
-            witness = run("lake", "env", "lean", "--run", here/"AdditionSource.lean", "--cached-add", src,
-                          *requests, cwd=tool.resolve().parents[3])
+            witness = run("lake", "env", "lean", "--run", theory/"tests/AdditionSource.lean", "--cached-add", src,
+                          *requests, cwd=theory)
             assert witness.stdout.rstrip().endswith(b"false" if "libbar.so" in requests else b"true")
         flags = [arg for name in requests for arg in ("--add-needed",name)]
         old = tags(src)[0]
@@ -126,11 +127,13 @@ def cached_add(tool, suite, directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-fixtures",type=Path,help="configured AArch64 GNU upstream tests directory")
-    parser.add_argument("--selected",type=Path,default=COMMAND)
+    parser.add_argument("--theory",type=Path,default=Path(__file__).resolve().parents[1],
+                        help="built Lean theory package for both executable and source check")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="elf-add-") as temp:
         work = Path(temp)
         exercise(upstream(work),work/"reference")
-        exercise(args.selected.resolve(),work/"lean")
+        theory = args.theory.resolve()
+        exercise(theory/".lake/build/bin/patchelf-theory",work/"lean")
         if args.upstream_fixtures:
-            cached_add(args.selected.resolve(),args.upstream_fixtures.resolve(),work)
+            cached_add(theory,args.upstream_fixtures.resolve(),work)
