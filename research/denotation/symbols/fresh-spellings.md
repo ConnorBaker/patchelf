@@ -35,3 +35,34 @@ lean -DwarningAsError=true --run FreshSpellingCheck.lean "$fixtures/many-syms-ma
 ```
 
 The adjacent `.words` files list the original field offset, width and new index in decimal. With an already emitted ELF as input, the same checker accepts `reverse` and the original map. The two-column map parser in this driver is scoped to the official reproduction.
+
+## Can the reverse keep every active string index?
+
+On the full-map provider above (`a3212b104c82`), every requested name is a proper prefix of its spelling at the existing index. The bounded reader needs the prefix followed by NUL. For this input the prefix bytes already agree, so each changed name demands one new NUL. The existing hash serializer takes the requested names in ordinal order. One call to `Dynamic.writeSymbolTables` offers the new pool and hashes against the **original** object's section, memory and metadata readers. The executable checks the existing full symbol reading on the emitted file. This uses the same writer as symbol-version edits. [Executable derivation](tests/ReversePrefixes.lean) · [Original framing](../../../editor/Editor/Dynamic.lean) · [Symbol-version caller](../../../editor/Editor/SymbolVersion.lean)
+
+Of 2,007 symbol rows, 2,004 needed new NULs. The other 7,973 differing bytes were all inside the original GNU hash table. The output (`7266961267b1`) stayed 286,520 bytes, preserved all index words, and ran the original immediate-binding requester through all 2,000 calls. A subsequent ordinary broader SET printed `changed_rpath` and the requester again exited 0. On the same input the ordinary broader reverse (`7144901123af` native) also ran the requester. Its file grew to 380,167 bytes, moved 2,004 indices and kept every original pool byte. The selected product (`5e0f56db314b`) refused the rename option. Both successful reversals changed the weak `__cxa_finalize` GLOB_DAT answer from null to libc in the same environment. A requirement to preserve that original absence conflicts with this newly requested lookup. [Ordinary script and weak lookup control](official-many.md) · [Actual weak slot reader](tests/weak-bindings.py)
+
+The independently elected static ELF OBJECT `completed.0` was given section `.dynstr`, size one, and the VA of the first underscore of `f1_special_suffix` (185458). The original loaded byte was 95. The framed joint write refused. Moving the same object one byte further admitted the write and retained 115 and the terminated suffix `special_suffix`. The ordinary broader reverse preserved the object and admitted both inputs by moving the indices. Thus an eligible fixed-index assignment can avoid placement altogether, while this same pair of original readers rules out retiring the existing choice of indices. [Source-elected controls and exact changed-coordinate check](tests/reverse-prefixes.py)
+
+On fixed geometry, each target at an index has a coordinate request given by `Spelling.at_iff`. Combining those requests with original subscriptions and fixed truthful hash bytes has a solution exactly when coincident requests agree (and constant probes have the requested value). The research command checks publication on a bounded source class. There is no command-level theorem deriving fresh owner election or complete dynamic lookup from those byte equations. This provider has GNU hash only. The existing equal-width ordinal inverse, path-fitting operation with retirement of private bytes, and broader growing rename each cover inputs or readers outside this experiment. The research executable is 31 lines / 1,779 bytes. Its 13 imported project modules including `Editor.SymbolRename` occupy 3,415 lines / 184,986 bytes; the selected command would newly reach 1,873 lines / 109,222 bytes in `Editor.Dynamic` and `Editor.SymbolRename` prior to any new entry or source proof. Whole production retirement remains zero. [Bounded spelling](../../../theory/ElfTheory/Spelling.lean) · [Finite coordinate law](../../../theory/ElfTheory/Coordinates.lean) · [Earlier ordinal inverse](../../compact-editor/rename-lookup/unchanged-index/OccurrenceRename.lean) · [Existing path meaning](../../../theory/ElfTheory/PathFitting.lean)
+
+To reproduce from the `provider.pool` and its `.words` above, use a new private case directory. `OfficialPool` supplies the same in-file geometry and actual forward hash used for the source of the reverse. The Python replay runs Lean, the source-elected controls and the following ordinary command in automatically removed storage. It requires the pinned Lean on PATH and the same LEAN_PATH as above.
+
+```sh
+case_dir="$d/reverse-input"
+mkdir "$case_dir"
+cp "$d/provider.pool" "$case_dir/table"
+python3 - "$fixtures/libmany-syms.so" "$d/provider.pool.words" "$case_dir/indices" <<'PY'
+from pathlib import Path
+import sys
+src, words, dst = map(Path, sys.argv[1:])
+b = bytearray(src.read_bytes())
+for row in words.read_text().splitlines():
+    pos, width, i = map(int, row.split())
+    b[pos:pos+width] = i.to_bytes(width, 'little')
+dst.write_bytes(b)
+PY
+probe="$repo/research/denotation/symbols/tests"
+lean -DwarningAsError=true --run "$probe/OfficialPool.lean" "$fixtures/libmany-syms.so" 41038 "$maps/all" "$case_dir"
+python3 -B "$probe/reverse-prefixes.py" "$case_dir/out" "$maps/all" "$fixtures/many-syms-main" "$repo/editor/.lake/build/bin/patchelf"
+```
