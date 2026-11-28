@@ -54,31 +54,41 @@ def alternative(mid, old, name, watch):
     return b
 
 
-def live_carriers(work, lib, program):
+def live_carriers(work, lib, program, original=None):
     probe = work/"mapped.so"
     if not probe.exists():
         source = r"""#define _GNU_SOURCE
 #include <link.h>
 #include <stdio.h>
+#include <stdlib.h>
+static void show(const char *label, const unsigned char *b, size_t size) {
+    fputs(label,stdout);
+    for (size_t j=0; j<size; ++j) printf("%02x",b[j]);
+    putchar(10);
+}
 static int notes(struct dl_phdr_info *i, size_t len, void *unused) {
     if (*i->dlpi_name) return 0;
     for (int k = 0; k < i->dlpi_phnum; ++k) {
         const ElfW(Phdr) *p = i->dlpi_phdr+k;
         if (p->p_type != PT_NOTE) continue;
         const unsigned char *b = (void *)(i->dlpi_addr + p->p_vaddr);
-        fputs("mapped ",stdout);
-        for (size_t j = 0; j < p->p_memsz; ++j) printf("%02x",b[j]);
-        putchar(10);
+        show("mapped ",b,p->p_memsz);
     }
+    const char *va = getenv("PATCHED_ELF_WATCH_VA");
+    if (va) show("fixed ",(void *)(i->dlpi_addr+strtoul(va,0,10)),strtoul(getenv("PATCHED_ELF_WATCH_SIZE"),0,10));
     return 1;
 }
 __attribute__((constructor)) static void inspect(void) { dl_iterate_phdr(notes,0); }
 """
         run(["cc","-shared","-fPIC","-x","c","-","-o",probe],input=source.encode(),check=True)
     program.chmod(0o755)
-    process = run([program],env=dict(os.environ,LD_PRELOAD=str(probe),LD_LIBRARY_PATH=str(lib)),capture_output=True)
+    env = dict(os.environ,LD_PRELOAD=str(probe),LD_LIBRARY_PATH=str(lib))
+    if original:
+        env.update(PATCHED_ELF_WATCH_VA=str(original[0]),PATCHED_ELF_WATCH_SIZE=str(original[1]))
+    process = run([program],env=env,capture_output=True)
     assert process.returncode == 46, process.stderr
-    return [bytes.fromhex(row[7:].decode()) for row in process.stdout.splitlines() if row.startswith(b"mapped ")]
+    label = b"fixed " if original else b"mapped "
+    return [bytes.fromhex(row[len(label):].decode()) for row in process.stdout.splitlines() if row.startswith(label)]
 
 
 def nominal_readings(file):
@@ -111,7 +121,7 @@ def historical_callers(editor, work, lib, src, alias, nominal, prefix):
                   f"foreign={len(prefix)}, guest=46")
 
 
-def exercise(suite, work, candidate, previous=None, historical=None):
+def exercise(suite, work, candidate, previous=None, historical=None, geometry=False):
     if historical:
         assert hashlib.sha256(historical.read_bytes()).hexdigest() == "890cecae7342c16def5d2220e49eef222c5fcc21f4a599fd210766014494b554", "expected the 864961899 AArch64 native"
     tests = work/"tests"
@@ -131,7 +141,10 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
         shutil.copy2(suite/file,tests)
     build = runpy.run_path(str(HERE/"replay-build.py"))
     env = build["environment"](work)
-    build["build"](work,env,[HERE/"CachedPath.lean",HERE/"OccurrenceErase.lean",ROOT/"theory/ElfTheory/FirstPath.lean"])
+    entries = [HERE/"CachedPath.lean",HERE/"OccurrenceErase.lean",ROOT/"theory/ElfTheory/FirstPath.lean"]
+    if geometry:
+        entries.extend(HERE/(r+".lean") for r in ["ErasureTransport","IndependentFile","SectionZero"])
+    build["build"](work,env,entries)
     def inspect(base,src,name,watch,kind):
         settings = dict(env,ELF_CLAIMS_INPUT=str(src),ELF_CLAIMS_BASE=str(base),
                         ELF_CLAIMS_NAME=os.fsdecode(name),ELF_CLAIMS_POS=str(watch),ELF_CLAIMS_KIND=kind)
@@ -202,6 +215,18 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
         assert nominal_readings(src) == nominal_readings(alias) == nominal_readings(unsound) == [nominal]
         assert live_carriers(work,folder/"libsC",unsound) == [prefix+bytes(packet[5])]
         assert live_carriers(work,folder/"libsC",Path(str(src)+".expected")) == [prefix]
+        if geometry:
+            measure = runpy.run_path(str(HERE/"measure-construction.py"))["measure"]
+            print(measure(work,env,["DedicatedResources","SharedRealization","IndependentFile","SectionZero","ErasureTransport"]))
+            run(["lean","-DwarningAsError=true","--run",HERE/"ErasureTransportCheck.lean",src,alias,work/"geometry"],env=env,check=True)
+            watch = (ph[3]+len(prefix),packet[5])
+            raw = nominal[len(prefix):]
+            assert live_carriers(work,folder/"libsC",src,watch) == [raw]
+            for label in ["stock","split"]:
+                for key in ["ordinary","shared","positive"]:
+                    candidate_file = work/"geometry"/label/key
+                    assert live_carriers(work,folder/"libsC",candidate_file,watch) == [raw if key == "positive" else bytes(len(raw))]
+            print("original virtual address read in all six guests, all exit 46")
         if historical:
             historical_callers(historical,work,folder/"libsC",src,alias,nominal,prefix)
         rebound = work/"rebound"
@@ -249,8 +274,9 @@ if __name__ == "__main__":
     cli.add_argument("--candidate",type=Path,default=ROOT/"theory",help="additional ordinary theory build and matching source proof")
     cli.add_argument("--previous",type=Path,help="frozen pre-invalidation native (e7b9dc4ec) for historical refusal checks")
     cli.add_argument("--historical-callers",type=Path,help="pinned 864961899 AArch64 native for REMOVE and REPLACE carrier observations")
+    cli.add_argument("--resource-geometry",action="store_true",help="compare certified carrier resources and live reads at the original address")
     args = cli.parse_args()
     with TemporaryDirectory(prefix="elf-original-path-") as directory:
         exercise(args.suite.resolve(),Path(directory),args.candidate.resolve(),
                  args.previous.resolve() if args.previous else None,
-                 args.historical_callers.resolve() if args.historical_callers else None)
+                 args.historical_callers.resolve() if args.historical_callers else None,args.resource_geometry)
