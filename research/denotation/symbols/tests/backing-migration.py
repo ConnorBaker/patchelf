@@ -3,7 +3,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-root, directory, lean = map(Path, sys.argv[1:])
+root, directory, lean = map(Path, sys.argv[1:4])
+typed = sys.argv[4:] == ["--typed-payload"]
 base = "0fd63f70c"
 
 
@@ -40,6 +41,21 @@ selection = (section("def candidate?", "theorem candidate_from") +
 for name in ["bind?", "candidate?", "findAt?", "attempts", "choose?", "set?"]:
     selection = selection.replace(name, "legacy" + name[0].upper() + name[1:])
 proof = Path(__file__).with_name("BackingMigration.lean.inc").read_text()
+if typed:
+    # The migrated Plan stores a proof about the actual source bytes it will install.
+    # original_width shows that this dependent cast is available for every elected pool.
+    widths = Path(__file__).with_name("BackingWidth.lean.inc").read_text()
+    cast = """  let here ← if width : (pool.file.bytes src ++ name.push 0).size = pool.file.len+name.size+1 then
+    some (width ▸ loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.bytes src ++ name.push 0).size) else none
+"""
+    binding = widths + binding.replace("  let va := loc.va", cast + "  let va := loc.va")
+    binding = binding.replace("last,idx,pos,loc,writes", "last,idx,pos,here,writes")
+    proof = proof.replace("theorem numeric ", "set_option maxHeartbeats 1600000 in\ntheorem numeric ")
+    cases = proof.index("  simp only [legacyBind?")
+    original = proof[cases:].strip().replace("\n", "\n  ")
+    original = original.replace("backing?,Option", "backing?,width,ite_true,cast_va,cast_writes, Option")
+    proof = (proof[:cases] + "  by_cases width : (pool.file.bytes src ++ name.push 0).size = pool.file.len+name.size+1\n"
+             + "  · " + original + "\n  · simp only [legacyBind?,bind?,width,dite_false,Option.bind_eq_bind,Option.bind_none]\n")
 equality = """theorem set_same (src name : ByteArray) (force : Bool) :
     legacySet? src name force = set? src name force := by
   simp only [legacySet?,set?,legacyChoose?,choose?,legacyAttempts,attempts,
