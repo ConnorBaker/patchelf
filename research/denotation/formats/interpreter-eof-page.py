@@ -64,11 +64,67 @@ def observe(path, script, expected):
     }[expected], registration
 
 
+def program_rows(data):
+    start, = struct.unpack_from("<Q", data, 32)
+    stride, count = struct.unpack_from("<HH", data, 54)
+    return [(at, struct.unpack_from("<II6Q", data, at))
+            for at in range(start, start+count*stride, stride)]
+
+
+def page_worlds(data, tool, work, refuses_shadow):
+    """Keep the native registration and the result of the read at each page size."""
+    src, out, script = work/"input", work/"output", work/"read.gdb"
+    seed = original(data, -1)
+    slot, = [at for at, row in program_rows(seed) if row[0] == 0x6474e551]
+
+    def readings(image):
+        rows = [r for _, r in program_rows(image)]
+        address, = [r[3] for r in rows if r[0] == 3]
+        assert address == 0x80200
+        loads = [r for r in rows if r[0] == 1 and r[6]]
+        result = []
+        for page in (4096, 8192, 16384, 32768, 65536):
+            assert all((r[2]-r[3]) % page == 0 for r in loads)
+            owner = next(r for r in reversed(loads) if r[3]//page <= address//page <= (r[3]+r[6]-1)//page)
+            assert owner[5] == owner[6] == 1
+            off = owner[2]//page*page + address - owner[3]//page*page
+            assert image[off:off+2] == b"Z\0"
+            result.append(b"Z" if owner[1] & 4 else None)
+        return result
+
+    for distance in (0x4000, 0x10000):
+        for flags in (0, 4):
+            image = bytearray(seed)
+            pos, va = 0x30200+distance, 0x80200+distance
+            image.extend(bytes(pos+1-len(image)))
+            struct.pack_into("<II6Q", image, slot, 1, flags, pos, va, va, 1, 1, 65536)
+            expected = [b"Z"]*5
+            shadow = distance == 0x4000 and flags == 0
+            if shadow:
+                expected[3:] = [None, None]
+            assert readings(image) == expected
+            src.write_bytes(image)
+            observe(src, script, b"Z")
+            out.write_bytes(b"sentinel")
+            run = subprocess.run([tool, "--print-rpath", "--set-rpath", REQUEST, "--output", out, src],
+                                 capture_output=True)
+            assert run.stdout == b"\n"
+            if refuses_shadow and shadow:
+                assert run.returncode == 1 and out.read_bytes() == b"sentinel"
+            else:
+                assert run.returncode == 0, run.stderr
+                assert subprocess.check_output([tool, "--print-rpath", out]) == REQUEST+b"\n"
+                assert readings(out.read_bytes()) == expected
+                observe(out, script, b"Z")
+            print(f"Second LOAD {va:#x}, flags {flags}, page readings {expected}, status {run.returncode}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("official", type=Path)
     parser.add_argument("tool", type=Path)
     parser.add_argument("--partial-bss", action="store_true", help="compare a nonzero partial BSS byte on read-only and writable mappings")
+    parser.add_argument("--page-worlds", action="store_true", help="compare a readable native name with a shadow on larger pages")
     parser.add_argument("--policy", choices=["selected", "refuses", "retains", "realizes"], default="selected")
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -78,6 +134,9 @@ if __name__ == "__main__":
         work = Path(tmp)
         script, src, out = work/"read.gdb", work/"input", work/"output"
         script.write_text(GDB)
+        if args.page_worlds:
+            page_worlds(data, tool, work, args.policy == "refuses")
+            raise SystemExit(0)
         if args.partial_bss:
             for delta in (-1, 0, 1):
                 for flags in (4, 6):

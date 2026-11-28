@@ -2,6 +2,8 @@
 
 An ELF file can be a link-editing object, an input to a program loader, or storage for an executing process. The consumers ask different questions. Even the same loader asks different questions before and after relocation. Model a meaning as a family of answers indexed by the consumer, its environment and its phase. An answer may itself be partial or ordered. Dependency declarations have order and multiplicity. Binding an import also depends on a loader scope. [ELF object-file introduction](https://gabi.xinuos.com/elf/01-intro.html) · [Dynamic linking](https://gabi.xinuos.com/elf/08-dynamic.html) · [Prior work on binding in a shared scope](../research/denotation/PackageBinding.lean)
 
+A loader reading can also be defined on only some of a file’s supported page sizes. A native AArch64 program registers its interpreter as `Z`. Its ELF mappings select a readable name at 4, 8 and 16 KiB and an unreadable address at 32 and 64 KiB. The existing SET preserves this family of answers. A research constructor gained another valid placement by interpreting a byte as a file coordinate, a supplied zero or a failed read, but required the original name to exist in every mapping. It refused this program and added 169 maintained lines. The ordinary editor still needs a construction that retains these partial readings as well as the independent stored bytes. [Public commands, live glibc reading and measured scope](../research/denotation/formats/dynamic-interpreter-wire.md#can-supported-page-sizes-disagree-about-whether-a-name-is-readable)
+
 ## Executable semantics and entry points
 
 | Consumer or observation | Executable meaning and available operation |
