@@ -1,4 +1,5 @@
 import ElfTheory.FirstPathPublication
+import ElfTheory.VersionOwners
 
 open ElfTheory Editor.Header
 
@@ -19,6 +20,14 @@ private def qualified (src name : ByteArray) : Option { _size : Nat × Nat // �
   else none
 
 def main (args : List String) : IO Unit := do
-  let file :: name :: _ := args | throw <| IO.userError "file and name"
+  let file :: name :: flags := args | throw <| IO.userError "file and name"
   let src ← IO.FS.readBinFile file
-  IO.println (repr ((qualified src name.toUTF8).map Subtype.val))
+  if flags == ["--stages"] then
+    let some p := FirstPath.choose? src name.toUTF8 | throw <| IO.userError "no first-path placement"
+    let staged := emit src (p.metadata ++ [(p.installAt,p.appended)])
+    let roots := fun (b : ByteArray) =>
+      (((Removal.roots b.size true).run.run b).toOption.map (·.linked.pos),
+        (VersionOwners.Runtime.route b).map (·.pool.pos))
+    IO.println (repr ([src,staged,p.output].map roots,p.certificate?.isSome))
+  else
+    IO.println (repr ((qualified src name.toUTF8).map Subtype.val))

@@ -14,12 +14,24 @@ path = (b"$ORIGIN:" + b"a:"*4335)[:4335]
 
 
 def observe(file, va):
-    child = """import ctypes as c, sys
-d=c.CDLL(sys.argv[1]); a=(c.c_void_p*4)()
-assert c.CDLL(None).dladdr(c.cast(d.call,c.c_void_p),c.byref(a))
+    child = """import ctypes as c, os, sys
+ld = c.CDLL(None)
+ld.dlopen.argtypes = [c.c_char_p, c.c_int]
+ld.dlopen.restype = c.c_void_p
+ld.dlerror.restype = c.c_char_p
+handle = ld.dlopen(os.fsencode(sys.argv[1]), getattr(os, sys.argv[3]))
+if not handle:
+    sys.exit(os.fsdecode(ld.dlerror()))
+d = c.CDLL(None, handle=handle)
+a = (c.c_void_p * 4)()
+assert ld.dladdr(c.cast(d.call,c.c_void_p), c.byref(a)) and d.x() == 7
 print(d.call(),getattr(d,"old.so")(),c.string_at(a[1]+int(sys.argv[2]),1)[0])"""
-    p = subprocess.run([sys.executable,"-c",child,file,str(va)],env=common["ENV"],capture_output=True)
-    return p, tuple(map(int,p.stdout.split()))
+    def load(binding):
+        return subprocess.run([sys.executable,"-c",child,file,str(va),binding],
+                              env=common["ENV"],capture_output=True)
+    lazy, eager = load("RTLD_LAZY"), load("RTLD_NOW")
+    assert (lazy.returncode,lazy.stdout,lazy.stderr) == (eager.returncode,eager.stdout,eager.stderr)
+    return lazy, tuple(map(int,lazy.stdout.split()))
 
 
 def object_at(raw, va):
@@ -47,7 +59,7 @@ def continuation(tool, src, original, dest, seen):
     assert struct.unpack_from("<I",raw,vr[4]+4)[0] == needs == 4371 and pool[needs:] == b"box\0"
     assert b"File: box " in common["run"]("readelf","-VW",out).stdout
     assert common["run"](tool,"--print-rpath",out).stdout == path+b"\n"
-    assert common["live"](out,original,79) and gap["watch"](out) == (79,46,seen)
+    assert common["live"](out,original,79) and observe(out,968)[1] == (79,46,seen)
     assert common["published"](tool,out,rename,"repeat").read_bytes() == raw
     inv = common["published"](tool,out,["--replace-needed","box","libold.so"],"reverse")
     assert common["live"](inv,original,31)
