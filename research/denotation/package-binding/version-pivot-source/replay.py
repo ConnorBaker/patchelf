@@ -70,7 +70,8 @@ def startup_reads(work, phase):
 def run(work, args):
     def patch(file):
         sp.run(["patch", "--quiet", "-p1", "-i", file], cwd=work, check=True)
-    flavor = "startup" if args.startup else ("slices" if args.slices else "pointwise")
+    phase = args.startup or args.frame
+    flavor = "frame" if args.frame else ("startup" if phase else ("slices" if args.slices else "pointwise"))
     for source in INPUTS:
         target = work / source
         target.parent.mkdir(exist_ok=True, parents=True)
@@ -79,10 +80,15 @@ def run(work, args):
     patch(HERE / "from-choice.patch")
     for module in ("Pivot.lean", "PivotFile.lean", "Check.lean"):
         shutil.copyfile(HERE / module, work / module)
-    if args.slices or args.startup:
+    if args.slices or phase:
         patch(HERE / "slices.patch")
-    if args.startup:
+    if phase:
         patch(HERE / "startup.patch")
+    if args.frame:
+        patch(HERE / "frame-pivot.patch")
+        patch(HERE / "wheel-authorize.patch")
+        for module in ("StableForced.lean", "Forced.lean", "ForcedCheck.lean"):
+            shutil.copyfile(HERE / module, work / module)
     lib = EDITOR / ".lake/build/lib/lean"
     editor = work / "Editor"
     editor.mkdir()
@@ -92,9 +98,10 @@ def run(work, args):
     env = {**os.environ, "VERSION_PIVOT_INPUTS": str(work), "LEAN_PATH": os.pathsep.join(map(str, [
         work, EDITOR / "proofs/.lake/build/lib/lean", lib,
         EDITOR / "proofs/.lake/packages/batteries/.lake/build/lib/lean"]))}
-    env["VERSION_PIVOT_STARTUP"] = str(int(args.startup))
+    env["VERSION_PIVOT_STARTUP"] = str(int(phase))
     if args.native:
         expected = {"pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+                    "frame": "a265e756bd864d1295d4e60ed9610cae990d1e1b75694c75b63c8601daf2f6fe",
                     "startup": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
                     "slices": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142"}
         assert hashlib.sha256(args.native.read_bytes()).hexdigest() == expected[flavor]
@@ -107,13 +114,22 @@ def run(work, args):
         shutil.copyfile(work / INPUTS[0], editor / "Dynamic.lean")
         lean("-o", "Editor/Dynamic.olean", "Editor/Dynamic.lean")
     shutil.copyfile(work / INPUTS[1], work / "FileRealization.lean")
-    for mod in ("FileRealization", "Pivot", "PivotFile"):
+    mods = ["FileRealization", "Pivot", "PivotFile"]
+    if args.frame:
+        shutil.copyfile(work / INPUTS[2], work / "WheelStage.lean")
+        mods.extend(["WheelStage", "StableForced", "Forced"])
+    for mod in mods:
         lean("-o", f"{mod}.olean", f"{mod}.lean")
     originals(work)
     lean("Check.lean")
-    startup_reads(work, args.startup)
+    startup_reads(work, phase)
+    kernel_root = "PivotFile"
+    if args.frame:
+        sp.run(["bash", HERE.parent / "stable-version-inputs.sh", "--prepare", work / "pair"], cwd=ROOT, check=True)
+        lean("-o", "ForcedCheck.olean", "ForcedCheck.lean")
+        kernel_root = "ForcedCheck"
     if args.kernel:
-        sp.run(["leanchecker", "--fresh", "PivotFile"], cwd=work, env=env, check=True)
+        sp.run(["leanchecker", "--fresh", kernel_root], cwd=work, env=env, check=True)
 
 
 if __name__ == "__main__":
@@ -122,6 +138,7 @@ if __name__ == "__main__":
     flavor = parser.add_mutually_exclusive_group()
     flavor.add_argument("--slices", action="store_true")
     flavor.add_argument("--startup", action="store_true", help="bounded startup version semantics and fixed-size pivot theorem")
+    flavor.add_argument("--frame", action="store_true", help="version-frame source laws for the pivot, forced ADD, and forced SET")
     parser.add_argument("--native", type=Path, help="ordinary frozen executable, independently checked byte for byte")
     parser.add_argument("--facet", type=Path, help="optional prebuilt Dynamic.olean from the exact chosen frozen patch")
     with tempfile.TemporaryDirectory(prefix="elf-pivot-source-") as temp:

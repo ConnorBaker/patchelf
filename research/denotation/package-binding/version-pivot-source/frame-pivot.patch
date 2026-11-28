@@ -1,0 +1,59 @@
+--- a/Pivot.lean
++++ b/Pivot.lean
+@@ -7 +7 @@
+-open private Image Image.versionExtents Image.versionReadings Image.bindingVersions Image.readOnlyVersions versionKept VersionValue VersionLabel VersionRun versionBytes from Editor.Dynamic
++open private Image Image.versionExtents Image.versionReadings Image.bindingVersions VersionData VersionState VersionState.mk VersionState.raw VersionState.frame VersionState.binding VersionState.agrees versionKept VersionValue VersionLabel VersionRun versionBytes from Editor.Dynamic
+@@ -115 +115 @@
+-private theorem honors {b ws raw qs} {keep : List Area} {g : Image} {regions}
++private theorem honors {b ws qs} {raw : VersionState} {keep : List Area} {g : Image} {regions}
+@@ -119 +119,2 @@
+-    (equivalent : regions.map (versionBytes b) ++ [(bindRole,slots)] = raw)
++    (stat : regions.map (versionBytes b) = (VersionState.raw raw))
++    (agreed : VersionState.binding raw () = .ok ((VersionState.raw raw) ++ [(bindRole,slots)]))
+@@ -126,4 +127,5 @@
+-  have found : Image.versionReadings g (emit b ws) qs = .ok raw := by
+-    simp only [Image.versionReadings,shapes bounded,layout,framedValues license,bind,Except.bind,initial,phase]
+-    exact congrArg Except.ok equivalent
+-  simp [versionAccepts,found,Except.toOption,obj]
++  simp only [versionAccepts,Option.all_some,obj,Bool.and_true,Image.versionReadings,shapes bounded,layout,
++    framedValues license,bind,Except.bind,initial,Except.toOption,Option.any_some,VersionState.agrees,
++    ← stat,beq_self_eq_true,phase,agreed,pure,Except.pure]
++  split <;> simp_all
++  cases VersionState.frame raw () <;> rfl
+@@ -131 +133 @@
+-private theorem denies {b ws raw qs} {i : Nat} {keep : List Area} {g : Image} {regions r}
++private theorem denies {b ws qs} {raw : VersionState} {i : Nat} {keep : List Area} {g : Image} {regions r}
+@@ -134 +136 @@
+-    (diff : raw[i]? ≠ some (versionBytes (View.schedule b ws) r)) :
++    (diff : (VersionState.raw raw)[i]? ≠ some (versionBytes (View.schedule b ws) r)) :
+@@ -136,14 +138,6 @@
+-  intro ok
+-  have yes : Image.versionReadings g (emit b ws) qs = .ok raw :=
+-    FileReading.okOfSome (beq_iff_eq.mp (Bool.and_eq_true_iff.mp ok).1)
+-  simp only [Image.versionReadings,shapes bounded,layout,bind,Except.bind] at yes
+-  split at yes
+-  next initial tag =>
+-    split at yes
+-    next => contradiction
+-    next z phase =>
+-      injection yes with eq
+-      apply diff
+-      rw [←eq,List.getElem?_append_left (by simpa using (List.getElem?_eq_some_iff.mp member).choose),
+-        List.getElem?_map,member,Option.map_some,View.schedule_eq]
+-  next => contradiction
++  have different : ¬ (VersionState.raw raw) = regions.map (versionBytes (emit b ws)) := by
++    intro eq
++    apply diff
++    rw [eq,List.getElem?_map,member,Option.map_some,View.schedule_eq]
++  simp [versionAccepts,Image.versionReadings,shapes bounded,layout,bind,Except.bind]
++  split <;> simp_all [Except.toOption,pure,Except.pure,throw,throwThe,MonadExceptOf.throw,VersionState.agrees,Id.run]
+@@ -223 +217 @@
+-  let ⟨i,diff⟩ ← bad? b ws original layout
++  let ⟨i,diff⟩ ← bad? b ws (VersionState.raw original) layout
+@@ -237,2 +231,4 @@
+-  let ⟨equivalent,paid⟩ ← verified (raw ++ [(bindRole,slots)] = original ∧ kept b full (a.support.2 ++ regions.flatMap slices))
+-  have ver := honors free hr hi phase equivalent paid
++  let basisRaw : List (VersionLabel × VersionValue) := VersionState.raw original
++  let ⟨ans,ha⟩ ← (witness (VersionState.binding original ())).toOption
++  let ⟨stat,agreed,paid⟩ ← verified (raw = basisRaw ∧ (ans == basisRaw ++ [(bindRole,slots)]) = true ∧ kept b full (a.support.2 ++ regions.flatMap slices))
++  have ver := honors free hr hi phase stat (ha.trans (congrArg Except.ok (beq_iff_eq.mp agreed))) paid

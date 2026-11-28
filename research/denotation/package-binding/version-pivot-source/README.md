@@ -57,3 +57,31 @@ The 77-file editor grows from 8,130 lines / 459,992 B to 8,280 / 469,407 B. The 
 ```sh
 python3 -B research/denotation/package-binding/version-pivot-source/replay.py --startup --kernel --native "$phase"
 ```
+
+## Can the original file establish both recovered path edits?
+
+Yes on the second forced ADD in upstream's `add-rpath.sh` and the forced Conda SET. In native `a265e756`, the version reader can authorize a direct edit when both geometries give the same protected lookup inputs. The source proof takes the original and the requested component or spelling. It obtains the old eligible file ranges and the proposed byte writes from the existing Wheel assignment. For the proposed geometry it runs the actual binding query **on the original bytes**. It requires the result to equal the positive original frame, and requires the writes to preserve every original byte range fetched by that query. `Fit.Local.same` then gives the binding frame on the emitted file. Initial version bytes and all independent original byte subscriptions have their own retention proof. This discharges the writer's `versionAccepts` guard without using its successful evaluation on the output as a premise. [Source implication](StableForced.lean) · [Fixed-query locality](../../../../editor/proofs/Local.lean) · [Runtime frame and scope](../version-retag-frame.patch)
+
+The two source geometries can differ. ADD grows DT_STRSZ from 237 to 365, writes program and section fields, and still preserves all **144** byte ranges the fresh geometry's query selected on the original. Conda changes the contents of its 535-byte pool and preserves all **195** ranges. Re-electing a query preserves its result here because the two positive frame values agree on the original and the actual fresh query's own trace survives. Equal file offsets in an old query alone do not establish that two independently selected queries mean the same thing. [Original selector counterexample](../StableVersionInputs.lean) · [Two frame and command checks](ForcedCheck.lean)
+
+| Actual in-place command | Computed writes | Output size | Ordinary file SHA-256 prefix |
+|---|---:|---:|---|
+| `--force-rpath --add-rpath …/libsB FILE` with a resident RPATH | 8 | 72,976 | `d0796417a4ea892f` |
+| `--force-rpath --set-rpath '$ORIGIN/../lib' FILE` on the Conda requester | 2 | 70,600 | `a13680f434143107` |
+
+The file theorem uses the ordinary parser and output-error handling. ADD appends the supplied component to the previously elected path. SET uses its literal argument and verifies the emitted path through the named sections. The source qualifier elects one changed original path, an unmarked file, and a stable file size. It proves the named result for both commands, although ordinary clobbering ADD skips the final named check. Both in-place native outputs match the certificate's exact bytes and the prior `--output` controls. The theorem concerns in-place argv after a successful input read with debugging off. Named section election, fresh geometry and the other Wheel conditions still use projected windows. This removes a post-edit comparison from the independent binding-frame proof; the ordinary native still checks its result. The stable-input statement covers that registered pre-callback lookup model. It makes no independent claim about subsequent arbitrary loader code. [Actual file theorem](Forced.lean) · [Named projection](../../../../editor/proofs/Named.lean) · [Originals and output-mode replay](../stable-version-inputs.sh)
+
+All eight earlier pivot cases give the same source decisions and the same emitted bytes as the bounded startup table above, now using the relational editor. A raw component disagreement suffices to exclude the direct placement. An originally positive finite binding result still suffices for the pivot where the two static tables agree. This uses the second arm of the same relation. [Pivot proof change](frame-pivot.patch) · [Wheel's retained direct specialization](wheel-authorize.patch)
+
+| Complete maintained scope | Source lines | Bytes |
+|---|---:|---:|
+| Broader comparison with both existing adapters, 77 files | 8,321 | 471,633 |
+| Same plus previous source-to-argv pivot guarantee | 8,694 | 495,668 |
+| Same plus the recovered forced ADD and SET source-to-argv guarantee | **8,811** | **503,148** |
+| Project import closure of both public proofs, 46 files | 6,811 | 385,444 |
+
+The new 77-file editor adds 41 lines / 2,226 B over the bounded reader. Its compatible pivot law uses 265 / 16,737 B, four fewer lines and 376 more bytes than its predecessor. The existing file theorem stays at 89 / 5,676 B with the 19 / 1,622 B `Fit.fromChoice` factor. Charging the two additional commands then adds 6 / 388 B in Wheel, 45 / 2,923 B for the independent binding-frame authorization and 66 / 4,169 B for the public route. The complete delta over the earlier 8,657-line source scope is **+154 lines / +10,082 B**. The two new source guarantees recover behavior at increased total maintenance. They retire no native implementation. The additional two-file control is 27 lines / 1,648 B outside these counts. [Proof specialization](wheel-authorize.patch) · [Exact writes, trace sizes and native comparison](ForcedCheck.lean)
+
+```sh
+python3 -B research/denotation/package-binding/version-pivot-source/replay.py --frame --kernel --native "$frame"
+```

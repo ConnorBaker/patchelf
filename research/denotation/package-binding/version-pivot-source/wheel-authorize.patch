@@ -1,0 +1,18 @@
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -8 +8 @@
+-  versionOriginal versionAccepts Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
++  VersionGoal versionOriginal versionAccepts Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+@@ -20 +20,3 @@
+-def withWrites (src : ByteArray) (req : Request)
++def withVersionWrites (src : ByteArray) (req : Request)
++    (authorize : ∀ (ws : Writes) (fresh : Image) (keep : List Area) (goal : Option VersionGoal),
++      Option (PLift (versionAccepts src (View.schedule src ws) fresh keep goal = true)))
+@@ -35 +37 @@
+-  let ⟨versionRead⟩ ← verified (versionAccepts src view fresh support.2 basis = true)
++  let ⟨versionRead⟩ ← authorize ws fresh support.2 basis
+@@ -70,0 +73,4 @@
++
++def withWrites {α : Type} (src : ByteArray) (req : Request) :=
++  withVersionWrites (α := α) src req fun ws fresh keep goal =>
++    verified (versionAccepts src (View.schedule src ws) fresh keep goal = true)
