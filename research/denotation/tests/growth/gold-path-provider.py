@@ -133,3 +133,4 @@ def check(work, small, broad, stock, first, rows, env):
             assert live(out,link,73)==oldobs
         assert outputs[0].read_bytes()==outputs[1].read_bytes()
     print('gold _DYNAMIC (root, size, pool, index, fixed low byte)',oldobs,'->',newobs)
+    return late

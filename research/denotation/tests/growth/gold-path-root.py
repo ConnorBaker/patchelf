@@ -14,7 +14,7 @@ rows, pin, repo, env = (fixture[k] for k in ("rows", "PIN", "ROOT", "ENV"))
 run = sp.run
 long = "/lib/" + "r"*200
 
-def compare(work, selected, broader, lean=None, append_source=None):
+def compare(work, selected, broader, lean=None, append_source=None, nix=None):
     script = sp.check_output(["git", "-C", repo, "show", pin + ":tests/property-rewrite.sh"])
     result = run(["sh", "-e"], cwd=work, input=script, capture_output=True,
                  env=env | dict(PATH="/usr/bin:/bin", LC_ALL="C", PATCHELF=str(selected),
@@ -131,7 +131,9 @@ __attribute__((constructor)) static void watch(void) { dl_iterate_phdr(report,NU
                 paths = [row.split(b"[")[-1].rstrip(b"]") for row in emitted.splitlines() if b"(RUNPATH)" in row]
                 assert paths == [b"libdep.so.0",new] and sp.check_output([dst],env=env,cwd="/") == b"42"
         assert run([*proof,work/"duplicate-earlier",long],capture_output=True).returncode == 1
-    run_path(here/"gold-path-provider.py")["check"](work, selected, broader, app, provider, rows, env)
+    late = run_path(here/"gold-path-provider.py")["check"](work, selected, broader, app, provider, rows, env)
+    if nix:
+        run_path(here/"gold-path-nix.py")["check"](app,provider,late,rows,env,nix[0].resolve(),broader,nix[1].resolve())
     print("original, published (DT_STRSZ, DT_STRTAB VA, RUNPATH index):", readings)
     print("sha256 original, broader:",*[hashlib.sha256(f.read_bytes()).hexdigest() for f in (app,out)])
 
@@ -141,6 +143,7 @@ if __name__ == "__main__":
     parser.add_argument("editor", type=Path)
     parser.add_argument("old_lean", type=Path, nargs="?")
     parser.add_argument("--append-source", type=Path, help="Lean SDK with the changed editor's LEAN_PATH")
+    parser.add_argument("--nix", type=Path, nargs=2, metavar=("ED2C","PINNED_CPP"), help="compare registered dependencies after ADD and SET")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="elf-gold-root-") as tmp:
-        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source)
+        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source, args.nix)
