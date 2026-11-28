@@ -1,0 +1,105 @@
+{
+  "subject": "Existing qualified path-binding order in the normal selected ReplacementCmd",
+  "source_base": "b978cf59747945afdc42e2cb4e08a6528e92b2de",
+  "patch": "research/denotation/tests/growth/path-retirement-choice.patch",
+  "patch_sha256": "738016ed9755bcbda4de07d5032bee7cb681decfe886ddd87da6fdc7988fc775",
+  "before": {
+    "native_sha256": "7f72072a27b06155e6140e6552708a28a9bbefc73ae1f74a8b282fb42492c9ae",
+    "addition_sha256": "599dcc21a6c328e889aaa70c156259e016305b44551d773ca9612ed13b848283",
+    "suite": "868b5f5d8:research/denotation/tests/growth/needed-abs64-suite.json"
+  },
+  "after": {
+    "native_sha256": "20c81a71d18309d267450771b3f58f1a6d8d16504bc9e37b0190758b2403eaa0",
+    "native_bytes": 8828888,
+    "addition_sha256": "a256507c0b27e3eefb725db569b159624c9a6264dfe0e735c1c224540942f2ad"
+  },
+  "official": {
+    "pinned_upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "host": "AArch64",
+    "status": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "distinct_scripts": 74,
+    "duplicate": "empty-note.sh",
+    "named_changes": {},
+    "fixture_sha256": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b"
+    },
+    "method": "Fixed /tmp/elf-format-suite.CSK8BBKA/up/tests, stock Automake tests, LC_ALL=C PATH=/usr/bin:/bin, seed 2085591, ITERS=25. Single CPU 11 nice 10 for fixture preparation and serial make -j1 check. Copied and verified role in src/patchelf; original fixture SHA before and after. Compared every .trs with the complete prior selected named vector. Historical complete suite reused for baseline, property replay below independently reran both natives.",
+    "elapsed_seconds": 15.24,
+    "property": "done: 17 passed, 8 failed, 5 skipped, 30 attempts (seed=2085591)",
+    "unchanged_limits": "Property first stops at case 11 ADD-RPATH on gold. verdef-relocate.sh still refuses the long SET on gold after default and bfd leave the version section in place. No skips changed."
+  },
+  "matched_property": {
+    "work": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.GrgqHB",
+    "cwd": "/tmp/elf-format-suite.CSK8BBKA/up/tests",
+    "instrumented_sha256": "d846d59f0cfc4be4bbee00f5272daeb836dcb38b629d55d7400228cd40c7b3b3",
+    "old_summary": "done: 17 passed, 8 failed, 5 skipped, 30 attempts (seed=2085591)",
+    "new_summary": "done: 17 passed, 8 failed, 5 skipped, 30 attempts (seed=2085591)",
+    "all_draws_inputs_argv_failures_equal": true,
+    "old_trace_sha256": "913a67ef16de900f3c8d5979578f6fd0a741fd41933299b0cd0151419f7b8495",
+    "new_trace_sha256": "913a67ef16de900f3c8d5979578f6fd0a741fd41933299b0cd0151419f7b8495",
+    "reference_inputs": "8939cba7c:research/denotation/tests/growth/gold-dynamic-array-suite.json#/matched_property/episode_rows",
+    "first_failures": [
+      "FAIL case 11: patchelf failed: --add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "FAIL case 11: patchelf failed: --add-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "method": "Each run independently generated all originals from pinned property-rewrite.sh at its identical absolute historical work path, using exclusive mkdir in place of mktemp and observation-only tracing of RNG, pre-edit SHA and actual argv. All 25 input SHA matched the reference episode_rows and both runs agreed on all 30 case states, all attempted edits and outcomes."
+  },
+  "graph": {
+    "selected": [
+      60,
+      8231,
+      440235
+    ],
+    "broad": [
+      77,
+      7954,
+      448272
+    ],
+    "distinct": [
+      118,
+      14105,
+      784947
+    ],
+    "affected_modules": [
+      "ElfTheory.Addition",
+      "ElfTheory.FirstPath",
+      "ElfTheory.FirstPathPublication",
+      "ElfTheory",
+      "ReplacementCmd"
+    ],
+    "proof_facets": {
+      "ElfTheory.Addition": "f7bbb07cd9a1542938caa2c06cd7a45b01cb190e9da8feb197df6eaf0170641b",
+      "ElfTheory": "2cc01cffcb19422167d746798894f6a55cd4e04e0f4dd86c2947964a2303be5f",
+      "ReplacementCmd": "9dee8d4efadfca92280a8612c0bc9abaae30e537858e2d4d0979e62a2eab5bda"
+    },
+    "kernel_exit": 0,
+    "strict_and_fresh_seconds": 303.11,
+    "conda_input": "38922684fd95b2ad14679acee94ecd298fbadc20996f04050ab53028eb2e4005",
+    "conda_old": "96f54522d618e5449821d26677362046a7bbbd0afc9a5403136f1cdbb5a2bbc9",
+    "conda_new": "a13680f4341431074910042794ef27b62a818adba590b5173a8f2071ac09cbd8",
+    "prefix_counts": [
+      1,
+      2,
+      0
+    ],
+    "checked_scope": "-j1 -DwarningAsError=true; --fresh ElfTheory; registered clients compiled against the changed interface before kernel audit. Complete physical counts are [files, lines, bytes] including the existing adapters.",
+    "conda_source_check": "--force-rpath --set-rpath $ORIGIN/../lib on regenerated original: exit 0",
+    "source_witness_exit": 0
+  },
+  "scope": "All 118 unique maintained source, registered proof, manifest and adapter files were compared with their Git blobs at base. One .findSome? order changed in Addition.prepare?; inPlace and relocated still retain their prior relative order. For nonpath requests the new first fitting attempt returns none at its original initial guard. Reused the frozen native linked by its author, not a second relink. The directly re-elaborated project clients below cover the affected selected graph; source-identical canonical Lean 4.36.0-rc2 facets supplied unchanged imports. No changes to existing theorem statements.",
+  "source_law": "Force RPATH on stock Conda source 38922684. AdditionSource.lean --force-rpath --set-rpath $ORIGIN/../lib ORIGINAL returns 0 on changed pool order. Addition.path_from_source and FirstPath.prior establish success of the actual setter. The witness still includes a computed input, protection of original ranges across its writes, and supported/ licensed row publication. The constructive result does not assert Nix registration or global removal of all original spellings. Both normal binaries printed the identical original pathname; the candidate emitted exactly the already checked fitting representation and the broader output, and the prior native left two old prefixes.",
+  "patch_revision": "5bd2c22e5",
+  "cleanup_allocated_bytes": {
+    "/tmp/elf-order-verify.peNzLFiD": 19005440,
+    "/tmp/elf-format-suite.CSK8BBKA": 24596480
+  }
+}
