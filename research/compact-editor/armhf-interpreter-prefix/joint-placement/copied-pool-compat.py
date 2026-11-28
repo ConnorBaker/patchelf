@@ -21,16 +21,27 @@ def between(text, start, end):
     return text[at:text.index(end, at)]
 
 
-def compatibility(trial):
+def compatibility(trial, mapped=False):
     old = before(source)
     new = (trial/source).read_text()
     # The retained calculations in the legacy check share the unchanged representations.
-    for start, end in [("def Plan.payload", "def Plan.sections"),
-                       ("def Plan.appended", "private def pool?"),
+    pairs = [("def Plan.payload", "def Plan.sections"),
+             ("def Plan.appended", "private def pool?")]
+    if mapped:
+        pairs = [("def Plan.after", "private def pool?")]
+    for start, end in pairs + [
                        ("private def pool?", "private def regions"),
                        ("def original?", "/-- The old DYNAMIC")]:
         assert between(new, start, end).replace("Plan src name c)", "Plan src name)") == between(old, start, end)
     text = "import ElfTheory.FirstPathPublication\nnamespace ElfTheory.FirstPath.Compatible\nopen Editor Editor.Header\n"
+    if mapped:
+        text += """example (p : Plan src name) : p.payload = p.pool.file.bytes src ++ name.push 0 := rfl
+example (p : Plan src name) : p.tailArea = Area.mk (p.pos+p.payload.size) p.tail.file.len := rfl
+example (p : Plan src name) : p.labelArea =
+    (if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file) := rfl
+example (p : Plan src name) : p.appended =
+    (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tail.file.bytes src := rfl
+"""
     text += between(old, "private def regions", "/-- Every original pathname reader")
     # Recover the pre-change expected directories, including the old optional failures.
     match = between(old, "def Plan.Matches", "abbrev Result").replace("Plan.Matches", "matchesOld")
@@ -67,9 +78,10 @@ def frozen(trial, dest):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("trial", type=Path, help="private build with copied-pool.patch applied")
+    p.add_argument("--mapped", action="store_true", help="check the additional no-role specializations in mapped-intervals.patch")
     p.add_argument("--frozen", type=Path, help="existing empty directory for the three original probe sources")
     args = p.parse_args()
     if args.frozen is None:
-        compatibility(args.trial.resolve())
+        compatibility(args.trial.resolve(), args.mapped)
     else:
         frozen(args.trial, args.frozen)

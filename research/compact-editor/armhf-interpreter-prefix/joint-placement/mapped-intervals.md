@@ -1,0 +1,44 @@
+# Which two names can share mapped bytes?
+
+A first RUNPATH requires an index into a bounded table. The kernel interpreter requires a bounded NUL-terminated file field. A third reader follows the last PT_INTERP virtual address through the selected page mappings until the first NUL. When the fresh table spans offsets [0,n) and the interpreter needs [i,i+k) in the same readable LOAD, that LOAD needs to reach max(n,i+k). DT_STRSZ still measures the table. The equivalence for a proposed end is the core Lean theorem `Nat.max_le`. The patch applies this equation to the existing binder and its proof. Only the additional suffix of the second wire is stored. The ordinary command and its argument and print phases are identical to the preceding trial. [Three readers and one binder](mapped-intervals.patch) · [Core theorem](https://github.com/leanprover/lean4/blob/v4.36.0-rc2/src/Init/Data/Nat/MinMax.lean) · [Preceding trial](copied-pool.md)
+
+A single original object retains every old pool byte on each upstream guest. The first request puts the two new wires next to each other. The second asks for a RUNPATH ending in the entire interpreter name and terminator. All four ordinary outputs retain every original pool byte, print the requested interpreter, search path and libc.so.6, and print Hello world through the selected guest loader and /foo/libc.so.6 with both lazy and immediate binding. All four selected plans also pass the original-path publisher's pre-DYNAMIC-row certificate. [Originals, public command and guests](mapped-intervals.py) · [Stage and fresh readings](MappedIntervals.lean)
+
+| Original object | Requested RUNPATH | DT_STRSZ | Mapped bytes from fresh pool start | File bytes |
+| --- | --- | ---: | ---: | ---: |
+| MIPSel, 133 bytes | /foo:/bar:/xxxxxxxxxxxxxxx | 160 | 187 | 8,975 |
+| MIPSel, 133 bytes | /foo:/lib/ld-linux-aarch64.so.1 | 165 | 165 | 8,953 |
+| i386, 74 bytes | /foo:/bar:/xxxxxxxxxxxxxxx | 101 | 128 | 8,916 |
+| i386, 74 bytes | /foo:/lib/ld-linux-aarch64.so.1 | 106 | 106 | 8,894 |
+
+The MIPSel adjacent output has SHA-256 `f680926ffa3351bfc63e3716466c0530cb0bbc77e629d6ee3375ebc23a2e8aaa`, identical to the earlier independent append writer. The overlapping result has SHA-256 `c90edd0fd7309b0e34ec96d8ca7db12350ca0c82d36783fb80327680b5d1f018`. An original object covering the four p_filesz bytes of the first PT_INTERP keeps 13 there. The common binder refuses both long requests. Moving the active program directory permits a 9,265-byte file while the old word stays 13. The earlier broader editor produces a running 131,579-byte file on this same input. The short already-stored path 6 still falls outside FirstPath.original?. [Held directory field](moved-directory.md) · [Short original path](resident-roles.md) · [Full-table guest](copied-pool-source.md)
+
+The trial fixes the new path index to the original width. Its finite search enrolls interpreter offsets in the retired table or at offsets 0 through n of the fresh pool whose wire agrees with any overlap. It computes effective LOAD geometry twice for a new-extent proposal. It cannot express a suffix requiring a *later* path index. On the fully enrolled MIPSel source, /x/dir with path /dir still installs two strings, gives DT_STRSZ 138, and uses 8,933 file bytes. A second original subscriber can make that index choice decisive even when the requested strings stay fixed. With a 255-byte interpreter ending in /foo, retaining the low byte of the original DT_STRSZ 133 requires an alternative with width 389 and RUNPATH index 384; retaining the adjacent high byte instead admits width 138 and rules out width 389. Each winning guest returns its prior byte under lazy and immediate binding. The cheap shared representation fails on the next pinned upstream dependency rename. It fills the overlapping named interpreter section with Z bytes, including the final byte of the field selected by the kernel; QEMU then exits 255. The disjoint neighbor retains the interpreter. [Opposing original subscribers and next editor](reverse-suffix.md) · [Original conditional grants](copied-pool-source.md) · [Fixed index in the executable](mapped-intervals.patch)
+
+The unmodified path-only specialization agrees for all original files, requests and force values, including previous refusals. The kernel checks the old directory result, writes, output and the whole ordered setter. For the mixed operation the plan still checks the three new interpreter readings and qualifies the proposed directory stage. Prior subscriber retention applies to the original enrolled reads. Whole mixed source sufficiency and arbitrary consumer preservation remain open. [All-input reduction](copied-pool-compat.py) · [Publication and source conditions](mapped-intervals.patch)
+
+| Product, including adapter and maintained proofs | Reachable lines / bytes | Maintained lines / bytes | Upstream evidence |
+| --- | ---: | ---: | --- |
+| Selected | 7,041 / 373,024 | 7,764 / 413,690 | 28 of 75 |
+| Previous copied-pool trial | 7,376 / 390,260 | 7,971 / 424,086 | 36 of 75 |
+| This mapped-interval trial | 7,406 / 392,233 | 8,016 / 426,814 | Same seven of 16 prebuilt scripts as the previous trial |
+| Prior narrow paired command | 7,284 / 386,041 | 8,115 / 433,035 | 30 of 75 |
+| Prior wide paired command | 9,314 / 505,704 | 10,145 / 552,698 | 38 of 75 |
+| Older broader editor | Separate product count | 7,535 lines including registered proofs | 64 of 75 |
+
+The scripts passing in this trial are amd64, hurd-i386, i386, kfreebsd-amd64, kfreebsd-i386, mips and mipsel. The public RUNPATH-only source law and prior seven prebuilt mixed successes survive while the two fully subscribed guests gain two physical realizations. The complete trial costs another 45 maintained lines and 2,728 bytes over the copied-pool entry. The held program-directory word and the original size-byte discriminator preclude retiring the complete earlier paired writer. Neither suite counts nor cheaper alternative representations imply equivalent original-source guarantees. [Whole-product measurement](../../../measure-theory.py) · [Broader and narrow trials](paired-entry.md) · [Transformation inventory](../../../production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
+
+A small independent check generalizes the **published tag/name equation** by replacing the fixed fresh suffix and index in FirstPathSource.names with the existing StringPool.Choice. It proves the three fresh RUNPATH readings and preservation of every old NEEDED name on each route for any extension and index supplied by that choice. The checked declaration goes from 19 lines and 1,280 bytes to 21 lines and 1,322 bytes. The byte/index record already includes the lookup proof and old-prefix evidence. Existing internAt elects one index before qualifying remaining original subscribers. Existing stored with an added-start argument excludes interior suffixes preceded by a non-NUL. A public inverse must qualify the alternatives against the held metadata *before* choosing among them, and use the selected bytes and index in the actual binder. This law alone changes zero ordinary commands. [Generalized declaration](mapped-choice-law.patch) · [StringPool.Choice and stored](../../../../editor/Editor/StringPool.lean#L65) · [Bounded spelling inverse](../../../../theory/ElfTheory/Spelling.lean#L69)
+
+## Reproduction
+
+Start with the copied-pool trial at 61bba2915, following its three-patch reconstruction. Apply this fourth patch. The Lean 4.36.0-rc2 AArch64 native here is `d9240fac0f5d06bf964efddfdc620bd73e462f8c2f24f4fcb03727d2fdeff250`. The public replay creates both original declarations using the official binaries and deletes its temporary files. Use the QEMU and MIPSel artifacts from section-role.md; the additional Ubuntu libc6-i386-cross 2.39-0ubuntu8cross1 package has SHA-256 `15b0e86599a89f34627513d7e382ab407d148db3b9dc0e331616c380ec965984`. The optional kit argument expects qemu/{qemu-i386,qemu-mipsel}, mipsel/{ld.so.1,libc.so.6} and i386/{ld-linux.so.2,libc.so.6}. [Previous reconstruction](copied-pool.md#reproduction) · [Pinned MIPSel tools](section-role.md#reproduction)
+
+~~~sh
+(cd "$trial" && patch -sp1 < "$evidence/mapped-intervals.patch")
+(cd "$trial/theory" && lake build patchelf-theory ElfTheory)
+python3 -B "$evidence/copied-pool-compat.py" "$trial" --mapped
+python3 -B "$evidence/mapped-intervals.py" "$trial/theory/.lake/build/bin/patchelf-theory" --kit "$kit"
+~~~
+
+To check the independent algebraic experiment, apply mapped-choice-law.patch to a private copy of theory/ElfTheory/FirstPathSource.lean and check it with lake env lean -DwarningAsError=true using the built trial's theory environment. Its generalized signature replaces the earlier names theorem; updating the public proof and the constructor to consume it is a separate obligation.
