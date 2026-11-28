@@ -24,6 +24,11 @@ def check(work, small, broad, stock, first, rows, env):
     sp.run(['c++','-O0','-pie','-fPIE','-fuse-ld=gold','-Wl,-z,max-page-size=0x4000',
             HERE/'gold-root-client.cpp','-L'+str(stock.parent),'-ldep','-Wl,-rpath,'+str(first.parent),'-o',matched],check=True)
 
+    for role,original in [('stock',stock),('compiled reader',matched)]:
+        dynamic = sp.check_output(['readelf','-Wd',original],text=True).splitlines()
+        flags = [line.strip() for line in dynamic if any(tag in line for tag in ('(FLAGS)','(FLAGS_1)','(BIND_NOW)'))]
+        print(role,'original dynamic flags:',*flags,sep='\n  ')
+
     def live(file, provider, value):
         for settings in ({},{'LD_BIND_NOW':'1'}):
             r = sp.run([file],cwd='/',env=env | settings | {'LD_DEBUG':'bindings'},capture_output=True)
