@@ -157,7 +157,7 @@ def check(w,old=None,candidate=None):
     return files
 
 def check_lean(w,files,sdk,mathlib):
-    imports = [w, ROOT/'editor/.lake/build/lib/lean', 
+    imports = [w, ROOT/'editor/.lake/build/lib/lean',
                mathlib/'.lake/build/lib/lean', *mathlib.glob('.lake/packages/*/.lake/build/lib/lean')]
     env = os.environ | {'LEAN_PATH': os.pathsep.join(map(str,imports))}
     sources = [ROOT/'research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/primary/sources/FiniteNeed.lean',
