@@ -25,28 +25,67 @@ def trial(tool, args, source, output, ok, stdout):
     assert output.read_bytes() == (original if ok else SENTINEL)
 
 
-def repeats(work, before, after, cpp):
+def relocated(work, source, first, repeated, cpp, kit):
+    root = work / "mipsel-root"
+    private = root / "foo"
+    private.mkdir(parents=True)
+    (root / "lib").mkdir()
+    (root / "lib/ld.so.1").symlink_to(kit / "ld.so.1")
+    (private / "libc.so.6").symlink_to(kit / "libc.so.6")
+
+    def guest(file, expected, search=()):
+        for binding in ([], ["-E", "LD_BIND_NOW=1"]):
+            reply = subprocess.run([kit / "qemu-mipsel", "-L", root, "-U", "LD_LIBRARY_PATH",
+                                    "-U", "LD_BIND_NOW", *search, *binding, file],
+                                   capture_output=True, timeout=15)
+            assert reply.returncode == expected, reply
+            if expected == 0:
+                assert (reply.stdout, reply.stderr) == (b"Hello world\n", b""), reply
+            else:
+                assert reply.stdout == b"" and b"lib-fixed.so.6" in reply.stderr, reply
+
+    guest(source, 0, ["-E", "LD_LIBRARY_PATH=/foo"])
+    for file in (first, repeated):
+        file.chmod(0o755)
+        guest(file, 0)
+    final = work / "renamed"
+    subprocess.run([cpp, "--replace-needed", "libc.so.6", "lib-fixed.so.6", "--output", final, repeated], check=True)
+    final.chmod(0o755)
+    assert run(cpp, "--print-interpreter", "--print-rpath", "--print-needed", final).stdout.splitlines() == [
+        b"/lib/ld.so.1", PATH.encode(), b"lib-fixed.so.6"]
+    alias = private / "lib-fixed.so.6"
+    alias.symlink_to(kit / "libc.so.6")
+    guest(final, 0)
+    alias.unlink()
+    guest(final, 127)
+
+
+def repeats(work, before, after, cpp, kit):
     for arch in ARCHES:
         source = ROOT / "tests/no-rpath-prebuild" / ("no-rpath-" + arch)
         first = work / arch
-        assert run(before,"--set-rpath",PATH,"--output",first,source).returncode == 0
+        assert run(after,"--set-rpath",PATH,"--output",first,source).returncode == 0
         again = work / "again"
-        assert run(after,"--set-rpath",PATH,"--output",again,source).returncode == 0
+        assert run(before,"--set-rpath",PATH,"--output",again,source).returncode == 0
         assert again.read_bytes() == first.read_bytes()
         lines = run(cpp,"--print-rpath","--print-needed",first).stdout
         assert lines.startswith((PATH + "\nlibc.so.").encode())
-        for tool in (before,after,cpp):
+        for tool in (before,cpp,after):
             ok = tool != before or arch in ("amd64","kfreebsd-amd64")
             trial(tool,["--set-rpath",PATH],first,again,ok,b"")
             trial(tool,["--print-rpath","--print-needed","--set-rpath",PATH],first,again,ok,
                   lines if ok else (PATH + "\n").encode())
+        if kit and arch == "mipsel":
+            relocated(work, source, first, again, cpp, kit)
 
 
 def library(work, before, after, cpp, clang):
     src = work / "libfixed.so"
-    subprocess.run([clang,"--target=i386-linux-gnu","-nostdlib","-shared","-fPIC","-fuse-ld=lld",
-        "-Wl,--hash-style=both,-soname,libfixed.so,-rpath,A","-x","c","-","-o",src],
-        input=b"int answer(void) { return 42; }",check=True)
+    cc = [clang, "--target=i386-linux-gnu", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=lld", "-Wl,--hash-style=both"]
+    subprocess.run([*cc, "-Wl,-soname,libp.so", "-x", "c", "-", "-o", work / "libp.so"],
+                   input=b"int p(void) { return 42; }", check=True)
+    subprocess.run([*cc, "-Wl,-soname,libfixed.so,-rpath,A,--no-as-needed", "-L" + str(work), "-lp",
+                    "-x", "c", "-", "-o", src], input=b"extern int p(void); int answer(void) { return p(); }", check=True)
     reader = ROOT / "research/compact-editor/armhf-interpreter-prefix/joint-placement/symbol-relocations.py"
     raw, width, endian, off, stride, shape, sections = runpy.run_path(str(reader))["table"](src)
     assert (width,endian) == (4,"<")
@@ -75,6 +114,11 @@ def library(work, before, after, cpp, clang):
         trial(after,["--print-"+flag,"--set-"+flag,"different"],src,out,False,lines)
     # A change of mode can change provider selection without changing the name.
     trial(after,["--print-rpath","--force-rpath","--set-rpath","A"],src,out,False,b"A\n")
+    both = ["--print-soname", "--print-rpath", "--print-needed", "--set-rpath", "A", "--set-soname", "libfixed.so"]
+    trial(before, both, src, out, False, b"libfixed.so\n")
+    for tool in (after, cpp):
+        trial(tool, both, src, out, True, b"libfixed.so\nA\nlibp.so\n")
+    trial(after, ["--force-rpath", *both], src, out, False, b"libfixed.so\nA\n")
 
 
 def compare_programs(theory):
@@ -99,11 +143,12 @@ if __name__ == "__main__":
         ap.add_argument(arg,type=Path)
     ap.add_argument("--proof",type=Path, help="built theory directory for all-input comparison against the old sources")
     ap.add_argument("--clang",default="clang",help="clang and sibling lld supporting target i386-linux-gnu")
+    ap.add_argument("--mipsel-runtime", type=Path, help="directory containing qemu-mipsel, ld.so.1 and libc.so.6")
     args = ap.parse_args()
     tools = [p.resolve() for p in (args.before,args.candidate,args.reference)]
     if args.proof:
         compare_programs(args.proof.resolve())
     with TemporaryDirectory(prefix="patchelf-fixed-assignment-") as tmp:
         work = Path(tmp)
-        repeats(work,*tools)
+        repeats(work, *tools, args.mipsel_runtime.resolve() if args.mipsel_runtime else None)
         library(work,*tools,args.clang)
