@@ -1,0 +1,78 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "native_sha256": "1d33d415505389626aae5f9b5ee9e89757a10a4f6f1369bfaf102652803e205e",
+  "runtime": {
+    "base": "f8e263e04:research/denotation/formats/interpreter-occurrences.patch on repeat-aware joint-growth; extended-interpreter.patch follows",
+    "theory/HeaderRoles.lean": "f425ad28c131dbbcced2379fd8af460a9ff8138f65eca0b62b63ba77c54b8c2e",
+    "patch": "5bf7f7d61:research/denotation/formats/extended-interpreter.patch",
+    "patch_sha256": "2f71e09ed48cf64597b2d7e4887a3f1fc17b1988182be2e1e97ce240695e1e4e",
+    "theory/HeaderRolesSource.lean": "bb4150f7b560fe5462da4a09ba7e7b660b5e8e376b3e936c8c379a320d8c452e"
+  },
+  "method": "Rebuilt pinned upstream tests only at /tmp/elf-format-suite.CSK8BBKA/up with identical absolute configure/build paths, arguments and compiler to the repeat-aware receipt. Checked all four original fixture digests before/after; same bytes. Ran the existing independent-argv-suite.py::suite with PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25 at nice 10 restricted to CPU 11. Only the borrowed extension native ran in this phase.",
+  "fixture_sha256": {
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+  },
+  "prior_repeat": "c8c8bbcdc:research/denotation/formats/joint-growth-suite.json",
+  "prior_repeat_receipt_sha256": "867680defad59519e48393a79cca5d7add6a749c417ca7c8faf63cc12155b5cb",
+  "prior_bounded": "51ac882ad:research/denotation/formats/bounded-header-suite.json",
+  "fresh_totals": {
+    "TOTAL": 75,
+    "PASS": 39,
+    "SKIP": 9,
+    "FAIL": 27,
+    "ERROR": 0
+  },
+  "script_inventory": "75 Automake entries, 74 distinct. Exactly the changes below from 37/29/9, empty-note.sh still passes both times. Relative to bounded 36/30/9, no-rpath.sh also changes FAIL to PASS. No previous suite rerun; reconstruct full maps using prior_repeat and prior_bounded.",
+  "changes_from_repeat": {
+    "set-interpreter-same.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "set-interpreter-long.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "fresh_script_map_digest": "eb18272188b49184522012c153f8a49706e7bcf182b6361a516b6cf3c5838cab",
+  "property_log": [
+    "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.PoYZlX",
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "interpreter_fixtures": {
+    "pristine_tests_simple": {
+      "sha256": "27e4ecb2cf8d3b93ef1e9fd3c92bb9df6c4d0a6d8d97e80fd0de60b9c390aa4e",
+      "size": 72584
+    },
+    "set-interpreter-same.sh": {
+      "sha256": "b340f33ecaf3c89ce2cff0e3e6e10f8d498958e8450cbebe7763a6c7ee712666",
+      "size": 72584
+    },
+    "set-interpreter-long.sh": {
+      "sha256": "514e4faed69c3a42c6cc85385472bdef139b3a2b91e15bf91dbcd26a34638654",
+      "size": 72584
+    }
+  },
+  "loader_and_command_observations": {
+    "set-interpreter-same.sh": "Original loader at file/VA 568 occupied 27 bytes. The first identity SET keeps the checksum and still launches. The 30-byte dummy was installed in a 31-byte named section and program header at file/VA 2228, program physical address still 568. Linux lookup failed on the dummy. Repeating the command preserved the complete checksum and Linux lookup failed again.",
+    "set-interpreter-long.sh": "The 169-byte absolute pathname plus terminator is stored in a 170-byte named section and program header at file/VA 2228, program physical address still 568. Execution failed while its interpreter was absent. After linking it to /lib/ld-linux-aarch64.so.1 both kernel launch and explicit original loader execution printed Hello World.",
+    "reader": "The ordinary extended native --print-interpreter and GNU readelf -lW/-SW read both outputs. Same and long retained the original file size. The original, same and long outputs above are the actual Automake files."
+  },
+  "remaining_failures": {
+    "contiguous-note-sections.sh": "First and only edit --set-interpreter ld-linux-x86-64.so.2 refuses. Confirmed by rerun under sh -ex preserving -e. Its SHT .interp starts at 0x254, length 27, while PT_INTERP starts at 0x230, length 63.",
+    "no-rpath-pie-powerpc.sh": "Original --print-rpath and tool --print-interpreter succeed; --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx refuses before alignment assertions.",
+    "fifteen_other_no_rpath_foreign": "All fifteen still fail on --page-size 4096 --print-rpath INPUT; empty filename in the error. None reaches the script's later mixed edit.",
+    "property-rewrite.sh": "First observed generated failure on case 3, --add-needed libextra.so.0."
+  },
+  "cleanup": {
+    "allocated_bytes_removed": 37511168,
+    "roots_removed": [
+      "/tmp/elf-format-suite.CSK8BBKA",
+      "/tmp/elf-interp-ext-suite.PJxyftDI"
+    ],
+    "property_directory": "Removed by the upstream harness. Checked absent."
+  }
+}
