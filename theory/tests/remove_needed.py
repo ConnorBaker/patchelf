@@ -216,11 +216,11 @@ def exercise(tool, root, cache_tool, reference=False):
     note = b".note.nixos.ldcache"
     assert note in run("readelf","-SW",cached).stdout and run(cached).stdout == live
     assert edit(cached,"--remove-needed","absent.so") == b"" and out.read_bytes() == cached.read_bytes()
-    if reference:
-        assert edit(cached,*remove) == b"" and note not in run("readelf","-SW",out).stdout
-        assert run(out).stdout == live and tags(out)[0] == [b"libc.so.6"]
-    else:
-        assert edit(cached,*remove,ok=False) == b""
+    if not reference:
+        run("lake","env","lean","--run","tests/RemovalSource.lean","--cached",cached,DROP,cwd=THEORY)
+    assert edit(cached,"--print-needed",*remove) == original
+    assert note not in run("readelf","-SW",out).stdout and path(out) == path(cached)
+    assert run(out).stdout == live and tags(out)[0] == [b"libc.so.6"]
 
 
 if __name__ == "__main__":

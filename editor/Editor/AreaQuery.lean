@@ -52,6 +52,14 @@ theorem Query.run_bind (q : Query α) (k : α → Query β) (v : View) :
 
 abbrev Reading := ExceptT String Query
 
+/-- Evaluating an ELF acquisition in one view commutes with monadic bind. -/
+theorem reading_bind (v : View) (x : Reading α) (k : α → Reading β) :
+    (x >>= k).run.run v = (x.run.run v >>= fun y => (k y).run.run v) := by
+  simp only [ExceptT.run_bind]
+  rw [show ∀ {α β} (q : Query α) (k : α → Query β),
+    (q >>= k).run v = (k (q.run v)).run v from fun q k => Query.run_bind q k _]
+  cases x.run.run v <;> rfl
+
 def fetch (a : Area) : Reading ByteArray := ExceptT.mk (.bytes a (fun b => .done (.ok b)))
 
 def field (f : Format) (offset width : Nat) : Reading Nat := do

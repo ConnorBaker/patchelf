@@ -541,25 +541,7 @@ def writePath? (src name : ByteArray) (force : Bool)
     Option {out // SlotReads src out name force true} :=
   (pathSchedule? src name force slot).map fun s => ⟨emit src s.val,s.property⟩
 
-def targets (ws : Writes) := ws.map fun (pos,raw) => (⟨pos,raw.size⟩ : Area)
-
-abbrev RetainedSchedule (mid : ByteArray) := {ws : Writes // ResolutionNote.state (emit mid ws) = ResolutionNote.state mid}
-
-def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (RetainedSchedule mid)) : Option ByteArray := do
-  let o ← Removal.original? src
-  let (erase,_) ← (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption
-  let mid := emit src erase
-  let target ← OccurrenceErase.remaining src
-  guard (ResolutionNote.state (View.schedule src erase) = target)
-  let f ← Removal.original? mid
-  guard (o.rows == f.rows && o.tables == f.tables && o.lines == f.lines &&
-    o.root.named.file == f.root.named.file && o.root.runtime.va == f.root.runtime.va &&
-    LoadMapping.agrees o.root.programs f.root.programs)
-  let edit ← schedule mid
-  let ws := erase ++ edit.val
-  let spans ← Removal.subscribers? src o.root o.rows (targets ws)
-  guard (spans.all (·.stop ≤ src.size) && preserves src spans ws)
-  return emit src ws
+export CacheEdit (targets RetainedSchedule invalidateWith? invalidateWith_notes)
 
 def invalidated? (src name : ByteArray) (force : Bool) :=
   invalidateWith? src fun mid => (pathSchedule? mid name force (direct? mid name force)).map
@@ -568,9 +550,7 @@ def invalidated? (src name : ByteArray) (force : Bool) :=
 def dependencySchedule? (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
   let p ← prepare? mid ns
   let ws := p.input.writes
-  if h : ResolutionNote.state (View.schedule mid ws) = ResolutionNote.state mid then
-    return ⟨ws,by simpa only [View.schedule_eq] using h⟩
-  else none
+  CacheEdit.retained? mid ws
 
 def addWithCache? (src : ByteArray) (ns : List ByteArray) :=
   if ns.isEmpty || (ResolutionNote.inspect src).toOption.all (fun v => v.named.isNone && v.runtime.isEmpty) then
@@ -665,21 +645,6 @@ theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
       by simpa only [Selection.pathFrame,rows,tables] using other,
       deps.trans lines.symm,dyn.trans named.symm,va.trans runtime.symm,LoadMapping.agrees_trans mapping layers⟩
 
-theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedSchedule mid)}
-    (selected : invalidateWith? src schedule = some out) :
-    OccurrenceErase.remaining src = some (ResolutionNote.state out) := by
-  unfold invalidateWith? at selected
-  simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at selected
-  obtain ⟨_,_,⟨⟨e,_⟩,_,⟨t,orig,⟨_,he,⟨_,_,⟨_,_,⟨ws,_,⟨_,_,⟨_,_,ho⟩⟩⟩⟩⟩⟩⟩⟩⟩ := selected
-  have eq : ResolutionNote.state (View.schedule src e) = t := by
-    by_cases bad : ResolutionNote.state (View.schedule src e) = t
-    · exact bad
-    · simp [guard,bad] at he
-  cases Option.some.inj ho
-  have after : ResolutionNote.state (emit (emit src e) ws.val) = t :=
-    ws.property.trans (by simpa only [View.schedule_eq] using eq)
-  simpa only [emit,List.foldl_append] using orig.trans (congrArg some after.symm)
-
 theorem invalidated_notes (selected : invalidated? src name force = some out) :
     OccurrenceErase.remaining src = some (ResolutionNote.state out) := invalidateWith_notes selected
 
@@ -725,7 +690,7 @@ theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
   obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
   obtain ⟨agree,areas,sites,bound,paid⟩ := resources p hp
   have combined : invalidateWith? src (dependencySchedule? · ns) = some (emit src (erase ++ p.input.writes)) := by
-    simp [invalidateWith?,dependencySchedule?,o.selected,plan,target,f.selected,hp,agree,sites,paid,guard]
+    simp [invalidateWith?,dependencySchedule?,CacheEdit.retained?,o.selected,plan,target,f.selected,hp,agree,sites,paid,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
     rfl
   have equal : emit src (erase ++ p.input.writes) = p.rows.output := by

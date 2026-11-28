@@ -83,8 +83,8 @@ def sectionRecords? (src : ByteArray) (ss : Array Entry) (desc : ByteArray) :
 /-- Interpret original roots before dropping their absolute coordinates.
     A surviving named tail needs a fresh section identity without the cache name. -/
 def observe? (src : ByteArray) : Option Bindings := do
-  let ⟨some (some desc),[active]⟩ ← (inspect src).toOption | none
-  guard (desc == active)
+  let ⟨some (some desc),active⟩ ← (elected src).toOption | none
+  guard (active.all (· == desc))
   let ((pt,ps),(st,ss)) ← (readDirectory src).toOption
   let (named,sections) ← sectionRecords? src ss desc
   let (_,sites) ← ((carriers src.size pure).run.run src).toOption

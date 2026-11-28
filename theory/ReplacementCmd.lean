@@ -139,7 +139,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
         let stdout ← IO.getStdout
         for line in ← IO.ofExcept (Editor.Dynamic.Named.neededLines b) do
           stdout.write ((← IO.ofExcept line).push 10)
-      let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) b
+      let removed ← step "removal" req.remove.isEmpty (ElfTheory.CachedReplacement.remove? · (.needed req.remove)) b
       let renamed ← step "replacement" req.pairs.isEmpty
         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.addWithCache? · req.add) renamed

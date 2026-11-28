@@ -259,7 +259,8 @@ def FilterSource (src : ByteArray) (rule : Filter) := ∃ o, original? src = som
 def filter? (src : ByteArray) (rule : Filter) :=
   (filterPlan? src rule).map fun p => if p.after == p.input.rows then src else p.output
 
-private theorem qualifies (h : FilterSource src rule) : (filterPlan? src rule).isSome := by
+theorem FilterSource.plan (h : FilterSource src rule) :
+    ∃ p, filterPlan? src rule = some p ∧ p.raw = (p.input.filterImage rule).bytes := by
   obtain ⟨o,input,votes,extra,support,bytes⟩ := h
   have table : DynamicRows.select? _ (o.root.named.file.bytes src) _ _ = some (o.filterImage rule) :=
     DynamicRows.select_of_accepts votes
@@ -270,7 +271,7 @@ theorem FilterSource.realizes (h : FilterSource src rule) : ∃ (p : FilterResul
     observe src = some (p.input.rows,p.input.lines) ∧ observe out = some (p.after,rule.lines p.input.lines) ∧
     p.after.dropLast = p.input.rows.dropLast.filter (fun r => rule.vote p.input.tables r == some true) ∧
     (p.after = p.input.rows → out = src) ∧ ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src := by
-  obtain ⟨p,selected⟩ := Option.isSome_iff_exists.mp (qualifies h)
+  obtain ⟨p,selected,_⟩ := h.plan
   obtain ⟨size,old,new,frame⟩ := p.toFilePlan.realizes
   by_cases unchanged : p.after = p.input.rows
   · have lines := Option.some.inj (p.input.nameRead.symm.trans (unchanged ▸ p.namesAfter))

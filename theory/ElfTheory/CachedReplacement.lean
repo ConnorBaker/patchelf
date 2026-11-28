@@ -1,5 +1,5 @@
 import Editor.ResolutionErase
-import ElfTheory.Removal
+import ElfTheory.CacheEdit
 import ElfTheory.LoadMapping
 import ElfTheory.TableReplacement
 
@@ -66,38 +66,79 @@ def edit? (src : ByteArray) (sub : substitution) :=
   if ResolutionNote.marked src then cached? src sub else
     Subtype.val <$> unmarked? src sub (state src)
 
-def cacheFrame (p : Removal.FilePlan mid) (held : List Area) :=
-  let areas := held ++ (ResolutionNote.reading mid.size).run.spans mid
-  areas.all (·.stop ≤ mid.size) && preserves mid areas [(p.input.root.named.file.pos,p.raw)]
-
-theorem cacheFrame_keeps (p : Removal.FilePlan mid) (frame : cacheFrame p held) :
-    ResolutionNote.inspect p.output = ResolutionNote.inspect mid ∧ ∀ a ∈ held, a.bytes p.output = a.bytes mid := by
-  obtain ⟨bounds,agree⟩ := Bool.and_eq_true_iff.mp frame
-  have read a (h : a ∈ held ++ (ResolutionNote.reading mid.size).run.spans mid) : a.bytes p.output = a.bytes mid :=
-    OldStorage.emit_keeps _ _ _ _ agree h (of_decide_eq_true (List.all_eq_true.mp bounds a h))
-  refine ⟨?_,fun a h => read a (List.mem_append_left _ h)⟩
-  unfold ResolutionNote.inspect
-  rw [p.capture.1]
-  exact (ResolutionNote.reading mid.size).run.locality mid p.output (fun a h => read a (List.mem_append_right _ h))
-
-/-- REMOVE invalidates the old cache even on an already pathless file. Its
-    original subscribers and fresh empty note reading constrain the row write. -/
-def removePaths? (src : ByteArray) : Option ByteArray := do
-  let cache ← (ResolutionNote.inspect src).toOption
-  if cache.named.isNone && cache.runtime.isEmpty then
-    return ← Removal.filter? src .paths <|> Removal.pathless? src
-  let original ← Removal.original? src
+def filterSchedule? (src mid : ByteArray) (rule : Removal.Filter) : Option (CacheEdit.RetainedSchedule mid) := do
   let names ← roles src
   let aux ← subscribers src
-  let (cleared,held) ← (ResolutionNote.eraseWith (storage src) src).toOption
-  let p ← Removal.filterPlan? cleared .paths
-  guard (p.input.rows == original.rows && p.input.tables == original.tables &&
-    roles cleared == some names && subscribers cleared == some aux)
-  guard (cacheFrame p.toFilePlan held)
-  return p.output
+  guard (roles mid == some names && subscribers mid == some aux)
+  let p ← Removal.filterPlan? mid rule
+  CacheEdit.retained? mid [(p.input.root.named.file.pos,p.raw)]
+
+def remove? (src : ByteArray) (rule : Removal.Filter) : Option ByteArray := do
+  match (ResolutionNote.elected src).toOption with
+  | none => match rule with | .needed us => Removal.edit? src us | .paths => none
+  | some ⟨none,[]⟩ =>
+    match rule with
+    | .needed us => Removal.edit? src us
+    | .paths => Removal.filter? src .paths <|> Removal.pathless? src
+  | some _ =>
+    if let .needed us := rule then
+      let o ← Removal.original? src
+      if !o.lines.any (·.any us.contains) then return src
+    CacheEdit.invalidateWith? src (fun mid => filterSchedule? src mid rule) CacheEdit.residualErase?
+
+abbrev removePaths? (src : ByteArray) := remove? src .paths
 
 theorem removePaths_uncached (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩) :
-    removePaths? src = (Removal.filter? src .paths <|> Removal.pathless? src) := by simp [removePaths?,free,Except.toOption]
+    removePaths? src = (Removal.filter? src .paths <|> Removal.pathless? src) := by
+  simp [removePaths?,remove?,ResolutionNote.elected_of_inspect free,Except.toOption]
+
+/-- Filtering needs the original rows, their concrete encoded image, and a frame for
+    both writes. Each elected runtime record can refer to the named descriptor. -/
+theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
+    (read : ResolutionNote.elected src = .ok ⟨some (some desc),active⟩)
+    (changes : match rule with | .needed ns => o.lines.any (·.any ns.contains) = true | .paths => True)
+    (erase : Writes) (erased : CacheEdit.residualErase? src = some (erase,ignored))
+    (originalNotes : OccurrenceErase.remaining src = some (ResolutionNote.state (View.schedule src erase)))
+    (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
+    (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
+    (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
+    (names : roles src = some ns) (owners : roles (emit src erase) = some ns)
+    (other : subscribers src = some aux) (kept : subscribers (emit src erase) = some aux)
+    (cap : Removal.FilterSource (emit src erase) rule)
+    (ws : Writes) (image : ws = [(f.root.named.file.pos,(f.filterImage rule).bytes)])
+    (noteFrame : let mid := emit src erase; let trace := (ResolutionNote.noteState mid.size).spans mid
+      (∀ a ∈ trace, a.stop ≤ mid.size) ∧ preserves mid trace ws)
+    (sites : Removal.subscribers? src o.root o.rows (CacheEdit.targets (erase ++ ws)) = some areas)
+    (bound : ∀ a ∈ areas, a.stop ≤ src.size) (frame : preserves src areas (erase ++ ws)) :
+    let out := emit src (erase ++ ws)
+    remove? src rule = some out ∧ OccurrenceErase.remaining src = some (ResolutionNote.state out) ∧
+    (∀ a ∈ areas, a.bytes out = a.bytes src) ∧
+    ∃ rs, Removal.observe out = some (rs,rule.lines o.lines) ∧
+      rs.dropLast = o.rows.dropLast.filter (fun r => rule.vote o.tables r == some true) := by
+  obtain ⟨p,choice,raw⟩ := cap.plan
+  have same := Option.some.inj (p.input.selected.symm.trans f.selected)
+  have writes : [(p.input.root.named.file.pos,p.raw)] = ws := by rw [image,raw,same]
+  have emitted : emit (emit src erase) ws = p.output := by
+    rw [←writes]; rfl
+  obtain ⟨h,hws⟩ := CacheEdit.retained_from_trace (emitted ▸ p.capture.1) noteFrame.1 noteFrame.2
+  have chosen : filterSchedule? src (emit src erase) rule = some ⟨ws,h⟩ := by
+    simp [filterSchedule?,names,owners,other,kept,choice,writes,hws,guard]
+  have joined : CacheEdit.invalidateWith? src (filterSchedule? src · rule) CacheEdit.residualErase? =
+      some (emit src (erase ++ ws)) := by
+    simp [CacheEdit.invalidateWith?,o.selected,erased,originalNotes,f.selected,chosen,sites,frame,guard]
+    rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
+    rfl
+  refine ⟨?_,CacheEdit.invalidateWith_notes joined,fun a m => OldStorage.emit_keeps src _ _ a frame m (bound a m),p.after,?_,?_⟩
+  · cases rule with
+    | paths => simpa [remove?,read,Except.toOption] using joined
+    | needed us =>
+      change o.lines.any (·.any us.contains) = true at changes
+      obtain ⟨xs,mem,n,inRow,wanted⟩ : ∃ xs ∈ o.lines, ∃ n ∈ xs, n ∈ us := by simpa using changes
+      have live : ¬ ∀ xs ∈ o.lines, ∀ n ∈ xs, n ∉ us := fun h => h xs mem n inRow wanted
+      simpa [remove?,read,Except.toOption,o.selected,live] using joined
+  · have both : emit src (erase ++ ws) = p.output := (List.foldl_append ..).trans emitted
+    rw [both,p.realizes.2.2.1,p.wanted,same,lines]
+  · simpa only [same,rows,tables] using p.filtered
 
 /-- Any prior public choice retaining the original note interpretation still wins. -/
 theorem uncached (free : ResolutionNote.marked src = false)

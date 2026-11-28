@@ -49,15 +49,14 @@ def validDescriptor (b : ByteArray) := b.size ≥ 2 && b.extract (b.size-2) b.si
 open Header (View tableSpec table check format)
 
 private def originAt (size : Nat) (ps : Array Entry) (p : Entry) (page : Nat) : Option Area := do
-  guard (p.file.len == p.extent && Header.compatible ps page)
+  guard (Header.compatible ps page)
   let pos ← ps.findSome? fun l =>
     let off := p.va+l.file.pos-l.va
-    if l.kind == 1 && p.va+l.file.pos ≥ l.va && off+p.file.len ≤ size &&
-        Header.filePagesWith ps page (fun fl => fl &&& 4 != 0) off p.va p.file.len then some off else none
-  return ⟨pos,p.file.len⟩
+    if l.kind == 1 && p.va+l.file.pos ≥ l.va && off+p.extent ≤ size &&
+        Header.filePagesWith ps page (fun fl => fl &&& 4 != 0) off p.va p.extent then some off else none
+  return ⟨pos,p.extent⟩
 
 def noteOrigins (size : Nat) (ps : Array Entry) (p : Entry) : E (List Area) := do
-  unless p.file.len == p.extent do throw "partially file-backed runtime note"
   let worlds := Header.pageSizes.filter (Header.compatible ps)
   if worlds.isEmpty then throw "no compatible note page size"
   worlds.mapM fun page => do
@@ -99,7 +98,7 @@ def sectionDirectory (size : Nat) : Reading (ByteArray × Array Entry × Area) :
   let ss ← noteEntries head size false
   return (head,ss,(← liftExcept (Section.stringTable head ss)).file)
 
-def selectedViews (size : Nat) (head : ByteArray) (election : E (Option Entry)) : Reading Views := do
+def selectedViews (size : Nat) (head : ByteArray) (election : E (Option Entry)) (validate := true) : Reading Views := do
   let f := format head
   let named ← (← liftExcept election).mapM fun s => do
     return (scan f (← fetch s.file) 4 true).1.head?
@@ -113,16 +112,33 @@ def selectedViews (size : Nat) (head : ByteArray) (election : E (Option Entry)) 
     let some first := readings.head? | throw "no compatible note page size"
     unless readings.all (· == first) do throw "ambiguous mapped resolution note"
     runtime := runtime ++ first
-  if runtime.head?.any (!validDescriptor ·) then throw "a resolution cache note is already present with an invalid descriptor"
+  if validate && runtime.head?.any (!validDescriptor ·) then throw "a resolution cache note is already present with an invalid descriptor"
   return ⟨named,runtime⟩
 
 /-- Trace the actual section, segment and page-selected NOTE observations. -/
-def reading (size : Nat) : Reading Views := do
+def reading (size : Nat) (validate := true) : Reading Views := do
   let (head,ss,labels) ← sectionDirectory size
   let scope : Section.Scope := (ss,← fetch labels)
-  selectedViews size head (scope.lookup? sectionName)
+  selectedViews size head (scope.lookup? sectionName) validate
 
 def inspect (src : ByteArray) : E Views := (reading src.size).run.run src
+
+/-- Erasure elects framed records even when the resolver rejects their descriptor. -/
+def elected (src : ByteArray) : E Views := (reading src.size false).run.run src
+
+private theorem same_bind_success {q : Except String α} {f g : α → Except String β}
+    (law : ∀ a x, f a = .ok x → g a = .ok x) :
+    ∀ x, (q >>= f) = .ok x → (q >>= g) = .ok x := by
+  cases q with | error e => simp [bind,Except.bind] | ok a => exact law a
+/-- A successful resolution view was already a successful structural election. -/
+theorem elected_of_inspect (h : inspect src = .ok v) : elected src = .ok v := by
+  revert v
+  simp only [inspect,elected,reading,selectedViews,reading_bind]
+  repeat' (apply same_bind_success; intro a)
+  simp only [Bool.true_and,Bool.false_and,Bool.false_eq_true,ite_false]
+  split
+  · intro x h; cases h
+  · exact fun _ h => h
 
 abbrev NoteState := Option Views × Option (Carriers ByteArray)
 

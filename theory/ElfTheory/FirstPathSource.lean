@@ -79,13 +79,7 @@ private theorem metadata (rs : List Removal.Row) (k : Nat) (hk : k = 5 ∨ k = 1
   rcases hk with rfl | rfl <;> simp only [Removal.key,NeededRead.values,List.filterMap_filter] <;>
     congr 1 <;> funext ⟨t,v⟩ <;> by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
 
-/-- Evaluating an ELF acquisition in one view commutes with monadic bind. -/
-theorem reading_bind (v : Header.View) (x : Acquisition.Reading α) (k : α → Acquisition.Reading β) :
-    (x >>= k).run.run v = (x.run.run v >>= fun y => (k y).run.run v) := by
-  simp only [ExceptT.run_bind]
-  rw [show ∀ {α β} (q : Acquisition.Query α) (k : α → Acquisition.Query β),
-    (q >>= k).run v = (k (q.run v)).run v from fun q k => Acquisition.Query.run_bind q k _]
-  cases x.run.run v <;> rfl
+export Acquisition (reading_bind)
 
 /-- Once the three directory routes select the EOF area, the actual bounded
     reader obtains all three tables from the appended bytes, including the NUL. -/
