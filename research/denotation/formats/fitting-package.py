@@ -1,0 +1,152 @@
+"""Run a shorter interpreter through first RUNPATH, relocation and a real dependency change."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import argparse
+import json
+import os
+import runpy
+import shutil
+import struct
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT/"theory/tests"))
+import first_runpath as package
+rows = runpy.run_path(str(ROOT/"research/denotation/tests/growth/needed-prefix.py"))["rows"]
+alias = runpy.run_path(str(ROOT/"research/production-cli-parity/interpreter-path/glibc-loader-alias/replay.py"))
+
+
+def sources(work, old, new):
+    lib = work/"build"
+    lib.mkdir()
+    package.build(lib,package.ZLIB)
+    section_byte = len(os.fsencode(new))+1
+    binary = work/"linked"
+    package.run("cc","-fPIC","-no-pie","-Wl,-z,norelro,-z,max-page-size=65536,-z,common-page-size=65536,"
+                "-z,noseparate-code,--hash-style=both,--spare-dynamic-tags=5,-z,lazy",
+                "-Wl,--dynamic-linker="+str(old),f"-Wl,--defsym,original_slack=ABSOLUTE(ADDR(.interp)+{section_byte})",
+                "-DORIGINAL_INTERPRETER="+json.dumps(str(old)),"-I"+str(lib),HERE/"fitting-package.c",lib/package.OLD,
+                "-ldl","-o",binary)
+    assert b"BIND_NOW" not in package.run("readelf","-dW",binary).stdout
+    data = bytearray(binary.read_bytes())
+    header, pos, va, _ = alias["interp"](data)
+    symbols = {fields[-1]:int(fields[0],16) for l in package.run("nm","-n",binary).stdout.splitlines()
+               if len(fields := l.split()) == 3}
+    assert symbols[b"original_slack"] == va+section_byte
+    struct.pack_into("<QQ",data,header+16,symbols[b"duplicate"],symbols[b"duplicate"])
+    _, sections = rows(data)
+    sym = next(s for _,s in sections if s[1] == 2)
+    names = sections[sym[6]][1][4]
+    at = next(i for i in range(sym[4],sym[4]+sym[5],sym[9])
+              if data.startswith(b"original_slack\0",names+struct.unpack_from("<I",data,i)[0]))
+    assert struct.unpack_from("<H",data,at+6) == (0xfff1,)
+    for marked in (False,True):
+        data[at+4] = 0x11 if marked else 0x10  # global STT_OBJECT versus STT_NOTYPE
+        struct.pack_into("<Q",data,at+16,int(marked))
+        source = work/("marked" if marked else "unmarked")
+        source.write_bytes(data)
+        yield marked, source, data[pos+section_byte]
+
+
+def replay(work, trial, selected, broader):
+    old,new = work/"original-long-interpreter",work/"B"
+    wire = lambda path: os.fsencode(path)+b"\0"
+    def observe(file, name, provider, slack, width, search=None, missing=False):
+        data = file.read_bytes()
+        _,pos,va,size = alias["interp"](data)
+        ph = next(p for _,p in rows(data)[0] if p[0]==1 and p[3]<=va<p[3]+p[5])
+        mapped = ph[2]+va-ph[3]
+        assert size==width and data[pos+size-1]==0 and data[pos:pos+size].split(b"\0",1)[0] == os.fsencode(name)
+        assert alias["named_interp"](data)[1] == wire(name) and data[mapped:mapped+len(wire(name))] == wire(name)
+        assert os.fsencode(name) in package.run("readelf","-p",".interp",file).stdout
+        if file in (work/"marked", work/"unmarked"):
+            assert mapped != pos
+        elif name == new and file == work/"short-trial":
+            assert mapped == pos
+        for mode in ({},{"LD_BIND_NOW":"1"}):
+            env = package.ENV | mode | ({"LD_LIBRARY_PATH":str(search)} if search else {})
+            file.chmod(0o755)
+            assert not old.exists() and not new.exists()
+            name.symlink_to("/lib/ld-linux-aarch64.so.1")
+            try:
+                run = subprocess.run([file,old,new,name],cwd="/",env=env,capture_output=True)
+            finally:
+                name.unlink(missing_ok=True)
+            if missing:
+                assert run.returncode==127 and provider.name.encode() in run.stderr
+            else:
+                assert run.returncode==0 and not run.stderr, (file,run.stderr)
+                z, lib, seen = run.stdout.decode().splitlines()
+                ver,path = lib.split(" ",1)
+                assert Path(z).samefile(package.ZLIB) and ver=="1.3.2" and Path(path).samefile(provider)
+                assert tuple(map(int,seen.split())) == (int(name==old),int(name==new),slack,width)
+    lib = work/"build"
+    old_width,new_width = len(wire(old)),len(wire(new))
+    for marked,src,slack in sources(work,old,new):
+        observe(src,old,lib/package.OLD,slack,old_width,lib)
+        for tool,width,seen in [(trial,old_width,slack),(broader,new_width,slack if marked else 0)]:
+            short = work/("short-trial" if tool==trial else "short-broader")
+            package.run(tool,"--set-interpreter",new,"--output",short,src)
+            assert package.run(tool,"--print-interpreter",short).stdout == os.fsencode(new)+b"\n"
+            observe(short,new,lib/package.OLD,seen,width,lib)
+    old.symlink_to("/lib/ld-linux-aarch64.so.1")
+    try:
+        try:
+            subprocess.run([work/"short-trial"],cwd="/",env=package.ENV,capture_output=True)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError("Execution succeeded without the requested interpreter")
+    finally:
+        old.unlink()
+    pkg = work/"package"
+    (pkg/"p").mkdir(parents=True)
+    shutil.copy2(lib/package.OLD,pkg/"p")
+    for tool,label in [(selected,"selected"),(broader,"broader")]:
+        package.run(tool,"--set-rpath",package.RUNPATH,"--output",pkg/label,work/"short-trial")
+    pkg = pkg.rename(work/"relocated")
+    for tool,label in [(selected,"selected"),(broader,"broader")]:
+        program,other = pkg/label,pkg/(label+"-replaced")
+        observe(program,new,pkg/"p"/package.OLD,slack,old_width)
+        package.run(tool,"--replace-needed",package.OLD,package.NEW,"--output",other,program)
+        assert package.tags(other)[0] == [package.NEW.encode() if n==package.OLD.encode() else n for n in package.tags(src)[0]]
+        assert package.path(other)==package.path(program)==[package.RUNPATH.encode()]
+        assert package.run(tool,"--print-rpath",other).stdout == package.RUNPATH.encode()+b"\n"
+        assert package.run(tool,"--print-needed",other).stdout.splitlines() == package.tags(other)[0]
+        provider = pkg/"p"/package.NEW
+        observe(other,new,provider,slack,old_width,missing=True)
+        shutil.copy2(lib/package.NEW,provider)
+        observe(other,new,provider,slack,old_width)
+        provider.unlink()
+        observe(other,new,provider,slack,old_width,missing=True)
+        print(label,program.stat().st_size,other.stat().st_size,slack,old_width,new_width)
+    first,reverse = pkg/"path-first",pkg/"then-interpreter"
+    package.run(selected,"--set-rpath",package.RUNPATH,"--output",first,src)
+    observe(first,old,pkg/"p"/package.OLD,slack,old_width)
+    package.run(trial,"--set-interpreter",new,"--output",reverse,first)
+    observe(reverse,new,pkg/"p"/package.OLD,slack,old_width)
+    for tool,ok in [(trial,False),(broader,True)]:
+        for setters in [("--set-interpreter",new,"--set-rpath",package.RUNPATH),
+                        ("--set-rpath",package.RUNPATH,"--set-interpreter",new)]:
+            mixed = pkg/"mixed"
+            mixed.write_bytes(b"previous")
+            proc = subprocess.run([tool,"--print-interpreter","--print-rpath",*setters,"--output",mixed,src],capture_output=True)
+            assert proc.returncode == int(not ok)
+            assert proc.stdout == os.fsencode(old)+(b"\n\n" if ok else b"\n")
+            if ok:
+                observe(mixed,new,pkg/"p"/package.OLD,slack,new_width)
+            else:
+                assert b"combined dynamic edit has no retained program-header derivation" in proc.stderr
+                assert mixed.read_bytes()==b"previous"
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("trial",type=Path)
+    p.add_argument("--selected",type=Path,default=package.COMMAND)
+    p.add_argument("--broader",type=Path,default=ROOT/"editor/.lake/build/bin/patchelf")
+    args=p.parse_args()
+    with TemporaryDirectory(prefix="elf-interp-consumer.") as tmp:
+        replay(Path(tmp),args.trial.resolve(),args.selected.resolve(),args.broader.resolve())
