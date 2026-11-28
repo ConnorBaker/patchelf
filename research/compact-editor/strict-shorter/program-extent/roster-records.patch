@@ -1,7 +1,7 @@
 --- a/theory/ElfTheory/RelocationTargets.lean
 +++ b/theory/ElfTheory/RelocationTargets.lean
 @@ -7,4 +7,28 @@
- 
+
  private def require (ok : Bool) : Reading Unit := unless ok do throw "unsupported or mutable relocation"
 +
 +/-- Map the selected relocation declaration to complete rows. The symbol roster
@@ -27,7 +27,7 @@
 +    throw (if startup then "unsupported or mutable relocation" else "invalid relocation stride")
 +  if len == 0 then return none
 +  return some (← NeededRead.mapped ps va len, width, len/width, prefixCount)
- 
+
  /-- The original non-prelinked i386 lazy trampoline lies within a declared executable
 @@ -27,5 +51,4 @@
    let w := f.width
