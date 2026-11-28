@@ -1,0 +1,74 @@
+{
+  "candidate": "research/denotation/formats/bounded-header-roles.patch layered on assigned-header-roles.patch; native 3a53304b88d4c353d097a1fd126585c2464f3c27a7be51e63c2a0e94b4efee3d",
+  "source_sha256": {
+    "theory/HeaderRoles.lean": "f949dc722be0c7b66d0ab020119263ef1398c3b4bce9984ddf2022b34b71972e",
+    "theory/ElfTheory/InterpreterWire.lean": "1a3b9ffbb615dd272f1b332f4f1ebcd0c0ba3b477888c536dc2fb4fd43b6f4f1",
+    "theory/ElfTheory/Interpreter.lean": "1bfddb76bb762c0a805eaf5d0def41cb675a0c6b631e0beca2f79ad631f04646"
+  },
+  "prior_receipt": "c071b1bece0a39852823ea066650046ff0577a24:research/denotation/formats/assigned-header-suite.json",
+  "prior_receipt_sha256": "d836f3a174d32d14ca52e47eebfb491057ba45f0614cde76a05126e31eb2e2a7",
+  "comparison": "Reconstructed the previous absolute path, configured/built pinned C++ with the same options, and restored pristine fixtures separately for this corrected candidate and reference. All four recorded digests, exact reference binary, and all 74 previous reference outcomes matched. The assigned-width predecessor 6d69811f and canonical selected 5e0f56db are previous observations on these matching fixtures; neither was rerun here.",
+  "method": "independent-argv-suite.py::suite, 75 Automake entries / 74 distinct on AArch64; PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25; fixture preparation nice 10, make -j1; each normal make -C tests -j4 check restricted to one CPU at nice 10. Further /bin/sh -ex traces preserved each script’s -e mode.",
+  "fresh_reference": {
+    "native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+    "totals": {
+      "ERROR": 0,
+      "FAIL": 0,
+      "PASS": 65,
+      "SKIP": 10,
+      "TOTAL": 75
+    },
+    "property_log": [
+      "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.v3SYUx",
+      "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ]
+  },
+  "corrected": {
+    "totals": {
+      "ERROR": 0,
+      "FAIL": 30,
+      "PASS": 36,
+      "SKIP": 9,
+      "TOTAL": 75
+    },
+    "property_log": [
+      "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.l3XuJm",
+      "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ],
+    "first_generated_failure": "FAIL case 3: patchelf failed: --add-needed libextra.so.0"
+  },
+  "all_distinct_outcomes": "Start from the candidate (third) column of prior_receipt, apply precisely the following changes. All 71 other distinct script results matched; empty-note.sh appears twice in the 75-entry inventory.",
+  "changes_from_assigned": {
+    "empty-note.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-gnu-hash.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "set-interpreter-short.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "commands": {
+    "set-interpreter-short.sh": "Actual --set-interpreter /oops succeeded on upstream simple. Invoking the edited executable with /oops absent failed as expected.",
+    "empty-note.sh": "Actual --set-interpreter ld-linux-x86-64.so.2 replaced /lib64/ld-linux-x86-64.so.2 on the prebuilt AMD64 empty-note file. readelf already reported a missing .dynamic section in PT_DYNAMIC on this original.",
+    "no-gnu-hash.sh": "The script stripped .gnu.hash from simple and actual --set-interpreter /oops succeeded. The three gains all exercise the shorter interpreter operation. Pinned C++ --print-interpreter and GNU readelf -lW read the requested spelling after each edit."
+  },
+  "remaining_failure_frontiers": {
+    "set-interpreter-long.sh": "Continues to refuse --set-interpreter of the 169-byte absolute scratch name on the 26-byte original path.",
+    "set-interpreter-same.sh": "Retains the same interpreter and checksum, runs the file, then refuses --set-interpreter of the 30-byte dummy.",
+    "foreign_compounds": "The 15 --page-size 4096 scripts still refuse their first --print-rpath operation. The PIE PowerPC script reads the interpreter and fails the combined --set-interpreter and --set-rpath."
+  },
+  "independent_short_loader": {
+    "original_path": "/lib/ld-linux-aarch64.so.1",
+    "new_path_bytes": 19,
+    "new_file_size": 72584,
+    "original_file_size": 72584,
+    "stdout": "Hello World\n",
+    "after_loader_withdrawal": "ENOENT",
+    "fixture": "pristine upstream tests/simple; create a temporary absolute ld symlink to its original interpreter, SET the symlink pathname with --output, check C++ print and GNU readelf, execute, then unlink that symlink and invoke the same file again."
+  }
+}
