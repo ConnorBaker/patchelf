@@ -106,35 +106,61 @@ def guest(args, work, arch, endian):
     live(direct, 127 if endian=="<" else 255, source=True)
     cmd = ["--page-size","4096","--set-interpreter",interp]
     low = 100 if endian == "<" else 103
-    for kind, cell, span, before in [
+    cases = [
         ("stock",0,(0,0),0), ("low",low,(low,1),13), ("payload",341,(340,13),108),
-        ("word",low,(100,4),13), ("both",0,(0,0),1), ("untyped",0,(0,0),1)]:
+        ("word",low,(100,4),13), ("both",0,(0,0),1), ("untyped",0,(0,0),1)]
+    if arch == "mipsel" and not args.fixed_only:
+        cases.append(("aligned",0,(0,0),0))
+    for kind, cell, span, before in cases:
         src = root/(kind+"-original")
         if kind == "stock":
             src = original
+        elif kind == "aligned":
+            runpy.run_path(str(HERE/"aligned-width.py"))["source"](src)
+            src.chmod(0o755)
         elif kind in ["both","untyped"]:
             both_objects(original, src, endian, kind == "both")
         else:
             reader(original, src, endian, cell, span, True)
-        live(src, before, True, kind=="stock")
+            if kind == "word" and not args.fixed_only:
+                # Load the full original word; return 13 iff it still equals 13.
+                b = bytearray(src.read_bytes())
+                struct.pack_into(endian+"8I", b, 0x510, 0x3c080040, 0x8d020064, 0, 0x3842000d,
+                                 0x2c420001, 0x00021023, 0x03e00008, 0x3042000d)
+                src.write_bytes(b)
+        hello = kind in ["stock","aligned"]
+        live(src, before, True, hello)
         out, first, moved, renamed = [root/(kind+"-"+s) for s in ["joint","single","moved","renamed"]]
-        run(args.previous, "--set-rpath", path, "--output", first, src)
-        run(args.broader, *cmd, "--output", moved, first, rc=1 if kind=="both" else 0)
-        if kind != "both":
+        run(args.previous, "--set-rpath", path, "--output", first, src, rc=1 if kind=="aligned" else 0)
+        if first.exists():
+            run(args.broader, *cmd, "--output", moved, first, rc=1 if kind=="both" else 0)
+        if kind not in ["both","aligned"]:
             assert geometry(moved) == (131072,27,27)
-            live(moved, 0 if kind=="untyped" else before, hello=kind=="stock")
-        run(args.joint, *cmd, "--set-rpath", path, "--output", out, src, rc=1 if kind in ["word","both"] else 0)
-        if kind in ["word","both"]:
-            assert not out.exists() and moved.exists() == (kind=="word")
+            live(moved, 0 if kind=="untyped" else before, hello=hello)
+        refused = kind=="both" or (args.fixed_only and kind=="word")
+        for index, binary in enumerate(args.joint):
+            target = out if index==0 else out.with_suffix(f".{index}")
+            run(binary, *cmd, "--set-rpath", path, "--output", target, src, rc=int(refused))
+            if refused:
+                assert not target.exists()
+            elif index:
+                assert target.read_bytes() == out.read_bytes()
+        if refused:
+            assert moved.exists() == (kind=="word")
             continue
-        assert geometry(out) == (52,525 if kind=="low" else 27,13)
+        directory = (src.stat().st_size+3)//4*4 if kind=="word" else 52
+        assert geometry(out) == (directory,525 if kind in ["low","aligned"] else 27,13)
+        if kind=="aligned":
+            tail = table(out)[-1][".strtab"][1]
+            assert tail[4] == 8608 and tail[8] == 16 and out.stat().st_size == 9194
         assert run(args.reference,"--print-interpreter","--print-rpath",out)[0].splitlines() == [interp.encode(),path.encode()]
-        live(out, 0 if kind=="untyped" else before, hello=kind=="stock")
+        live(out, 0 if kind=="untyped" else before, hello=hello)
         run(args.reference,"--replace-needed","libc.so.6","libc.so.7","--output",renamed,out)
-        assert run(args.reference,"--print-needed",renamed)[0] == b"libc.so.7\n"
+        assert run(args.reference,"--print-interpreter","--print-rpath","--print-needed",renamed)[0].splitlines() == [
+            interp.encode(), path.encode(), b"libc.so.7"]
         alias = root/"foo/libc.so.7"
         alias.symlink_to("libc.so.6")
-        live(renamed, 0 if endian=="<" else 255, hello=kind=="stock" and endian=="<")
+        live(renamed, 0 if endian=="<" else 255, hello=hello and endian=="<")
         alias.unlink()
         live(renamed, 127 if endian=="<" else 255)
     print(arch,"joint, movable, original words and payload, following rename, withdrawal")
@@ -142,7 +168,9 @@ def guest(args, work, arch, endian):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ["joint","previous","broader","reference","guests"]:
+    parser.add_argument("--fixed-only",action="store_true",help="replay the original fixed-directory experiment")
+    parser.add_argument("--joint",type=Path,action="append",help="repeat to compare actual output bytes")
+    for arg in ["previous","broader","reference","guests"]:
         parser.add_argument("--"+arg,type=Path)
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -150,6 +178,6 @@ if __name__ == "__main__":
         work = Path(directory)
         native(work)
         if any(vars(args).values()):
-            assert all(vars(args).values()), "guest exercise requires all five paths"
+            assert args.joint and args.previous and args.broader and args.reference and args.guests, "guest exercise requires all five paths"
             for arch,order in [("mipsel","<"),("mips",">")]:
                 guest(args, work, arch, order)
