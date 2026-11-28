@@ -1,0 +1,221 @@
+{
+  "candidate": {
+    "native_sha256": "d6fb7b81b395bc17908154d4945a2bcdf8182fd9abe7709bb75ff32406562c09",
+    "bytes": 9183992,
+    "selected_base": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+    "runtime_source_sha256": {
+      "theory/ReplacementCmd.lean": "2eb7dd4c42b0f65c1cda20effa85afbe2efee16f09ec1a136298039d3c37f00b",
+      "Launch.lean": "79fa24b5e7458ee134862173bf00242e62fdb0359c96a946529587789e101237",
+      "HeaderRoles.lean": "03121f41548c2a88d2b302ba8b8b18910b1af9a32f91956c4477994855ce9acd"
+    },
+    "source_replay": "research/denotation/formats/joint-launch.patch and joint-launch.md (the three runtime file hashes above identify this tested realization)."
+  },
+  "method": "Fresh run of research/production-resolution-cache/independent-argv-suite.py::suite on pinned 2b4b49d36b62690860414dd127f567be4f1f3208, AArch64. Prepared a fresh git archive at /tmp/elf-format-suite.CSK8BBKA/up, sh bootstrap.sh, ./configure CXXFLAGS=\"-g -O2 -ffile-prefix-map=$PWD=.\", make -C tests -j1 check-am TESTS=, then installed the separately authenticated candidate in src/patchelf. Single CPU 11, nice 10, make -C tests -j4 check, PATH=/usr/bin:/bin, LC_ALL=C, SEED=2085591, ITERS=25. References below are prior runs. No product native or upstream reference was rebuilt for this suite.",
+  "fixture_sha256_before_and_after": {
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+  },
+  "suite_elapsed_s": 9.57,
+  "load_1m_at_start": 24.42041015625,
+  "property": [
+    "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.IdvXxf",
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "totals": {
+    "TOTAL": 75,
+    "PASS": 40,
+    "SKIP": 9,
+    "FAIL": 26,
+    "ERROR": 0
+  },
+  "fresh_named_map_sha256": "716a353bbe91b87f1fd60f24d7f580c9929537f9ee7eee955597714d3541602e",
+  "status_comparisons": {
+    "selected": {
+      "receipt": "1451fe265:research/denotation/symbols/gnu-order-suite.json",
+      "native_sha256": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab",
+      "totals": {
+        "TOTAL": 75,
+        "PASS": 30,
+        "SKIP": 9,
+        "FAIL": 36,
+        "ERROR": 0
+      },
+      "changes": {
+        "contiguous-note-sections.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "empty-note.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "modify-execstack.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-gnu-hash.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "print-execstack.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-long.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-same.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-short.sh": [
+          "FAIL",
+          "PASS"
+        ]
+      }
+    },
+    "historical_clean": {
+      "receipt": "cc7c66a8f:research/denotation/formats/interpreter-roles-clean-suite.json",
+      "native_sha256": "1f961686c570349bf33647581c9fd6ce0f6b165c6816b5790a7398a2902589c1",
+      "map_sha256": "716a353bbe91b87f1fd60f24d7f580c9929537f9ee7eee955597714d3541602e",
+      "changes": {}
+    },
+    "historical_repeat": {
+      "receipt": "c8c8bbcdc:research/denotation/formats/joint-growth-suite.json",
+      "native_sha256": "1b5fba99b4a7ff7a8c6ba562aa2d25221b1ca78f90fa4d60481408b611fda60f",
+      "changes": {
+        "contiguous-note-sections.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-long.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-same.sh": [
+          "FAIL",
+          "PASS"
+        ]
+      }
+    },
+    "earlier_mixed": {
+      "receipt": "joint-growth-suite.json#historical_mixed_comparison",
+      "native_sha256": "a89e080f49eb9cb9c51e7a965b1ad46e619973c46d37b21d3870d6e6d3a24b21",
+      "fixture_scope": "Historical observations from a different build path; all four compiled fixture fingerprints differ there. The seven named architecture cases use pinned tracked prebuilts. Historical selected and trial map digests verified before comparison.",
+      "changes": {
+        "contiguous-note-sections.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "empty-note.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "modify-execstack.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-gnu-hash.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "no-rpath-amd64.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "no-rpath-hurd-i386.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "no-rpath-i386.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "no-rpath-kfreebsd-amd64.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "no-rpath-kfreebsd-i386.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "no-rpath-mips.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "no-rpath-mipsel.sh": [
+          "PASS",
+          "FAIL"
+        ],
+        "print-execstack.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-long.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-same.sh": [
+          "FAIL",
+          "PASS"
+        ],
+        "set-interpreter-short.sh": [
+          "FAIL",
+          "PASS"
+        ]
+      }
+    }
+  },
+  "counting": "74 distinct script names. empty-note.sh is listed twice in the pinned TESTS inventory; both entries contribute to the ten additional passes relative to selected.",
+  "host_compound": {
+    "original_sha256": "c3f9ea25c220656aeaba12eacda4b49349a244b1ef6ab1a3ea2676d313b20963",
+    "input_interpreter": "/lib/ld-linux-aarch64.so.1",
+    "requested_runpath": "/foo:/bar:/xxxxxxxxxxxxxxx",
+    "mixed_bytes": 197143,
+    "mixed_sha256": "85a99e29491bbbf6ec2448e2c7ae31682652b3c5c756c376cf07ad47d3715ffa",
+    "mixed_stdout": "Hello world",
+    "separate_set_rpath_bytes": 72320,
+    "separate_set_rpath_sha256": "1ac9dfda00eff9b2ff75ede01d36d43e9774635e0171dfdc1c2ae5ca9d90ffaf",
+    "observation": "The interpreter was already the requested spelling. The script executes the mixed output. The four official output hashes below reproduce the historical clean outputs. The script does not request a stack change."
+  },
+  "matched_historical_clean_output_sha256": {
+    "no-rpath": "85a99e29491bbbf6ec2448e2c7ae31682652b3c5c756c376cf07ad47d3715ffa",
+    "set-interpreter-same": "b340f33ecaf3c89ce2cff0e3e6e10f8d498958e8450cbebe7763a6c7ee712666",
+    "set-interpreter-long": "514e4faed69c3a42c6cc85385472bdef139b3a2b91e15bf91dbcd26a34638654",
+    "contiguous-note-sections.sh": "4f6bc926e9dbd1bbdb6f3cac0ff6dd583520f1be380d5dec66ad60f1eabc4155"
+  },
+  "prebuilt_failures": {
+    "page_size_print_before_any_mixed_edit": [
+      "no-rpath-alpha.sh",
+      "no-rpath-amd64.sh",
+      "no-rpath-armel.sh",
+      "no-rpath-armhf.sh",
+      "no-rpath-hurd-i386.sh",
+      "no-rpath-i386.sh",
+      "no-rpath-ia64.sh",
+      "no-rpath-kfreebsd-amd64.sh",
+      "no-rpath-kfreebsd-i386.sh",
+      "no-rpath-mips.sh",
+      "no-rpath-mipsel.sh",
+      "no-rpath-powerpc.sh",
+      "no-rpath-s390.sh",
+      "no-rpath-sh4.sh",
+      "no-rpath-sparc.sh"
+    ],
+    "initial_argv": "--page-size 4096 --print-rpath INPUT",
+    "diagnostic": "no such file or directory (error code: 2), empty filename",
+    "pie_powerpc": "Read the old path and its own interpreter, then refused --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx with interpreter and first RUNPATH has no representation in the supported ELF domain."
+  },
+  "cleanup": {
+    "private_tree_allocated_bytes": 46579712,
+    "retained": "Loaned candidate was independently copied and returned. Suite files, installed and private command, fixture sources, outputs and property scratch were removed after hashing."
+  }
+}
