@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T19:27:18Z",
+  "updated_utc": "2026-11-28T19:33:43Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -4247,25 +4247,25 @@
       "timed_self_review": {
         "interval_minutes": 30,
         "anchor_utc": "2026-11-28T08:32:47Z",
-        "next_due_utc": "2026-11-28T19:32:47Z",
+        "next_due_utc": "2026-11-28T20:02:47Z",
         "scope": "While this work is active, the orchestrator checks the goal and live plan against actual changes in supported operations, source guarantees and total maintained code. Check for previously recorded drift and decide whether to stop or redirect a line of work. Review outstanding processes, loans, build outputs, worktrees and branches for verified cleanup. Record the result here. A review at another time does not postpone the next scheduled review.",
         "latest": {
-          "due_utc": "2026-11-28T19:02:47Z",
-          "started_utc": "2026-11-28T19:02:47Z",
-          "completed_utc": "2026-11-28T19:03:37Z",
-          "decision": "Selected b978cf597 / 7f72072a remains 8231 maintained lines and 30 pass, 36 fail, 9 skip. Broader f8a30fd8c / f484a71c is 7954 lines and 64/1/10, pinned C++ 65/0/10. Root checked both native hashes. Research 1baec330 is 8295 lines (+64), 30/35/10, and has a fresh kernel check. The one upstream change is failure to skip, and the complete property script still fails. It fixes a real Nix/Conda package reference but retires no writer. The 85-line replacement NOTE proof needs 881 additional lines and selects only an absent-cache domain. Keep both experiments outside the product.",
-          "refutation": "The actual Conda source already has two qualified representatives in 7f72072a. Root independently executed Addition.input? followed by its actual qualify? and emitted the writes; relocated = public 96f54522 (two old absolute paths), fitting = a13680f4 (zero), byte-identical to the relocated broader package. Choosing the first source witness proves the path and can keep a dead prefix. A one-byte gold export is read through all 49 characters. Splitting its defining section from the active pool keeps both its original pointer and its string. The three links matter to following SET and REPLACE. An original running byte at VA 5680 vetoes the first placed directory and permits the eight-byte shift at equal file size. The ab/b Lean check also distinguishes two detached images with the same local held-byte mask.",
-          "next_decision": "Before adding a writer, derive the choice among the already source-qualified path assignments from what a relocated package observes. On exact Conda 38922684 the existing fitting assignment releases the old prefix and the selected relocated assignment leaves two copies. Check the other side on long gold ADD, a live SONAME, the 31-byte Nix neighbor and the same following SET. Distinguish absence of a sufficient offer from choosing an unsuitable existing one. In parallel, price the symbol reader rooted in its actual defining section, preserving numeric address, declared bytes or terminated string according to the consumer. The research trial costs 64 extra lines and retires no writer. Compare the actual whole editor and source implication before promotion.",
+          "due_utc": "2026-11-28T19:32:47Z",
+          "started_utc": "2026-11-28T19:32:47Z",
+          "completed_utc": "2026-11-28T19:33:43Z",
+          "decision": "Select the existing licensed opposite-mode fitting assignment first (29d32351e). The real Conda prefix, following version-owner rename and Nix suffix boundary distinguish it at the same 8,231 maintained lines / 440,235 bytes. Its 30/36/9 official entries and 17/8/5 seeded outcomes equal the prior release. The broader editor at 7,954 lines has 64/1/10. Full parity and a small common editor are open. Two optional proofs cost 63 and 142 Lean lines, with zero production declarations retired.",
+          "refutation": "Reading the original and requested paths and the current Nix edge misses a following SET. On the newly generated gold original, DT_STRSZ 438 and RUNPATH index 363 allow 75 bytes, while the request including NUL needs 281. With the already enlarged table, using index 363 for the requested path can overwrite an empty SONAME at index 437. Re-electing an empty string at index zero preserved the running glibc name and changed its independently readable operand. Restoring only detached old path bytes on an unshared input kept one registered Nix hash after ordinary SET; the other output had none. Both files ran the same providers. Treating a movable empty SONAME as necessarily pinning its index would repeat the representation trap.",
+          "next_decision": "Test the normal long ADD and subsequent SET with one derived terminal extension on the rebound pool. Account for a separately held numerical operand, a C string through NUL, termination at the old fixed VA and the surviving detached bytes. Compare the ordinary command with the existing +64-line trial and all 75 upstream verdicts before adoption. Definitions or a stand-alone observation proof alone cannot supply this missing operation.",
           "evidence": [
-            "../theory/ElfTheory/Addition.lean",
-            "denotation/tests/growth/gold-path-retirement.md",
-            "denotation/tests/growth/gold-path-retirement-suite.json",
-            "denotation/tests/growth/gold-path-strings.py",
-            "denotation/tests/growth/gold-pool-directory.py",
-            "denotation/tests/growth/needed-prefix.md#does-preserving-the-gold-note-require-reopening-the-scheduled-file",
-            "README.md#which-branch-contains-which-implementation"
+            "../theory/tests/upstream-suite.json#/opposite_mode_fitting_release",
+            "denotation/tests/growth/path-retirement-choice-suite.json",
+            "denotation/tests/growth/FittingReference.lean",
+            "denotation/tests/growth/GoldPathRoot.lean",
+            "denotation/tests/growth/gold-path-nix.py",
+            "../theory/ElfTheory/TableReplacement.lean",
+            "../theory/ElfTheory/TableExtent.lean"
           ],
-          "housekeeping": "Two canonical worktrees, one local Lean development branch and local C++ master. Archived the retired historical branch at the exact local comparison tag 03b09da90. All 150 commits outside the development branch remain accessible, and the new local tag refspec, 30 recovered source lookups and 270 support blobs verified. Active branch tracking now points to its same-named branch on the fork. The pinned proof overlays, package archives and pointer/directory probes completed earlier in this interval were released. New source checks on the alternative symbol reader and the exact Conda proof retain only their owners’ live scratch. Root file/offer and local fetch replays used self-removing directories. No new worktree, build installation or disposable branch."
+          "housekeeping": "Previous integration scratch (21,954,560 allocated bytes) was deleted after all releases. Two permanent worktrees, master and the sole working branch. The fork matches the verified release ledger at b77440201. The new root loan /tmp/elf-root-gold-contract-mn4wjspy contains the regenerated property case, pinned C++ comparator and Nix controls. The implementation reviewer copied and released the original. The package-replay reviewer is taking a separate copy. No disposable Git worktree or branch."
         },
         "previous_reviews": [
           {
@@ -4637,6 +4637,24 @@
               "production-cli-parity/option-reachability-67896975/selected-source-contracts.md"
             ],
             "housekeeping": "Verified the six named obsolete gold scratch paths absent, including the 54,747,136-byte first trial. Removed 17,731,584 allocated bytes from my own two verified native loans after registration and REMOVE replay. One pinned upstream comparator (1,155,072 allocated bytes) is live for the new test, with named ownership. Twelve orphaned modules from a failed comparison can be restored by hash from their existing donor, 8,204,288 bytes net released after its receipt. Both active worktrees and three existing branches remain. No private build is charged as a permanent dependency."
+          },
+          {
+            "due_utc": "2026-11-28T19:02:47Z",
+            "started_utc": "2026-11-28T19:02:47Z",
+            "completed_utc": "2026-11-28T19:03:37Z",
+            "decision": "Selected b978cf597 / 7f72072a remains 8231 maintained lines and 30 pass, 36 fail, 9 skip. Broader f8a30fd8c / f484a71c is 7954 lines and 64/1/10, pinned C++ 65/0/10. Root checked both native hashes. Research 1baec330 is 8295 lines (+64), 30/35/10, and has a fresh kernel check. The one upstream change is failure to skip, and the complete property script still fails. It fixes a real Nix/Conda package reference but retires no writer. The 85-line replacement NOTE proof needs 881 additional lines and selects only an absent-cache domain. Keep both experiments outside the product.",
+            "refutation": "The actual Conda source already has two qualified representatives in 7f72072a. Root independently executed Addition.input? followed by its actual qualify? and emitted the writes; relocated = public 96f54522 (two old absolute paths), fitting = a13680f4 (zero), byte-identical to the relocated broader package. Choosing the first source witness proves the path and can keep a dead prefix. A one-byte gold export is read through all 49 characters. Splitting its defining section from the active pool keeps both its original pointer and its string. The three links matter to following SET and REPLACE. An original running byte at VA 5680 vetoes the first placed directory and permits the eight-byte shift at equal file size. The ab/b Lean check also distinguishes two detached images with the same local held-byte mask.",
+            "next_decision": "Before adding a writer, derive the choice among the already source-qualified path assignments from what a relocated package observes. On exact Conda 38922684 the existing fitting assignment releases the old prefix and the selected relocated assignment leaves two copies. Check the other side on long gold ADD, a live SONAME, the 31-byte Nix neighbor and the same following SET. Distinguish absence of a sufficient offer from choosing an unsuitable existing one. In parallel, price the symbol reader rooted in its actual defining section, preserving numeric address, declared bytes or terminated string according to the consumer. The research trial costs 64 extra lines and retires no writer. Compare the actual whole editor and source implication before promotion.",
+            "evidence": [
+              "../theory/ElfTheory/Addition.lean",
+              "denotation/tests/growth/gold-path-retirement.md",
+              "denotation/tests/growth/gold-path-retirement-suite.json",
+              "denotation/tests/growth/gold-path-strings.py",
+              "denotation/tests/growth/gold-pool-directory.py",
+              "denotation/tests/growth/needed-prefix.md#does-preserving-the-gold-note-require-reopening-the-scheduled-file",
+              "README.md#which-branch-contains-which-implementation"
+            ],
+            "housekeeping": "Two canonical worktrees, one local Lean development branch and local C++ master. Archived the retired historical branch at the exact local comparison tag 03b09da90. All 150 commits outside the development branch remain accessible, and the new local tag refspec, 30 recovered source lookups and 270 support blobs verified. Active branch tracking now points to its same-named branch on the fork. The pinned proof overlays, package archives and pointer/directory probes completed earlier in this interval were released. New source checks on the alternative symbol reader and the exact Conda proof retain only their owners’ live scratch. Root file/offer and local fetch replays used self-removing directories. No new worktree, build installation or disposable branch."
           }
         ]
       },
