@@ -1,0 +1,145 @@
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -46,17 +46,120 @@
+     else page != 4096) do throw "ambiguous interpreter page mapping"
+   return offset
+ 
+-/-- Read through the first NUL in the mapped PT_INTERP pathname field. -/
++/-- The last LOAD mapping a byte supplies its access and its origin. The
++    end of a partially backed file page and the memory-only tail both give zero. -/
++def initialByte (src : ByteArray) (ps : Array Entry) (page va : Nat) : Option UInt8 := do
++  let load ← Header.pageOwner ps page va
++  guard (load.info &&& 4 != 0 && load.file.len ≤ load.extent)
++  match Header.fileOrigin load page va (va+1) with
++  | some off =>
++    guard (off < (src.size+page-1)/page*page)
++    return src[off]?.getD 0
++  | none => return 0
++
++/-- Read through the first NUL or the first inaccessible byte. Fuel is the
++    remaining address space of the ELF class, independent of the file extent. -/
++def cstring (atVA : Nat → Option UInt8) (fuel va : Nat) :=
++  go fuel va []
++where
++  go : Nat → Nat → List UInt8 → Option (List UInt8)
++    | 0, _, _ => none
++    | n+1, addr, rev => do
++      let b ← atVA addr
++      if b == 0 then return rev.reverse
++      go n (addr+1) (b::rev)
++
++theorem cstring_from_wire {atVA : Nat → Option UInt8} (xs : List UInt8)
++    (clean : 0 ∉ xs) (cap : xs.length < fuel)
++    (wire : (List.range' va (xs.length+1)).mapM atVA = some (xs ++ [0])) :
++    cstring atVA fuel va = some xs := by
++  suffices ∀ rev, cstring.go atVA fuel va rev = some (rev.reverse ++ xs) by exact this []
++  induction xs generalizing va fuel with
++  | nil =>
++    cases fuel <;> cases h : atVA va <;> simp_all [cstring.go,List.range'_succ]
++  | cons x xs ih =>
++    cases fuel with
++    | zero => simp at cap
++    | succ n =>
++      rw [List.length_cons,List.range'_succ,List.mapM_cons] at wire
++      cases h : atVA va <;> simp_all
++      rename_i c
++      cases h' : (List.range' (va+1) (xs.length+1)).mapM atVA <;> simp_all
++      obtain ⟨rfl,rfl⟩ := wire
++      simp [cstring.go,h,Ne.symm clean.1,ih cap h',List.append_assoc]
++
++def registered (src : ByteArray) (ps : Array Entry) (va : Nat) : Option ByteArray := do
++  let world := fun q => cstring (initialByte src ps q) ((Header.format src).limit-va) va
++  let pages := Header.pageSizes.filter (Header.compatible ps)
++  let q :: qs := pages | none
++  let name ← world q
++  guard (qs.all fun k => world k == some name)
++  return ⟨name.toArray⟩
++
++theorem registered_from_wire {src : ByteArray} {ps : Array Entry} {name : ByteArray}
++    (worlds : (Header.pageSizes.filter (Header.compatible ps)) ≠ [])
++    (clean : 0 ∉ name.data) (fits : va+name.size < (Header.format src).limit)
++    (wire : ∀ q ∈ Header.pageSizes.filter (Header.compatible ps),
++      (List.range' va (name.size+1)).mapM (initialByte src ps q) = some (name.data.toList ++ [0])) :
++    registered src ps va = some name := by
++  have each (q) (h : q ∈ Header.pageSizes.filter (Header.compatible ps)) :=
++    cstring_from_wire name.data.toList (by simpa using clean)
++      (by simpa using (show name.size < (Header.format src).limit-va by omega)) (by simpa using wire q h)
++  unfold registered
++  cases hp : Header.pageSizes.filter (Header.compatible ps) with
++  | nil => contradiction
++  | cons head tail =>
++    have first := each head (by simp [hp])
++    have rest : tail.all (fun q => cstring (initialByte src ps q) ((Header.format src).limit-va) va == some name.data.toList) = true := List.all_eq_true.mpr (fun q h => beq_iff_eq.mpr (each q (by simp [hp,h])))
++    simp only [List.all_eq_true,beq_iff_eq] at rest
++    simp [first,guard]
++    rw [ite_eq_left rest]; rfl
++
++def lastInterp (t : Table) : E Entry :=
++  (t.2.findRev? (·.kind == 3)).elim (.error "missing PT_INTERP") .ok
++
++private theorem single (t : Table) (one : t.2.countP (·.kind == 3) = 1) :
++    lastInterp t = firstInterp t := by
++  let rs := t.2.toList.filter (·.kind == 3)
++  have size : rs.length = 1 := by simpa only [rs,← List.countP_eq_length_filter,Array.countP_toList] using one
++  obtain ⟨p,only⟩ := List.length_eq_one_iff.mp size
++  have a : rs.head? = some p := by simp [only]
++  have b : rs.getLast? = some p := by simp [only]
++  simp [rs] at a b
++  rw [← Array.toList_reverse,Array.find?_toList] at b
++  simp [lastInterp,firstInterp,Array.findRev?_eq_find?_reverse,a,b]
++
++
++/-- Use the last PT_INTERP in the nominal program directory. On a single
++    affine source, the checked full window already contains the same prefix. -/
+ def mappedName (src : ByteArray) : E ByteArray := do
+   let t ← rows src true
+-  let p ← firstInterp t
+-  let offset ← mappedOffset t p
+-  StringPool.lookup ((Area.mk offset p.file.len).bytes src) 0
++  let p ← lastInterp t
++  let direct := do
++    let off ← mappedOffset t p
++    StringPool.lookup ((Area.mk off p.file.len).bytes src) 0
++  match direct with
++  | .ok name => return name
++  | .error e => (registered src t.2 p.va).elim (.error e) .ok
++
++/-- On a split or clipped mapping the mapped C string is computed solely from
++    the successful original byte readings through its first NUL. -/
++theorem mappedName_from_wire {src name : ByteArray} {t : Table} {p : Entry}
++    (rowsFound : rows src true = .ok t) (last : lastInterp t = .ok p)
++    (split : (mappedOffset t p).isOk = false)
++    (worlds : (Header.pageSizes.filter (Header.compatible t.2)) ≠ [])
++    (clean : 0 ∉ name.data) (fits : p.va+name.size < (Header.format src).limit)
++    (wire : ∀ q ∈ Header.pageSizes.filter (Header.compatible t.2),
++      (List.range' p.va (name.size+1)).mapM (initialByte src t.2 q) =
++        some (name.data.toList ++ [0])) : mappedName src = .ok name := by
++  have eq := registered_from_wire worlds clean fits wire
++  cases h : mappedOffset t p <;>
++    simp_all [mappedName,bind,Except.bind,Except.isOk,Except.toBool]
+ 
+ def coherent (s : Site) (progs : Table) (p : Entry) : Bool :=
+   s.entry.kind == 1 && s.entry.va == p.va && s.entry.file.pos == p.file.pos &&
+   s.entry.file.len == p.file.len && (mappedOffset progs p).toOption == some p.file.pos &&
+-  progs.2.all (fun r => r.kind != 3 || r.base == p.base)
++  progs.2.countP (·.kind == 3) == 1
+ 
+ private def sectionFields (src : ByteArray) (s : Site) (va : Nat) (raw : ByteArray) (held : List Area := []) : E Header.Writes := do
+   let some index := s.table.2.findIdx? (·.base == s.entry.base) | throw "missing elected section"
+@@ -244,7 +347,7 @@
+     simpa only [Area.bytes,Area.stop,← hpre,← hw,hold] using middle pre (path.push 0) post
+   have eqs := mapped
+   simp only [coherent,Bool.and_eq_true,beq_iff_eq,and_assoc] at eqs
+-  obtain ⟨_,_,posEq,lenEq,offset,_⟩ := eqs
++  obtain ⟨_,_,posEq,lenEq,offset,uniqueRows⟩ := eqs
+   have ho : mappedOffset t p = .ok p.file.pos := by
+     cases e : mappedOffset t p <;> simp_all [Except.toOption]
+   have pseg : p.file.bytes (pre ++ path.push 0 ++ post) = path.push 0 := by
+@@ -260,6 +363,6 @@
+   · simp [named,f,seg,counted_path,bind,Except.bind,pure,Except.pure]
+   · simp [printName,named,f,seg,counted_path,zeroRead,bind,Except.bind,pure,Except.pure]
+   · simp [runtime,g,first,pseg,kr,bind,Except.bind]
+-  · simp [mappedName,g,first,ho,pseg,zeroRead,bind,Except.bind]
++  · simp only [mappedName,g,single t uniqueRows,first,ho,bind,Except.bind,pure,Except.pure,pseg,zeroRead]
+ 
+ end Editor.Interpreter
