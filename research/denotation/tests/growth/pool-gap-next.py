@@ -13,7 +13,7 @@ rename = ["--replace-needed", "libold.so", "box"]
 path = (b"$ORIGIN:" + b"a:"*4335)[:4335]
 
 
-def observe(file, va):
+def observe(file, va, env=None):
     child = """import ctypes as c, os, sys
 ld = c.CDLL(None)
 ld.dlopen.argtypes = [c.c_char_p, c.c_int]
@@ -28,7 +28,7 @@ assert ld.dladdr(c.cast(d.call,c.c_void_p), c.byref(a)) and d.x() == 7
 print(d.call(),getattr(d,"old.so")(),c.string_at(a[1]+int(sys.argv[2]),1)[0])"""
     def load(binding):
         return subprocess.run([sys.executable,"-c",child,file,str(va),binding],
-                              env=common["ENV"],capture_output=True)
+                              env=common["ENV"] if env is None else env,capture_output=True)
     lazy, eager = load("RTLD_LAZY"), load("RTLD_NOW")
     assert (lazy.returncode,lazy.stdout,lazy.stderr) == (eager.returncode,eager.stdout,eager.stderr)
     return lazy, tuple(map(int,lazy.stdout.split()))
