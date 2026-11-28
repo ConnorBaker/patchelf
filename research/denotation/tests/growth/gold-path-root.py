@@ -14,7 +14,7 @@ rows, pin, repo, env = (fixture[k] for k in ("rows", "PIN", "ROOT", "ENV"))
 run = sp.run
 long = "/lib/" + "r"*200
 
-def compare(work, selected, broader, lean=None, append_source=None, nix=None):
+def compare(work, selected, broader, lean=None, append_source=None, nix=None, retired=None):
     script = sp.check_output(["git", "-C", repo, "show", pin + ":tests/property-rewrite.sh"])
     result = run(["sh", "-e"], cwd=work, input=script, capture_output=True,
                  env=env | dict(PATH="/usr/bin:/bin", LC_ALL="C", PATCHELF=str(selected),
@@ -133,7 +133,7 @@ __attribute__((constructor)) static void watch(void) { dl_iterate_phdr(report,NU
         assert run([*proof,work/"duplicate-earlier",long],capture_output=True).returncode == 1
     late = run_path(here/"gold-path-provider.py")["check"](work, selected, broader, app, provider, rows, env)
     if nix:
-        run_path(here/"gold-path-nix.py")["check"](app,provider,late,rows,env,nix[0].resolve(),broader,nix[1].resolve())
+        run_path(here/"gold-path-nix.py")["check"](app,provider,late,rows,env,nix[0].resolve(),broader,nix[1].resolve(),retired.resolve() if retired else None)
     print("original, published (DT_STRSZ, DT_STRTAB VA, RUNPATH index):", readings)
     print("sha256 original, broader:",*[hashlib.sha256(f.read_bytes()).hexdigest() for f in (app,out)])
 
@@ -144,6 +144,9 @@ if __name__ == "__main__":
     parser.add_argument("old_lean", type=Path, nargs="?")
     parser.add_argument("--append-source", type=Path, help="Lean SDK with the changed editor's LEAN_PATH")
     parser.add_argument("--nix", type=Path, nargs=2, metavar=("ED2C","PINNED_CPP"), help="compare registered dependencies after ADD and SET")
+    parser.add_argument("--nix-retired", type=Path, help="also check an editor expected to retire the unshared bound path copies")
     args = parser.parse_args()
+    if args.nix_retired and not args.nix:
+        parser.error("--nix-retired requires --nix")
     with tempfile.TemporaryDirectory(prefix="elf-gold-root-") as tmp:
-        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source, args.nix)
+        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source, args.nix, args.nix_retired)

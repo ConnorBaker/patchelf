@@ -23,7 +23,7 @@ __attribute__((constructor)) static void observe(void) {
 """
 
 
-def check(stock,first,second,rows,env,selected,broader,upstream):
+def check(stock,first,second,rows,env,selected,broader,upstream,retired=None):
     with tempfile.TemporaryDirectory(prefix='g.',dir='/tmp') as tmp:
         work = Path(tmp)
         provider = work/'provider'
@@ -78,8 +78,11 @@ def check(stock,first,second,rows,env,selected,broader,upstream):
             src.write_bytes(b)
             src.chmod(0o755)
             assert len(observe(src,True,42))==1
-            for a,tool,flags in [('selected',selected,[]),('broader',broader,[]),('upstream',upstream,[]),
-                                 ('upstream-keep',upstream,['--no-clobber-old-sections'])]:
+            tools = [('selected',selected,[]),('broader',broader,[]),('upstream',upstream,[]),
+                     ('upstream-keep',upstream,['--no-clobber-old-sections'])]
+            if retired is not None:
+                tools.append(('retired',retired,[]))
+            for a,tool,flags in tools:
                 added = write(tool,flags,'--add-rpath',arg,src,'add-'+a)
                 assert sp.check_output([tool,'--print-rpath',added]).strip()==os.fsencode(alias)+b':'+arg.encode()
                 add_offsets = observe(added,True,42)
@@ -88,6 +91,8 @@ def check(stock,first,second,rows,env,selected,broader,upstream):
                 alias.symlink_to(eligible)
                 setters = [('selected',selected,[]),('broader',broader,[]),('upstream',upstream,[])] if tool!=upstream else [
                     ('upstream',upstream,[]),('upstream-keep',upstream,['--no-clobber-old-sections'])]
+                if retired is not None:
+                    setters.append(('retired',retired,[]))
                 for s,setter,more in setters:
                     out = write(setter,more,'--set-rpath','$ORIGIN/release',added,'final')
                     assert sp.check_output([setter,'--print-rpath',out])==b'$ORIGIN/release\n'

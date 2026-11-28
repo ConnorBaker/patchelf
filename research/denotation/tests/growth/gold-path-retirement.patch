@@ -1,0 +1,122 @@
+--- a/theory/ElfTheory/PathFitting.lean
++++ b/theory/ElfTheory/PathFitting.lean
+@@ -51,6 +51,35 @@
+ theorem Slot.keeps (s : Slot src name) (a : Area) (member : a ∈ s.keep) (bound : a.stop ≤ src.size) :
+     a.bytes (emit src s.writes) = a.bytes src := OldStorage.emit_keeps _ _ _ _ s.frame member bound
+ 
++/-- The changing reader releases its old body except for independently owned bytes. -/
++def retireBody (pos : Nat) (held : List Area) (old : ByteArray) : ByteArray :=
++  (⟨old.data.mapIdx fun k b => if held.any (fun a => a.pos ≤ pos+k && pos+k < a.stop) then b else 88⟩ : ByteArray).push 0
++
++/-- At every non-X original character, preserving it is equivalent to another
++    observation owning that position. The old terminator is supplied separately. -/
++
++theorem retained_iff (h : k < old.size) (nonX : old[k] ≠ 88) :
++    (retireBody pos held old)[k]! = old[k] ↔ ∃ a ∈ held, a.pos ≤ pos+k ∧ pos+k < a.stop := by
++  unfold retireBody
++  rw [ByteArray.getElem!_push_lt _ _ _ (by change k < (_ : Array UInt8).size; simpa only [Array.size_mapIdx,ByteArray.size_data] using h)]
++  rw [getElem!_pos _ _ (by change k < (_ : Array UInt8).size; simpa only [Array.size_mapIdx,ByteArray.size_data] using h)]
++  simp only [ByteArray.getElem_eq_getElem_data,Array.getElem_mapIdx,List.any_eq_true,
++    Bool.and_eq_true,decide_eq_true_eq]
++  split <;> simp_all [ByteArray.getElem_eq_getElem_data,eq_comm]
++
++/-- Raw observations and all other elected names retain their own byte intervals. -/
++def reservations? (src : ByteArray) (o : Removal.Original src) (l : NeededRead.Layout)
++    (role : NeededRead.Role) (idx : Nat) (targets : List Area) (extra : List Area := []) : Option (List Area) := do
++  let keep ← l.refs.filterMapM fun r => do
++    let i ← Word.readAt src r.word.pos r.word.len
++    let n ← r.name src
++    if r.role == role && r.pool.pos == l.pool.pos && i == idx then return none
++    return some (Area.mk (r.pool.pos+i) (n.size+1))
++  let q := PoolUses.queryWith extra src.size l
++  let _ ← (q.run src).toOption
++  let subscribed ← Removal.subscribers? src o.root o.rows targets
++  return l.frame ++ l.refs.map (·.word) ++ q.spans src ++ subscribed ++ keep
++
+ /-- Acquire a singleton path at the same index in the three co-origin, equally
+     bounded pools. A different mode or more occurrences can use the row inverse. -/
+ def acquire? (src : ByteArray) (o : Removal.Original src) (tag : Nat) (name : ByteArray) : Option (Slot src name) := do
+@@ -63,15 +92,7 @@
+   let pos := l.pool.pos + idx
+   let area := Area.mk pos (old.size+1)
+   let role := if tag == 15 then NeededRead.Role.rpath else .runpath
+-  let keep ← l.refs.filterMapM fun r => do
+-    let i ← Word.readAt src r.word.pos r.word.len
+-    let n ← r.name src
+-    if r.role == role && r.pool.pos == l.pool.pos && i == idx then return none
+-    return some (Area.mk (r.pool.pos+i) (n.size+1))
+-  let q := PoolUses.query src.size l
+-  let _ ← (q.run src).toOption
+-  let subscribed ← Removal.subscribers? src o.root o.rows [area]
+-  let kept := l.frame ++ l.refs.map (·.word) ++ q.spans src ++ subscribed ++ keep
++  let kept ← reservations? src o l role idx [area]
+   let free := kept.foldl (fun n a => if a.overlaps area then min n (a.pos-pos) else n) old.size
+   if paid : (name.size < min free old.size ∨ old.size ≤ free ∧ name.size = old.size) ∧ 0 ∉ name.data then
+     if frame : preserves src kept [(pos,StringPool.fillPath old name free)] then
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -19,9 +19,28 @@
+     some (choice.index,choice.bytes)
+   else none
+ 
++/-- The changing path's previous wire may retire at both pool origins. Subscribers
++    select original physical bytes before rebinding and surviving names after it. -/
++private def retired? {src : ByteArray} (p : TableReplacement.Plan src) (o : Removal.Original src)
++    (file name : ByteArray) : Option Writes := do
++  let [(tag,i)] := o.rows.filter (fun r => r.1 == 15 || r.1 == 29) | return []
++  let role := if tag == 29 then NeededRead.Role.runpath else NeededRead.Role.rpath
++  let a := TableExtent.original p.original
++  let some old := Indirect.spelling (a.bytes src) i | return []
++  if old == name then return []
++  let starts := [a.pos+i,p.fields.target.pos+i].eraseDups
++  let sites := starts.map (Area.mk · (old.size+1))
++  let before ← Removal.subscribers? src o.root o.rows sites
++  let fresh ← Removal.original? file
++  let after ← PathFitting.reservations? file fresh p.layout role i sites sites
++  let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++  let notes' ← ((ResolutionNote.carrierAreas file.size).run.run file).toOption
++  let held := before ++ notes ++ notes' ++ after
++  return starts.map fun pos => (pos,PathFitting.retireBody pos held old)
++
+ /-- Project the requested spellings onto the existing table binding. The new tail
+     may be written only where all originally enlisted object and name reads agree. -/
+-private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : Option Writes := do
++private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List ByteArray) (moved : Bool) (tag : Nat) : Option Writes := do
+   let ⟨l,el⟩ ← (VersionOwners.Runtime.route src).attach
+   let ⟨roles,er⟩ ← (VersionOwners.observeWith (some l) (·.name src)).attach
+   let base := TableExtent.original l
+@@ -34,7 +53,8 @@
+   let keep := p.layout.frame ++ ((PoolUses.queryWith p.sites file.size p.layout).spans file) ++
+     ((PoolUses.query file.size p.layout).spans file) ++ [base,⟨p.fields.target.pos,base.len⟩]
+   guard (p.fields.target.stop ≤ file.size && preserves file keep ws)
+-  return p.fields.schedule src ++ ws
++  let clean ← if tag == 29 || tag == 15 then retired? p orig file (names.headD .empty) else some []
++  return p.fields.schedule src ++ ws ++ clean
+ 
+ inductive Selection where | needed | soname | rpath | runpath
+   deriving DecidableEq
+@@ -225,13 +245,13 @@
+       let [n] := ns | none
+       let slot ← PathFitting.acquire? src orig (← opposite) n
+       binding slot.writes
+-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns (how == .relocated)).bind binding)
++    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src orig ns (how == .relocated) tag).bind binding)
+   let file := emit src stage
+   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
+       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
+       LoadMapping.agrees orig.root.programs o.root.programs then
+     let ⟨current,prior⟩ ← (which.read o).attach
+-    let visible := fun xs : List (List ByteArray) => if how == .fitting then xs.map (which.replace ns) else xs
++    let visible := fun xs : List (List ByteArray) => if which.isPath then xs.map (which.replace ns) else xs
+     if agreement : visible current = visible before then
+       let old := which.rows o.rows.dropLast
+       let live := occupants tag old indices
+@@ -259,7 +279,7 @@
+           unfold Removal.roleNames; rw [ix]
+           have result := Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some current from prior) fun t m os found =>
+             (answers t m).trans (congrArg some (wanted_names which t ns _ found))
+-          cases how <;> simp_all [visible,ns]
++          by_cases projected : which.isPath <;> simp_all [visible,ns]
+         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
+           cases which with
+           | needed =>
