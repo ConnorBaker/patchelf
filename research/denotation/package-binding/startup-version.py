@@ -13,8 +13,12 @@ CASE = runpy.run_path(str(Path(__file__).with_name("version-index.py")))
 ROOT, ROW, NOMINAL = 0x1fe8c, CASE["ROW"], CASE["NOMINAL"]
 
 
-def guest(file,mode,old,new):
+def guest(file,mode,*coordinates):
     lib = c.CDLL(file,mode=mode)
+    if not coordinates:
+        print(lib.second_need(),lib.answer())
+        return
+    old,new = coordinates
     lm = c.POINTER(c.c_size_t)()
     info = c.CDLL(None).dlinfo
     info.argtypes = [c.c_void_p,c.c_int,c.c_void_p]
@@ -108,38 +112,46 @@ def exchange_labels(src):
 
 def check(work, tool, historical, follow=None):
     seed,_ = CASE["prepare"](work)
-    for name,hit in [("overlap",True),("neighbor",False),("separate",True),("gained",False)]:
+    for name,hit in [("overlap",True),("neighbor",False),("separate",True),("gained",False),("writes15",True)]:
         src = work/name
         raw = source(seed,hit)
-        if name == "separate":
+        if name == "writes15":
+            struct.pack_into("<q",raw,0x460+16,15<<48)
+        elif name == "separate":
             raw = separate(raw)
         elif name == "gained":
             raw = gained(seed)
         src.write_bytes(raw)
-        def observe(file):
-            b = file.read_bytes()
-            table = CASE["get"](b,64+2*56+8)
-            assert CASE["get"](b,table+14*16)==0x6ffffff0
-            ptr = CASE["get"](b,table+14*16+8)
+        def observe(file,inspect_words=True):
+            # The archived layouts offer additional diagnostic readings at two known VAs.
+            ptr, coordinates = None, []
+            if inspect_words:
+                b = file.read_bytes()
+                table = CASE["get"](b,64+2*56+8)
+                assert CASE["get"](b,table+14*16)==0x6ffffff0
+                ptr = CASE["get"](b,table+14*16+8)
+                coordinates = [str(ROOT),str(ptr)]
             readings = []
             for mode in (os.RTLD_LAZY,os.RTLD_NOW):
-                r = sp.check_output([sys.executable,"-B",__file__,"guest",file,str(mode),str(ROOT),str(ptr)],text=True,
+                r = sp.check_output([sys.executable,"-B",__file__,"guest",file,str(mode),*coordinates],text=True,
                                     env={k:v for k,v in os.environ.items() if not k.startswith("LD_")})
                 readings.append(tuple(map(int,r.split())))
             assert readings[0] == readings[1], (name,readings)
             return ptr,readings[0]
-        old = 4 if hit else 15
-        before = (old,old,99 if hit else 61,35)
+        old = 4 if hit and name != "writes15" else 15
+        before = (old,old,99 if old == 4 else 61,35)
         assert observe(src) == (ROOT,before)
         if name != "separate":
             changed = work/(name+".exchange")
             changed.write_bytes(exchange_labels(raw))
             assert sp.check_output([tool,"--print-rpath",changed]) == b"$ORIGIN/new\n"
-            key = 4 if hit else 29
-            assert observe(changed) == (ROOT,(key,key,before[2],35))
-            CASE["moved_dependency"](follow,changed,ROOT+2,(35,before[2],key))
+            key = old if hit else 29
+            expected_call = 99 if name == "writes15" else before[2]
+            assert observe(changed) == (ROOT,(key,key,expected_call,35))
+            if expected_call == before[2]:
+                CASE["moved_dependency"](follow,changed,ROOT+2,(35,before[2],key))
         dump = sp.check_output(["readelf","-rDW",src],text=True)
-        assert "R_AARCH64_ABS64" in dump and "4000000000000" in dump
+        assert "R_AARCH64_ABS64" in dump and f"{(15 if name == 'writes15' else 4)<<48:x}" in dump
         out = work/(name+".out")
         q=sp.run([tool,"--print-rpath","--set-rpath","$ORIGIN/new","--output",out,src],capture_output=True)
         assert q.stdout==b"$ORIGIN/old\n",q
@@ -150,11 +162,13 @@ def check(work, tool, historical, follow=None):
         expected=before
         if historical and name=="overlap": expected=(4,15,61,35)
         if historical and name=="gained": expected=(15,4,99,35)
-        ptr,actual = observe(out)
-        assert actual[2:] == expected[2:], (name,actual,expected)
+        ptr,actual = observe(out,inspect_words=historical)
+        assert actual[-2:] == expected[-2:], (name,actual,expected)
         if historical:
             assert actual == expected and ptr == {"separate":ROOT, "gained":0x1fe7c}.get(name,NOMINAL)
-        print(name,hex(ptr),actual)
+        if actual[-2:] == before[-2:]:
+            CASE["moved_dependency"](follow,out,None,(before[-1],before[-2]))
+        print(name,hex(ptr) if ptr is not None else "calls",actual)
 
 
 if __name__=="__main__":

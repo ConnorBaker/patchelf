@@ -15,6 +15,9 @@ CASE = ROOT / "research/production-cli-parity/runtime-path-stop/version-symbol-a
 ROW, NOMINAL, AUX = 65168, 766, 798
 GUEST = """import ctypes as c, sys
 h = c.CDLL(sys.argv[1], mode=int(sys.argv[2]))
+if len(sys.argv)==3:
+    print(h.answer(), h.second_need())
+    sys.exit(0)
 info = (c.c_void_p*4)()
 assert c.CDLL(None).dladdr(c.cast(h.answer,c.c_void_p), c.byref(info)) and info[1]
 def held(): return c.string_at(info[1]+int(sys.argv[3]),1)[0]
@@ -70,7 +73,9 @@ def calls(p,addr,symbol=None):
     clean = {k:v for k,v in os.environ.items() if not k.startswith('LD_')}
     res = []
     for mode in (os.RTLD_LAZY,os.RTLD_NOW):
-        args=[sys.executable,'-c',GUEST,p,str(mode),str(addr)]
+        args=[sys.executable,'-c',GUEST,p,str(mode)]
+        if addr is not None:
+            args.append(str(addr))
         if symbol:
             args.append(symbol)
         q = subprocess.run(args,capture_output=True,env=clean)
