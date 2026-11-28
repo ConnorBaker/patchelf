@@ -177,4 +177,56 @@ theorem interposed {w : World a b} {p : Package} {k : Nat} (h : Available w p id
   simp only [Except.map,List.getElem?_map,atCall,Option.map_some,Except.ok.injEq,Option.some.injEq] at eq
   exact different (congrArg Binding.defining eq)
 
+def renameSymbols (σ : Name → Name) (p : Package) : Package := {p with
+  imports := p.imports.map fun i => {i with symbol := σ i.symbol}}
+
+/-- Only the originally consulted definitions, through the first eligible hit inclusive. -/
+def Consulted (xs : List obj) (query : obj → Option val) :=
+  xs.take (xs.findIdx (fun o => (query o).isSome) + 1)
+
+private theorem lookup_congr (xs : List obj) (f g : obj → Option val) (tag : obj → val → result)
+    (agree : ∀ o ∈ Consulted xs f, f o = g o) :
+    xs.findSome? (fun o => (f o).map (tag o)) = xs.findSome? (fun o => (g o).map (tag o)) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    cases e : f x with
+    | none =>
+      simp [Consulted,List.findIdx_cons,e] at agree
+      simpa [e,← agree.1] using ih agree.2
+    | some v =>
+      have first := agree x (by simp [Consulted,List.findIdx_cons,e])
+      simp [e,← first]
+
+/-- Check the renamed providers' declarations for each reached caller query. -/
+def SymbolCorrespondence (w : World obj val) (p : Package) (σ : Name → Name)
+    (defs : obj → Name → Name → Option val) : Prop :=
+  let r := run (search w p.runpath) ⟨p.needed,none⟩ w.resident
+  let scope := w.scope (p.needed.zip (r.selected.map w.object))
+  r.stop = .done → p.strong.findSome? (checkVersion w r.residents) = none →
+    ∀ i ∈ p.imports, (resident i.owner r.residents).isSome →
+    ∀ o ∈ Consulted scope (w.definition · i.symbol i.version), w.definition o i.symbol i.version = defs o (σ i.symbol) i.version
+
+theorem interpret_renameSymbols (w : World obj val) (p : Package) (σ : Name → Name)
+    (defs : obj → Name → Name → Option val) (h : SymbolCorrespondence w p σ defs) :
+    interpret w p = interpret {w with definition := defs} (renameSymbols σ p) := by
+  unfold SymbolCorrespondence at h
+  simp only [interpret,renameSymbols,show search {w with definition := defs} p.runpath = search w p.runpath from rfl,
+    show checkVersion {w with definition := defs} = checkVersion w from rfl]
+  generalize run (search w p.runpath) ⟨p.needed,none⟩ w.resident = front at h ⊢
+  let loaded := p.needed.zip (front.selected.map w.object)
+  let renameI (i : Import) := {i with symbol := σ i.symbol}
+  cases dep : front.stop <;> simp only [reduceCtorEq, ↓reduceIte, bind, Except.bind] <;> try rfl
+  cases ver : p.strong.findSome? (checkVersion w front.residents) <;> simp only [List.mapM_map] <;> try rfl
+  have same (i : Import) (mem : i ∈ p.imports) : binding w front.residents loaded i =
+      binding {w with definition := defs} front.residents loaded (renameI i) := by
+    cases owner : resident i.owner front.residents with
+    | none => simp [binding,renameI,owner]
+    | some n =>
+      have past := lookup_congr (w.scope loaded) (w.definition · i.symbol i.version) (defs · (σ i.symbol) i.version)
+        (fun o => Binding.mk (w.object n) o) (h dep ver i mem (show (resident i.owner front.residents).isSome by simp [owner]))
+      simp only [binding,renameI,owner,past]
+  simpa using (List.mapM_subtype (l := p.imports.attach) (f := fun i => binding w front.residents loaded i.val)
+    (g := binding {w with definition := defs} front.residents loaded ∘ renameI) same)
+
 end PackageBinding
