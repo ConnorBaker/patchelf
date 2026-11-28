@@ -41,6 +41,43 @@ def object_at(raw, va):
     struct.pack_into("<BBHQQ",raw,at,1,0,0xfff1,va,1)
 
 
+def header_section(source, target, byte):
+    """Give a section reader one byte of the first LOAD's p_filesz."""
+    raw = bytearray(source.read_bytes())
+    ps, ss = rows(raw)
+    load = next(at for at, ph in ps if ph[0] == 1)
+    pos = load + 32 + byte
+    names = ss[struct.unpack_from("<H", raw, 62)[0]][1][4]
+    site, original = next((at, s) for at, s in ss if raw.startswith(b".comment\0", names+s[0]))
+    assert all(s[1] in (0, 8) or not s[4] <= pos < s[4]+s[5] for _, s in ss)
+    raw[names+original[0]:names+original[0]+8] = b".watched"
+    struct.pack_into("<Q", raw, site+8, 0)
+    struct.pack_into("<QQ", raw, site+24, pos, 1)
+    struct.pack_into("<Q", raw, site+56, 0)
+    target.write_bytes(raw)
+    return pos
+
+
+def header_subscribers(tool, original):
+    for byte in (0, 2):
+        src = original.parent/f"header-{byte}.so"
+        pos = header_section(original, src, byte)
+        dump = ["readelf", "-x", ".watched"]
+        before = common["run"](*dump, src).stdout
+        value, = [line.split()[1] for line in before.splitlines() if line.lstrip().startswith(b"0x")]
+        assert value == src.read_bytes()[pos:pos+1].hex().encode()
+        assert common["live"](src, src, 31)
+        out = original.parent/f"header-out-{byte}.so"
+        out.write_bytes(b"existing output")
+        result = subprocess.run([tool, "--set-rpath", path, "--output", out, src], capture_output=True)
+        if result.returncode:
+            assert byte == 0 and out.read_bytes() == b"existing output"
+        else:
+            assert common["run"](*dump, out).stdout == before
+            assert common["run"](tool, "--print-rpath", out).stdout == path+b"\n"
+            assert common["live"](out, src, 31)
+
+
 def continuation(tool, src, original, dest, seen):
     out = common["published"](tool,src,rename,dest)
     raw = out.read_bytes()
@@ -105,6 +142,7 @@ def aliases(tool, src):
 
 def check(work, tool, before):
     original = common["build"](work)
+    header_subscribers(tool, original)
     raw = bytearray(original.read_bytes())
     object_at(raw,968)
     watched = work/"watched.so"
@@ -112,6 +150,20 @@ def check(work, tool, before):
     for idx,(source,seen) in enumerate([(original,79),(watched,0)]):
         first = common["published"](tool,source,["--set-rpath",path],f"first-{idx}")
         continuation(tool,first,source,f"second-{idx}",seen)
+        args = [*rename, "--set-rpath", path]
+        joined = common["published"](tool, source, args, f"joined-{idx}")
+        raw = joined.read_bytes()
+        assert common["run"](tool, "--print-rpath", "--print-needed", joined).stdout == path+b"\nbox\n"
+        assert b"File: box " in common["run"]("readelf", "-VW", joined).stdout
+        _, answers = observe(joined, 968)
+        assert answers[:2] == (79, 46)
+        if source == watched:
+            assert answers[2] == seen
+        queried = work/f"joined-printed-{idx}"
+        for flags, expected in [(["--print-rpath"], b"\n"), (["--print-needed"], b"libold.so\n"),
+                                (["--print-rpath", "--print-needed"], b"\nlibold.so\n")]:
+            reply = common["run"](tool, *flags, *args, "--output", queried, source)
+            assert reply.stdout == expected and queried.read_bytes() == raw
         if source == original:
             aliases(tool,first)
         if before:
