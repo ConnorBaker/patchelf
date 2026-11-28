@@ -1,0 +1,32 @@
+--- a/theory/ElfTheory/RelocationTargets.lean
++++ b/theory/ElfTheory/RelocationTargets.lean
+@@ -58,6 +58,7 @@
+       let p := a.pos+stride*i
+       let info ← field f (p+w) w
+       let k := info % cut
++      let symbol := k == glob || (machine == 183 && k == 257)
+       require (i ≥ relatives || info == relative)
+       if k == 0 then continue
+       let addend ← if f.wide then field f (p+2*w) w else pure 0
+@@ -65,9 +66,10 @@
+         require (ptr == main && info == relative)
+         if f.wide then referents := ⟨addend,1⟩ :: referents
+       else
+-        require (k == (if ptr == main then glob else jump) && addend == 0)
++        require ((if ptr == main then symbol else k == jump) && addend == 0)
+         let ordinal := info / cut
+-        if (!f.wide || k == glob) && ordinal != 0 then
++        require (k != 257 || ordinal != 0)
++        if (!f.wide || symbol) && ordinal != 0 then
+           let sym ← one 6
+           let entry := f.pick 16 24
+           require ((← one 11) == entry)
+@@ -77,7 +79,7 @@
+           let owner ← field f (row.pos+f.pick 14 6) 2
+           let infoByte ← field f (row.pos+f.pick 12 4) 1
+           if owner != 0 then
+-            require (owner < 0xff00 && infoByte%16 != 10) -- IFUNC computes a target at startup.
++            require (k != 257 && owner < 0xff00 && infoByte%16 != 10) -- IFUNC computes a target at startup.
+             let address ← field f (row.pos+w) w
+             let size ← field f (row.pos+2*w) w
+             let memory := Area.mk address (max 1 size)
