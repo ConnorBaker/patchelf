@@ -70,7 +70,30 @@ def calls(p,addr):
         res.append(tuple(map(int,q.stdout.split())) if q.returncode==0 else q.returncode)
     return res
 
-def check(w,old=None,candidate=None):
+def moved_dependency(tool, source, addr, expected):
+    if tool is None:
+        return
+    old, new = 'libhiapi.so', 'libhiqpi.so'
+    with tempfile.TemporaryDirectory(prefix='moved-', dir=source.parent) as tmp:
+        moved = Path(tmp)
+        requester, provider = moved/'requester.so', moved/'new'/new
+        provider.parent.mkdir()
+        shutil.copyfile(source.parent/'new'/old, provider)
+        replace = ['--replace-needed', old, new, '--output']
+        assert subprocess.check_output([tool, '--print-needed', *replace, requester, source]) == (old+'\n').encode()
+        assert subprocess.check_output([tool, '--print-needed', requester]) == (new+'\n').encode()
+        version_info = subprocess.check_output(['readelf','--version-info','-W',requester])
+        owners = [line.split(b'File: ',1)[1].split()[0] for line in version_info.splitlines() if b'File: ' in line]
+        assert owners == [new.encode()]
+        assert calls(requester, addr) == [expected, expected]
+        provider.unlink()
+        assert all(isinstance(rc, int) and rc != 0 for rc in calls(requester, addr))
+        repeat = moved/'repeat.so'
+        subprocess.run([tool, *replace, repeat, requester], check=True)
+        assert repeat.read_bytes() == requester.read_bytes()
+    print(f'{source.name} after REPLACE and move: {expected}, withdrawal and repeat checked')
+
+def check(w,old=None,candidate=None,follow=None,require_candidate=False):
     orig,roots = prepare(w)
     files = {}
     def observe(name,b,addr,expected):
@@ -85,6 +108,14 @@ def check(w,old=None,candidate=None):
             assert all(isinstance(rc,int) and rc!=0 for rc in calls(file,AUX))
         finally:
             withdrawn.rename(new)
+    def candidate_output(src, dst, addr, expected):
+        bare = w/(dst.name+'-without-print')
+        assert subprocess.check_output([candidate,'--set-rpath','$ORIGIN/new','--output',bare,src]) == b''
+        assert bare.read_bytes() == dst.read_bytes()
+        assert subprocess.check_output([candidate,'--print-rpath',dst]) == b'$ORIGIN/new\n'
+        assert calls(dst,addr) == [expected]*2
+        fresh_path(dst)
+        moved_dependency(follow, dst, addr, expected)
     def check_public(src,addr,expected,tool,may_refuse):
         if tool is None:
             return
@@ -93,7 +124,9 @@ def check(w,old=None,candidate=None):
         q=subprocess.run([tool,'--print-rpath','--set-rpath','$ORIGIN/new','--output',dst,src],capture_output=True)
         assert q.stdout==b'$ORIGIN/old\n'
         if q.returncode:
-            assert may_refuse and dst.read_bytes()==b'CANARY'
+            assert may_refuse and not require_candidate and dst.read_bytes()==b'CANARY', (src.name,q.stderr)
+        elif may_refuse:
+            candidate_output(src, dst, addr, expected)
         else:
             assert calls(dst,addr)==[expected]*2
             fresh_path(dst)
@@ -128,11 +161,10 @@ def check(w,old=None,candidate=None):
         if candidate:
             out=w/f'candidate-{delta}'; q=subprocess.run([candidate,'--print-rpath','--set-rpath','$ORIGIN/new','--output',out,src],capture_output=True)
             if q.returncode==0:
-                assert q.stdout==b'$ORIGIN/old\n' and calls(out,addr)==[(35,61,held)]*2
-                assert subprocess.check_output([candidate,'--print-rpath',out])==b'$ORIGIN/new\n'
-                fresh_path(out)
+                assert q.stdout==b'$ORIGIN/old\n'
+                candidate_output(src, out, addr, (35,61,held))
             else:
-                assert not out.exists()
+                assert not require_candidate and not out.exists(), (src.name,q.stderr)
             print(f'candidate at VA {addr}: exit {q.returncode}')
         aux=bytearray(ordinary);put(aux,AUX,29,2)
         observe(f'aux-{delta}',aux,addr,(35,99,29 if not delta else 0))
@@ -224,6 +256,9 @@ def check(w,old=None,candidate=None):
                   get(rq,p+16)<=base and base+6<=get(rq,p+16)+get(rq,p+32)]
         assert (get(rq,mapped+2,2),get(rq,mapped+4,2))==keys
     fresh_path(files['occupied-complete'])
+    moved_dependency(follow, files['rebound-0'], AUX, (35,61,15))
+    moved_dependency(follow, files['pointer-renumber-0'], va, (35,61,140))
+    moved_dependency(follow, files['occupied-complete'], va, (35,99,140))
     for delta in (0,-1):
         addr=va+delta
         source=enroll(raw,addr)
@@ -254,10 +289,15 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--old',type=Path,help='historical editor known to publish the broken result')
     ap.add_argument('--candidate',type=Path,help='accepts safe outcomes or a clean refusal')
+    ap.add_argument('--require-candidate',action='store_true',help='require the candidate to publish on every feasible paired input')
+    ap.add_argument('--follow-up',type=Path,help='run ordinary dependency replacement on the working assignments and accepted candidate outputs')
     ap.add_argument('--lean',type=Path,help='pinned Lean SDK bin directory for the original file reader and proof')
     ap.add_argument('--mathlib',type=Path,default=ROOT.parent/'mathlib4',help='built matching Mathlib checkout')
     args=ap.parse_args()
+    if args.require_candidate and not args.candidate:
+        ap.error('--require-candidate needs --candidate')
     with tempfile.TemporaryDirectory(prefix='elf-local-join-') as tmp:
-        files=check(Path(tmp),args.old and args.old.resolve(),args.candidate and args.candidate.resolve())
+        files=check(Path(tmp),args.old and args.old.resolve(),args.candidate and args.candidate.resolve(),
+                    args.follow_up and args.follow_up.resolve(), args.require_candidate)
         if args.lean:
             check_lean(Path(tmp),files,args.lean.resolve(),args.mathlib.resolve())
