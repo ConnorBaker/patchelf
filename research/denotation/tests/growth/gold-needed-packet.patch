@@ -1,0 +1,136 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -46,6 +46,54 @@
+   let held := keep ++ p.layout.refs.map (·.word) ++ siblings ++ (← physical orig) ++ (← physical (← Removal.original? file))
+   return staged ++ sites.map (fun a => (a.pos,PathFitting.retireBody a.pos held old))
+ 
++/-- Make room for the pool by assigning its one interfering packet a different
++    backing within the original readable LOAD. The returned writes keep its bytes. -/
++private def displace (src : ByteArray) (o : Removal.Original src) (extra : Area)
++    (held : List Area) : Option (Writes × (Nat × ByteArray)) := do
++  let g := o.root
++  let ((ph,_),(sh,_)) ← (directory src).toOption
++  let [hash] := g.sections.toList.filter (fun s => s.kind != 8 && s.file.overlaps extra) | none
++  let idx ← g.sections.findIdx? (fun s => s.base == hash.base)
++  let scope ← (Section.inSections src g.sections).toOption
++  let named ← ((scope.lookup? ".gnu.hash".toUTF8).toOption).join
++  let [(r,i)] := o.rows.zipIdx.filter (·.1.1 == 0x6ffffef5) | none
++  let ds ← g.sections[hash.info]?
++  guard (hash.kind == 0x6ffffff6 && hash.base == named.base && r.2 == hash.va &&
++    ds.kind == 11 && NeededRead.values o.rows 6 == [ds.va] && g.pages.contains 4096)
++  let read := fun pos va => g.pages.all fun q => filePagesWith g.programs q (fun flags => flags &&& 4 != 0) pos va hash.file.len
++  guard (read hash.file.pos hash.va)
++  let load ← g.programs.find? (fun p => p.kind == 1 && p.file.covers hash.file && p.info &&& 4 != 0 &&
++    p.va+(hash.file.pos-p.file.pos) == hash.va)
++  let headers := [Area.mk 0 g.f.headerSize,ph,sh,extra]
++  let occupied := headers ++ (g.sections.toList.filter (·.kind != 8)).map (·.file) ++
++    (g.programs.toList.filter (·.kind != 1)).map (·.file)
++  let pos := firstFree (unionAreas occupied) load.file.pos hash.alignment hash.file.len
++  let dest := Area.mk pos hash.file.len
++  let va := load.va+(pos-load.file.pos)
++  guard (dest.stop ≤ src.size && load.file.covers dest && va % (max 1 hash.alignment) == 0 &&
++    read pos va && (dest.bytes src).data.all (· == 0))
++  let (fields,syms) ← (Dynamic.sectionBinding src g.sections hash idx pos va hash.file.len headers).toOption
++  let w := fields ++ syms ++ [(pos,hash.file.bytes src), g.f.putWord g.named.file.pos ((2*i+1)*g.f.width) va]
++  guard (preserves src held w)
++  let lo := max extra.pos hash.file.pos
++  return (w,(lo,⟨Array.replicate (min extra.stop hash.file.stop-lo) 0⟩))
++
++private def bindNames? (src : ByteArray) (o : Removal.Original src) (names : List ByteArray) (moved : Bool) (tag : Nat) :=
++  stage? src o names moved tag <|> do
++    guard (!moved && tag == 1)
++    let l ← VersionOwners.Runtime.route src
++    let base := TableExtent.original l
++    let (_,packed) ← (names.mapM intern).run (base.bytes src)
++    let extra := Area.mk base.stop (packed.size-base.len)
++    let held ← Removal.subscribers? src o.root o.rows [⟨0,src.size⟩]
++    let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++    let (moves,clear) ← displace src o extra (notes ++ held)
++    let cleared := emit src (moves ++ [clear])
++    let z ← Removal.original? cleared
++    let ws := moves ++ (← stage? cleared z names false tag)
++    guard (preserves src notes ws)
++    return ws
++
+ inductive Selection where | needed | soname | rpath | runpath
+   deriving DecidableEq
+ 
+@@ -235,7 +283,7 @@
+       let [n] := ns | none
+       let slot ← PathFitting.acquire? src orig (← opposite) n
+       binding slot.writes
+-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src orig ns (how == .relocated) tag).bind binding)
++    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((bindNames? src orig ns (how == .relocated) tag).bind binding)
+   let file := emit src stage
+   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
+       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
+--- a/theory/ElfTheory/RelocationTargets.lean
++++ b/theory/ElfTheory/RelocationTargets.lean
+@@ -10,6 +10,13 @@
+ /-- The load bias for a fixed main executable in the ordinary Linux i386 world.
+     A position-independent image can be placed at a runtime-selected address. -/
+ def bias (kind : Nat) : Option (BitVec 32) := if kind == 2 then some 0 else none
++
++-- The final LOAD touching this range supplies its complete writable zero tail.
++private def writableBss (ps : Array Entry) (a : Area) : Bool :=
++  compatible ps 4096 && pageSizes.all fun q => !compatible ps q ||
++    (ps.findRev? fun p => p.kind == 1 && p.extent != 0 &&
++      p.va/q ≤ (a.stop-1)/q && a.pos/q ≤ (p.va+p.extent-1)/q).any fun p =>
++      p.info &&& 2 != 0 && p.va+p.file.len ≤ a.pos && a.stop ≤ p.va+p.extent
+ 
+ /-- Each loader binding has its own inputs, slot and dependent reads. RELATIVE uses B+A.
+     An i386 lazy JMP_SLOT can enter the original PLT before its resolved value becomes S. -/
+@@ -58,9 +65,12 @@
+       let p := a.pos+stride*i
+       let info ← field f (p+w) w
+       let k := info % cut
+-      let symbol := k == glob || (machine == 183 && k == 257)
++      let copy := machine == 183 && k == 1024
++      let symbol := copy || k == glob || (machine == 183 && k == 257)
+       require (i ≥ relatives || info == relative)
+       if k == 0 then continue
++      let dest ← field f p w
++      let mut width := w
+       let addend ← if f.wide then field f (p+2*w) w else pure 0
+       if k == relative then
+         require (ptr == main && info == relative)
+@@ -68,7 +78,7 @@
+       else
+         require ((if ptr == main then symbol else k == jump) && addend == 0)
+         let ordinal := info / cut
+-        require (k != 257 || ordinal != 0)
++        require (!(copy || k == 257) || ordinal != 0)
+         if (!f.wide || symbol) && ordinal != 0 then
+           let sym ← one 6
+           let entry := f.pick 16 24
+@@ -78,14 +88,19 @@
+           tables := input (sym+entry*ordinal) row :: tables
+           let owner ← field f (row.pos+f.pick 14 6) 2
+           let infoByte ← field f (row.pos+f.pick 12 4) 1
++          if copy then
++            require (owner != 0 && infoByte == 17 && (← field f 16 2) == 2 &&
++              (← field f (row.pos+5) 1) % 4 == 0)
+           if owner != 0 then
+             require (k != 257 && owner < 0xff00 && infoByte%16 != 10) -- IFUNC computes a target at startup.
+             let address ← field f (row.pos+w) w
+             let size ← field f (row.pos+2*w) w
++            if copy then
++              require (address == dest && size > 0 && dest+size ≤ f.limit && writableBss ps ⟨dest,size⟩)
++              width := size
+             let memory := Area.mk address (max 1 size)
+             symbols := (memory, fileReaders ps [memory]) :: symbols
+-      let dest ← field f p w
+-      require (dest+w ≤ f.limit)
++      require (dest+width ≤ f.limit)
+       if !f.wide && (k == relative || (mayLazy && ptr != main)) then
+         let cell ← NeededRead.mapped ps dest w
+         let location := Area.mk dest w
+@@ -96,7 +111,7 @@
+           if bias (← field f 16 2) == some 0 then
+             referents := ⟨dest,w⟩ :: referents
+             continue
+-      destinations := ⟨dest,w⟩ :: destinations
++      destinations := ⟨dest,width⟩ :: destinations
+   let slots := fileReaders ps destinations
+   let (stable,inputs) := finish tables destinations slots
+   require stable
