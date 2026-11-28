@@ -1,0 +1,115 @@
+{
+  "revision": {
+    "base": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+    "source": "research/denotation/formats/first-path-scalar-probe.patch",
+    "patch_sha256": "4baa1baa0f45bf2ff9c51632581063f1feb1e543cf3ff6c86f7bf59175eca579",
+    "module_sha256": {
+      "FirstPath.lean": "5576ceb02276acc90647c1bbcea3d01002205876b2eaf1ced6aa8a1e691a3abc",
+      "FirstPathPublication.lean": "2de1e8aee1f82e3802b79681ada415ca08eb9ea6fe953bd1fd259def1944adbc",
+      "FirstPathSource.lean": "0e591f4901a633c2d778d91b5ff53adcc773e9759a7c57b09838acdfdcb4518a",
+      "InitialWire.lean": "138fbe3eb361dc47788a7b4d6c911a738d45e5af9e8db8e24010f9cdccbfb6d4"
+    },
+    "binary_sha256": "3c4181d2fa18bab9a0a0abb14fc910d54bb53964feab410cd35f6800b9b0425c",
+    "bytes": 8879208
+  },
+  "whole_cost": {
+    "selected_with_adapter": {
+      "before": [
+        52,
+        7367,
+        391468,
+        "cf2144c3a2826f452d1485daa8abcc9cc033c873502ec7a88243cad0190158fd"
+      ],
+      "trial": [
+        53,
+        7535,
+        400462,
+        "1f64c71171d854b462394750444f5da39b6b88d38ebe812f532fb392d62cb523"
+      ]
+    },
+    "selected_maintained_with_adapter": {
+      "before": [
+        60,
+        8229,
+        440119,
+        "0e78ae957f901eed780df380bf2bc1abfe84a43a75a354383400f233992ca54c"
+      ],
+      "trial": [
+        61,
+        8398,
+        449317,
+        "91b39dc39f6f67b0d8d5129fc289110a9cceb068cde865b3c4f0195413e8c1fe"
+      ]
+    }
+  },
+  "cost_method": "Same sorted path/NUL/complete source/NUL digest and actual source/ELF adapter census as 1451fe265:research/denotation/symbols/gnu-order-suite.json. The new theory/ElfTheory/InitialWire.lean is the only additional project source. Both Editor.Window and ElfTheory.Coordinates were already reachable.",
+  "upstream": {
+    "method": "Same test and original fixture derivation as 2fc7c116e:first-path-scalar-memory-suite.json. Fresh invocation of research/production-resolution-cache/independent-argv-suite.py::suite at upstream 2b4b49d36b62690860414dd127f567be4f1f3208 on AArch64, one CPU 11, nice 10, PATH=/usr/bin:/bin, LC_ALL=C, SEED=2085591, ITERS=25. Installed this privately authenticated native at src/patchelf. Baseline read from its original selected-suite receipt.",
+    "selected_sha256": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab",
+    "all_75_named_map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+    "changes_vs_selected": {},
+    "changes_vs_memory_trial": {},
+    "fixture_sha256_before_after": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+    },
+    "totals": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "distinct_scripts": 74,
+    "elapsed_s": 19.52,
+    "property": [
+      "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+      "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+    ]
+  },
+  "hosted_consumer": {
+    "replay": "research/denotation/formats/interpreter-zero-edge.py on the official no-rpath and both regular commands. All seven original/prior/trial triples executed under glibc including real debugger link_map at AT_BASE and RTLD_NOLOAD membership. Original stdout in print+SET, output spelling and identical output files checked in every admitted case.",
+    "matched_publications": {
+      "last_file": "536292e0a89d730a01168b4b43c055fbe89a13dd9f2453777e097539d43affe6",
+      "first_zero": "9716fb00bc4b58f42b1a41d2ea3c1a5f9e105a90f774b0ecf6fb0e737b5c6a36",
+      "initial_Z": "74593722cfa6ebfb5e8b12ada584be400e9b198d2d0b0cf6f5970867fbb868f0",
+      "relocated_Z": "3d54d2d47beabe497570f0a8402f8a7b38d2708246f1dc893377db14dfe79af2",
+      "new_file_G": "b5200b5f3707e02eca35261205c0909c597edf35615779249d83ac6295a53a64",
+      "last_memory": "f994cb5090b882c332fbc761ead9c27cb2c4c1605c29f22a4c7288d940ec8828",
+      "page_after_memory": "8a6bb6a5f0847584a2013db7f2e4a2885cf65bc6642a5516f8c2cde584844074"
+    },
+    "recovered_case": "Unlike 5d542120 the trial preserves the earlier admission at the first byte beyond nominal writable p_memsz, VA 0x20018. It realizes glibc empty-name registration on this actual Linux-mapped zero page, as on the adjacent last nominal byte, source and published file. Separate symbolic ownership does not follow for arbitrary VAs or other loaders.",
+    "scope": "The source capture requires a successful C-string answer at every original selected site and compatible page size. The suite and host runs here do not establish inclusion of prior working programs where another modeled world has no string. The source author and integrator track this separate case.",
+    "raw_argv": "independent-argv-suite.py::raw_arguments matched original print, identity, non-UTF8 path and arguments read via @file, oversized refusal, and ADD conflict. It compared status, stdout, stderr and destination bytes.",
+    "versioned_package": "Ran research/denotation/tests/growth/pool-gap-next.py on this exact trial. Stock and VA968-enrolled shared libraries both supported first SET, later ordinary REPLACE, joint command and original print phases. GNU vn_file word at file byte 660 selected box, matched new DT_NEEDED; later actual calls 79/46 and withdrawal and boundary/alias checks succeeded.",
+    "versioned_outputs": [
+      "second-0 pool 932 4375 PT_LOAD filesz/memsz (5307, 5307) VA968 79",
+      "second-1 pool 969 4375 PT_LOAD filesz/memsz (5344, 5344) VA968 0"
+    ]
+  },
+  "verification": {
+    "mode": "Verified the supplied full patch applies to a pristine selected source Git archive and directly compared every changed/new file to the frozen native supplier source. Re-elaborated each affected project module and both roots with -DwarningAsError=true in an isolated namespace using the unchanged canonical dependency interfaces, Lean 4.36.0-rc2. Ran leanchecker --fresh ElfTheory against those products. No independent native rebuild in this suite check.",
+    "strictly_rebuilt": [
+      "theory/ElfTheory.lean",
+      "theory/ElfTheory/FirstPath.lean",
+      "theory/ElfTheory/FirstPathPublication.lean",
+      "theory/ElfTheory/FirstPathSource.lean",
+      "theory/ElfTheory/InitialWire.lean",
+      "theory/ReplacementCmd.lean"
+    ],
+    "kernel": "exit 0",
+    "sha256": {
+      "ElfTheory.olean": "2f005fd9c067448036d603b23cdd67a4b9bec6c0e19e85245de23895bd06f960",
+      "ElfTheory/InitialWire.olean": "2ffe7d8d3e4e4422333221d550e5196ab69373525964f66dce001c9598f39db7",
+      "ElfTheory/FirstPathPublication.olean": "69acbfffd50fcf5bee12ffb3512063837ffc8dc771575bd8f96357c247f50e6e",
+      "ReplacementCmd.olean": "f964f47d9ea90f406f2a1b96ae24d1676d1f2fc3fe6dfdbbe1b78aee9d8291d5"
+    }
+  },
+  "cleanup": {
+    "fixed_suite_allocated_removed": 27791360,
+    "private_verification_allocated_removed": 17571840,
+    "loans": "All borrowed sources and native released. Fixed suite, test packages, rebuilt interfaces and temporary executable removed."
+  }
+}
