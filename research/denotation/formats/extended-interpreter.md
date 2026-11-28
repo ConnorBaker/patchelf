@@ -24,3 +24,11 @@ To reproduce, apply the five [joint-growth deltas](joint-growth.md) to 20bcc6719
 python3 -B research/denotation/formats/extended-interpreter.py "$native" --lean "$lean"
 python3 -B research/denotation/formats/named-interpreter.py "$native" --source-lean "$lean"
 ```
+
+### Can the kernel use the original named backing?
+
+On the split GNU-linked PIE, PT_INTERP opens a duplicate of the original path and the section named `.interp` has its own backing. An eight-byte nonallocated section fixes the original `.interp.sh_offset`, independently reread with GNU readelf. A one-byte OS-specific program segment subscribes to the old *nominal* byte where the shorter wire needs its NUL. The guest also reads that byte through its compiled reference to the duplicate. Keeping both backings rejects the changed byte; moving the named section to the nominal position also changes the subscribed section offset. The complete 39-pass trial source returned no file. Moving the byte subscription one byte later let the original separate layout run. The previous split experiment protected the *named* byte instead, and moving the named section then worked. [Original evaluator and eligibility](PathOccurrenceCheck.lean) · [Both split-source experiments](named-interpreter.py)
+
+On the conflict source, the kernel can instead open the existing named backing. Setting PT_INTERP's file offset and addresses to the named row's, retaining its original width, and writing the shorter named wire and section width leaves both original subscriptions intact. The stored section, kernel and glibc all obtain the requested path. The executable reads the original subscribed `n`, unlinks the interpreter, and resolves the same glibc link-map through RTLD_NOLOAD. The next execution fails with ENOENT. The neighboring `g` also survives. Both outputs ran with lazy and immediate binding. This is an original-file construction outside the trial selector's source domain; the split control has no static symbol table. [Construction and process checks](named-interpreter.py)
+
+Run `python3 -B research/denotation/formats/named-interpreter.py "$printer" --source-lean "$lean39" --kernel-at-named` in the same Lean environment as above. Optional `--candidate "$native"` checks a new ordinary command on both originals with and without the interpreter print.
