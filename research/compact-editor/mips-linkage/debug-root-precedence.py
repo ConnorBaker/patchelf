@@ -49,11 +49,21 @@ def check(a,w):
             guest(monitor(data,root,pointer=True),1)
     def edit(tool,data,args,required=True):
         out = save('output',b'keep')
-        result = subprocess.run([tool,*args,'--output',out,save('input',data)],capture_output=True,timeout=30)
-        if result.returncode:
-            assert not required and result.returncode==1 and out.read_bytes()==b'keep',result.stderr
+        process = subprocess.run([tool,*args,'--output',out,save('input',data)],capture_output=True,timeout=30)
+        if process.returncode:
+            assert not required and process.returncode==1 and out.read_bytes()==b'keep',process.stderr
             return None
-        return out.read_bytes()
+        result = out.read_bytes()
+        if args==['--add-debug-tag']:
+            _,old_base,old,old_stop = dynamic(data)
+            _,new_base,fresh,new_stop = dynamic(result)
+            assert [t for t,_ in fresh]==[DEBUG]+[t for t,_ in old] and fresh[0]==(DEBUG,0)
+            if tool==a.candidate:
+                expected = [(t,(v+old_base-new_base-8)%2**32 if t==REL else v) for t,v in old]
+                assert fresh[1:]==expected and old_stop[0]==new_stop[0] and notes(result)==notes(data)
+        else:
+            assert run(tool,'--print-needed',out)[0]==b'libmoo.so\nlibc.so.6\n'
+        return result
     source = bytearray(gzip.decompress((package/'source.gz').read_bytes()))
     pos,base,old,_ = dynamic(source)
     i, = [i for i,(tag,_) in enumerate(old) if tag==DEBUG]
