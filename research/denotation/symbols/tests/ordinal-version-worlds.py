@@ -1,5 +1,6 @@
 """Run the selected SET, old map, and per-world map on the same linked provider."""
 import ctypes
+import hashlib
 import os
 from pathlib import Path
 import runpy
@@ -7,6 +8,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve()
@@ -141,9 +143,54 @@ def exercise(work, selected, previous, revised):
     note_control(revised, final, peer)
 
 
+def broader_reading(work, lean):
+    root = HERE.parents[4]
+    case = runpy.run_path(str(root / "research/denotation/package-binding/version-index.py"))
+    case["prepare"](work)  # Build the private old/new providers for the recorded requester.
+    with tarfile.open(case["CASE"] / "recorded-files.tar.gz") as bundle:
+        src = bundle.extractfile("source.so").read()
+    hashes = ["4fe9c8c8dddbb3b6b9d321d2804f3d000a69395071697d67f65d654077831360",
+              "9c6ecacda8892e889e706f39d03dfb9ae15f39d87b829907ee685da9c89d3d17"]
+    _, sections = directories(src)
+    verneed, = (s for s in sections if s[1] == 0x6ffffffe)
+    aux = verneed[4] + struct.unpack_from("<I", src, verneed[4] + 8)[0]
+    assert aux == 792 and struct.unpack_from("<I", src, aux)[0] == 0x05aa7921
+    files = []
+    env = {k:v for k,v in os.environ.items() if not k.startswith("LD_")}
+    for bit, digest in enumerate(hashes):
+        raw = bytearray(src)
+        raw[aux] ^= bit
+        file = work / f"hash-{bit}.so"
+        file.write_bytes(raw)
+        assert hashlib.sha256(raw).hexdigest() == digest
+        for mode in [os.RTLD_LAZY, os.RTLD_NOW]:
+            q = subprocess.run([sys.executable, "-c", case["GUEST"], file, str(mode), str(aux)],
+                               env=env, capture_output=True)
+            if bit:
+                assert q.returncode and b"VERS_1" in q.stderr and b"not found" in q.stderr, q.stderr
+            else:
+                assert q.returncode == 0 and q.stdout == b"35 99 33\n", (q.stdout, q.stderr)
+        files.append(file)
+    probe = work / "Raw.lean"
+    probe.write_text("""import Editor.SymbolRename
+def main (args : List String) : IO Unit := do
+  let [p,q] := args | throw (IO.userError "expected two ELF files")
+  let a ← IO.ofExcept (Editor.SymbolRename.read (← IO.FS.readBinFile p))
+  let b ← IO.ofExcept (Editor.SymbolRename.read (← IO.FS.readBinFile q))
+  unless a.names.size == 5 && decide (a.notes = b.notes) && decide (a = b) do
+    throw (IO.userError "broader ordinal reading distinguished the changed version hash")
+""")
+    env["LEAN_PATH"] = str(root / "editor/.lake/build/lib/lean")
+    subprocess.run([lean, "--run", probe, *files], env=env, check=True)
+    print("Equal complete broader readings. Original calls 35/99; changed Vernaux hash loses VERS_1 in both binding modes.")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "--guest":
         guest(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5] == "1")
+    elif sys.argv[1] == "--broader-reading":
+        with TemporaryDirectory() as work:
+            broader_reading(Path(work), sys.argv[2])
     else:
         tools = [Path(s).resolve() for s in sys.argv[1:]]
         with TemporaryDirectory() as work:
