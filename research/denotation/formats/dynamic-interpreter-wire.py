@@ -35,13 +35,17 @@ def exchange(work, selected):
     src, old, _, _, cell = source(work)
     original = src.read_bytes()
     ip, _, old_va, _ = interp(original)
-    programs, sections = rows(original)
+    programs, _ = rows(original)
     load = next(p for _,p in programs if p[0] == 1 and p[2] <= ip < p[2]+p[5])
     ptr = load[3]+ip+16-load[2]
-    sym = next(s for _,s in sections if s[1] == 2)
-    labels = sections[sym[6]][1][4]
-    anchor = next(i for i in range(sym[4],sym[4]+sym[5],sym[9])
-                  if original.startswith(b"_edata\0",labels+struct.unpack_from("<I",original,i)[0]))
+
+    def subscribe(data, watch):
+        sections = rows(data)[1]
+        sym = next(s for _,s in sections if s[1] == 2)
+        labels = sections[sym[6]][1][4]
+        at = next(i for i in range(sym[4],sym[4]+sym[5],sym[9])
+                  if data.startswith(b"_edata\0",labels+struct.unpack_from("<I",data,i)[0]))
+        struct.pack_into("<BBHQQ",data,at+4,0x11,0,0xfff1,watch,1)
     providers = work/"p"
     providers.mkdir()
     shutil.copy2(work/"build"/package.OLD,providers/package.OLD)
@@ -79,13 +83,24 @@ def exchange(work, selected):
             old.unlink(missing_ok=True)
         return int(next(line[5:] for line in output.splitlines() if line.startswith(b"CELL=")))
 
-    for label, watch in (("ordinary",None),("held-pointer",ptr),("held-tag",old_va-8)):
+    for label, watch in (("ordinary",None),("held-pointer",ptr),("held-tag",old_va-8),("held-size",old_va)):
         data = bytearray(original)
         if watch is not None:
-            struct.pack_into("<BBHQQ",data,anchor+4,0x11,0,0xfff1,watch,1)
+            subscribe(data,watch)
         source_file, normal, assigned = (work/(label+suffix) for suffix in (".in",".normal",".assigned"))
         source_file.write_bytes(data)
-        package.run(selected,"--set-rpath",package.RUNPATH,"--output",normal,source_file)
+        if watch == old_va:
+            normal.write_bytes(b"previous")
+            attempt = subprocess.run([selected,"--set-rpath",package.RUNPATH,"--output",normal,source_file],
+                                     capture_output=True)
+            assert attempt.returncode == 1 and normal.read_bytes() == b"previous"
+            # Re-elect the symbol table on the ordinary realization and enroll the
+            # same original virtual byte to compare the two proposed assignments.
+            proposal = bytearray((work/"ordinary.normal").read_bytes())
+            subscribe(proposal,watch)
+            normal.write_bytes(proposal)
+        else:
+            package.run(selected,"--set-rpath",package.RUNPATH,"--output",normal,source_file)
         output = bytearray(normal.read_bytes())
         dynamic, = [p for _,p in rows(output)[0] if p[0] == 2]
         by_tag = {}
@@ -108,7 +123,12 @@ def exchange(work, selected):
             before = guest_byte(source_file,watch,package.ENV | {"LD_LIBRARY_PATH":str(providers)})
             kept = guest_byte(normal,watch,package.ENV)
             after = guest_byte(assigned,watch,package.ENV)
-            assert before == kept and (after == before if watch == ptr else (before,after) == (10,29))
+            if watch == old_va:
+                assert (before,kept,after) == (19,253,19)
+            elif watch == ptr:
+                assert before == kept == after
+            else:
+                assert (before,kept,after) == (10,10,29)
             print(label,before,kept,after)
             continue
         repeated = work/"repeated"
