@@ -1,6 +1,6 @@
 {
-  "theory_source": "864961899ad0761cc5f240c22d7c4660b7ab93e8",
-  "theory_native_sha256": "890cecae7342c16def5d2220e49eef222c5fcc21f4a599fd210766014494b554",
+  "theory_source": "abd100c44fe9a807a06fe3e7eb85314b014d1d34",
+  "theory_native_sha256": "58b61965f35c05ee957ac5be2b75cdc9393fe191386b0150484e54a127e51c87",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "682d451f551f62653ff81e319fafd41aabef486fa82402bfd11ac4f8666eabe9",
   "host": "aarch64 Linux",
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "Changed search paths on qualifying cached sources reuse the ordinary path assignment after erasure. Each returned invalidation has the requested original NOTE residual. All 75 entries ran under the fixed PATH. The cache-edits script now reaches the nonempty dependency addition on line 69.",
+  "scope": "Changed cached search paths and nonempty dependency additions share one proof-carrying erasure composition. Under the fixed PATH the complete upstream outcomes remain 27 passes, 39 failures and nine skips. The edits script now succeeds at cached ADD-NEEDED and stops at cached REMOVE-NEEDED (line 74).",
   "upstream_head_check": "2026-11-27: git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned pinned master only.",
-  "previous_receipt": "b98378080:theory/tests/upstream-suite.json",
+  "previous_receipt": "5593072ad:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -2486,5 +2486,70 @@
       "fitting_source_checker_lines": 38,
       "source_of_counts": "research/measure-theory.py; the optional research replays and historical comparisons are separate from the maintained editor."
     }
+  },
+  "cached_add_release": {
+    "source": "abd100c44fe9a807a06fe3e7eb85314b014d1d34",
+    "binary": "58b61965f35c05ee957ac5be2b75cdc9393fe191386b0150484e54a127e51c87",
+    "binary_bytes": 8597584,
+    "source_verification": {
+      "files": 57,
+      "sha256": "fcebd2cdad57699c34b7e82885d376994e9829c247cb8b390c3cc80c12379003",
+      "method": "Sorted relative project paths from the maintained closure in research/measure-theory.py, followed by one space, lowercase SHA256 of source bytes and LF. Each file in the cold archive matched its Git blob."
+    },
+    "measurement": {
+      "reachable": {
+        "files": 50,
+        "lines": 6885,
+        "bytes": 364052
+      },
+      "maintained": {
+        "files": 57,
+        "lines": 7608,
+        "bytes": 404718
+      }
+    },
+    "suite": {
+      "PATH": "/usr/bin:/bin",
+      "LC_ALL": "C",
+      "SEED": 2085591,
+      "ITERS": 25,
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 27,
+        "FAIL": 39,
+        "SKIP": 9,
+        "ERROR": 0
+      },
+      "reference": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "FAIL": 0,
+        "SKIP": 10,
+        "ERROR": 0
+      },
+      "all_74_distinct_results_match_previous": true,
+      "remaining_first_command": "tests/build-resolution-cache-edits.sh:74, --remove-needed libfoo.so"
+    },
+    "previous": {
+      "source": "864961899ad0761cc5f240c22d7c4660b7ab93e8",
+      "reachable": 6809,
+      "maintained": 7532,
+      "maintained_bytes": 399637
+    },
+    "alternative": {
+      "algorithm": "Attempt a whole uncached ADD, then scan for a marker before cache erasure.",
+      "base": "864961899ad0761cc5f240c22d7c4660b7ab93e8",
+      "patch_sha256": "8289ae5dff04f34a3937f4112a33edd8177127b134559ff2f9f2c223fa8b8b95",
+      "native_sha256": "5afcd915a71fec002a2f3ce733cf51baa2b7880871743d4e8ec8111b318822bd",
+      "native_bytes": 8597072,
+      "reachable": 6887,
+      "maintained": 7610,
+      "maintained_bytes": 404736,
+      "all_74_distinct_results_match_selected": true
+    },
+    "policy": "An empty request, an original reader error or a cache-free reading uses ordinary ADD. A positive original cache reading selects erasure. Cache-free ADD can read the cache again during startup qualification. All previous successful ADD outputs still win.",
+    "source_law": "add_cached_from derives the public file, three fresh ordered dependency lists, the exact original residual NOTE state and preservation of each admitted original subscriber. Inputs include a proposed erasure, qualified ADD capacity on that file, and residual and subscriber conditions on the actual winning schedule. This is a sufficient source-and-schedule condition.",
+    "package": "Nonempty ADD on the upstream private library fixture prepended sorted distinct arguments including a second occurrence of a name already present. New direct libbar.so changed the clean guest from 127 to 46. Withdrawing the private provider gave 127. The following BUILD installed a fresh named cache. Printing before ADD returned the original dependencies and left the same published file.",
+    "discriminators": "A source symbol subscribed at offset 9 in the dynamic section refused a changed byte, 0 to 1. At offset 10 the subscriber retained zero and the file published. Independent GDB reads at main observed (0,0) on each source and (1,0) on the admitted output. Preserving every byte consulted by the NOTE reader would refuse the working relocated libbar plan. A literal marker on an unmarked source, failed inspection, and an empty input preserved the old ordinary effects."
   }
 }
