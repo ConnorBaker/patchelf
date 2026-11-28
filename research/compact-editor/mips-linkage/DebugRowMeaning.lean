@@ -11,6 +11,22 @@ theorem transported (before after old new : BitVec w) :
     after + new = before + old ↔ new = before + old - after := by
   rw [BitVec.eq_sub_iff_add_eq, BitVec.add_comm after new]
 
+theorem ordered_same_raw (source dest off stride raw : BitVec w) :
+    dest + (off + stride) + raw = source + off + raw ↔ dest = source - stride := by
+  rw [BitVec.add_left_inj, BitVec.add_comm off stride, ← BitVec.add_assoc,
+    BitVec.add_left_inj, BitVec.eq_sub_iff_add_eq]
+
+/-- In this original ELF the first byte of a backshifted DEBUG tag would fall
+    inside the enrolled 32-byte ABI object. Both reads use the same mapped byte. -/
+theorem stock_abi_conflict (dest : BitVec 32) (read : BitVec 32 → UInt8)
+    (head : read dest = 21) (abi : read 0x400214 = 2) :
+    dest + (120 + 8) + 0x1fd7c ≠ (0x40021c + 120) + 0x1fd7c := by
+  intro target
+  have atTag := (ordered_same_raw 0x40021c dest 120 8 0x1fd7c).mp target
+  change dest = 0x400214 at atTag
+  rw [atTag, abi] at head
+  contradiction
+
 example (base index stride delta : BitVec w) :
     (base - stride) + (index + stride) + delta = base + index + delta := by
   rw [BitVec.add_comm index stride, ← BitVec.add_assoc, BitVec.sub_add_cancel]
