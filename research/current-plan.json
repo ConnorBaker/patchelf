@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T10:02:02Z",
+  "updated_utc": "2026-11-28T10:03:13Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3258,23 +3258,22 @@
       "timed_self_review": {
         "interval_minutes": 30,
         "anchor_utc": "2026-11-28T08:32:47Z",
-        "next_due_utc": "2026-11-28T10:02:47Z",
+        "next_due_utc": "2026-11-28T10:32:47Z",
         "scope": "While this work is active, the orchestrator checks the goal and live plan against actual changes in supported operations, source guarantees and total maintained code. Check for previously recorded drift and decide whether to stop or redirect a line of work. Review outstanding processes, loans, build outputs, worktrees and branches for verified cleanup. Record the result here. A review at another time does not postpone the next scheduled review.",
         "latest": {
-          "due_utc": "2026-11-28T09:32:47Z",
-          "started_utc": "2026-11-28T09:32:49Z",
-          "completed_utc": "2026-11-28T09:33:50Z",
-          "decision": "Course correction was needed. Since 09:02 the fitting command reached 36 upstream passes and a repeat-aware joint command reached 37, against 30 selected. The joint command no longer assumes the first header-only success survives a later dynamic edit. Its first version repeated the previously recorded error of refusing the identical second invocation. The final trial fixes this and a real glibc registration after private-loader withdrawal, but costs 8,677 maintained lines against 8,114 and retires no complete implementation. The official gain itself also admits a 72,320-byte output through the existing path writer with the same enrolled readings as the 197,143-byte joint output. Keep the trial as a comparison, revisit the existing ordinary path choice and its original resources before adding any more writer branches. General source sufficiency and very small whole implementation remain open.",
+          "due_utc": "2026-11-28T10:02:47Z",
+          "started_utc": "2026-11-28T10:02:49Z",
+          "completed_utc": "2026-11-28T10:03:13Z",
+          "decision": "The goal is a small editor derived from the same ELF interpretations that check its result. A course correction was necessary again. Since 09:32 the original-LOAD trial reused the actual first-RUNPATH mapping and reached 39/75 from 37/75. Its extra 109 maintained lines grew the trial to 8,786; the selected product remains 8,114 lines, 30/75. No writer retired. A known failure recurred: protecting the file contents of PT_NOTE missed the actual mapped NOTE read by a running process. The selector also refused a byte-compatible layout on the original and a working private-provider package. Counting the two official passes as an architectural improvement would repeat the previous review error. Keep this construction as research and stop adding position fallbacks.",
+          "active_semantic_obligation": "Decide whether a joint final-directory interpretation can actually replace separate publication machinery and specialize to the exact current RUNPATH-only contract. A source-supplied, original-licensed EOF wire after first RUNPATH runs the private provider, survives a real dependency rename and retains 105 at the original virtual address. The reverse ordering on this file refuses its next edit. Check the original row and mapped NOTE subscriptions, subsequent consumer and total editor/proof cost against the ordinary operation. This is a supplied source witness, not a proof that public dispatch obtains it.",
           "evidence": [
-            "denotation/formats/bounded-header-roles.md",
-            "denotation/formats/joint-growth.md",
-            "denotation/formats/joint-growth-suite.json",
-            "denotation/formats/joint-interpreter-path.md",
-            "denotation/formats/dynamic-interpreter-wire.md",
-            "../theory/ElfTheory/FirstPath.lean#L296"
+            "denotation/formats/extended-interpreter-suite.json",
+            "denotation/formats/extended-interpreter.md",
+            "denotation/formats/interpreter-size-byte.md",
+            "denotation/formats/fitting-package.md#can-the-longer-interpreter-and-the-next-path-edit-share-a-realization",
+            "../theory/ElfTheory/FirstPath.lean#L201"
           ],
-          "housekeeping": "Verified cleanup of the 62,095,360-byte fitting suite, 31,072,256-byte fitting native workspace, 9,695,232-byte joint replay, 188,416-byte source-frame probe and 696,320-byte alternate-representation probe (allocated bytes); the package generator also removed its 19,303,489-byte logical workspace. Our independently copied binaries, fixtures and build overlays use owned temporary directories. At this review the joint build, its suite verification and one independent proof overlay were tracked by their owners for cleanup. Git lists two canonical checkouts, no prunable worktrees, and 150 unique commits on the preserved integration branch. No new source branch or worktree was created.",
-          "housekeeping_followup": "After the review the joint builder removed 39,481,344 allocated bytes, the joint suite removed 37,548,032 allocated bytes, and the independent compiler-facet loan of 2,166,784 allocated bytes was removed after its sole borrower returned it. The upstream source check found master at the suite pin with no separate unstable branch. The independent joint-proof overlay finished its fresh kernel check and was removed. The described allocated workspace removals for this review and follow-up total 182,943,744 bytes, separate from the generator measured in logical bytes."
+          "housekeeping": "After native, proof, package and independent-suite users released their copies, verified absence of the extension build, its suite tree and native-copy tree (53,166,080 allocated bytes total). The header-size control removed 425,984 allocated bytes and the preceding occurrence comparison removed 2,498,560. Private-store, proof overlays and package directories were self-removing. Git shows two canonical worktrees, no stale worktree metadata and three local branches; integration/lean-elf still contains 150 commits unique against the active research branch. The separate historical /tmp review is checking byte-exact reconstruction before removing identified finished outputs. The five binaries still needed by tracked replays are retained."
         },
         "previous_reviews": [
           {
@@ -3299,6 +3298,22 @@
               "measure-theory.py"
             ],
             "housekeeping": "The finished missing-marker build (21 MiB), independent stack-proof workspace (5,427,200 allocated bytes), resident and equal-width builds (11,587,584 and 11,849,728 bytes) and pinned C++ comparator (1,462,272 bytes) were removed after their borrowers released them. The root independently freed its proof builds, normal-file fixtures, copied comparators and loader symlinks. Two canonical worktrees and three source branches remain; integration/lean-elf holds 150 commits absent from the working branch. Five historical binaries occupying 44,871,680 allocated bytes have reproducible consumers. The sole new suite workspace is owned by the complete-suite reviewer, who copied the frozen native and will remove it on completion."
+          },
+          {
+            "due_utc": "2026-11-28T09:32:47Z",
+            "started_utc": "2026-11-28T09:32:49Z",
+            "completed_utc": "2026-11-28T09:33:50Z",
+            "decision": "Course correction was needed. Since 09:02 the fitting command reached 36 upstream passes and a repeat-aware joint command reached 37, against 30 selected. The joint command no longer assumes the first header-only success survives a later dynamic edit. Its first version repeated the previously recorded error of refusing the identical second invocation. The final trial fixes this and a real glibc registration after private-loader withdrawal, but costs 8,677 maintained lines against 8,114 and retires no complete implementation. The official gain itself also admits a 72,320-byte output through the existing path writer with the same enrolled readings as the 197,143-byte joint output. Keep the trial as a comparison, revisit the existing ordinary path choice and its original resources before adding any more writer branches. General source sufficiency and very small whole implementation remain open.",
+            "evidence": [
+              "denotation/formats/bounded-header-roles.md",
+              "denotation/formats/joint-growth.md",
+              "denotation/formats/joint-growth-suite.json",
+              "denotation/formats/joint-interpreter-path.md",
+              "denotation/formats/dynamic-interpreter-wire.md",
+              "../theory/ElfTheory/FirstPath.lean#L296"
+            ],
+            "housekeeping": "Verified cleanup of the 62,095,360-byte fitting suite, 31,072,256-byte fitting native workspace, 9,695,232-byte joint replay, 188,416-byte source-frame probe and 696,320-byte alternate-representation probe (allocated bytes); the package generator also removed its 19,303,489-byte logical workspace. Our independently copied binaries, fixtures and build overlays use owned temporary directories. At this review the joint build, its suite verification and one independent proof overlay were tracked by their owners for cleanup. Git lists two canonical checkouts, no prunable worktrees, and 150 unique commits on the preserved integration branch. No new source branch or worktree was created.",
+            "housekeeping_followup": "After the review the joint builder removed 39,481,344 allocated bytes, the joint suite removed 37,548,032 allocated bytes, and the independent compiler-facet loan of 2,166,784 allocated bytes was removed after its sole borrower returned it. The upstream source check found master at the suite pin with no separate unstable branch. The independent joint-proof overlay finished its fresh kernel check and was removed. The described allocated workspace removals for this review and follow-up total 182,943,744 bytes, separate from the generator measured in logical bytes."
           }
         ]
       }
