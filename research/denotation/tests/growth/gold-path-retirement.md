@@ -37,3 +37,26 @@ To reproduce the file comparison, run `bash research/denotation/package-binding/
 The installed conda-forge AArch64 `zstd` gave identical edited bytes and process results under both selected executables on all three ordinary path/NEEDED requests. `../lib` failed with a different working directory; `$ORIGIN/p` worked there in either RPATH mode. Withdrawing the renamed provider gave 127 in every case. The test verified the 35,256-byte compression round trip. On Nix 2.37.0pre20261123_6bc0ca8 the trial dropped the eligible input when unshared, retained it with a whole SONAME or a 32-character hash suffix, and dropped it for a retained 31-character suffix. Pinned C++ retained it in the last case. For exported objects of declared sizes one and 32, the independently loaded program still read the complete original C string with either selected editor. The broader editor retained the declared extent for both sizes while changing the C string; pinned C++ changed even the first declared byte to `X`. [Conda round trip, force and default modes](../../../../theory/tests/conda_zstd.py) · [Nix store registration and growth](../../../../theory/tests/nix_rpath_refs.py) · [Declared extent and terminated reader](../../../../theory/tests/path_policy.py)
 
 Across the 12 selected observations in the Nix growth replay, the previous and new results differed on three direct growths. On the plain and neighboring SONAME inputs, both programs called the new provider (43), but the trial dropped the previously registered store reference and both copies of the hash. When the active SONAME covered the hash, it reduced two copies to the one still required by the name. The direct resident-address control retained its single registered occurrence under both editors. The fitting and sequential outcomes agreed across all four originals. [Isolated store registrations, original-address reads and native calls](../../../../theory/tests/nix_rpath_refs.py)
+
+### Does the old pathname and a mask of held bytes determine its detached image?
+
+No. Consider an old RUNPATH `ab` growing to `abc`, with no raw subscriber to its detached bytes. Without a shared suffix the broader writer emits `58 58 00` there. Add a SONAME reading `b` in the active pool and it emits `58 00 00` at the same detached origin, while the active image contains `58 62 00`. The selected `retireBody` emits `58 58 00` at that origin in either case. Receiving the same local membership mask loses the reason the surviving reader moved. GNU's linked `a_symbol_name` further distinguishes these choices: the first edit allows zero printable runs of eight Xs, the next requires one. Fitting has a third obligation. With old `abcd`, requested `x` and free prefix 2, `fillPath` yields `78 00 63 64 00`. Its registered theorem preserves every lookup in the suffix, including `d` even when only `c` is independently subscribed. Sharing the byte copy would leave both role elections, source admissions and publication proofs in place. No writer retires. [Broader retirement and detached branch](../../../../editor/Editor/Dynamic.lean#L623) · [Fitting law](../../../../theory/ElfTheory/PathFitting.lean#L25) · [GNU script](../../../../tests/shared-rpath.sh) · [Original-address consumer at 0x349](../../../compact-editor/shared-path-inventory/source-capacity/retired-extents/README.md)
+
+To check the three broader assignments in order, run this from `editor/proofs` on the built Lean 4.36.0-rc2 tree. The arrays print decimal byte values.
+
+```sh
+lake env lean --stdin <<'LEAN'
+import Editor.Dynamic
+import Batteries.Tactic.OpenPrivate
+open Editor Header Dynamic
+open private Image Image.mk Row.mk Reference Reference.mk Operand.mk retire from Editor.Dynamic
+def sample (shared detached : Bool) :=
+  let s : Entry := ⟨0,3,⟨0,3⟩,0,3,0,1,0⟩
+  let r := Row.mk 0 0 0
+  let v := Image.mk #[] #[] [] s s s r r [] ("ab".toUTF8.push 0)
+  let ref := fun tag off idx name => Reference.mk (Operand.mk (.dynamic tag) off 8 idx) name
+  let refs := ref 29 8 0 "ab".toUTF8 :: (if shared then [ref 14 24 1 "b".toUTF8] else [])
+  (retire v ("ab".toUTF8.push 0) [] refs (setSearchPath false "abc".toUTF8) detached).map (·.2.data)
+#eval (sample false true, sample true true, sample true false)
+LEAN
+```
