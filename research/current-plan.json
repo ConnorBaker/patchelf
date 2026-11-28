@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T18:33:07Z",
+  "updated_utc": "2026-11-28T18:36:39Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -1076,7 +1076,7 @@
       "next_decision": "/current_gate/next_action",
       "previous_review": "6da947964:research/current-plan.json#/current_gate/review_at_pause",
       "current_alignment": {
-        "baseline": "Selected f17aa660e, native 1e5687b0. The ordinary Lean first RUNPATH and following Lean --replace-needed libold.so box work on both versioned AArch64 library inputs. SET retains a terminal section already later than the new pool. REPLACE enlarges the file-backed LOAD and linked pool into four unclaimed bytes. The versioned call changes from 31 to 79 in lazy and eager binding. The alias stays 46, the enrolled byte at VA 968 stays zero, and the original 35-byte pool stays at its old virtual address. Withdrawing only box breaks the renamed library and the preceding file still calls 31. The 16 prebuilt standalone first-path results match a874af743 and all seven successes repeat byte-identically. The upstream suite remains 29 pass, 37 fail, 9 skip. Pinned upstream passes 65, fails zero and skips ten. Current cost is 7,159 reachable and 7,890 maintained lines, +19 from a874af743 and +100 from 39c32eaf3. Earlier complete table writers remain. All 16 interpreter-plus-first-path scripts remain open. Public success from independent original resources and the small whole-editor objective remain open.",
+        "baseline": "Historical baseline at f17aa660e, native 1e5687b0. The ordinary Lean first RUNPATH and following Lean --replace-needed libold.so box work on both versioned AArch64 library inputs. SET retains a terminal section already later than the new pool. REPLACE enlarges the file-backed LOAD and linked pool into four unclaimed bytes. The versioned call changes from 31 to 79 in lazy and eager binding. The alias stays 46, the enrolled byte at VA 968 stays zero, and the original 35-byte pool stays at its old virtual address. Withdrawing only box breaks the renamed library and the preceding file still calls 31. The 16 prebuilt standalone first-path results match a874af743 and all seven successes repeat byte-identically. The upstream suite remains 29 pass, 37 fail, 9 skip. Pinned upstream passes 65, fails zero and skips ten. Current cost is 7,159 reachable and 7,890 maintained lines, +19 from a874af743 and +100 from 39c32eaf3. Earlier complete table writers remain. All 16 interpreter-plus-first-path scripts remain open. Public success from independent original resources and the small whole-editor objective remain open.",
         "corrections": "Stopped the i386 lane, ruled out normalized Entry arrays with real GNU flags, distinguished library LOAD ownership from process mappings with device and inode, and checked the actual compiled 120-line relocation baseline when pricing the two cache constructions. Replacing one grant lost three working packages; the combined 122-line extension retained them at higher whole-editor cost.",
         "source": "/current_gate/detached_first_build/directory_ablation/combined_public",
         "prior": "a6fec8e11:research/current-plan.json#/current_gate/review_at_pause",
@@ -1166,7 +1166,8 @@
           ],
           "root_election_control": "On the ordinary 3,128-byte and 4,335-byte SET of the versioned library, the section-linked origin and VersionOwners.Runtime.route pool are (608,608) on the original, (932,none) on the real metadata stage and (932,932) on the published file. FirstPath.Plan.certificate? succeeds. The staged directory already elects the moved section while DT_STRTAB still holds the old address. LinkedOwners.nameTables requires linked and mapped origins to agree. Demanding the complete REPLACE reader on SET’s intermediate would refuse both. Derive their joint election after installing the reference words, or state separate stage observations. Use the same source/final reader at each public boundary."
         }
-      }
+      },
+      "scope": "Historical pause review. Its decision describes dc2ab44a3 and the nested alignment record describes f17aa660e. The selected binary is /selected_product, the current decision is /current_gate/next_action, and scheduled reviews are /research_plan/decision_procedure/timed_self_review."
     },
     "placement_preview": {
       "tag": "lean-patchelf-placement-preview",
@@ -2051,8 +2052,10 @@
         "production-resolution-cache/residual-file.md"
       ],
       "parser_design": "FrameStream treats the ordered records and unread tail as the executable interpretation. An original full cursor and a unique descriptor imply successful removal and complete fresh rescanning. FrameAgreement and EraseAgreement recover the earlier scanner projections, cursor, selected span and exact option-valued removal output on arbitrary bytes and either mode. The complete command with the new scanner is larger. Compatibility proof and full command costs are reported separately.",
-      "current_result": "/current_gate/interpreter_and_first_path/joint_readers",
-      "path_search": "A path request may be a function of the original file and the provider probes it actually reaches. Reuse the lawful-monad directory fold with an unavailable probe to identify paths whose targets need no filesystem actions on any original NEEDED roster. An absolute directory can make the ordered probe names observable. One file-level constructor receives the resulting SET target. Qualifying sources and the full proof cost are recorded in ../theory/tests/upstream-suite.json#/shrink_release."
+      "current_result": "/current_gate/gold_dynamic_path_root",
+      "path_search": "A path request may be a function of the original file and the provider probes it actually reaches. Reuse the lawful-monad directory fold with an unavailable probe to identify paths whose targets need no filesystem actions on any original NEEDED roster. An absolute directory can make the ordered probe names observable. One file-level constructor receives the resulting SET target. Qualifying sources and the full proof cost are recorded in ../theory/tests/upstream-suite.json#/shrink_release.",
+      "previous_interpreter_result": "/current_gate/interpreter_and_first_path/joint_readers",
+      "standing_goal_example": "The directory/NOTE-row comparison named at the end of the standing goal is archived under /current_gate/detached_first_build (production-resolution-cache/row-table.md). The current decision is /current_gate/next_action."
     },
     "bounded_resident_selection": {
       "source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
@@ -4181,6 +4184,15 @@
         "replay": "denotation/tests/growth/gold-path-nix.py",
         "upstream": "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1904-L1941",
         "matched_suite": "denotation/tests/growth/gold-dynamic-array-suite.json"
+      },
+      "retirement_trial": {
+        "native": "1baec3302492f29d72cdf1e746bbcd092f48200367843506c9ecf0648e8a44d6",
+        "after_cutoff_utc": "2026-11-28T18:35:17Z",
+        "outcome": "The ordinary ADD qualifies the unshared and SONAME-suffix gold inputs. The independent isolated Nix registration, including upstream as a following setter, releases the first obsolete input and retains the second genuinely callable alias. An earlier fitting SET still preserves the exported C string. Growth refuses a working source where a one-byte export is read by dlsym as a 49-byte terminated string. A witness preserving both its original address and transported symbol is feasible at equal file size. The unregistered fixed address observes changed bytes. Source and proof scope, full release verification and whole cost decide adoption. Research only.",
+        "sources": [
+          "denotation/tests/growth/gold-path-nix.py",
+          "denotation/tests/growth/gold-path-strings.py"
+        ]
       }
     }
   },
@@ -4578,6 +4590,58 @@
             "housekeeping": "Closed the previous 93,474,816-byte candidate, 90,333,184-byte name comparison, 64,581,632-byte packed study, 37,081,088-byte insertion study and both complete suite/proof overlays. Each owner removed its files and released its loans. Counts are allocated sizes at deletion, separate from the prior booked historical cleanup. The actual predecessor/current replay needs 02280b24. Stored one zstd copy with an authenticated receipt at ~/.cache/patchelf-research/verified-native/02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab/ (2,109,440 bytes allocated total), restored and ran it and released the raw loan. Both permanent worktrees are registered and git worktree prune --dry-run reports none stale. integration/lean-elf retains 150 unique commits. At the scheduled check 398,204,813,312 bytes were available on the shared volume; this is not an estimate of bytes recovered by our work."
           }
         ]
+      },
+      "status_window_2026_11_28": {
+        "from_utc": "2026-11-28T06:31:29Z",
+        "to_utc": "2026-11-28T18:31:29Z",
+        "start_revision": "04585553db3fefbdb877b5c33d8d26d1b996bd91",
+        "end_revision": "1cefbdbc4",
+        "selected": [
+          "fe869f877 / bfb6f715",
+          7896,
+          420858,
+          [
+            29,
+            37,
+            9
+          ],
+          "b978cf597 / 7f72072a",
+          8231,
+          440235,
+          [
+            30,
+            36,
+            9
+          ]
+        ],
+        "broader": [
+          "eeb3ae3e",
+          7952,
+          448003,
+          [
+            64,
+            1,
+            10
+          ],
+          "f484a71c",
+          7954,
+          448272,
+          [
+            64,
+            1,
+            10
+          ]
+        ],
+        "both_distinct": "Count both adapters, proofs and the reachable shared sources once, at both endpoints. Opening 116 files / 13,769 lines / 765,509 bytes. Closing 118 / 14,105 / 784,947. The older 112-file union in section_cursor_release excluded four of the comparison paths.",
+        "receipts": [
+          "../theory/tests/upstream-suite.json#/section_cursor_release",
+          "../theory/tests/upstream-suite.json#/fixed_debug_release",
+          "../theory/tests/upstream-suite.json#/version_path_release",
+          "denotation/symbols/gnu-order-suite.json",
+          "denotation/tests/growth/needed-abs64-suite.json",
+          "denotation/tests/growth/gold-dynamic-array-suite.json"
+        ],
+        "remaining": "General original-resource construction and full upstream/package parity remain open. The page-dependent interpreter reading and binding-time GNU version frame remain research. A parked task stays parked through this status review."
       }
     }
   },
