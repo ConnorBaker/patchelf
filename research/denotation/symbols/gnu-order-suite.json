@@ -1,0 +1,422 @@
+{
+  "subject": "Ascending GNU hash bucket runs for emitted renamed symbols, independent compatibility of the source reader, and complete original/final NOTE observations.",
+  "before": "c9fd3eb18e6f80794bb052197c54d45add799529",
+  "after": "f8a30fd8cfe15af7cb043fc9bf97f4b94eb1b0fd",
+  "order_only_source": "Use after:editor/Editor/SymbolHash.lean with the rest of before. The final broader candidate also uses after:editor/Editor/SymbolRename.lean. These are the only changed product sources.",
+  "normative_source": "GNU gABI, DT_GNU_HASH, lines 269\u2013277: https://sourceware.org/gnu-gabi/program-loading-and-dynamic-linking.txt",
+  "changed_sources_sha256": {
+    "SymbolHash.lean": "843d4333800728c3604e4de13cdd233adde2e880eefe5fad1d7dcce6de8124b8",
+    "SymbolRename.lean": "94d7c12b9a734133f745592ebf04d96b7444f8e7861b729b93817688823e4846"
+  },
+  "suites": {
+    "setup": "All five are fresh ordinary executable runs. Upstream 2b4b49d36b62690860414dd127f567be4f1f3208, fresh fixed-path archive and flags from effective-dynamic-suite.json, restored pristine tests at /tmp/elf-format-suite.CSK8BBKA/up before every role. Single CPU 11, nice 10, sequential invocations, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25. Broad make -j1, selected make -j4 within the same affinity. All 75 entries complete, 74 distinct scripts (empty-note.sh repeated), same four fixture hashes before and after.",
+    "fixture_sha256": {
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+    },
+    "roles": {
+      "broad-final": {
+        "sha256": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+        "bytes": 9002896,
+        "elapsed_seconds": 96.11,
+        "host_load_1m": 13.95,
+        "map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+      },
+      "broad-new": {
+        "sha256": "acd816518c5a9d6d629e34b4babf42af9d3b67eaacc4326e66962c7107428fb0",
+        "bytes": 8979864,
+        "elapsed_seconds": 55.25,
+        "host_load_1m": 14.42,
+        "map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+      },
+      "broad-old": {
+        "sha256": "7144901123af3edc378850f627909c421c7eee73e7229cf50e7a6bec3c4392e2",
+        "bytes": 8979544,
+        "elapsed_seconds": 78.96,
+        "host_load_1m": 14.38,
+        "map_sha256": "6a47ad396d35e0ba11ac0ecd430a5cd43ce09afa00f5ba309bc2181427ab61f9"
+      },
+      "selected-new": {
+        "sha256": "02280b24e6caf931b5cf91cebfc3b751cf2464e9122f3f477071b489081e5bab",
+        "bytes": 8821104,
+        "elapsed_seconds": 42.13,
+        "host_load_1m": 20.79,
+        "map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+      },
+      "selected-old": {
+        "sha256": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0",
+        "bytes": 8820784,
+        "elapsed_seconds": 21.86,
+        "host_load_1m": 14.17,
+        "map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+      }
+    },
+    "broader": {
+      "status": {
+        "TOTAL": 75,
+        "PASS": 64,
+        "SKIP": 10,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "all_75_in_order": "effective-dynamic-suite.json#entries",
+      "deltas": {},
+      "property": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "remaining_failure": "invalid-elf.sh, invalid-shrstrtab-idx returned success. Logs identical before and after.",
+      "rename_products_sha256": {
+        "libmapped.so": "0cf4ae8b6c3e2792e10251e660bc6bd621c4ef2659aa05dd37069bb5242009e6",
+        "libreversed.so": "be2169ac8330f1e787499a0180fe3755d25dc987c6b3aa98684a3a78be9d02f6",
+        "env/libmany-syms.so": "0a5a724436b63ae35a604aadbfc0d4effd76fe93831488aad5d2390159a8fe59",
+        "env/many-syms-main": "ffd9a08029e60f74984dc1d7f0eb1b12ba8a5bbb4aa965058cd11dc9eccde925",
+        "env/libnewrpath.so": "f82d9568df354243de5be0b2f1268f143851bcba5cbcdae229811b3542492472"
+      }
+    },
+    "selected": {
+      "status": {
+        "TOTAL": 75,
+        "PASS": 30,
+        "SKIP": 9,
+        "FAIL": 36,
+        "ERROR": 0
+      },
+      "full_map": "1234d16fd:research/production-cli-parity/runtime-path-stop/version-symbol-association/ordinary-overlap/maintained-upstream.json",
+      "deltas": {},
+      "property": [
+        "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+        "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+      ]
+    }
+  },
+  "physical_package": {
+    "source": "tests/gnu-order-note.py imports the original provider builder of export-reader.py from before.",
+    "map": "api dpi\nV1 V2\nV2 V1\n",
+    "old_names_in_suffix_ordinal_order": [
+      "api",
+      "extra",
+      "V1",
+      "V2"
+    ],
+    "new_names_in_same_ordinals": [
+      "dpi",
+      "extra",
+      "V2",
+      "V1"
+    ],
+    "sha256_roles": {
+      "provider": "581772e53424e137701152d8a143db247123623d6c3cd10875f65ba189f2ad2c",
+      "old-output": "a821e2e171e7de24ced2f18d065c54e896e11b827613011b20ae178ec243aa7d",
+      "new-output": "c69a6225f8537852e2bf50cf9b44680f470d7d6492ce786fd01ab518c186ae04",
+      "old-reverse": "dd9c128bf48ff7b779361aeff21e97083142824d38506922fba0e39c0378eeff",
+      "new-reverse-old": "dd9c128bf48ff7b779361aeff21e97083142824d38506922fba0e39c0378eeff",
+      "new-reverse-new": "3e744866dea48a5857af46396b997a79b7645de389eeaf831434763d23e8717f"
+    },
+    "observations": [
+      "The real original has residues [0,0,1,2] with three buckets. Before the correction forward rename produced [0,0,2,1]. The final command keeps ordinal order and chooses one bucket with residues [0,0,0,0]. In independent dlvsym processes api@V1 on original/restored and dpi@V1 on either forward returned 35; V2 was absent in each matching name test.",
+      "Both broader corrections accept the previously emitted decreasing source as input to the reverse rename, giving exactly the prior reverse bytes. Reversing their own one-bucket output also restores the original ordinal names. The final broad and selected forced same-path SET return the decreasing source byte-identically."
+    ],
+    "live_dynsym_ordinal": "An AArch64 glibc audit library enabled LA_FLG_BINDTO and LA_FLG_BINDFROM in la_objopen. Its la_symbind64 logged the supplied index for api/dpi and returned the original symbol value. With LD_BIND_NOW=1 using dlvsym for V1 in independent processes the source, historical forward, final forward and both final reverse files reported ordinal 1 and returned 35."
+  },
+  "note_discriminator": {
+    "reader": "A second PT_NOTE starts at the GNU build-id. Size 40 stops immediately before the bucket count at 0x1f0; size 41 includes its low byte. The nominal source is either the original region or a separate identical copy at EOF, while the VA remains rooted in the original region.",
+    "order": "old, order-only, final",
+    "exits_same_file_40": [
+      0,
+      0,
+      0
+    ],
+    "exits_same_file_41": [
+      0,
+      1,
+      1
+    ],
+    "exits_detached_40": [
+      0,
+      0,
+      0
+    ],
+    "exits_detached_41": [
+      0,
+      0,
+      1
+    ],
+    "independent_read": "For detached 41, the intermediate success preserves the declared 3 but changes mapped 3 to 1. ResolutionNote.state on the two files gives equal parsed resolver results and unequal opaque carrier readings. The final rejects both conflicting 41-byte inputs without changing the sentinel destination.",
+    "bounded_claim": "Each successful final publication preserves the complete existing NoteState interpretation. Failed reader components are represented as none. This guarantee does not establish arbitrary application byte retention.",
+    "framing": "The first record is a complete GNU build-id. The raw suffix in these 40/41-byte inputs is shorter than another NOTE header; the enrollment here is the entire opaque carrier, including that suffix."
+  },
+  "source_proof": {
+    "compatibility": "For every format, GNU/SysV flag, table byte string and names array, observe = oldObserve by rfl, including errors. gnu-observe-eq.py reconstructs the prior code inside the candidate module from Git. The accepted domain of other outer commands may still change through independent NOTE or writer requirements.",
+    "command": "From the repo root run python3 -B research/denotation/symbols/tests/gnu-observe-eq.py editor/Editor/SymbolHash.lean > /tmp/Compatibility.lean, then from editor run lake env lean -DwarningAsError=true /tmp/Compatibility.lean.",
+    "generated_lean_sha256": "1b97f1ae74b0e59d8481d0275f8284cb38497687abd80eb2c27e447c417af7c1",
+    "original_to_final_source": "SymbolRename.edit_reads and edit_unchanged re-elaborate with the additional NoteState projection. The former starts from public success. The latter starts from an observed original fixed by the map. No new inverse for arbitrary changed names or retained conflicting file bytes is demonstrated."
+  },
+  "whole_source": {
+    "format": "For each scope: old / order / final give file count, newline count, bytes, and SHA256 of the sorted relative path, NUL, complete source, NUL stream. All files in final were checked byte-for-byte against Git. Broad runtime here is the Lean-only scope. Registered + adapters includes the 5 previously counted native/build files. Selected includes the C++ adapter. The selected linker response names SymbolHash and omits SymbolRename. No import or adapter changes.",
+    "broad_runtime": {
+      "old": [
+        24,
+        4602,
+        250890,
+        "6c20691c996896b67ed19e22452190aff3d3d1428557c4d673dc196281b594a8"
+      ],
+      "order": [
+        24,
+        4602,
+        251000,
+        "b5c70fc3aa07b93cc7a03d7a8f8e3b240e2ab205ab8b44968ed0c1bc5dd2113c"
+      ],
+      "final": [
+        24,
+        4603,
+        251061,
+        "d480b092391b1f1f74a88c960234b51b1a7baf4a273dee132b0bf9f51c20bde7"
+      ]
+    },
+    "broad_registered": {
+      "old": [
+        72,
+        7765,
+        440939,
+        "fede7bd0e112a15fbf30f824acfae98ca33bcd6cf7858185409967b0b07d4309"
+      ],
+      "order": [
+        72,
+        7765,
+        441049,
+        "72707f90da2baf433a802f48cfb5ab043d73c690b62bced4e1c5b3586e21ee5c"
+      ],
+      "final": [
+        72,
+        7766,
+        441110,
+        "b89cfd680e20dd6d0b199812c0ebbbc92d27580b832b5f9a250fb2279bb19c42"
+      ]
+    },
+    "broad_with_adapters": {
+      "old": [
+        77,
+        7953,
+        448101,
+        "2076d4d00d2aa8844bb16db15e51cc4c1fa9a522f2b4cdcfaed4a314896e8995"
+      ],
+      "order": [
+        77,
+        7953,
+        448211,
+        "59e89fb7c03b5e94c4e8fb8c7123177ce560bf7d0686b77d610cfca4ed67218b"
+      ],
+      "final": [
+        77,
+        7954,
+        448272,
+        "4e4288fc1664c2878cdaa1d8d2ec7833f00ffde67a6801e5033fbd662a25a454"
+      ]
+    },
+    "selected_with_adapter": {
+      "old": [
+        52,
+        7367,
+        391358,
+        "7a8f49c2d51dab47f22259c2e799fa5c9ebb2c7f244c269a9a759d118b23f2ed"
+      ],
+      "order": [
+        52,
+        7367,
+        391468,
+        "cf2144c3a2826f452d1485daa8abcc9cc033c873502ec7a88243cad0190158fd"
+      ],
+      "final": [
+        52,
+        7367,
+        391468,
+        "cf2144c3a2826f452d1485daa8abcc9cc033c873502ec7a88243cad0190158fd"
+      ]
+    },
+    "selected_maintained_with_adapter": {
+      "old": [
+        60,
+        8229,
+        440009,
+        "e0f17faaa0ed9bb239f14768e36ba56f18503cef2d09d01e80d6b22f0ef9b165"
+      ],
+      "order": [
+        60,
+        8229,
+        440119,
+        "0e78ae957f901eed780df380bf2bc1abfe84a43a75a354383400f233992ca54c"
+      ],
+      "final": [
+        60,
+        8229,
+        440119,
+        "0e78ae957f901eed780df380bf2bc1abfe84a43a75a354383400f233992ca54c"
+      ]
+    },
+    "broader_full_paths": [
+      "editor/Editor/AreaQuery.lean",
+      "editor/Editor/Dynamic.lean",
+      "editor/Editor/DynamicPrefixProof.lean",
+      "editor/Editor/DynamicStartup.lean",
+      "editor/Editor/DynamicWire.lean",
+      "editor/Editor/Frame.lean",
+      "editor/Editor/Header.lean",
+      "editor/Editor/Interpreter.lean",
+      "editor/Editor/Linkage.lean",
+      "editor/Editor/NamedDynamic.lean",
+      "editor/Editor/Output.lean",
+      "editor/Editor/ResolutionCache.lean",
+      "editor/Editor/ResolutionErase.lean",
+      "editor/Editor/ResolutionNote.lean",
+      "editor/Editor/ResolutionRegister.lean",
+      "editor/Editor/ResolutionSearch.lean",
+      "editor/Editor/ResolutionView.lean",
+      "editor/Editor/SearchPath.lean",
+      "editor/Editor/SearchPath/FirstProvider.lean",
+      "editor/Editor/SearchPath/Selection.lean",
+      "editor/Editor/Section.lean",
+      "editor/Editor/SectionSymbols.lean",
+      "editor/Editor/Stack.lean",
+      "editor/Editor/StringPool.lean",
+      "editor/Editor/SymbolHash.lean",
+      "editor/Editor/SymbolRename.lean",
+      "editor/Editor/SymbolVersion.lean",
+      "editor/Editor/TerminalRow.lean",
+      "editor/Editor/Versions.lean",
+      "editor/Editor/Window.lean",
+      "editor/Editor/output.cpp",
+      "editor/Main.lean",
+      "editor/lakefile.lean",
+      "editor/proofs/AbiFile.lean",
+      "editor/proofs/Audit.lean",
+      "editor/proofs/ClearFile.lean",
+      "editor/proofs/ClearedWord.lean",
+      "editor/proofs/Compound.lean",
+      "editor/proofs/FileReading.lean",
+      "editor/proofs/FileRealization.lean",
+      "editor/proofs/FirstPath.lean",
+      "editor/proofs/FittingNames.lean",
+      "editor/proofs/FlagFile.lean",
+      "editor/proofs/ForceStage.lean",
+      "editor/proofs/ForcedGeometry.lean",
+      "editor/proofs/Frame.lean",
+      "editor/proofs/Local.lean",
+      "editor/proofs/Named.lean",
+      "editor/proofs/NeededGeometry.lean",
+      "editor/proofs/NixFixup.lean",
+      "editor/proofs/NixPackage.lean",
+      "editor/proofs/NoSort.lean",
+      "editor/proofs/OneInput.lean",
+      "editor/proofs/PathConstruction.lean",
+      "editor/proofs/ProjectedPath.lean",
+      "editor/proofs/Provider.lean",
+      "editor/proofs/Public.lean",
+      "editor/proofs/Published.lean",
+      "editor/proofs/Recorded.lean",
+      "editor/proofs/RemoveFile.lean",
+      "editor/proofs/RemoveSource.lean",
+      "editor/proofs/Resident.lean",
+      "editor/proofs/Roster.lean",
+      "editor/proofs/Slot.lean",
+      "editor/proofs/Snapshot.lean",
+      "editor/proofs/SonameFile.lean",
+      "editor/proofs/SourceFile.lean",
+      "editor/proofs/VersionFields.lean",
+      "editor/proofs/Warning.lean",
+      "editor/proofs/WheelDirectory.lean",
+      "editor/proofs/WheelFile.lean",
+      "editor/proofs/WheelStage.lean",
+      "editor/proofs/Window.lean",
+      "editor/proofs/Winner.lean",
+      "editor/proofs/check",
+      "editor/proofs/lake-manifest.json",
+      "editor/proofs/lakefile.toml"
+    ],
+    "selected_full_paths": [
+      "editor/Editor/AreaQuery.lean",
+      "editor/Editor/DynamicStartup.lean",
+      "editor/Editor/DynamicWire.lean",
+      "editor/Editor/Frame.lean",
+      "editor/Editor/Header.lean",
+      "editor/Editor/Linkage.lean",
+      "editor/Editor/NamedDynamic.lean",
+      "editor/Editor/ResolutionErase.lean",
+      "editor/Editor/ResolutionRegister.lean",
+      "editor/Editor/ResolutionSearch.lean",
+      "editor/Editor/ResolutionView.lean",
+      "editor/Editor/SearchPath.lean",
+      "editor/Editor/Section.lean",
+      "editor/Editor/SectionSymbols.lean",
+      "editor/Editor/StringPool.lean",
+      "editor/Editor/SymbolHash.lean",
+      "editor/Editor/Versions.lean",
+      "editor/Editor/Window.lean",
+      "editor/Editor/output.cpp",
+      "theory/ElfTheory.lean",
+      "theory/ElfTheory/Addition.lean",
+      "theory/ElfTheory/CacheBuild.lean",
+      "theory/ElfTheory/CacheEdit.lean",
+      "theory/ElfTheory/CachedReplacement.lean",
+      "theory/ElfTheory/Coordinates.lean",
+      "theory/ElfTheory/Dependent.lean",
+      "theory/ElfTheory/DynamicRows.lean",
+      "theory/ElfTheory/Emit.lean",
+      "theory/ElfTheory/ExtendedLoad.lean",
+      "theory/ElfTheory/FirstPath.lean",
+      "theory/ElfTheory/FirstPathO32.lean",
+      "theory/ElfTheory/FirstPathPublication.lean",
+      "theory/ElfTheory/FirstPathSource.lean",
+      "theory/ElfTheory/FixedDebug.lean",
+      "theory/ElfTheory/FixedDebugProof.lean",
+      "theory/ElfTheory/Ident.lean",
+      "theory/ElfTheory/Indirect.lean",
+      "theory/ElfTheory/Interpreter.lean",
+      "theory/ElfTheory/LinkedOwners.lean",
+      "theory/ElfTheory/LoadMapping.lean",
+      "theory/ElfTheory/Meaning.lean",
+      "theory/ElfTheory/NeededPool.lean",
+      "theory/ElfTheory/NeededRead.lean",
+      "theory/ElfTheory/NoteOccurrence.lean",
+      "theory/ElfTheory/PathFitting.lean",
+      "theory/ElfTheory/PathOperation.lean",
+      "theory/ElfTheory/PoolExtension.lean",
+      "theory/ElfTheory/PoolUses.lean",
+      "theory/ElfTheory/Reference.lean",
+      "theory/ElfTheory/RelocationTargets.lean",
+      "theory/ElfTheory/Removal.lean",
+      "theory/ElfTheory/RemovalNames.lean",
+      "theory/ElfTheory/Replacement.lean",
+      "theory/ElfTheory/Spelling.lean",
+      "theory/ElfTheory/TableExtent.lean",
+      "theory/ElfTheory/TableReplacement.lean",
+      "theory/ElfTheory/VersionEdit.lean",
+      "theory/ElfTheory/VersionOwners.lean",
+      "theory/ElfTheory/Word.lean",
+      "theory/ReplacementCmd.lean"
+    ]
+  },
+  "replays": [
+    "editor/tests/rename.py at after",
+    "tests/gnu-order-note.py (old|ordered|final) /absolute/path/to/patchelf",
+    "tests/gnu-observe-eq.py"
+  ],
+  "builds": {
+    "toolchain": "leanprover/lean4:v4.36.0-rc2, Linux AArch64",
+    "broader": "Built patchelf in an isolated source archive with the changed hash module; 75 jobs. Applied the NOTE change to precisely that tree, re-elaborated SymbolRename and Main, recompiled, relinked. Native comparison includes the initial and final executable.",
+    "selected": "Created the theory package from before without prior theory output, requiring the already built editor package with the changed hash module. 174 jobs including all selected proofs. Link response includes Editor.SymbolHash and no Editor.SymbolRename.",
+    "ordinary_source_check": "Same GNU-package toolchain and standard adapter. Total registered+adapter source matched after on every one of the 77 broader and 60 selected tracked files. The optional replay scripts and generated previous-reader comparison are outside the product.",
+    "kernel_results": {
+      "selected": "leanchecker --fresh ElfTheory, exit 0",
+      "selected_olean_sha256": "2cc01cffcb19422167d746798894f6a55cd4e04e0f4dd86c2947964a2303be5f",
+      "broader_registered": "editor/proofs/check exited 0. Its 152-job build checked registered theorem types and axiom sets, then leanchecker --fresh Audit exited 0.",
+      "audit_olean_sha256": "fad0e0420655fcf482526902fdcdbfb1ddede35d7626f81627ad47de5810125e"
+    },
+    "existing_warnings": "The cold editor emitted pre-existing deprecation notices for if_true in Editor.StringPool and dif_neg in Editor.Stack.",
+    "batteries_revision": "4af7237d146261353907b06a01b6f3fc06cfa067"
+  },
+  "cleanup": {
+    "private_suite_allocated_bytes": 41766912,
+    "private_build_and_replays_allocated_bytes": 247619584,
+    "retained": "Source revisions, this receipt and two small replay scripts. The fixed suite and private build were reclaimed after borrowers released them."
+  }
+}
