@@ -279,6 +279,29 @@ def check(w,old=None,candidate=None,follow=None,require_candidate=False):
         observe(label,source,addr,(35,99,held))
         check_public(files[label],addr,(35,99,held),candidate,True)
         check_public(files[label],addr,(88,99,held),old,False)
+    # GNU allocates slots zero through the highest Vernaux/Verdef key, including holes.
+    hole = bytearray(files['pointer-original-0'].read_bytes())
+    put(hole,AUX,29,2)
+    source = w/'allocated-hole'
+    source.write_bytes(hole)
+    exchanged = bytearray(files['pointer-renumber-0'].read_bytes())
+    put(exchanged,AUX,15,2)
+    wrong = w/'outside-roster'
+    wrong.write_bytes(exchanged)
+    for data,size,key in [(hole,30,15),(exchanged,16,29)]:
+        assert 1 + max(get(data,p,2) for p in (AUX,AUX+16)) == size
+        assert all(get(data,p,2)==key for p in (ROW-2,ROW,NOMINAL+2,NOMINAL+4))
+    assert calls(source,va)==[(88,99,140)]*2
+    print('allocated GNU fallback',calls(source,None),'outside the new roster',calls(wrong,None))
+    if candidate:
+        out=w/'allocated-hole-candidate'
+        q=subprocess.run([candidate,'--print-rpath','--set-rpath','$ORIGIN/new','--output',out,source],capture_output=True)
+        assert q.stdout==b'$ORIGIN/old\n'
+        if q.returncode:
+            assert not out.exists()
+        else:
+            assert out.read_bytes()!=exchanged, 'published an out-of-bounds GNU version lookup'
+            candidate_output(source,out,va,(88,99,140))
     return files
 
 def check_upstream(tool,files):
