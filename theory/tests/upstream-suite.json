@@ -1,6 +1,6 @@
 {
-  "theory_source": "29d32351e965efd160b0beb28ad7feb7dfdb1f2b",
-  "theory_native_sha256": "20c81a71d18309d267450771b3f58f1a6d8d16504bc9e37b0190758b2403eaa0",
+  "theory_source": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
+  "theory_native_sha256": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
@@ -23,9 +23,9 @@
   },
   "theory": {
     "ERROR": 0,
-    "FAIL": 36,
+    "FAIL": 35,
     "PASS": 30,
-    "SKIP": 9,
+    "SKIP": 10,
     "TOTAL": 75
   },
   "distinct_scripts": 74,
@@ -33,8 +33,7 @@
   "counts_by_pair": {
     "C++ PASS / Lean FAIL": 34,
     "C++ PASS / Lean PASS": 30,
-    "C++ SKIP / Lean FAIL": 1,
-    "C++ SKIP / Lean SKIP": 9
+    "C++ SKIP / Lean SKIP": 10
   },
   "scripts_by_result": {
     "C++ PASS / Lean FAIL": [
@@ -105,9 +104,6 @@
       "soname.sh",
       "too-many-strtab.sh"
     ],
-    "C++ SKIP / Lean FAIL": [
-      "verdef-relocate.sh"
-    ],
     "C++ SKIP / Lean SKIP": [
       "executable-header-rewrite.sh",
       "executable-page-growth.sh",
@@ -117,12 +113,13 @@
       "set-rpath-rel-map.sh",
       "short-first-segment.sh",
       "strip-gap-rewrite.sh",
+      "verdef-relocate.sh",
       "zsh-completion.sh"
     ]
   },
-  "scope": "All 75 pinned Automake entries on the ordinary selected command in opposite_mode_fitting_release. Every verdict matches undefined_abs64_release. The paired property replay also used the same generated originals and arguments. Earlier package trials belong to the binaries in their receipts.",
+  "scope": "All 75 pinned Automake entries on the ordinary selected command in gold_path_retirement_release. The sole changed prior result, verdef-relocate.sh, skipped after the linker trials kept .gnu.version_d in place. The seeded property run reaches later draws after its first new success. Historical release records retain their original executables.",
   "upstream_head_check": "2026-11-28 git ls-remote --symref upstream HEAD refs/heads/master refs/heads/unstable returned HEAD and master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no unstable head.",
-  "previous_receipt": "90835293ade9b853d1b7cbf4ad051ba5a1a545b1:theory/tests/upstream-suite.json",
+  "previous_receipt": "b7744020128e39618a24d1b5ca0405ae462241af:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -4789,7 +4786,7 @@
         "selected": "e333de3b6adc4392af5e0eb4c6dc403aa16b1fbc8617b3428d1b937bd29a7b47",
         "broader": "0c9e0f733b3e2bfbedbeaf7e47063d042678786f000dbff01dee1538297132ab"
       },
-      "observation": "Sequential forced SET then REPLACE and their combined argv emitted identical files per editor. The selected version requirement names libcondaanswer.so.2. The relocated app returned its local provider’s 73, failed with exit 127 on withdrawal and returned 73 on restoration, with lazy and immediate binding. A simultaneous path print emitted the original path and a newline."
+      "observation": "Sequential forced SET then REPLACE and their combined argv emitted identical files per editor. The selected version requirement names libcondaanswer.so.2. The relocated app returned its local provider’s 73, failed with exit 127 on withdrawal and returned 73 on restoration, with LD_BIND_NOW unset and set. The original declares DF_BIND_NOW and DF_1_NOW, so both executions bind eagerly. A simultaneous path print emitted the original path and a newline."
     },
     "nix": {
       "case_order": [
@@ -4823,6 +4820,104 @@
       "scope": "For opposite-mode originals with the specified fitting, phase, delimiter and write resources the certificate determines the ordinary output file and the occurrence of a given nonempty marker. Independent copies elsewhere can keep a reference. Protecting only the slash before a hash can also preserve its entire suffix. The separated proof covers the Conda file and the unshared, 31- and 32-character Nix files."
     },
     "controls": "The installed Conda zstd compressed and decompressed a 35,256-byte input. A relative ../lib edit retained its dependence on the working directory. The repeated long zlib edit produced identical output under both orders. Host load and overlapping timing ranges do not establish a speed difference.",
+    "study": "../../research/denotation/tests/growth/gold-path-retirement.md"
+  },
+  "gold_path_retirement_release": {
+    "source": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
+    "native_sha256": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9",
+    "native_bytes": 8871104,
+    "previous_source": "29d32351e965efd160b0beb28ad7feb7dfdb1f2b",
+    "previous_native_sha256": "20c81a71d18309d267450771b3f58f1a6d8d16504bc9e37b0190758b2403eaa0",
+    "research_patch": {
+      "revision": "ea65c442bdfe57db69aea9795f3c2634bcac614e",
+      "path": "../../research/denotation/tests/growth/gold-path-reservations.patch",
+      "sha256": "887c351557458fa9943c92870f534051961706e6605eb3807ccf4bb420d27c2c"
+    },
+    "independent_receipt": {
+      "path": "../../research/denotation/tests/growth/gold-path-origin-suite.json",
+      "sha256": "75b498f599bc96aabfe4a8b28ac9f9d045b93ff1747773da6d473d790bad8bcf",
+      "commit": "c9b4749a3ba7e64868244b1601ffd8060857d448",
+      "selected_named_verdicts_sha256": "74dffd60bdbb8d6a52701027e7e40b1c64a744ef930f9af2c1556fefc86699a2"
+    },
+    "registered_checks": "Canonical Lake builds of both commands at the selected source byte-matched the independent registered builds. Independent leanchecker --fresh ElfTheory and the broader registered Audit passed. The linked receipt lists reused facets and optional package-test skips. On the matched original, the --append proof covered 17 relocation areas and the optional certificate reported [1072, 3368, 739] (old pool, computed pool, auxiliary trace span count).",
+    "official": {
+      "ERROR": 0,
+      "FAIL": 35,
+      "PASS": 30,
+      "SKIP": 10,
+      "TOTAL": 75
+    },
+    "sole_changed_script": {
+      "verdef-relocate.sh": [
+        "FAIL",
+        "SKIP"
+      ]
+    },
+    "property": {
+      "seed": 2085591,
+      "unit": "passes, failures, skips across actual successive property draws",
+      "previous": [
+        17,
+        8,
+        5
+      ],
+      "selected": [
+        19,
+        6,
+        5
+      ],
+      "first_refusal": "case 12: --add-needed libextra.so.0",
+      "comparison": "Success of long ADD on gold case 11 changes subsequent PRNG choices. The whole property script remains FAIL."
+    },
+    "cost": {
+      "units": "files, physical lines, source bytes",
+      "selected_reachable_including_adapter": [
+        52,
+        7422,
+        395123
+      ],
+      "selected_registered_including_adapter": [
+        60,
+        8284,
+        443774
+      ],
+      "change_lines_bytes": [
+        53,
+        3539
+      ],
+      "same_source_broader": [
+        77,
+        7959,
+        448488
+      ],
+      "distinct_union": [
+        118,
+        14145,
+        787730
+      ],
+      "additional_research": "77 Lean lines / 4,280 bytes for retirement of bounded query windows and 80 / 4,709 for the checked file and schedule on the gold source. Neither is registered in the selected command."
+    },
+    "same_source_broader": {
+      "source": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
+      "native_sha256": "f2b0e268a83e96340abc08f9fc2f8f0fb98a8ae41c24267d175152f7b97acd35",
+      "native_bytes": 9001672,
+      "suite": {
+        "PASS": 64,
+        "FAIL": 1,
+        "SKIP": 10,
+        "ERROR": 0,
+        "TOTAL": 75
+      },
+      "property": [
+        25,
+        0,
+        8
+      ],
+      "sole_failure": "invalid-elf.sh (malformed shstrndx)"
+    },
+    "implementation": "Named.dynamicSymbol recognizes the bounded local hidden _DYNAMIC root. Addition.stage? uses the already-acquired table binding and other names, object/relocation subscriptions and NOTE areas on both sources to derive two character writes. The mask uses the Lean Array.mapIdx equation. It avoids a separately targeted traversal relative to the earlier retirement trial. No complete path or dependency constructor was retired.",
+    "scope": "PathFitting.retained_iff characterizes a retirement write at each original non-X byte. The projected query lemma requires original complete wires, bounded covered traces and compatibility with other writes. Addition.Source still requires successful input acquisition and row resources. On the measured package the extra original-file checker obtains the actual inferred input and verifies the elected schedule. A broad original-only sufficiency theorem, exhaustive retention of arbitrary process observations and full operation parity remain open.",
+    "package": "The long ADD retains its previous directory as a requested component. Removing that provider resolves the appended provider. After the following SET the obsolete admitted Nix input disappears on the unshared package. A SONAME retaining its full hash, a registered raw address, a numeric operand and a complete exported C string are separate observations. The independent comparator and cases are in the linked study.",
     "study": "../../research/denotation/tests/growth/gold-path-retirement.md"
   }
 }
