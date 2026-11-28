@@ -1,0 +1,29 @@
+# When the interpreter ends with the requested RUNPATH
+
+The MIPSel executable requests RUNPATH `/foo` and a 255-byte interpreter consisting of a slash, 250 letters `u`, and `/foo`. It retains all 133 bytes at the original dynamic string table’s virtual address. A second original `STT_OBJECT` identifies either the low or the next byte of the original `DT_STRSZ` word. Five instructions in `main` return that same byte from its fixed virtual address. Originally the low-byte guest returns 133 and the high-byte guest returns 0. QEMU loads the actual MIPSel interpreter at the new pathname and glibc finds a private libc in `/foo`. [Originals and process replay](reverse-suffix.py)
+
+The ABI permits a string-table index to select a suffix. It separately requires the file bytes of distinct sections to be disjoint. The interpreter’s named `.interp` section and the dynamic string-table section have different ordinals. A correct answer from each individual string reader does not establish the directory condition. Empty sections and `SHT_NOBITS` contribute no file bytes. A program segment may contain section bytes. [gABI string tables](https://gabi.xinuos.com/v42/elf/04-strtab.html) · [gABI sections](https://gabi.xinuos.com/v42/elf/03-sheader.html) · [Lean statement over the decoded directory](SectionSeparation.lean)
+
+| Original observed byte | Pool and interpreter placement | Pool width | RUNPATH index | File bytes | Distinct sections sharing bytes | Immediate guest exit |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| Low | Interpreter and RUNPATH use one terminated string | 389 | 384 | 9,177 | 256 bytes, invalid under the gABI | 133 |
+| Low | Zero-padded dynamic pool, interpreter immediately after it | 389 | 384 | 9,433 | None | 133 |
+| High | RUNPATH appended to the pool, interpreter immediately after it | 138 | 133 | 9,182 | None | 0 |
+
+The last row is an ordinary `d9240fac` result. It also succeeds with both broader editors. All three commands refuse the original marked low-byte input. Remove only the second declaration and the same ordinary edits succeed while the guest’s low-byte reading changes from 133 to 138. In the first two rows an experimental Lean function reuses the publication for another request of the same width and computes the bytes and index that implement the actual request. Each result reopens through the named, kernel and mapped interpreter readers, three RUNPATH readers, ordered dependencies and full NOTE observation. The running process agrees under lazy and eager binding. Only the second and third directories satisfy file-section disjointness. [Lean construction and checks](ReverseSuffix.lean) · [Boundaries of the ordinary writer](mapped-intervals.md) · [Broader products at matched revisions](broader-continuations.md)
+
+For the low-byte file the minimum extension of a prefix-preserving pool that fits the five-byte RUNPATH wire is 256 bytes. Lean proves that rounding the required positive width up to a multiple of 256 is sufficient and least for retaining the low byte of the original width. The 251 bytes before the wire can be zeros. The generic `StringPool.Choice` carries the extended bytes, the actual index, the old prefix and the proof of the bounded lookup. The proof uses the existing `StringPool.allocated` and Lean arithmetic. This derives the pool from the original width constraint. The size minimum concerns that pool extension. The whole-file producer still uses an available published directory, and the experiment supplies no completeness theorem for allocation over arbitrary ELF files. [Computed choice and minimum](ReverseSuffix.lean) · [Transport through all three original readers](mapped-choice-law.patch)
+
+## What happens at the next dependency rename?
+
+Pinned upstream successfully renames `libc.so.6` to either `libX.so.6` or `libc-priv.so.6` on all three edited files. On the overlapping file it fills the original dynamic table with `Z` bytes. The printed interpreter becomes 255 letters `Z` and the last byte of the kernel’s field is 0x5a. QEMU exits 255 before entering the program. Upstream’s `--no-clobber-old-sections` preserves the interpreter bytes. Both disjoint layouts keep the requested interpreter and load the renamed private library under ordinary upstream behavior. Removing just that provider gives exit 127. [Upstream’s section retirement](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L712-L729) · [QEMU’s kernel-path check](https://github.com/qemu/qemu/blob/v8.2.2/linux-user/elfload.c#L3084-L3099) · [Process and negative controls](reverse-suffix.py)
+
+The fixed-address guest also exposes the scope of the later operation. Renaming directly on either original gives exit 0 with the private provider. On the padded low-byte file either rename likewise gives 0, although the first edit preserved the original 133. On the high-byte file the short rename gives 8 and the longer rename gives 0. The short rename moves the active DYNAMIC from file offset 448 to 432. The program still reads virtual address 0x4001f5, which now contains 8. A theorem about the first edit’s currently selected size word cannot promise its survival through this independent command. [Working readers and original controls](reverse-suffix.py)
+
+```sh
+python3 -B research/compact-editor/armhf-interpreter-prefix/joint-placement/reverse-suffix.py \
+  --lean "$sdk/bin/lean" --union "$mapped_trial" --upstream "$reference" \
+  --mipsel-runtime "$guest_tools" --broader "$historical" --broader "$later"
+```
+
+The run used Lean 4.36.0-rc2, mapped trial `d9240fac0f5d`, pinned upstream `2b4b49d36` built as `dbf608024211`, and broader natives `6d44a4884820` and `e614e3c5ad5e`. The three immediate outputs in table order hash to `1fb8b880eca2`, `5243d22e55cd`, and `4442a4734c3a`. [Trial build](mapped-intervals.md) · [Guest tool hashes](section-role.md#reproduction)
