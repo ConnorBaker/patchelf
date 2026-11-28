@@ -1,0 +1,106 @@
+--- a/theory/ElfTheory/InitialWire.lean
++++ b/theory/ElfTheory/InitialWire.lean
+@@ -1,9 +1,8 @@
+ import Editor.Window
+-import Editor.AreaQuery
+ import ElfTheory.Coordinates
+ 
+ namespace ElfTheory.InitialWire
+-open Editor.Header Acquisition
++open Editor.Header
+ 
+ /-- The original page owner supplies either a physical byte or anonymous zero.
+     Linux main-image loading may retain the last nonwritable file page after p_filesz. -/
+@@ -21,60 +20,30 @@
+ def byteAt (v : View) (pos : Nat) : Option UInt8 := (v.read pos (pos+1))[0]?
+ def cell? (v : View) (ps : Array Entry) (q va : Nat) := (probe v.size ps q va).read (byteAt v)
+ 
+-abbrev Site := Nat × Nat
+-/-- The trace includes the first unavailable read and the earlier prefix. -/
+-def receipt (q : Query α) (v : View) := (q.run v,(q.spans v).map fun a => (a,v.area a))
+-
+-def licensed (v : View) (trace : List (Area × ByteArray)) :=
+-  trace.all fun (a,b) => v.area a == b
+-
+-theorem receipt_kept {q : Query α} (ok : licensed out (receipt q src).2) :
+-    receipt q out = receipt q src := by
+-  induction q with
+-  | done => rfl
+-  | bytes a k ih =>
+-    obtain ⟨first,rest⟩ := Bool.and_eq_true_iff.mp ok
+-    have cell : out.area a = src.area a := beq_iff_eq.mp first
+-    have tail := ih (src.area a) rest
+-    simp only [receipt,Query.run,Query.spans,List.map_cons,cell,Prod.mk.injEq] at tail ⊢
+-    exact ⟨tail.1,congrArg ((a,src.area a) :: ·) tail.2⟩
+-
+-def virtual (read : Nat → Option UInt8) (limit : Nat) : View :=
+-  ⟨limit,fun lo hi =>
+-    (((List.range' lo (min limit hi-lo)).mapM read).map (fun b => ByteArray.mk b.toArray)).getD .empty⟩
+-
+-def pathname : Nat → Nat → List UInt8 → Query (Option (List UInt8))
+-  | 0, _, _ => .done none
+-  | room+1, va, acc => .bytes ⟨va,1⟩ fun raw => match (raw[0]? : Option UInt8) with
+-    | none => .done none
+-    | some 0 => .done (some acc.reverse)
+-    | some b => pathname room (va+1) (b::acc)
+-
+-def observe (site : Site) (limit : Nat) (v : View) (ps : Array Entry) :=
+-  receipt (pathname (limit-site.1) site.1 []) (virtual (cell? v ps site.2) limit)
+-
+-def accepts (site : Site) (limit : Nat) (v : View) (ps : Array Entry) (trace : List (Area × ByteArray)) :=
+-  licensed (virtual (cell? v ps site.2) limit) trace
++def read (cell : Nat → Option UInt8) : Nat → Nat → Option (List UInt8)
++  | 0, _ => none
++  | room+1, va => do
++    let b ← cell va
++    if b == 0 then return [] else return b :: (← read cell room (va+1))
+ 
+-theorem observe_of_grant (ok : accepts site limit out more (observe site limit src ps).2) :
+-    observe site limit out more = observe site limit src ps := receipt_kept ok
+-
+-abbrev Demand := Site × Option (List UInt8) × List (Area × ByteArray)
++abbrev Site := Nat × Nat
++abbrev Demand := Site × Option (List UInt8)
+ def sites (ps : Array Entry) (pages : List Nat) : List Site :=
+   (ps.toList.filter (·.kind == 3)).flatMap fun p => pages.map (p.va,·)
+ 
++def wanted (ps : Array Entry) (v : View) (limit : Nat) (s : Site) := read (cell? v ps s.2) (limit-s.1) s.1
++
+ def capture (ps : Array Entry) (v : View) (limit : Nat) (xs : List Site) :=
+-  xs.map fun s => (s,observe s limit v ps)
++  xs.map fun s => (s,wanted ps v limit s)
+ 
+ def fits (ps : Array Entry) (v : View) (limit : Nat) (ds : List Demand) :=
+-  ds.all fun (s,_,trace) => accepts s limit v ps trace
++  ds.all fun (s,name) => wanted ps v limit s == name
+ 
+ theorem capture_of_fits (old : capture ps src limit xs = ds) (paid : fits more out limit ds) :
+     capture more out limit xs = ds := by
+   subst ds
+   apply List.map_congr_left
+   intro s h
+-  have grant := List.all_eq_true.mp paid _ (List.mem_map_of_mem h)
+-  exact congrArg (s,·) (observe_of_grant grant)
++  exact congrArg (s,·) (beq_iff_eq.mp (List.all_eq_true.mp paid _ (List.mem_map_of_mem h)))
+ 
+ end ElfTheory.InitialWire
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -184,7 +184,7 @@
+   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
+     else Removal.subscribers? src g o.rows targets
+   let registered := registry g g.programs src
+-  let wires := registered.flatMap fun (_,_,trace) => trace.map Prod.fst
++  let wires := registered.filterMap fun ((va,_),answer) => answer.map fun name => Area.mk va (name.length+1)
+   let startup := fileReaders g.programs wires
+   if sameSites : InitialWire.sites loc.programs g.pages = InitialWire.sites g.programs g.pages then
+     let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,explicit ++ enrolled,⟨registered,rfl⟩,sameSites,false⟩
+@@ -281,7 +281,7 @@
+   let requested := registry g g.programs src
+   let advance := if (pool.file.bytes src)[0]? == some 0 then 0 else 1
+   let last := requested.foldl (init := pos) fun limit (d : InitialWire.Demand) =>
+-    let ((va,q),answer,_) := d
++    let ((va,q),answer) := d
+     match answer with
+     | none => limit
+     | some name => match InitialWire.origin g.programs q (va+name.length) with

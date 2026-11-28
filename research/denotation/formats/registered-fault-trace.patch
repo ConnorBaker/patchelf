@@ -1,0 +1,186 @@
+--- a/theory/ElfTheory/InitialWire.lean
++++ b/theory/ElfTheory/InitialWire.lean
+@@ -1,8 +1,9 @@
+ import Editor.Window
++import Editor.AreaQuery
+ import ElfTheory.Coordinates
+ 
+ namespace ElfTheory.InitialWire
+-open Editor.Header
++open Editor.Header Acquisition
+ 
+ /-- The original page owner supplies either a physical byte or anonymous zero.
+     Linux main-image loading may retain the last nonwritable file page after p_filesz. -/
+@@ -20,66 +21,60 @@
+ def byteAt (v : View) (pos : Nat) : Option UInt8 := (v.read pos (pos+1))[0]?
+ def cell? (v : View) (ps : Array Entry) (q va : Nat) := (probe v.size ps q va).read (byteAt v)
+ 
+-def read (cell : Nat → Option UInt8) : Nat → Nat → Option (List UInt8)
+-  | 0, _ => none
+-  | room+1, va => do
+-    let b ← cell va
+-    if b == 0 then return [] else return b :: (← read cell room (va+1))
+-
+-/-- These are exactly the byte requirements of a previously read C string. -/
+-def spelling : Nat → List UInt8 → Coordinates.Request Nat (Option UInt8)
+-  | va, [] => [(.inl va,some 0)]
+-  | va, b::bs => (.inl va,some b) :: spelling (va+1) bs
+-
+-theorem read_of_spelling {a b : Nat → Option UInt8} (old : read a room va = some name)
+-    (paid : Coordinates.Satisfies (spelling va name) b) : read b room va = some name := by
+-  induction room generalizing name va with
+-  | zero => simp [read] at old
+-  | succ room ih =>
+-    cases h : a va with
+-    | none => simp [read,h] at old
+-    | some v =>
+-      by_cases z : v = 0
+-      · subst v; simp [read,h] at old; subst name
+-        have first : b va = some 0 := paid _ (.head _)
+-        simp [read,first]
+-      · cases t : read a room (va+1) with
+-        | none => simp [read,h,z,t] at old
+-        | some tail =>
+-          simp [read,h,z,t] at old; subst name
+-          have first : b va = some v := paid _ (.head _)
+-          simp [read,first,z,ih t (fun _ m => paid _ (.tail _ m))]
+-
+ abbrev Site := Nat × Nat
+-abbrev Demand := Site × List UInt8
++/-- The trace includes the first unavailable read and the earlier prefix. -/
++def receipt (q : Query α) (v : View) := (q.run v,(q.spans v).map fun a => (a,v.area a))
++
++def licensed (v : View) (trace : List (Area × ByteArray)) :=
++  trace.all fun (a,b) => v.area a == b
++
++theorem receipt_kept {q : Query α} (ok : licensed out (receipt q src).2) :
++    receipt q out = receipt q src := by
++  induction q with
++  | done => rfl
++  | bytes a k ih =>
++    obtain ⟨first,rest⟩ := Bool.and_eq_true_iff.mp ok
++    have cell : out.area a = src.area a := beq_iff_eq.mp first
++    have tail := ih (src.area a) rest
++    simp only [receipt,Query.run,Query.spans,List.map_cons,cell,Prod.mk.injEq] at tail ⊢
++    exact ⟨tail.1,congrArg ((a,src.area a) :: ·) tail.2⟩
++
++def virtual (read : Nat → Option UInt8) (limit : Nat) : View :=
++  ⟨limit,fun lo hi =>
++    (((List.range' lo (min limit hi-lo)).mapM read).map (fun b => ByteArray.mk b.toArray)).getD .empty⟩
++
++def pathname : Nat → Nat → List UInt8 → Query (Option (List UInt8))
++  | 0, _, _ => .done none
++  | room+1, va, acc => .bytes ⟨va,1⟩ fun raw => match (raw[0]? : Option UInt8) with
++    | none => .done none
++    | some 0 => .done (some acc.reverse)
++    | some b => pathname room (va+1) (b::acc)
++
++def observe (site : Site) (limit : Nat) (v : View) (ps : Array Entry) :=
++  receipt (pathname (limit-site.1) site.1 []) (virtual (cell? v ps site.2) limit)
+ 
++def accepts (site : Site) (limit : Nat) (v : View) (ps : Array Entry) (trace : List (Area × ByteArray)) :=
++  licensed (virtual (cell? v ps site.2) limit) trace
++
++theorem observe_of_grant (ok : accepts site limit out more (observe site limit src ps).2) :
++    observe site limit out more = observe site limit src ps := receipt_kept ok
++
++abbrev Demand := Site × Option (List UInt8) × List (Area × ByteArray)
+ def sites (ps : Array Entry) (pages : List Nat) : List Site :=
+   (ps.toList.filter (·.kind == 3)).flatMap fun p => pages.map (p.va,·)
+ 
+ def capture (ps : Array Entry) (v : View) (limit : Nat) (xs : List Site) :=
+-  xs.mapM fun s => (read (cell? v ps s.2) (limit-s.1) s.1).map (s,·)
++  xs.map fun s => (s,observe s limit v ps)
++
++def fits (ps : Array Entry) (v : View) (limit : Nat) (ds : List Demand) :=
++  ds.all fun (s,_,trace) => accepts s limit v ps trace
+ 
+-def fits (ps : Array Entry) (v : View) (ds : List Demand) :=
+-  ds.all fun ((va,q),name) => (Coordinates.pull (probe v.size ps q) (spelling va name)).all
+-    fun (p,b) => p.read (byteAt v) == b
+-
+-theorem capture_of_fits {xs : List Site} (old : capture ps src limit xs = some ds)
+-    (paid : fits more out ds) : capture more out limit xs = some ds := by
+-  induction xs generalizing ds with
+-  | nil => simpa [capture] using old
+-  | cons s xs ih =>
+-    cases h : read (cell? src ps s.2) (limit-s.1) s.1 with
+-    | none => simp [capture,h] at old
+-    | some name =>
+-      cases t : capture ps src limit xs with
+-      | none => unfold capture at t; simp [capture,h,t] at old
+-      | some tail =>
+-        have t' := t; unfold capture at t'; simp [capture,h,t'] at old; subst ds
+-        obtain ⟨head,rest⟩ := Bool.and_eq_true_iff.mp paid
+-        have granted := (Coordinates.satisfies_pull_iff _ _ _).mp (fun d m => beq_iff_eq.mp (List.all_eq_true.mp head d m))
+-        have eq := read_of_spelling h granted
+-        change read (cell? out more s.2) _ _ = some name at eq
+-        have ts := ih t rest; unfold capture at ts
+-        simp [capture,eq,ts]
++theorem capture_of_fits (old : capture ps src limit xs = ds) (paid : fits more out limit ds) :
++    capture more out limit xs = ds := by
++  subst ds
++  apply List.map_congr_left
++  intro s h
++  have grant := List.all_eq_true.mp paid _ (List.mem_map_of_mem h)
++  exact congrArg (s,·) (observe_of_grant grant)
+ 
+ end ElfTheory.InitialWire
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -43,7 +43,7 @@
+   term : Nat
+   metadata : Writes
+   held : List Area
+-  registered : {ds // registry original.root original.root.programs src = some ds}
++  registered : {ds // registry original.root original.root.programs src = ds}
+   sameSites : InitialWire.sites loc.programs original.root.pages = InitialWire.sites original.root.programs original.root.pages
+   exchange : Bool := false
+ 
+@@ -124,7 +124,7 @@
+ 
+ def Plan.permitted (p : Plan src name) :=
+   p.libraryPages && ((p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes) &&
+-    InitialWire.fits p.programs (View.schedule src p.writes) p.registered.val)
++    InitialWire.fits p.programs (View.schedule src p.writes) p.original.root.f.limit p.registered.val)
+ 
+ theorem Plan.retains (p : Plan src name) (paid : p.permitted) (mem : a ∈ p.held) :
+     a.bytes p.output = a.bytes src := by
+@@ -183,11 +183,11 @@
+   let mips := g.machine == 8
+   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
+     else Removal.subscribers? src g o.rows targets
+-  let registered ← (registry g g.programs src).attach
+-  let wires := registered.val.map fun ((va,_),name) => Area.mk va (name.length+1)
++  let registered := registry g g.programs src
++  let wires := registered.flatMap fun (_,_,trace) => trace.map Prod.fst
+   let startup := fileReaders g.programs wires
+   if sameSites : InitialWire.sites loc.programs g.pages = InitialWire.sites g.programs g.pages then
+-    let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,explicit ++ enrolled,registered,sameSites,false⟩
++    let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,explicit ++ enrolled,⟨registered,rfl⟩,sameSites,false⟩
+     let foreignSections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
+     guard (preserves src (foreignSections ++ foreignSegments) head &&
+       (regions writes ++ [g.named.file]).Pairwise (fun x y => !x.overlaps y) &&
+@@ -277,14 +277,16 @@
+     (extra : List Area) (inFile : Bool) :=
+   if inFile then gap? src o pool size idx extra else ExtendedLoad.start? src o.root.programs idx pool.alignment size
+ 
+-def shifted? (src : ByteArray) (g : Removal.Roots) (pool : Entry) (pos : Nat) := do
+-  let requested ← registry g g.programs src
++def shifted? (src : ByteArray) (g : Removal.Roots) (pool : Entry) (pos : Nat) : Option Nat := do
++  let requested := registry g g.programs src
+   let advance := if (pool.file.bytes src)[0]? == some 0 then 0 else 1
+   let last := requested.foldl (init := pos) fun limit (d : InitialWire.Demand) =>
+-    let ((va,q),name) := d
+-    match InitialWire.origin g.programs q (va+name.length) with
+-    | .inl off => if src.size ≤ off then max limit (off+advance) else limit
+-    | .inr _ => limit
++    let ((va,q),answer,_) := d
++    match answer with
++    | none => limit
++    | some name => match InitialWire.origin g.programs q (va+name.length) with
++      | .inl off => if src.size ≤ off then max limit (off+advance) else limit
++      | .inr _ => limit
+   guard (pos < last)
+   return firstFree [] last pool.alignment 1
+ 
