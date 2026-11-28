@@ -1,0 +1,98 @@
+{
+  "study": "Symbol rename through the maintained selected command with rebased ordinal and per-page-world alternatives, each run on all pinned upstream scripts.",
+  "scope": "Both research binaries pass the complete official provider and requester rename script. The per-page change earns no additional upstream pass; effects on version consumers with different mappings require the independent package comparison in ordinal-version-worlds.md.",
+  "upstream_fixture_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "source_base": "329904b57e8dd103f9c887e0fc7a13260174a6ac",
+  "ordered_patches": {
+    "v2": [
+      "ordinal-command.patch",
+      "resident-backing.patch"
+    ],
+    "v3": [
+      "ordinal-command.patch",
+      "resident-backing.patch",
+      "ordinal-version-worlds.patch"
+    ]
+  },
+  "patch_sha256": {
+    "ordinal-command.patch": "7b320d22cfee7f7c2102d65cec21ae8f4c986b20bafa3e2dcd889f56efcaf128",
+    "resident-backing.patch": "119d82560e0efcaeb642a77d6049d77ef7a00e968da195c35a917e0c5fece74e",
+    "ordinal-version-worlds.patch": "c049c9e7506e0a3beddbe954f503ea7504d712fd861c331b5a26fe086baba593"
+  },
+  "maintained_reference": {
+    "receipt_commit": "1234d16fdc7a8901448ca1531e878155667d7e12",
+    "receipt": "research/production-cli-parity/runtime-path-stop/version-symbol-association/ordinary-overlap/maintained-upstream.json",
+    "native": "1cf69c81fa371f4afad8c1a4c5ef68babf36977de03d65e63cd0141aca7e81e0",
+    "totals": {
+      "TOTAL": 75,
+      "PASS": 30,
+      "SKIP": 9,
+      "FAIL": 36,
+      "ERROR": 0
+    },
+    "named_map_sha256": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e"
+  },
+  "protocol": "Restored the same pristine tests archive at /tmp/elf-format-suite.CSK8BBKA/up before each research binary. Same compile flags and runner as maintained-upstream.json. PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25, AArch64, nice 10, CPU 11. Both candidate suites freshly measured. The maintained release uses its previous fully matched run; its first rename invocation on the official provider was also rerun here.",
+  "fixture_sha256_before_and_after_each": {
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+  },
+  "rename_inputs": {
+    "libmany-syms.so": "400c52970f774a279e2586c5b0a15b5bd59e05e63e59d900d0a6f1e319c0a33c",
+    "many-syms-main": "3832d5697e8174f05c0b4eefcb2bffad4cf7d93c214ef1ac13ca805171293210",
+    "defined.map": "d091ff4cc95b7f0f06d824fbd98cdfa010d38b62c9dc720eeef7a97547e2cad1",
+    "map": "786659fb21e05636edf295ed2121154bcf4b8a442df700099b9d875061da08b6"
+  },
+  "measurements": {
+    "v2": {
+      "native_sha256": "7648e290231515097a0a28bd4d9d30371dcb02983ba5a66b58133a320e7465d6",
+      "elapsed_seconds": 10.26,
+      "start_load_1m_5m_15m": [
+        76.2,
+        89.72,
+        102.46
+      ]
+    },
+    "v3": {
+      "native_sha256": "0a3945cd68fde8978be9e7ac23675b4e64660f89cddb193aeb3f734a045f4182",
+      "elapsed_seconds": 9.26,
+      "start_load_1m_5m_15m": [
+        70.92,
+        88.16,
+        101.82
+      ]
+    }
+  },
+  "totals_each": {
+    "TOTAL": 75,
+    "PASS": 31,
+    "SKIP": 9,
+    "FAIL": 35,
+    "ERROR": 0
+  },
+  "distinct": 74,
+  "duplicate_entry": "empty-note.sh",
+  "full_named_statuses": "Exact selected current map in maintained_reference.receipt with the single change below.",
+  "changes_each_from_maintained": {
+    "rename-dynamic-symbols.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "v3_changes_from_v2": {},
+  "resulting_map_sha256": "9cb452dc47b200a1579af0e72cf4c22ea44eec3d4c83afa776c0833cc40c462c",
+  "property_each": [
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "first_canonical_refusal": "--rename-dynamic-symbols map --output libmapped.so FULL_PROVIDER returned 1 with usage on stderr, empty stdout and no file created. The upstream script on both research commands completed the forward and reverse name/rela checks, LD_BIND_NOW requester with its renamed provider, and no-match map combined with SET.",
+  "five_physical_outputs_each": {
+    "libmapped.so": "a3212b104c82aab30eb485f974200f62784dda52c52a996bae4fe4b8e585cd05",
+    "libreversed.so": "7266961267b131bfba0b262802224db677e33733c59361f03b4917cc316e3609",
+    "env/libmany-syms.so": "a1fe99c9a456c48899b1cc636f99e7d9306d617664f26fb6d2a2bdb6f74a7a49",
+    "env/many-syms-main": "f95c41bdc96a25ed640dbe7cc596cfaf1882ab580e68eb46376d32a209e43784",
+    "env/libnewrpath.so": "3c26c569bf31218c5d208608e03e6dd1dbfda01facf632dbb60fd306288f9f61"
+  }
+}
