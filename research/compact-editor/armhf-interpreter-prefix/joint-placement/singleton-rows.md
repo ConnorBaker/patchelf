@@ -1,0 +1,12 @@
+# Can the paired writer replace the singleton when the interpreter stays the same?
+
+On every successful EOF choice, the singleton preserves the **entire ordered sequence of non-LOAD program headers** on a fresh read of its output. The Lean proof uses the original program-list split, the two LOAD-kind facts and core list filtering. The public unforced setter obtains this property when the earlier addition path refuses and the original-source hypotheses of `FirstPath.set_from_original` hold. This guarantee belongs to the library's public file theorem. ELF applications can observe it. Neither the ELF ABI nor every patchelf command promises that all such headers always remain fixed. [File theorem](../../../../theory/ElfTheory/FirstPathPublication.lean) · [Publication and fallback election](../../../../theory/ElfTheory/FirstPath.lean) · [Fresh non-LOAD projection](SingletonRows.lean)
+
+The upstream MIPSel guest requests its original interpreter, `/lib/ld.so.1`, and a first RUNPATH, `/foo:/bar:/xxxxxxxxxxxxxxx`. Both constructors satisfy the same positive interpreter subscription and the rest of the joint role equation. The selected singleton's 8,948-byte output keeps the interpreter at offset 340. The paired writer's 8,961-byte output places it at 8,362. A guest that reads the original offset word at virtual address 0x400058 exits 0 on the original and singleton and 1 on the paired output under identical QEMU and glibc. This guest has a fixed-address instruction and does not declare a separate data symbol there. [Exact input transformation and execution](singleton-rows.py) · [Meaning and demand](RoleRead.lean) · [Pinned tools, hashes and fixture](section-role.md#reproduction)
+
+The paired inverse must admit keeping an already-satisfying interpreter in place to recover this singleton domain and preserve this theorem. That choice requires evaluating the demanded readers under the proposed RUNPATH change. In the registered-name control a path write changes the bytes reached from the original last PT_INTERP although its virtual address stays fixed. For a stronger promise about subsequent edits, run the later editor and its consumers on the elected output. This comparison retires zero maintained lines. [Registered-name controls](RoleReadCheck.lean) · [Subsequent edit and process](section-role.md)
+
+```sh
+python3 -B research/compact-editor/armhf-interpreter-prefix/joint-placement/singleton-rows.py \
+  --lean "$sdk/bin/lean" --qemu "$guest_tools/qemu-mipsel" --mipsel-libs "$guest_tools"
+```
