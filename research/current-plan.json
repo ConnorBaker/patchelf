@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T01:28:37Z",
+  "updated_utc": "2026-11-28T01:47:43Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -2629,6 +2629,27 @@
             "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1054-L1162",
             "https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/i386/dl-machine.h",
             "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Order/Setoid/Basic.lean#L145-L159"
+          ]
+        },
+        "i386_startup": {
+          "selected": "dc2ab44a3",
+          "first_trial": {
+            "module_sha256": "6f032b8ad748295068c35f0ce8fa2ac1518346b4928b6b1e2d3f0f0329bf44fe",
+            "native_sha256": "922d3b6f09ccf52948f955cfb6c6152ff60f0b22ac8d9948dbf5122de3181a96",
+            "cold_build_and_fresh_kernel": true,
+            "official_suite": "28 pass, 38 fail, 9 skip. Every script agrees with the selected command at SEED=2085591, ITERS=25. Pinned C++ has 65 pass, 0 fail, 10 skip on the same four fixture hashes.",
+            "plain_set": "7 of the 16 original files versus 4 selected. GNU/Linux i386, GNU/Hurd i386 and GNU/kFreeBSD i386 gain the singleton. Only the Linux one has been run with its real loader."
+          },
+          "public_interaction": "The Linux original and the disjoint earlier-write case ran with their relocated private libc and failed at withdrawal. After a pinned upstream rename, the versioned call reached the renamed provider. One PT_NOTE became two with identical ordered named packets. The historical broader SET allowed execution but upstream aborted during that rename. Moving the unallocated static string table behind the dynamic string table made it succeed.",
+          "scope": "A lazy PLT entry can reach code that checks DT_STRSZ. The original succeeds. SET with the ordinary enrollment gives a lazy SIGILL on the low byte and a working neighbor. On the same native file, enrolling the low virtual byte vetoes the placement and enrolling the high byte returns the exact ordinary output. The original pointer and the called program have distinct observations.",
+          "comparison": "The first reader admitted a zero lazy target as a point observation. The section and opcode trials both held the declared executable section. Under ordinary forced eager binding those trials can refuse a live file with a zero old slot. Further selection requires the binding-mode interpretation, all existing source theorems and an independent price at the public entry.",
+          "references": [
+            "compact-editor/armhf-interpreter-prefix/joint-placement/i386-startup.py",
+            "compact-editor/armhf-interpreter-prefix/joint-placement/i386-startup-subscriber.py",
+            "compact-editor/armhf-interpreter-prefix/joint-placement/I386Subscriber.lean",
+            "../theory/ElfTheory/FirstPathPublication.lean",
+            "https://codebrowser.dev/glibc/glibc/elf/dl-reloc.c.html#243",
+            "https://codebrowser.dev/glibc/glibc/sysdeps/i386/dl-machine.h.html#459"
           ]
         }
       }
