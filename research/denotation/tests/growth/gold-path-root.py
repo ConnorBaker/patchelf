@@ -14,7 +14,7 @@ rows, pin, repo, env = (fixture[k] for k in ("rows", "PIN", "ROOT", "ENV"))
 run = sp.run
 long = "/lib/" + "r"*200
 
-def compare(work, selected, broader, lean=None, append_source=None, nix=None, retired=None):
+def compare(work, selected, broader, lean=None, append_source=None, nix=None, retired=None, terminal=False):
     script = sp.check_output(["git", "-C", repo, "show", pin + ":tests/property-rewrite.sh"])
     result = run(["sh", "-e"], cwd=work, input=script, capture_output=True,
                  env=env | dict(PATH="/usr/bin:/bin", LC_ALL="C", PATCHELF=str(selected),
@@ -132,6 +132,8 @@ __attribute__((constructor)) static void watch(void) { dl_iterate_phdr(report,NU
                 assert paths == [b"libdep.so.0",new] and sp.check_output([dst],env=env,cwd="/") == b"42"
         assert run([*proof,work/"duplicate-earlier",long],capture_output=True).returncode == 1
     late = run_path(here/"gold-path-provider.py")["check"](work, selected, broader, app, provider, rows, env)
+    if terminal:
+        run_path(here/"gold-path-nix.py")["check"](app,provider,late,rows,env,selected,broader,None,terminal=True)
     if nix:
         run_path(here/"gold-path-nix.py")["check"](app,provider,late,rows,env,nix[0].resolve(),broader,nix[1].resolve(),retired.resolve() if retired else None)
     print("original, published (DT_STRSZ, DT_STRTAB VA, RUNPATH index):", readings)
@@ -145,8 +147,9 @@ if __name__ == "__main__":
     parser.add_argument("--append-source", type=Path, help="Lean SDK with the changed editor's LEAN_PATH")
     parser.add_argument("--nix", type=Path, nargs=2, metavar=("ED2C","PINNED_CPP"), help="compare registered dependencies after ADD and SET")
     parser.add_argument("--nix-retired", type=Path, help="also check an editor expected to retire the unshared bound path copies")
+    parser.add_argument("--terminal-nix", action="store_true", help="exercise terminal RUNPATH, empty SONAME and the following SET in an isolated store")
     args = parser.parse_args()
     if args.nix_retired and not args.nix:
         parser.error("--nix-retired requires --nix")
     with tempfile.TemporaryDirectory(prefix="elf-gold-root-") as tmp:
-        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source, args.nix, args.nix_retired)
+        compare(Path(tmp), args.baseline.resolve(), args.editor.resolve(), args.old_lean, args.append_source, args.nix, args.nix_retired, args.terminal_nix)
