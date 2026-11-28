@@ -1,0 +1,33 @@
+{
+  "test": "Shared dynamic-symbol index safety change through ordinary selected commands",
+  "pinned_upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "baseline_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+  "candidate_sha256": "ec1700f442921bc3eee266a592ef7ddde752979fa9884c6195c3c7e9b9074586",
+  "candidate_source": "77c86fdd6 + selected-version-slots.patch in this directory",
+  "candidate_PoolUses_lean_sha256": "41a9f08d1ab3998198b6ed5727b81885bf4149e7cb477f9ca93c29c044b2ec63",
+  "paired_protocol": "Reconstructed the prior configured tests at /tmp/elf-format-suite.CSK8BBKA/up. Restored the pristine tar of tests at that path before each run. Pinned GNU Automake check, -j4 confined to CPU 11, nice 10, LC_ALL=C PATH=/usr/bin:/bin SEED=2085591 ITERS=25. All four fixture hashes matched before and after both runs.",
+  "fixture_sha256": {
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc"
+  },
+  "totals_each": {
+    "TOTAL": 75,
+    "PASS": 30,
+    "SKIP": 9,
+    "FAIL": 36,
+    "ERROR": 0
+  },
+  "distinct_scripts": 74,
+  "duplicate_entry": "empty-note.sh",
+  "script_changes": {},
+  "all_observed_statuses": "Identical to the selected column of research/denotation/formats/assigned-header-suite.json (all 74 names checked against both fresh runs).",
+  "make_exit_each": 2,
+  "elapsed_seconds": {
+    "baseline": 16.84,
+    "candidate": 20.58
+  },
+  "sampled_property_result": "Candidate 9 passed, 16 failed, 8 skipped in 33 attempts. First failure for both commands was case 3, --add-needed libextra.so.0.",
+  "effect": "No official test changed status. The independently observed version-symbol slot protection is outside the fixed-suite verdict delta."
+}
