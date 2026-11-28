@@ -54,11 +54,14 @@ def declarations(lib):
     return desc
 
 
-def compile_cached(root):
+def compile_cached(root, provider=False):
     paths = [root] + [p / ".lake/build/lib/lean" for p in
                       (REPO / "editor/proofs", REPO / "editor", REPO / "editor/proofs/.lake/packages/batteries")]
     env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, paths)))
-    for source in (ELECTION, MODEL, READER):
+    sources = [ELECTION, MODEL, READER]
+    if provider:
+        sources.append(HERE / "GnuLookup.lean")
+    for source in sources:
         shutil.copyfile(source, root / source.name)
         sp.run([SDK / "lean", "-DwarningAsError=true", "-o", source.stem + ".olean", source.name], cwd=root, env=env, check=True)
     return env

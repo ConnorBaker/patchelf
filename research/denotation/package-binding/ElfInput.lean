@@ -44,8 +44,7 @@ def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := do
       let hash := SymbolHash.sysvHash name
       unless !owner.isEmpty && (flags == 0 || flags == 2) && hash != 0 && (← get (word-8) 4) == hash do
         throw "unsupported version requirement"
-      let other ← get (word-2) 2
-      result := result.push (other &&& 0x7fff, decide (other ≥ 0x8000), flags, owner, name)
+      result := result.push ((← get (word-2) 2), flags, owner, name)
   return result.toList
 
 private abbrev Tags := Nat → List Nat
@@ -84,10 +83,9 @@ private def offer (values : Tags) (pool : ByteArray) : E (Option Name) :=
 [dl-load.c](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L1824-L1848) -/
 def soname (b : ByteArray) := withStrings b fun _ _ values _ pool => offer values pool
 
-private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α)
-    (readWord : Format → Array Entry → Nat → Nat → E Nat) :
-    FromStrings Package := fun f ps values one pool => withSearch values pool fun needed dirs => do
-  let versions ← demands b pool ps (← one 0x6ffffffe) (← one 0x6fffffff)
+private def readCalls {α β : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α)
+    (readWord : Format → Array Entry → Nat → Nat → E Nat) (resolve : Nat → Name → E β) :
+    FromStrings (List β) := fun f ps _ one pool => do
   unless (← one 11) == 24 && (← one 20) == 7 do throw "unsupported symbol or PLT relocation stride"
   let syms ← one 6
   let vers ← one 0x6ffffff0
@@ -105,13 +103,20 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
       unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
       unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
       let slot := (← readWord f ps vers ordinal) &&& 0x7fff
-      let (_,hidden,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
-      unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
-      imports := imports.push (query, Import.mk owner symbol name hidden)
-  let observed ← watched.mapM fun n => do
+      imports := imports.push (query, ← resolve slot symbol)
+  watched.mapM fun n => do
     return (← unique (imports.toList.filter (·.1 == n)) "missing or duplicate watched JUMP_SLOT").2
+
+private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α)
+    (readWord : Format → Array Entry → Nat → Nat → E Nat) :
+    FromStrings Package := fun f ps values one pool => withSearch values pool fun needed dirs => do
+  let versions ← demands b pool ps (← one 0x6ffffffe) (← one 0x6fffffff)
+  let observed ← readCalls key b watched readWord (fun slot symbol => do
+    let (other,flags,owner,name) ← unique (versions.filter (fun r => r.1 % 32768 == slot)) "unresolved version slot"
+    unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
+    return Import.mk owner symbol name (other.testBit 15)) f ps values one pool
   return ⟨dirs,observed,needed,
-    versions.filterMap fun (_,_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
+    versions.filterMap fun (_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
 /-- Read a direct package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
 def read (b : ByteArray) (watched : List Name) := withStrings b (imports (fun _ symbol => symbol) b watched (versionWord b))
 
@@ -124,5 +129,69 @@ def readSlots (b : ByteArray) (watched : List Nat) := readSlotsWith b watched (v
 /-- Read a DSO's offer and watched demands from a single mapped DYNAMIC table and pool. -/
 def offeringSlots (b : ByteArray) (watched : List Nat) := withStrings b fun f ps values one pool => do
   return (← offer values pool, ← imports (fun address _ => address) b watched (versionWord b) f ps values one pool)
+
+end PackageBinding.ElfInput
+
+namespace VersionTransport
+
+/-- One zero-initialized glibc l_versions slot. NULL and an empty ELF name remain distinct. -/
+structure Slot where
+  hash : Nat := 0
+  name : Option ByteArray := none
+  owner : Option ByteArray := none
+  hidden : Bool := false
+  deriving BEq
+
+def requirement (other hash : Nat) (owner name : ByteArray) : Nat × (Slot → Slot) :=
+  (other % 32768, fun _ => ⟨hash, some name, some owner, other.testBit 15⟩)
+
+def definition (index flags hash : Nat) (name : ByteArray) : Nat × (Slot → Slot) :=
+  (index % 32768, fun s => if flags.testBit 0 then s else {s with hash, name := some name, owner := none})
+
+/-- Supply decoded requirements in traversal order followed by definitions with their primary names.
+This computes the ordered updates at one key. File binding uses `lookupSlot` to check allocation.
+[glibc table initialization](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L274-L351) -/
+def atSlot (k : Nat) (events : List (Nat × (Slot → Slot))) : Slot :=
+  ((events.filter (·.1 == k)).map Prod.snd).foldl (fun s f => f s) {}
+
+/-- A positive highest saved key allocates every slot through it, including holes. -/
+def reaches (keys : List Nat) (k : Nat) := keys.any fun j => 0 < j && k ≤ j
+
+def lookupSlot (events : List (Nat × (Slot → Slot))) (k : Nat) : Option Slot :=
+  if reaches (events.map Prod.fst) k then some (atSlot k events) else none
+
+end VersionTransport
+
+namespace PackageBinding.ElfInput
+open Editor Header
+
+/-- Recover the provider's actual VERDEF index, hash and primary name. -/
+def definitions (src : ByteArray) (f : Format) (ps : Array Entry) (pool : ByteArray) (base count : Nat) := do
+  (← fetchMapped src ps (Versions.chain f base (2^64) count 20 fun base limit => do
+    unless (← Acquisition.field f base 2) == 1 do throw "invalid VERDEF revision"
+    let key := (← Acquisition.field f (base+4) 2) &&& 0x7fff
+    if (← Acquisition.field f (base+2) 2) &&& 1 != 0 then return [(key,none)]
+    let aux ← Acquisition.field f (base+12) 4
+    unless aux ≥ 20 && base+aux+4 ≤ limit do throw "invalid primary Verdaux name"
+    let label ← liftExcept (StringPool.lookup pool (← Acquisition.field f (base+aux) 4))
+    unless SymbolHash.sysvHash label != 0 && (← Acquisition.field f (base+8) 4) == SymbolHash.sysvHash label do throw "invalid VERDEF hash"
+    return [(key,some label)]).run)
+
+/-- Read the GNU startup roster once, before any caller selects its binding-time key. -/
+private def saved (src : ByteArray) : FromStrings (Nat → Option VersionTransport.Slot) := fun f ps values one pool => do
+  let needs ← if (values 0x6ffffffe).isEmpty then pure [] else
+    demands src pool ps (← one 0x6ffffffe) (← one 0x6fffffff)
+  let defs ← if (values 0x6ffffffc).isEmpty then pure [] else
+    definitions src f ps pool (← one 0x6ffffffc) (← one 0x6ffffffd)
+  let reqs := needs.map fun (w,_,o,n) => VersionTransport.requirement w (SymbolHash.sysvHash n) o n
+  return VersionTransport.lookupSlot (reqs ++ defs.map fun (k,v) => match v with
+    | none => (k,id)
+    | some n => VersionTransport.definition k 0 (SymbolHash.sysvHash n) n)
+
+/-- Save the version metadata at startup; the elected relocation reads its key at binding time. -/
+def savedSlotsWith (src : ByteArray) (watched : List Nat)
+    (word : Format → Array Entry → Nat → Nat → E Nat) := withStrings src fun f ps values one pool => do
+  let roster ← saved src f ps values one pool
+  readCalls (fun addr _ => addr) src watched word (fun k name => pure (name,roster k)) f ps values one pool
 
 end PackageBinding.ElfInput

@@ -340,7 +340,8 @@ def check_lean(w,files,sdk,mathlib):
         subprocess.run([sdk/'lean','-o',src.stem+'.olean',src.name],cwd=w,env=env,check=True)
     subprocess.run([sdk/'lean','-DwarningAsError=true','--run',HERE/'VersionTransport.lean',
                     *[files[k] for k in ('aux-0','full-0','rebound-0','hidden','different','occupied-original',
-                                         'occupied-retag','occupied-merge','occupied-requirements','occupied-runtime','occupied-complete')]],cwd=w,env=env,check=True)
+                                         'occupied-retag','occupied-merge','occupied-requirements','occupied-runtime','occupied-complete')],
+                    w/'allocated-hole',w/'outside-roster'],cwd=w,env=env,check=True)
     subprocess.run([sdk/'lean','-DwarningAsError=true','--run',HERE/'VersionPivotSource.lean',
                     *[files[k] for k in ('original-0','original-1','pointer-original--1','pointer-original-0')]],
                    cwd=w,env=env,check=True)

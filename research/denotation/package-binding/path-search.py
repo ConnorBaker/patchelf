@@ -81,7 +81,7 @@ def check(work, editor):
         outs.append(dst)
     (work / "Probe.lean").write_text(PROBE)
     (work / "GnuProvider.lean").write_bytes((HERE / "GnuProvider.lean").read_bytes())
-    env = COMPILE(work)
+    env = COMPILE(work, provider=True)
     def lean(*args):
         proc = sp.run([compare.SDK / "lean", "-DwarningAsError=true", *args], cwd=work, env=env, text=True, stdout=sp.PIPE)
         if proc.returncode:

@@ -16,7 +16,7 @@ LINKED = HERE.parents[1] / "compact-editor/rename-lookup"
 def check(root, prior=None):
     native = runpy.run_path(str(LINKED / "unchanged-index/replay.py"))
     earlier = runpy.run_path(str(LINKED / "replay.py"))
-    env = runpy.run_path(str(HERE / "symbol-rename.py"))["compile_cached"](root)
+    env = runpy.run_path(str(HERE / "symbol-rename.py"))["compile_cached"](root, provider=True)
     source = HERE / "GnuProvider.lean"
     lean = [SDK / "lean", "-DwarningAsError=true", "--run", source]
     os.environ["PATH"] = str(SDK) + os.pathsep + os.environ["PATH"]

@@ -61,7 +61,7 @@ def check(args, work):
              args.mathlib/".lake/build/lib/lean", *args.mathlib.glob(".lake/packages/*/.lake/build/lib/lean")]
     env = os.environ | {"LEAN_PATH": os.pathsep.join(map(str, paths))}
     finite = ROOT/"research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/primary/sources/FiniteNeed.lean"
-    for src in [finite, HERE.parent/"PackageBinding.lean", HERE/"ElfInput.lean", HERE/"StartupVersion.lean"]:
+    for src in [finite, HERE.parent/"PackageBinding.lean", HERE/"ElfInput.lean", HERE/"StartupVersion.lean", HERE/"GnuLookup.lean"]:
         shutil.copyfile(src, work/src.name)
         subprocess.run([args.lean, "-o", src.stem+".olean", src.name], env=env, cwd=work, check=True)
     subprocess.run([args.lean, "-DwarningAsError=true", "--run", HERE/"ReadStartupVersion.lean", work/"cases"],

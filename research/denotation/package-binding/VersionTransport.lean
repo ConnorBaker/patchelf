@@ -12,31 +12,37 @@ theorem sameDemand (e : Nat → Nat) (one : ∀ {a b}, e a = e b → a = b) (k :
 
 def exchange := Equiv.swap 15 29
 
-/-- One zero-initialized glibc l_versions slot. NULL and an empty ELF name remain distinct. -/
-structure Slot where
-  hash : Nat := 0
-  name : Option ByteArray := none
-  owner : Option ByteArray := none
-  hidden : Bool := false
-  deriving BEq
-
-def requirement (other hash : Nat) (owner name : ByteArray) : Nat × (Slot → Slot) :=
-  (other % 32768, fun _ => ⟨hash, some name, some owner, other.testBit 15⟩)
-
-def definition (index flags hash : Nat) (name : ByteArray) : Nat × (Slot → Slot) :=
-  (index % 32768, fun s => if flags.testBit 0 then s else {s with hash, name := some name, owner := none})
-
-/-- Supply decoded requirements in traversal order followed by definitions with their primary names.
-This models a reached slot after successful startup checks. The caller still elects the slot for
-each import and export and preserves any independently observed raw words.
-[glibc table initialization](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L274-L351) -/
-def atSlot (k : Nat) (events : List (Nat × (Slot → Slot))) : Slot :=
-  ((events.filter (·.1 == k)).map Prod.snd).foldl (fun s f => f s) {}
-
 theorem sameSlot (e : Nat → Nat) (he : Function.Injective e) (k : Nat) (events : List (Nat × (Slot → Slot))) :
     atSlot (e k) (events.map (Prod.map e id)) = atSlot k events := by
   unfold atSlot
   rw [sameDemand e (fun h => he h)]
+
+/-- glibc allocates through the highest positive key, even if a row at the demanded key is absent. -/
+theorem reaches_max (keys : List Nat) (k : Nat) :
+    reaches keys k ↔ 0 < keys.foldl max 0 ∧ k ≤ keys.foldl max 0 := by
+  simp only [List.foldl_max,Nat.zero_max]
+  cases maximum : keys.max? with
+  | none => simp [List.max?_eq_none_iff.mp maximum,reaches]
+  | some high =>
+    obtain ⟨present, upper⟩ := List.max?_eq_some_iff.mp maximum
+    simp only [reaches,List.any_eq_true,Bool.and_eq_true,decide_eq_true_eq,Option.getD_some]
+    exact ⟨fun ⟨j,mem,pos,le⟩ => ⟨Nat.lt_of_lt_of_le pos (upper j mem),Nat.le_trans le (upper j mem)⟩,
+      fun h => ⟨high,present,h⟩⟩
+
+/-- Given an original allocated key, exactly one additional allocation condition is needed.
+The two saved arrays may have different lengths. -/
+theorem transport_iff (e : Nat → Nat) (inj : Function.Injective e) (k : Nat)
+    (rows : List (Nat × (Slot → Slot))) (source : reaches (rows.map Prod.fst) k) :
+    lookupSlot (rows.map (Prod.map e id)) (e k) = lookupSlot rows k ↔
+      reaches ((rows.map (Prod.map e id)).map Prod.fst) (e k) := by
+  simp [lookupSlot,source,sameSlot e inj]
+
+#guard (lookupSlot [requirement 29 42 "o".toUTF8 "v".toUTF8] 15).any (·.hash == 0)
+#guard (lookupSlot [requirement 15 42 "o".toUTF8 "v".toUTF8] 29).isNone
+#guard !(reaches [] 0) && !(reaches [0] 0) && reaches [1] 0
+#guard let rows := [requirement 29 7 "x".toUTF8 "V".toUTF8, requirement 4 5 "y".toUTF8 "W".toUTF8]
+       let changed := rows.map (Prod.map exchange id)
+       [3,4].all fun k => (lookupSlot rows k).isSome && lookupSlot rows k == lookupSlot changed k
 
 -- The mixed-version package uses DEP and PUB at 15 and 29. Putting the definition at 15
 -- instead exercises its overwrite: glibc clears the filename and leaves the requirement's hidden bit.
@@ -90,7 +96,7 @@ def main (args : List String) : IO Unit := do
     throw <| IO.userError "version join did not separate the low index from its raw high bit"
 
   if !occupied.isEmpty then
-    let [src,retag,merge,requirements,runtime,complete] := occupied |
+    let [src,retag,merge,requirements,runtime,complete] := occupied.take 6 |
       throw <| IO.userError "expected six occupied-key comparisons"
     let versions := fun f => do return (← IO.ofExcept (← read f)).imports
     let expected ← versions different
@@ -100,3 +106,12 @@ def main (args : List String) : IO Unit := do
         (← versions complete) == expected && (← versions requirements) == want &&
         (← versions retag) == ["anchor","api"].map (demand · "VERS_2") do
       throw <| IO.userError "occupied-key imports differ from the expected GOT bindings"
+
+    if !(occupied.drop 6).isEmpty then
+      let [inside,outside] := occupied.drop 6 | throw <| IO.userError "expected both saved-roster controls"
+      let atCalls := fun file => do
+        let b ← IO.FS.readBinFile file
+        return (← IO.ofExcept (PackageBinding.ElfInput.savedSlotsWith b [0x20000,0x20008]
+          (PackageBinding.ElfInput.versionWord b))).map Prod.snd
+      unless (← atCalls inside) == [some {},some {}] && (← atCalls outside) == [none,none] do
+        throw <| IO.userError "saved GNU slot extent disagrees at an elected relocation"

@@ -76,7 +76,7 @@ def run(w, editor):
         symbols = subprocess.check_output(["readelf","--dyn-syms","-W",target]).splitlines()
         assert any(line.endswith(b" api") for line in symbols) and any(line.endswith(b" anchor@@VERS_1") for line in symbols)
     tools = runpy.run_path(str(HERE/"symbol-rename.py"))
-    env = tools["compile_cached"](w)
+    env = tools["compile_cached"](w, provider=True)
     lean = tools["SDK"]/"lean"
     shutil.copyfile(HERE/"GnuProvider.lean",w/"GnuProvider.lean")
     subprocess.run([lean,"-DwarningAsError=true","-o","GnuProvider.olean","GnuProvider.lean"],cwd=w,env=env,check=True)
