@@ -19,11 +19,36 @@ SPAN = """#define _GNU_SOURCE
 #include <link.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+
+static int backing(const char *path, unsigned long address) {
+  struct stat file;
+  FILE *maps = fopen("/proc/self/maps", "r");
+  if (!maps || stat(path, &file)) return 1;
+  char line[4096], perms[5];
+  unsigned long start, end, offset, inode;
+  unsigned int major, minor;
+  while (fgets(line, sizeof line, maps)) {
+    if (sscanf(line, "%lx-%lx %4s %lx %x:%x %lu", &start, &end, perms,
+               &offset, &major, &minor, &inode) != 7 || address < start || address >= end) continue;
+    if (makedev(major, minor) == file.st_dev && inode == file.st_ino)
+      printf("package %s %lu\\n", perms, offset + address - start);
+    else puts("other mapping");
+    return 0;
+  }
+  puts("unmapped");
+  return 0;
+}
+
 int main(int argc,char **argv) {
   void *h=dlopen(argv[1],RTLD_NOW); struct link_map *m;
   if(!h || dlinfo(h,RTLD_DI_LINKMAP,&m)) return 1;
+  unsigned long address = m->l_addr + strtoul(argv[2],0,0);
+  if (!strcmp(argv[3],"backing")) return backing(argv[1],address);
   size_t n=strtoul(argv[3],0,0);
-  return fwrite((const void *)(m->l_addr+strtoul(argv[2],0,0)),1,n,stdout)==n?0:2;
+  return fwrite((const void *)address,1,n,stdout)==n?0:2;
 }
 """
 

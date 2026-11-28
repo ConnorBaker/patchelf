@@ -157,6 +157,12 @@ def relocated(work, cpp, selected, common, theory, broader=None):
                     out = moved / "broad-after-rename.so"
                     assert build(broader, edited, out)
                     assert len(guest(out)) == 1 and len(nominal(out)) == 1 and nominal(out) == named(out)
+                    _, _, packet, _ = next(h for h in PACKAGE["sections"](out.read_bytes())
+                                           if h[3] == b".note.nixos.ldcache")
+                    va, offset = packet[3], packet[4]
+                    assert span(edited, va, "backing").strip() in (b"other mapping", b"unmapped")
+                    assert span(out, va, "backing").split() == [b"package", b"r--p", str(offset).encode()]
+                    assert span(out, va, 1) == named(out)[0][:1]
                     repeat(out, rebuilt, (broader,))
             assert build(cpp, edited, rebuilt)
             expected = origin != cached or tool != cpp
