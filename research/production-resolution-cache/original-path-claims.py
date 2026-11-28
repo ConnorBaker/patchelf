@@ -121,7 +121,34 @@ def historical_callers(editor, work, lib, src, alias, nominal, prefix):
                   f"foreign={len(prefix)}, guest=46")
 
 
-def exercise(suite, work, candidate, previous=None, historical=None, geometry=False):
+def filtered_extents(editor, work, lib, source, slot, prefix):
+    """Make the last file record foreign while retaining the mapped cache record."""
+    raw = bytearray(source.read_bytes())
+    file_start, = struct.unpack_from("<Q",raw,slot+8)
+    type_at = file_start+len(prefix)+8
+    assert struct.unpack_from("<I",raw,type_at) == (0x63a86cb6,)
+    struct.pack_into("<I",raw,type_at,0x63a86cb7)
+    src = work/"foreign-file-record"
+    src.write_bytes(raw)
+    nominal = nominal_readings(src)
+    assert nominal != live_carriers(work,lib,src) == nominal_readings(source)
+    expected = subprocess.check_output([editor,"--print-rpath","--print-needed",src])
+    for args in (["--remove-rpath"],["--remove-needed","libc.so.6"]):
+        plain, printed = work/"filtered",work/"filtered-printed"
+        assert subprocess.check_output([editor,*args,"--output",plain,src]) == b""
+        assert subprocess.check_output([editor,"--print-rpath","--print-needed",*args,"--output",printed,src]) == expected
+        assert plain.read_bytes() == printed.read_bytes() and src.read_bytes() == raw
+        assert nominal_readings(plain) == nominal and live_carriers(work,lib,plain) == [prefix]
+        path,*needed = expected.splitlines()
+        lines = [b"",*needed] if args == ["--remove-rpath"] else [path,*(n for n in needed if n != b"libc.so.6")]
+        assert subprocess.check_output([editor,"--print-rpath","--print-needed",plain]).splitlines() == lines
+        if args == ["--remove-rpath"]:
+            run([editor,"--build-resolution-cache","--output",printed,plain],check=True,capture_output=True)
+            assert nominal_readings(printed) == nominal and live_carriers(work,lib,printed) == [prefix]
+    print(f"two ordinary filters preserve {len(nominal[0])} nominal and {len(prefix)} mapped bytes; guest exits 46")
+
+
+def exercise(suite, work, candidate, previous=None, historical=None, geometry=False, filtered=None):
     if historical:
         assert hashlib.sha256(historical.read_bytes()).hexdigest() == "890cecae7342c16def5d2220e49eef222c5fcc21f4a599fd210766014494b554", "expected the 864961899 AArch64 native"
     tests = work/"tests"
@@ -211,6 +238,8 @@ os.execv(os.environ["PRODUCER"], [os.environ["PRODUCER"], *args])
         inspect(alias,alias,new,start+changed,"redirect")
         unsound = Path(str(alias)+".expected")
         prefix = nominal[:-packet[5]]
+        if filtered:
+            filtered_extents(filtered,work,folder/"libsC",alias,slot,prefix)
         assert live_carriers(work,folder/"libsC",src) == live_carriers(work,folder/"libsC",alias) == [nominal]
         assert nominal_readings(src) == nominal_readings(alias) == nominal_readings(unsound) == [nominal]
         assert live_carriers(work,folder/"libsC",unsound) == [prefix+bytes(packet[5])]
@@ -275,8 +304,10 @@ if __name__ == "__main__":
     cli.add_argument("--previous",type=Path,help="frozen pre-invalidation native (e7b9dc4ec) for historical refusal checks")
     cli.add_argument("--historical-callers",type=Path,help="pinned 864961899 AArch64 native for REMOVE and REPLACE carrier observations")
     cli.add_argument("--resource-geometry",action="store_true",help="compare certified carrier resources and live reads at the original address")
+    cli.add_argument("--filtered-command",type=Path,help="check independent file and mapped extents on both ordinary removals")
     args = cli.parse_args()
     with TemporaryDirectory(prefix="elf-original-path-") as directory:
         exercise(args.suite.resolve(),Path(directory),args.candidate.resolve(),
                  args.previous.resolve() if args.previous else None,
-                 args.historical_callers.resolve() if args.historical_callers else None,args.resource_geometry)
+                 args.historical_callers.resolve() if args.historical_callers else None,args.resource_geometry,
+                 args.filtered_command.resolve() if args.filtered_command else None)

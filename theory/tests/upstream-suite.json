@@ -1,8 +1,8 @@
 {
-  "theory_source": "abd100c44fe9a807a06fe3e7eb85314b014d1d34",
-  "theory_native_sha256": "58b61965f35c05ee957ac5be2b75cdc9393fe191386b0150484e54a127e51c87",
+  "theory_source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
+  "theory_native_sha256": "e5903e52fdca4c1aeea5a103dcbc612be76b50dae0aebf14475192547f744b7d",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "682d451f551f62653ff81e319fafd41aabef486fa82402bfd11ac4f8666eabe9",
+  "upstream_native_sha256": "8f656e1ebe18ea03647b28abbbdd53efc11a3ead09a7bed18a3e9304f5a293b9",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -23,16 +23,16 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 27,
-    "FAIL": 39,
+    "PASS": 28,
+    "FAIL": 38,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 37,
-    "C++ PASS / Lean PASS": 27,
+    "C++ PASS / Lean FAIL": 36,
+    "C++ PASS / Lean PASS": 28,
     "C++ SKIP / Lean FAIL": 1,
     "C++ SKIP / Lean SKIP": 9
   },
@@ -41,7 +41,6 @@
       "add-debug-tag.sh",
       "args-from-file.sh",
       "basic-flags.sh",
-      "build-resolution-cache-edits.sh",
       "change-abi.sh",
       "contiguous-note-sections.sh",
       "empty-note.sh",
@@ -80,6 +79,7 @@
       "add-rpath.sh",
       "big-dynstr.sh",
       "build-id.sh",
+      "build-resolution-cache-edits.sh",
       "build-resolution-cache-no-pie.sh",
       "build-resolution-cache-search-hint.sh",
       "build-resolution-cache-stale.sh",
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "Changed cached search paths and nonempty dependency additions share one proof-carrying erasure composition. Under the fixed PATH the complete upstream outcomes remain 27 passes, 39 failures and nine skips. The edits script now succeeds at cached ADD-NEEDED and stops at cached REMOVE-NEEDED (line 74).",
-  "upstream_head_check": "2026-11-27: git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned pinned master only.",
-  "previous_receipt": "5593072ad:theory/tests/upstream-suite.json",
+  "scope": "The selected command passes the full cache-edits script with ordered NEEDED and path removal on marked sources. This is the sole script change from abd100c44 at the fixed seed and PATH. Independent carrier observations and retained original bytes are checked separately on real packages.",
+  "upstream_head_check": "2026-11-28 UTC. git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned 2b4b49d36b62690860414dd127f567be4f1f3208 for master and no unstable head.",
+  "previous_receipt": "6da947964:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -2573,5 +2573,127 @@
         "bytes": 747314
       }
     }
+  },
+  "cached_row_removal_release": {
+    "source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
+    "binary": "e5903e52fdca4c1aeea5a103dcbc612be76b50dae0aebf14475192547f744b7d",
+    "binary_bytes": 8622928,
+    "source_verification": {
+      "files": 58,
+      "sha256": "cf20521161ec1f63e89b97b0734d5969de5b648e613a2e29cda2bbaff9badaac",
+      "method": "Sorted relative project paths from the maintained closure in research/measure-theory.py, followed by one space, lowercase SHA256 of source bytes and LF. Each file in the cold archive matched its Git blob."
+    },
+    "measurement": {
+      "local": {
+        "files": 32,
+        "lines": 4932,
+        "bytes": 267953
+      },
+      "shared": {
+        "files": 18,
+        "lines": 1951,
+        "bytes": 97831
+      },
+      "all_local": {
+        "files": 39,
+        "lines": 5655,
+        "bytes": 308619
+      },
+      "reachable": {
+        "files": 51,
+        "lines": 7003,
+        "bytes": 370750
+      },
+      "maintained": {
+        "files": 58,
+        "lines": 7726,
+        "bytes": 411416
+      },
+      "replays": {
+        "files": 43,
+        "lines": 4258,
+        "bytes": 214402
+      },
+      "both_products_and_proofs": {
+        "files": 112,
+        "lines": 13532,
+        "bytes": 754012
+      }
+    },
+    "suite": {
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 28,
+        "FAIL": 38,
+        "SKIP": 9,
+        "ERROR": 0
+      },
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "FAIL": 0,
+        "SKIP": 10,
+        "ERROR": 0
+      },
+      "seed": 2085591,
+      "iters": 25,
+      "LANG": "LC_ALL=C",
+      "PATH": "/usr/bin:/bin",
+      "changed_scripts": [
+        "build-resolution-cache-edits.sh"
+      ]
+    },
+    "previous": {
+      "source": "abd100c44fe9a807a06fe3e7eb85314b014d1d34",
+      "native": "58b61965f35c05ee957ac5be2b75cdc9393fe191386b0150484e54a127e51c87",
+      "reachable": 6885,
+      "maintained": 7608
+    },
+    "cost": "118 more reachable and maintained lines. Removed the cached path-specific frame and publisher. The original erasure and its projected-state comparison remain. Registered test code grows by 44 lines. Optional research comparisons are outside the shipped command.",
+    "semantics": "Remove matching NEEDED occurrences or both active path tags by filtering in order across the three original name projections. A missing dependency is an identity on the marked source, including an invalid recipe terminator. Path removal invalidates even on an already pathless file. Each carrier loses its own elected frame and original affected readers retain their bytes.",
+    "source_law": "CachedReplacement.remove_from derives the exact output, remaining NOTE readings, ordered name views and enrolled bytes when an original erasure carries its projected NOTE residual, the row filter fits on the computed intermediate, dynamic and name roots agree, and both writes pay the original subscribers. ResolutionNote.elected_of_inspect retains the strictly valid empty-cache domain. General erasure from original resources is open.",
+    "semantic_replay": [
+      "tests/RemovalSource.lean --cached INPUT [NAME] on official, redirected nominal and both versioned relocation subscribers",
+      "two layouts preserve the original byte N (78) and its neighboring NUL, both versioned call and exact private 1.3.2 provider",
+      "split original file 156-byte nominal and live 68-byte residual with both filters, prints and exercise of next pathless BUILD",
+      "co-origin, redirected, foreign-only and malformed recipe with both filters in both argv orders, with/without print and BUILD",
+      "a row-first counterexample when the process reads the original dependency operand as a NOTE byte, observed 131 to 141 despite guest exit 46"
+    ],
+    "limits": [
+      "Selected BUILD still refuses after dependency removal on two detached carriers with retained RUNPATH. Upstream succeeds.",
+      "Current mapped NOTE interpretation needs readable, contiguous file-backed LOAD storage. An actual zero-filled BSS byte can be outside its domain.",
+      "An original-only resource for the general cache erasure and broad complete command parity remain open."
+    ],
+    "files": [
+      "../../research/production-resolution-cache/cached-path.md",
+      "../../research/production-resolution-cache/filter-subscriber.py",
+      "../../research/production-resolution-cache/FilterOrder.lean",
+      "../../research/production-resolution-cache/shared-realization.md",
+      "RemovalSource.lean",
+      "remove_needed.py",
+      "remove_rpath.py"
+    ],
+    "broader_same_source": {
+      "source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
+      "native_sha256": "e614e3c5ad5e32adce96c80d492f264fdf317353f096804a1158806446835a4d",
+      "counts": {
+        "TOTAL": 75,
+        "PASS": 64,
+        "FAIL": 1,
+        "SKIP": 10
+      },
+      "failing": [
+        "invalid-elf.sh"
+      ],
+      "strict_note_reader": "editor/Editor/ResolutionView.lean",
+      "scope": "Cold broader binary compiled from the same tracked source. All 74 distinct script outcomes match the previous measured broader native (75 entries). Its command and registered guarantees differ from the selected theory.",
+      "distinct_results_sha256": "d2062d4347b73ba2dc20f26e1a7a91de980ef7ac4db848e23b74c1e19a075d45"
+    },
+    "kernel_replay": "Clean Lake build of ElfTheory and patchelf-theory. Lean 4.36.0-rc2 leanchecker --fresh FilterReleaseAudit exited 0 on a module importing ReplacementCmd and ElfTheory together. The cold and working binaries had the same SHA-256.",
+    "regressions": [
+      "remove_needed.py and remove_rpath.py preserve prior refusal controls and exercise cached edits",
+      "add_needed.py with all four upstream original sources, cached_retag.py with its source witness, needed_cache.py including both protected replacements, cache_build.py and public-phases.py",
+      "Both orders of REMOVE-RPATH and REMOVE-NEEDED with optional printing and BUILD on four originals gave the same final file for each input and requested dependency."
+    ]
   }
 }

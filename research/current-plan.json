@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T00:04:46Z",
+  "updated_utc": "2026-11-28T00:39:15Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/next_action",
-    "measurements": "../theory/tests/upstream-suite.json#/cached_add_release",
+    "measurements": "../theory/tests/upstream-suite.json#/cached_row_removal_release",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -148,12 +148,23 @@
         1,
         10
       ],
-      "scope": "Current broader checkout. The source and profiles at the top of production_current describe the earlier pinned release."
+      "scope": "Current broader checkout. The source and profiles at the top of production_current describe the earlier pinned release.",
+      "latest_shared_note_rebuild": {
+        "source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
+        "native": "e614e3c5ad5e32adce96c80d492f264fdf317353f096804a1158806446835a4d",
+        "entry": "../editor/Main.lean",
+        "suite": [
+          64,
+          1,
+          10
+        ],
+        "receipt": "../theory/tests/upstream-suite.json#/cached_row_removal_release/broader_same_source"
+      }
     }
   },
   "current_gate": {
-    "status": "Selected abd100c44, native 58b61965f3, passes 27 of 75 AArch64 upstream entries (39 fail, 9 skip). Pinned upstream passes 65 (0 fail, 10 skip). SET/SHRINK and nonempty ADD on admitted cached files share one erasure and retention equation. Adding a private direct provider changes an executed program from 127 to 46; the next BUILD succeeds. The edits script advances to cached REMOVE-NEEDED. The command reaches 6,885 lines, 7,608 with its proofs and adapter, 76 more than the preceding selected release. A very small whole implementation, broad parity and source-only conditions for the general erasure are open.",
-    "next_action": "Decide the common source and retained-reading contract for removing dynamic rows in a cached ELF. A present unwanted NEEDED changes its ordered projections; an absent unwanted name retains the original cache. REMOVE-RPATH can erase even on a pathless source. Use the existing Removal.Filter and the actual erasure and row schedules. On co-origin and redirected nominal/mapped NOTE carriers, compare the resolver-only result with exact subtraction for an explicit carrier reader and check a later cache action. Test whether earlier independent erasure geometry can replace the projected-state check and an existing cached filter at matched guarantees and complete cost. Also count the unserved interpreter/first-path family in the inventory before allocating another implementation. Replaying page-size flags alone would leave those scripts at their interpreter/path edit.",
+    "status": "Selected dc2ab44a3, AArch64 native e5903e52fd, passes 28/75 (38 fail, 9 skip). Pinned upstream passes 65 (0 fail, 10 skip). Both removal commands derive the ordered row filter and the original cache residual. All six official cache scripts pass. Qualifying examples preserve the exact private versioned provider and the originally subscribed cache byte. Complete command costs 7,003 reachable and 7,726 maintained lines, +118. Broad parity, small whole-product size and a source-only guarantee for general cache erasure remain open.",
+    "next_action": "Derive the allowed PT_INTERP extent and directory placement from the original kernel, counted-section, symbol and original-address readers for the 16 missing interpreter-plus-first-RUNPATH interactions. The experiment supplied its width rule. Make one ordinary construction choose among the compatible widths and directory locations while sharing storage with the first RUNPATH, recovering the old singleton source behavior and identifying the caller it can retire. Test the low byte, its neighbor and the complete old size word on the same source, plus a following rename on the original, singleton and compound outputs. Price the complete implementation and its original-source law before adopting it. Retain the detached-carrier BUILD refusals and general erasure proof in the open inventory.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1026,23 +1037,18 @@
       "placement_meaning": "denotation/first-insertion-shared/retirement/placement-meaning/README.md"
     },
     "review_at_pause": {
-      "decision": "The completed shared constructor saves 48 directly maintained lines at preserved source guarantees. The 206-line draft lost the independent operand law. The ordinary editor is still 4,179 Lean lines, with name realization and original-source qualification on different domains. A new multi-file micro-optimization had no established whole-editor payoff; paused before any result.",
-      "deferred": "Automatic review stopped the GNU MIPS removal package replay. Upstream compactDynamic adjusts a surviving relative operand when a preceding row is removed. The compact source has a literal surviving-value condition and a refusal for that tag. New package execution is unverified.",
-      "upstream_source": "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1773-L1794",
-      "editor_source": "../editor/Editor/Dynamic.lean",
-      "verified_comparison": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/result.json",
-      "followup": "On dcf73c108 two ordinary growing SET operations each retired one path and made nine placement writes. One published its first-stage bytes with both storage windows held. The other changed thirteen more bytes before publication, so the equal-window guarantee was false. Both ran and obeyed the role-name equation. Wheel.withWrites refuses both. Its source domain and offered conclusion are distinct issues. They do not establish that duplicate construction dominates product size.",
-      "three_native_comparisons": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/geometry.md#which-file-does-one-set-publish",
-      "earlier_publication": "compact-editor/shared-path-inventory/source-capacity/retired-extents/source-publication/README.md",
-      "whole_cost_ablation": "compact-editor/shared-path-inventory/forward-existing/README.md",
-      "cost_scope": "Fourteen selected ordinary name/retirement definitions occupy 161 lines, including 41 for realize, and the nine associated source/proof modules counted in this comparison occupy 498 lines. Their gross footprint is 659 of 7,542 direct lines before replacement. This is a scope measurement, not a bound on a whole-architecture rewrite. On a historical 33-root release removing the ordinary path phase left most of its machinery reachable and saved 37 of 4,120 ordinary lines while losing functionality.",
-      "default_page": {
-        "distribution": "0294d753df528212a225b3595c1441b82a4ca3ea",
-        "receipt": "compact-editor/resolution-note/repeat/direct-default-path.json",
-        "optional": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/published-set.md",
-        "packages": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/geometry.md#public-file-and-exact-assignment-on-the-same-packages",
-        "scope": "Registered SET adds the ordinary importer with a growing private RUNPATH; native acceptance is unchanged. The two optional modules cost 162 research Lean lines in addition to the registered distribution."
-      }
+      "goal": "The measured end product is a small editor derived from composable ELF consumer meanings, with public operations and source conditions across upstream master. Tracking a script count or verifying a candidate after it runs covers only part of that goal.",
+      "decision": "dc2ab44a3 covers a real missing command and retires the previous path-specific frame and writer. It costs 118 additional maintained lines. The full product has grown. Its general source-only erasure theorem and small whole-program design remain open.",
+      "recurrence": "The initial filter treated the file and runtime NOTE extents as one number although earlier patched-loader research had already distinguished them. In the verification program itself, linking libelf substituted the host zlib for the private version while two observed results happened to agree.",
+      "correction": "Read each original consumer at its own address, extent and phase. Run a provider-identifying client and a separate file inspector. Test a working inverse and a conflicting original observer before attributing a smaller solution to the whole editor.",
+      "evidence": [
+        "production-resolution-cache/cached-path.md#what-does-removing-a-dynamic-row-do-to-a-cached-package",
+        "production-resolution-cache/loader-resolution.md",
+        "../theory/tests/upstream-suite.json#/cached_row_removal_release",
+        "../AGENTS.md"
+      ],
+      "next_decision": "/current_gate/next_action",
+      "previous_review": "6da947964:research/current-plan.json#/current_gate/review_at_pause"
     },
     "placement_preview": {
       "tag": "lean-patchelf-placement-preview",
@@ -2543,6 +2549,35 @@
       ],
       "alternate_implementation": "The independent geometric erasure with a public SET and source theorem cost 9,491 maintained lines at eec12bfd2. The simpler row-at-ordinal replacement at d4790d028 increased its proof-bearing SET stage by 52. Reusing the result of either experiment requires identifying which current validator or writer it can retire.",
       "row_removal_control": "An absent REMOVE-NEEDED on the original cached file preserved every byte and its next BUILD was an identity. Unconditionally erasing before the same absent filter lost the cache and the following BUILD published it again. For present libfoo.so the existing filter after erasure emitted only libc.so.6; its next BUILD was an identity. Both this edited file and the upstream edit returned 127 clean and 46 with the private provider preloaded. Thus clean exit alone cannot select the cache policy."
+    },
+    "cached_row_removal": {
+      "source": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
+      "suite": "../theory/tests/upstream-suite.json#/cached_row_removal_release",
+      "decision": "Adopted the shared row filter for one missing upstream behavior. The revision increases maintained size. Its first erasure is checked on a computed projection. These remain separate objectives.",
+      "public_scope": "Nix-zlib 1.3.2 versioned call, original positive and NUL relocation targets, two feasible residuals, equal and distinct nominal/mapped NOTE widths, both raw print settings, pathless explicit invalidation vs absent NEEDED, malformed descriptor and next BUILD.",
+      "refuted": "Ten matching published files allowed filtering first on a draft using eight Lean lines. Pointing a mapped NOTE at DYNAMIC changed byte eight from 131 to 141. The original-first filter missed its original subscriber. Previous independent erasure resource also freezes e_shnum: 37 in the proof vs 36 in the incumbent, distinguishable by an empty-name query.",
+      "reuse": "Removal.Filter and DynamicRows.select? choose ordered rows with standard list filtering, the shared query bind law separates successful structural election from recipe validation, and the Lean Std half-open range intersection limits the scrub to the bytes allowed by original subscribers.",
+      "evidence": [
+        "production-resolution-cache/cached-path.md#what-does-removing-a-dynamic-row-do-to-a-cached-package",
+        "production-resolution-cache/FilterOrder.lean",
+        "production-resolution-cache/shared-realization.md",
+        "../theory/tests/RemovalSource.lean",
+        "compact-editor/armhf-interpreter-prefix/joint-placement/README.md#can-the-interpreter-and-the-first-runpath-share-the-selected-load-extension"
+      ],
+      "comparison": "The simple opposite-order implementation matches ten results and then changes an original process-visible byte from 131 to 141. The broader editor rebuilt from dc2ab44a3 has 64 passes, one failure and ten skips."
+    },
+    "interpreter_and_first_path": {
+      "research_source": "5f6677c50",
+      "decision": "The shared payload computes an 8,975-byte MIPSel result directly from the original and also constructs the big-endian MIPS case. The current candidate adds 119 maintained lines, keeps every selected writer, and supplies its own width rule. Keep it in research.",
+      "discriminator": "The section requires 27 bytes. Retaining the low byte 13 of the original PT_INTERP size admits a 269-byte segment; retaining the four-byte size 13 excludes that fixed slot. A relocated active program table can satisfy the complete original read. The pinned rename also changes the original-address low byte on the pristine source, so its effect needs a separate phase contract.",
+      "cost": "At dc2ab44a3 the candidate before dispatch or a general source theorem costs 7,273 reachable / 7,845 maintained lines. The actual singleton proof replacement has exactly 318 lines before and after inlining. Including all comparison readers reaches 9,942 lines.",
+      "scope": "The official request names the AArch64 loader. The MIPS witnesses check ELF file, mapped byte, kernel pathname and subsequent tool observations. MIPS guest execution of these specific outputs was not measured.",
+      "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/README.md#which-interpreter-extent-does-the-original-program-observe",
+      "mathlib": "The semantic conjunction is the intersection of inverse images. The current finite interpreter interpretation supplies Dependent.Inverse; Set.preimage_inter supplies the mathematical conjunction law. The accepted source still has to compute a witness for every claimed resource domain.",
+      "mathematical_sources": [
+        "../theory/ElfTheory/Dependent.lean",
+        "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Data/Set/Image.lean#L73-L74"
+      ]
     }
   },
   "research_plan": {
