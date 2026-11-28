@@ -25,6 +25,7 @@ def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
   let f := o.root.f
   let old := p.pool.file.bytes src
   0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧ p.tail.file.stop ≤ src.size ∧
+    (p.tail.file.pos < p.pos+p.payload.size ∨ preserves src [p.tail.file] p.writes) ∧
     (p.labels = p.pool ∨ p.tail = p.labels ∨ (p.labels.file.stop ≤ src.size ∧ preserves src [p.labels.file] p.writes)) ∧
     (decoded (o.root.sections.toList.map (·.nameIndex)) (p.labels.file.bytes src)).toOption = some p.names ∧
     (a.stop ≤ p.installAt ∨ p.installAt+p.appended.size ≤ a.pos) ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
@@ -55,10 +56,11 @@ private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.bi
 
 private theorem appended_parts (p : Plan src name)
     (full : (p.tail.file.bytes src).size = p.tail.file.len)
+    (kept : p.pos+p.payload.size ≤ p.tail.file.pos → p.tail.file.bytes out = p.tail.file.bytes src)
     (installed : (Area.mk p.installAt p.appended.size).bytes out = p.appended) :
     (poolAt p).bytes out = p.payload ∧ p.tailArea.bytes out = p.tail.file.bytes src := by
   let pad := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)))
-  let old := p.tail.file.bytes src
+  let old := p.tailData
   have start : p.installAt+pad.size = p.pos := by
     have : pad.size = p.pos-src.size := Array.size_replicate
     unfold Plan.installAt; omega
@@ -76,9 +78,13 @@ private theorem appended_parts (p : Plan src name)
       rw [← ByteArray.size_append,ByteArray.extract_append_size_left]
       exact ByteArray.extract_append_eq_right rfl ByteArray.size_append
     simpa [poolAt,start] using part pad.size p.payload (by omega) eq
-  · have eq : p.appended.extract (pad.size+p.payload.size) (pad.size+p.payload.size+old.size) = old :=
+  · by_cases fits : p.pos+p.payload.size ≤ p.tail.file.pos
+    · simpa [Plan.tailArea,Nat.max_eq_right fits] using kept fits
+    have before : p.tail.file.pos ≤ p.pos+p.payload.size := Nat.le_of_lt (Nat.lt_of_not_ge fits)
+    have source : old = p.tail.file.bytes src := by simp [old,Plan.tailData,fits]
+    have eq : p.appended.extract (pad.size+p.payload.size) (pad.size+p.payload.size+old.size) = old :=
       ByteArray.extract_append_eq_right ByteArray.size_append.symm (by rw [ByteArray.size_append])
-    simpa only [← Nat.add_assoc,start,Plan.tailArea,← full,old] using part _ old (by omega) eq
+    simpa only [← Nat.add_assoc,start,Plan.tailArea,Nat.max_eq_left before,source,← full] using part _ old (by omega) eq
 
 private theorem decoded_retained {indices : List Nat} {pool : ByteArray}
     (old : decoded indices pool = .ok xs) (tail : ByteArray) : decoded indices (pool ++ tail) = .ok xs := by
@@ -116,7 +122,7 @@ private theorem labelDirectory_read {file : ByteArray} {size : Nat}
     are acquired after installing the transported sections and before replacing DYNAMIC. -/
 theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
-  obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
+  obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdTail,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
     oldTables,absent,oneVa,oneLen,programs,tailRoot,wide,big,tableSame,runtime,strings,linked,
     mapped,labelRootsRead,state,inFile,retained⟩ := available
   obtain ⟨xs,term,shape,_⟩ := Dynamic.scanned p.original.scan
@@ -138,7 +144,8 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     simp only [Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil,stage,lastWrites]
   have keeps (a : Area) (h : a ∈ frame p g) : a.bytes p.output = a.bytes (stage p) := by
     rw [output]; exact OldStorage.emit_keeps _ _ _ _ retained h (of_decide_eq_true (List.all_eq_true.mp inFile a h))
-  have ⟨pay,tailBytes⟩ := appended_parts p (srcSize _ tailRoom) suffix
+  have ⟨pay,tailBytes⟩ := appended_parts p (srcSize _ tailRoom) (fun h =>
+    OldStorage.emit_keeps _ _ _ _ (holdTail.resolve_left (Nat.not_lt_of_ge h)) (by simp) tailRoom) suffix
   change p.tailArea.bytes p.output = p.tail.file.bytes src at tailBytes
   have labelRead : ((labelDirectory p.output.size).run.run p.output).toOption = some p.names := by
     rw [show p.output.size = extent p from outSize]

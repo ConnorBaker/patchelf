@@ -74,7 +74,6 @@ private def room? (src : ByteArray) (l : NeededRead.Layout) (n : Nat) (moved : B
   guard (dynamic.file.covers d && sh.covers s && !s.overlaps d && !header.overlaps s &&
     !ph.overlaps s && [header,ph,sh].all (!·.overlaps d))
   let tail ← ps.toList.findSome? fun load => do
-    guard (moved || (load.file.covers ⟨l.pool.pos,n⟩ && load.va+(l.pool.pos-load.file.pos) == pool.va))
     readableTail? src ps ss [header,ph,sh] {pool with file := original l, extent := (original l).len}
       load n (!moved) (sameFlags := moved) (withinLoad := !moved)
   let mut words := [(d.pos,le n 8),(s.pos,le n 8)]

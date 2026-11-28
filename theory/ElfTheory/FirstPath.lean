@@ -54,7 +54,7 @@ abbrev Plan.programs (p : Plan src name) := p.loc.programs
 
 def Plan.payload (p : Plan src name) := p.pool.file.bytes src ++ name.push 0
 
-def Plan.tailArea (p : Plan src name) : Area := ⟨p.pos+p.payload.size,p.tail.file.len⟩
+def Plan.tailArea (p : Plan src name) : Area := ⟨max (p.pos+p.payload.size) p.tail.file.pos,p.tail.file.len⟩
 
 def Plan.labelArea (p : Plan src name) :=
   if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file
@@ -63,8 +63,18 @@ def Plan.sections (p : Plan src name) := p.original.root.sections.map fun s =>
   if s.base == p.pool.base then {s with file := ⟨p.pos,p.payload.size⟩, va := p.va, extent := p.payload.size}
   else if s.base == p.tail.base then {s with file := p.tailArea} else s
 
+def Plan.tailData (p : Plan src name) :=
+  if p.pos+p.payload.size ≤ p.tail.file.pos then ByteArray.empty else p.tail.file.bytes src
+
+theorem Plan.ordered (p : Plan src name) (s : Entry) (inside : s ∈ p.original.root.sections.toList.drop 1)
+    (other : s.base ≠ p.pool.base) : max (p.pos+p.payload.size) s.file.pos ≤ p.tailArea.pos :=
+  by
+    change max _ _ ≤ max _ _
+    have := p.last_offset s inside other
+    omega
+
 def Plan.appended (p : Plan src name) :=
-  (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tail.file.bytes src
+  (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tailData
 
 def Plan.after (p : Plan src name) :=
   FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)]
@@ -148,7 +158,8 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let ⟨tail,last⟩ ← (terminal g.sections pool).attach
   let flags ← (f.read src (tail.base+8) f.width).toOption
   guard (flags &&& 2 == 0 && tail.va == 0 && tail.kind != 8 && tail.kind != 0 && tail.file.len > 0 &&
-    tail.file.stop ≤ src.size && (pos+width) % max 1 tail.alignment == 0 && pos+width+tail.file.len ≤ f.limit)
+    tail.file.stop ≤ src.size && (pos+width ≤ tail.file.pos ||
+      ((pos+width) % max 1 tail.alignment == 0 && pos+width+tail.file.len ≤ f.limit)))
   let (0,term) ← (Dynamic.Named.cellAt f table o.rows.length).toOption | none
   guard (o.rows.length < table.size/(2*f.width) && va % (max 1 pool.alignment) == 0 &&
     pos % (max 1 pool.alignment) == 0 && width < f.limit)
@@ -156,13 +167,14 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   guard ((g.named.file::directories).Pairwise fun x y => !x.overlaps y)
   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
   let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
+  guard (preserves src [tail.file] syms)
   let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
     f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
-    f.putWord tail.base (f.rowOffset false) (pos+width)]
+    f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
   let writes := head ++ syms
   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
-  let targets := regions writes ++ [g.named.file,⟨min src.size pos,pos-src.size+width+tail.file.len⟩]
+  let targets := regions writes ++ [g.named.file,⟨p.installAt,pos-src.size+width+(if pos+width ≤ tail.file.pos then 0 else tail.file.len)⟩]
   let mips := g.machine == 8
   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
     else Removal.subscribers? src g o.rows targets
@@ -224,14 +236,15 @@ private def gap? (src : ByteArray) (o : Removal.Original src true) (pool : Entry
   let p ← g.programs[idx]?
   guard (p.kind == 1 && p.info &&& 6 == 4 && p.file.len == p.extent)
   let tail ← terminal g.sections pool
-  let size := width+tail.file.len
   let full : Area := ⟨0,src.size⟩
   let held ← Removal.subscribers? src g o.rows [full]
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
   let dirs ← directories? src
   let live := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
   let used := dirs ++ live ++ g.programs.toList.map (·.file) ++ held ++ explicit
-  let pos := firstFree (unionAreas used) p.file.stop pool.alignment size
+  let offer := firstFree (unionAreas used) p.file.stop pool.alignment
+  let short := offer width
+  let (pos,size) := if short+width ≤ tail.file.pos then (short,width) else (offer (width+tail.file.len),width+tail.file.len)
   guard (pos+size ≤ src.size && (src.extract pos (pos+size)).data.all (· == 0))
   return pos
 
