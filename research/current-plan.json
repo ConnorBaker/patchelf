@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T20:14:39Z",
+  "updated_utc": "2026-11-28T20:22:58Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -4278,7 +4278,29 @@
         "../editor/Editor/SectionSymbols.lean",
         "../theory/ElfTheory/VersionEdit.lean"
       ],
-      "verification": "Root rebuilt ordinary broader and selected Lake targets (75 and 174 build jobs), verified exact f2b0e268 and 12a254bf identities and a second fresh ElfTheory kernel session. Replayed the 24 package/phase cases including original-address subscriptions, case-12 source controls, six COPY provider/requester size pairs and the normally linked experimental CLI. The completed upstream, proof, package and experimental work has no outstanding scratch loans. The root private directory was removed, including its read-only private Nix-store copy. Only the owner-writable bits of a private directory were set for cleanup; shared dependencies and historical checkouts were preserved."
+      "verification": "Root rebuilt ordinary broader and selected Lake targets (75 and 174 build jobs), verified exact f2b0e268 and 12a254bf identities and a second fresh ElfTheory kernel session. Replayed the 24 package/phase cases including original-address subscriptions, case-12 source controls, six COPY provider/requester size pairs and the normally linked experimental CLI. The completed upstream, proof, package and experimental work has no outstanding scratch loans. The root private directory was removed, including its read-only private Nix-store copy. Only the owner-writable bits of a private directory were set for cleanup; shared dependencies and historical checkouts were preserved.",
+      "alternative_family": {
+        "inventory": "The 15 regular foreign no-rpath wrappers begin with --page-size 4096 --print-rpath. The separate PowerPC PIE script omits --page-size. At the selected release the parser treats the unknown page-size spelling as a file. A failed wrapper cannot by itself identify a storage obligation.",
+        "head_replay": "Independently extracted all 16 original files from upstream 2b4b49d36:tests/no-rpath-prebuild and ran them without host execution. On 12a254bf the bare --print-rpath succeeded on all 16, and adding --page-size 4096 to that same print failed on all 16. Bare --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx with a fresh output succeeded and reopened with that exact path on seven. The other nine refused and kept the output sentinel. The same-source broader f2b0e268 accepted the compound interpreter + RUNPATH command on all 16 and reopened the requested path. This isolates actual layout admissions and command parsing, not foreign process startup.",
+        "seven_bare_set": [
+          "amd64",
+          "hurd-i386",
+          "i386",
+          "kfreebsd-amd64",
+          "kfreebsd-i386",
+          "mips",
+          "mipsel"
+        ],
+        "decision": "The stock wrapper supplies the host editor’s own interpreter as the requested pathname. A useful wider design must also handle a genuinely changed kernel-selected pathname, glibc’s independently mapped registered name and a following edit. The historical 37-pass joint candidate recovered native no-rpath.sh and left 15 regular wrappers stopped at their printer. A separate 38-pass candidate recovered seven foreign inputs but assumed interpreter coverage on the emitted file and refused an already-satisfied repeat. The old whole-prefix theorem and the newer hash control likewise show why source conditions must identify the actual reader. Re-evaluate these earlier domains before prioritizing another layout or CLI switch.",
+        "sources": [
+          "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/no-rpath-prebuild.sh",
+          "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/no-rpath-pie-powerpc.sh",
+          "../theory/ReplacementCmd.lean",
+          "denotation/formats/joint-growth.md",
+          "denotation/formats/joint-growth-suite.json",
+          "../theory/tests/upstream-suite.json#/released_terminal_trial"
+        ]
+      }
     }
   },
   "research_plan": {
