@@ -1,0 +1,213 @@
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -68,16 +68,29 @@
+   grows : ∃ tail, bytes = base ++ tail
+   reads : lookup bytes index = .ok name
+ 
++private theorem read_of_some (h : (lookup pool i).toOption = some name) : lookup pool i = .ok name := by
++  cases r : lookup pool i <;> simp_all [Except.toOption]
++
++/-- Only indices whose endpoint is NUL can denote this requested spelling. -/
++def recognizes (pool name : ByteArray) (i : Nat) : Bool :=
++  pool[i+name.size]?.getD 1 == 0 && (lookup pool i).toOption == some name
++
++theorem recognizes_iff : recognizes pool name i ↔ (lookup pool i).toOption = some name := by
++  simp only [recognizes,Bool.and_eq_true,beq_iff_eq]
++  refine ⟨And.right,fun h => ⟨?_,h⟩⟩
++  obtain ⟨room,wire⟩ := lookup_wire (read_of_some h)
++  have fit : name.size < min (i+(name.size+1)) pool.data.size-i := by simp; omega
++  have same := congrArg (fun (b : ByteArray) => b.data[name.size]?) wire
++  simpa [ByteArray.data_extract,ByteArray.data_push,Array.getElem?_extract_of_lt fit,Array.getElem?_push,
++    getElem?_pos pool (i+name.size) (by omega),ByteArray.getElem_eq_getElem_data,Array.getElem_push] using same
++
+ private def atIndex (pool name : ByteArray) (i : Nat) : Option { k // lookup pool k = .ok name } :=
+-  match h : lookup pool i with
+-  | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
+-  | .error _ => none
++  if h : recognizes pool name i then some ⟨i,read_of_some (recognizes_iff.mp h)⟩ else none
+ 
+ def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
+   let first := name[0]?.getD 0
+   for i in [added.getD 0:pool.size-name.size] do
+-    if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
+-        pool.extract i (i+name.size) == name then
++    if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first then
+       if let some hit := atIndex pool name i then return some hit
+   return none
+ 
+@@ -91,12 +104,7 @@
+ 
+ theorem internAt_of_read {pool index name} (clean : 0 ∉ name.data) (old : lookup pool index = .ok name) :
+     internAt pool index name clean = ⟨pool,index,⟨.empty,ByteArray.append_empty.symm⟩,old⟩ := by
+-  have hit : atIndex pool name index = some ⟨index,old⟩ := by
+-    unfold atIndex
+-    split <;> rename_i h <;> rw [old] at h
+-    · cases h; simp
+-    · contradiction
+-  simp [internAt,hit]
++  simp [internAt,atIndex,recognizes_iff,old,Except.toOption]
+ 
+ /-- Physical bytes before the first protected suffix. The old NUL is supplied
+     by the suffix; it may serve an equal-length replacement of a private slot. -/
+@@ -126,7 +134,7 @@
+     (fits : new.size < min free old.size ∨ old.size ≤ free ∧ new.size = old.size)
+     (clean : 0 ∉ new.data) : lookup (pre ++ fillPath old new free ++ post) pre.size = .ok new := by
+   rcases fits with lt | ⟨all,eq⟩
+-  · simp only [fillPath,fillPrefix,lt,if_true]
++  · simp only [fillPath,fillPrefix,lt,ite_true]
+     rw [← ByteArray.append_assoc,← ByteArray.append_assoc]
+     exact retained _ _ (retained _ _ (retained _ _ (allocated _ _ clean)))
+   · have wire : new ++ ByteArray.empty.push 0 = new.push 0 := by
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -106,30 +106,20 @@
+   let slots := (live.zipIdx.filter fun (r,_) => r.1 == s.tag).map Prod.snd
+   fun j => o.root.named.file.pos + (2*(slots[j]?.getD (live.length+(j-slots.length)))+1)*o.root.f.width
+ 
+-private def encoded (name : ByteArray) : Option ByteArray :=
+-  if 0 ∈ name.data then none else some (name.push 0)
+-
+-private def hasSpelling (t : ByteArray) (wire : Option ByteArray) (i : Nat) :=
+-  wire.any fun bytes => t.extract i (i+bytes.size) == bytes
+-
+-private theorem matches_iff : hasSpelling t (encoded n) i ↔ Indirect.spelling t i = some n := by
+-  rw [Spelling.table_iff]
+-  by_cases h : 0 ∈ n.data <;> simp [hasSpelling,encoded,h]
+-
+ /-- Which representations of this resident operand respect its original subscribers? -/
+ def wordFits (src : ByteArray) (held : List Area) (f : Format) (pos i : Nat) :=
+   i < f.limit && pos+f.width ≤ src.size && preserves src held [f.putWord pos 0 i]
+ 
+ def resident? (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
+   let limit := (tables.headD .empty).size
+-  let views := tables.map fun t => (t,encoded (want t))
++  let views := tables.map fun t => (t,want t)
+   ((f.read src pos f.width).toOption.toList ++ List.range limit).find? fun i =>
+-    i < limit && views.all (fun (t,wire) => hasSpelling t wire i) && wordFits src held f pos i
++    i < limit && views.all (fun (t,wire) => StringPool.recognizes t wire i) && wordFits src held f pos i
+ 
+ theorem resident_iff : (resident? src held f pos tables want).isSome ↔
+     ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held f pos i := by
+   simp only [resident?,List.find?_isSome,List.mem_append,List.mem_range,Bool.and_eq_true,
+-    decide_eq_true_eq,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff]
++    decide_eq_true_eq,List.all_map,Function.comp_apply,List.all_eq_true,Indirect.spelling,StringPool.recognizes_iff]
+   grind
+ 
+ /-- A retained source index or a requested literal. The file entry requires each
+@@ -149,8 +139,8 @@
+     let ⟨is,rest⟩ ← assign src held f word ts (j+1) gs
+     return ⟨i :: is,by
+       have ok := List.find?_some hit
+-      simp only [Bool.and_eq_true,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff] at ok
+-      intro t m; simp [List.mapM_cons,ok.1.2 t m,rest t m]⟩
++      simp only [Bool.and_eq_true,List.all_map,Function.comp_apply,List.all_eq_true,StringPool.recognizes_iff] at ok
++      intro t m; simp only [List.mapM_cons,rest t m]; rw [show Indirect.spelling t i = _ from ok.1.2 t m]; rfl⟩
+ 
+ /-- Source witnesses suffice to obtain indices with their per-table meanings.
+     The file entry supplies the row addresses and licenses their joint serialization. -/
+--- /dev/null
++++ b/theory/tests/EndpointEquivalence.lean
+@@ -0,0 +1,67 @@
++import ElfTheory.Addition
++import Batteries.Tactic.OpenPrivate
++namespace Editor.StringPool
++open private atIndex from Editor.StringPool
++
++private def previousAt (pool name : ByteArray) (i : Nat) : Option { k // lookup pool k = .ok name } :=
++  match h : lookup pool i with
++  | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
++  | .error _ => none
++
++private theorem sameAt (p n : ByteArray) (i : Nat) : previousAt p n i = atIndex p n i := by
++  unfold previousAt
++  split <;> rename_i h <;> simp_all [atIndex,recognizes_iff,Except.toOption]
++
++private theorem qualified {p n : ByteArray} {i : Nat} (old : lookup p i = .ok n) :
++    p[i+n.size]? = some 0 ∧ p.extract i (i+n.size) = n := by
++  have ep := (recognizes_iff (pool := p) (i := i) (name := n)).mpr (by simp [old,Except.toOption])
++  simp only [recognizes,old,Except.toOption,beq_self_eq_true,Bool.and_true,beq_iff_eq] at ep
++  have b := lookup_wire old
++  constructor
++  · cases h : p[i+n.size]? <;> simp_all
++  · have hit := congrArg (fun t : ByteArray => t.extract 0 n.size) b.2
++    have front : (n.push 0).extract 0 n.size = n := by
++      ext1
++      simp [ByteArray.data_extract,ByteArray.data_push,ByteArray.size_data]
++    simpa [ByteArray.extract_extract,front] using hit
++private def previousStored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
++  let first := name[0]?.getD 0
++  for i in [added.getD 0:pool.size-name.size] do
++    if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
++        pool.extract i (i+name.size) == name then
++      if let some hit := previousAt pool name i then return some hit
++  return none
++
++theorem sameStored (pool name : ByteArray) (added : Option Nat) :
++    previousStored pool name added = stored pool name added := by
++  unfold previousStored stored
++  dsimp only
++  congr 4
++  funext i x
++  cases h : lookup pool i with
++  | error reason => simp [sameAt,atIndex,recognizes_iff,h,Except.toOption]
++  | ok text =>
++    by_cases e : text = name
++    · subst text
++      obtain ⟨z,b⟩ := qualified h
++      simp [sameAt,z,b]; rfl
++    · simp [sameAt,atIndex,recognizes_iff,h,e,Except.toOption]
++end Editor.StringPool
++namespace ElfTheory.Addition
++open Editor Editor.Header
++private def wasEncoded (name : ByteArray) : Option ByteArray :=
++  if 0 ∈ name.data then none else some (name.push 0)
++private def wasMember (t : ByteArray) (wire : Option ByteArray) (i : Nat) :=
++  wire.any fun bytes => t.extract i (i+bytes.size) == bytes
++private def wasResident (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
++  let limit := (tables.headD .empty).size
++  let views := tables.map fun t => (t,wasEncoded (want t))
++  ((f.read src pos f.width).toOption.toList ++ List.range limit).find? fun i =>
++    i < limit && views.all (fun (t,wire) => wasMember t wire i) && wordFits src held f pos i
++theorem sameResident : wasResident src held f pos ts want = resident? src held f pos ts want := by
++  have equal (t : ByteArray) (i : Nat) : wasMember t (wasEncoded (want t)) i = StringPool.recognizes t (want t) i := by
++    apply Bool.eq_iff_iff.mpr
++    rw [StringPool.recognizes_iff]; change _ ↔ Indirect.spelling t i = _; rw [Spelling.table_iff]
++    by_cases h : 0 ∈ (want t).data <;> simp [wasMember,wasEncoded,h]
++  simp [wasResident,resident?,List.all_map,Function.comp_def,equal]
++end ElfTheory.Addition
+--- /dev/null
++++ b/theory/tests/EndpointCounts.lean
+@@ -0,0 +1,33 @@
++import ElfTheory.Addition
++open ElfTheory Editor Editor.Header
++def counts (b n : ByteArray) := do
++ let o ← Removal.original? b
++ let held ← Removal.protected? b o.root o.rows o.rows false
++ let f := o.root.f
++ let word := Addition.Selection.word .runpath o 0
++ let ts := o.tables
++ let bound := (ts.headD .empty).size
++ let mut visited := 0
++ let mut comparisons := 0
++ let mut scans := 0
++ let mut answer := none
++ for i in (f.read b word f.width).toOption.toList ++ List.range bound do
++  if i ≥ bound then continue
++  visited := visited+1
++  let mut all := true
++  for t in ts do
++   comparisons := comparisons+1
++   if t[i+n.size]?.getD 1 == 0 then scans := scans+1
++   unless StringPool.recognizes t n i do
++    all := false
++    break
++  if all && Addition.wordFits b held f word i then
++   answer := some i
++   break
++ guard (answer == Addition.resident? b held f word ts (fun _ => n))
++ return (bound,visited,comparisons,scans,answer)
++def main (args : List String) : IO Unit := do
++ let orig::later::req::gold := args | throw (IO.userError "original, result, path string file, optional resident-empty gold input")
++ let long ← IO.FS.readBinFile req
++ for (x,n) in [(orig,long),(orig,"$ORIGIN/p".toUTF8),(later,long),(later,"$ORIGIN/library-dir-179".toUTF8)] ++ gold.map (·,"$ORIGIN/release".toUTF8) do
++  IO.println s!"{x} {n.size} {repr (counts (← IO.FS.readBinFile x) n)}"
