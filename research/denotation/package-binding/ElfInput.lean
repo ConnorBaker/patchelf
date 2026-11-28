@@ -97,7 +97,7 @@ private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteAr
     if watched.contains query then
       unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
       unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
-      let slot ← f.read b (← region ps (vers+2*ordinal) 2).pos 2
+      let slot := (← f.read b (← region ps (vers+2*ordinal) 2).pos 2) &&& 0x7fff
       let (_,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
       unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
       imports := imports.push (query, Import.mk owner symbol name)
