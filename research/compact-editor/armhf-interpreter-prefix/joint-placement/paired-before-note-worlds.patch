@@ -1,0 +1,92 @@
+--- a/ElfPairExtent.lean
++++ b/ElfPairExtent.lean
+@@ -15,3 +14,0 @@
+-  mappedNotes : List (List Bool)
+-
+-private def shapes (notes : ResolutionNote.Carriers Area) := notes.2.map (·.2.map Option.isSome)
+@@ -36,3 +33,2 @@
+-  let notes ← ((ResolutionNote.carriers src.size pure).run.run src).toOption
+-  let carried := notes.1 ++ notes.2.flatMap fun (p,worlds) => p :: worlds.reduceOption
+-  return ⟨o,pool,interpSection,ordinal,ph,tail,term,(held++carried).eraseDups,shapes notes⟩
++  let notes ← ((ResolutionNote.carrierAreas src.size).run.run src).toOption
++  return ⟨o,pool,interpSection,ordinal,ph,tail,term,(held++notes).eraseDups⟩
+@@ -118,18 +113,0 @@
+-private def commonSize (s : Source src) (path interp : ByteArray) (dir : Option (Area × Entry)) :=
+-  dir.elim 0 (·.1.len) + (s.pool.file.bytes src ++ path.push 0).size + (interp.push 0).size
+-
+-private def location (src path interp : ByteArray) (s : Source src) (dir : Option (Area × Entry)) (idx : Nat) :
+-    Option (Σ start, ExtendedLoad.Offer src s.original.root.programs idx start (commonSize s path interp dir)) := do
+-  let alignment := if dir.isSome then max s.original.root.f.width s.pool.alignment else s.pool.alignment
+-  let start ← ExtendedLoad.start? src s.original.root.programs idx alignment (commonSize s path interp dir)
+-  return ⟨start,← ExtendedLoad.offer? src s.original.root.programs idx start (commonSize s path interp dir)⟩
+-
+-/-- The projected LOAD rows determine which original NOTE may acquire a mapped
+-    interval in each world. Original NOTE declarations keep their order. -/
+-private def sameNoteWorlds (s : Source src) (view : ByteArray) (size : Nat) :=
+-  (((ResolutionNote.carriers size pure).run.run view).toOption.map shapes) == some s.mappedNotes
+-
+-def locations (src path interp : ByteArray) (s : Source src) (dir : Option (Area × Entry)) :=
+-  (List.range s.original.root.programs.size).filter fun i => (location src path interp s dir i).any fun ⟨start,loc⟩ =>
+-    sameNoteWorlds s (emit src loc.writes) (start + commonSize s path interp dir + s.tail.file.len)
+-
+@@ -147 +125,4 @@
+-  let ⟨start,loc⟩ ← location src path interp s directory idx
++  let covered := pool.size + raw.size
++  let alignment := if directory.isSome then max f.width s.pool.alignment else s.pool.alignment
++  let start ← ExtendedLoad.start? src g.programs idx alignment (dirSize+covered)
++  let loc ← ExtendedLoad.offer? src g.programs idx start (dirSize+covered)
+@@ -152,2 +132,0 @@
+-  let budget := 2*g.pages.foldl max 0
+-  guard (start-src.size ≤ budget && added ≤ choice.nominal+budget && first+added+tail.size ≤ f.limit)
+@@ -158,2 +137 @@
+-  guard (tailPos % max 1 s.tail.alignment == 0 &&
+-    sameNoteWorlds s (emit src loc.writes) (tailPos+tail.size))
++  guard (pos-src.size ≤ 2*g.pages.foldl max 0 && (tailPos % max 1 s.tail.alignment == 0) && tailPos+tail.size ≤ f.limit)
+@@ -200,3 +178,4 @@
+-def place (src path interp : ByteArray) (s : Source src) (c : Extent) (dir : Option (Area × Entry)) (idx : Nat) :=
+-  (fillings (s.tail.file.bytes src) (interp.size+1) c.nominal).findSome? fun pad =>
+-    (offer src path interp s c dir idx pad).bind (qualify src s)
++def place (src path interp : ByteArray) (s : Source src) (c : Extent) (dir : Option (Area × Entry) := none) :=
++  let pads := fillings (s.tail.file.bytes src) (interp.size+1) c.nominal
++  (List.range s.original.root.programs.size).findSome? fun i => pads.findSome? fun pad =>
++    (offer src path interp s c dir i pad).bind (qualify src s)
+@@ -208,2 +187 @@
+-    (locations src path interp s dir).findSome? fun idx =>
+-      (choices src s (interp.size+1) dir.isNone).findSome? fun c => place src path interp s c dir idx
++    (choices src s (interp.size+1) dir.isNone).findSome? fun c => place src path interp s c dir
+--- a/ElfPairExtentProof.lean
++++ b/ElfPairExtentProof.lean
+@@ -63,19 +62,0 @@
+-/-- The original width election has already acquired opaque NOTE origins and fixed
+-    subscribers. Re-electing additional readers later retains every original area. -/
+-theorem original_areas {s : Source src} {b : Built src path interp}
+-    (chosen : proposals src path interp s = some b) (ha : a ∈ s.held) :
+-    a.bytes (emit src b.writes) = a.bytes src := by
+-  have ⟨_,_,w⟩ := List.exists_of_findSome?_eq_some chosen
+-  have ⟨_,_,atWidth⟩ := List.exists_of_findSome?_eq_some w
+-  have ⟨_,_,fills⟩ := List.exists_of_findSome?_eq_some atWidth
+-  have ⟨_,_,assignment⟩ := List.exists_of_findSome?_eq_some fills
+-  obtain ⟨p,_,q⟩ := Option.bind_eq_some_iff.mp assignment
+-  unfold qualify at q
+-  obtain ⟨enrolled,_,q⟩ := Option.bind_eq_some_iff.mp q
+-  obtain ⟨rowHeld,_,q⟩ := Option.bind_eq_some_iff.mp q
+-  split at q
+-  · cases q
+-    apply Built.keeps
+-    simp [ha]
+-  · nomatch q
+-
+@@ -87 +68 @@
+-    (width : c ∈ choices src s (interp.size+1) d.isNone) (inside : idx ∈ locations src path interp s d)
++    (width : c ∈ choices src s (interp.size+1) d.isNone) (inside : idx < s.original.root.programs.size)
+@@ -97,2 +78,3 @@
+-  have atWidth : (place src path interp s c d idx).isSome := by
+-    refine List.findSome?_isSome_iff.mpr ⟨pad,fill,?_⟩
++  have atWidth : (place src path interp s c d).isSome := by
++    apply List.findSome?_isSome_iff.mpr
++    refine ⟨idx,List.mem_range.mpr inside,List.findSome?_isSome_iff.mpr ⟨pad,fill,?_⟩⟩
+@@ -100,3 +82 @@
+-  have atIndex := (List.findSome?_isSome_iff (f := fun c => place src path interp s c d idx)).mpr ⟨c,width,atWidth⟩
+-  have atMode := (List.findSome?_isSome_iff (f := fun i => (choices src s (interp.size+1) d.isNone).findSome?
+-    (fun c => place src path interp s c d i))).mpr ⟨idx,inside,atIndex⟩
++  have atMode := (List.findSome?_isSome_iff (f := fun c => place src path interp s c d)).mpr ⟨c,width,atWidth⟩
