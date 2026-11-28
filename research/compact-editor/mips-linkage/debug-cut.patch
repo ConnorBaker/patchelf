@@ -1,0 +1,109 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1336,9 +1336,13 @@
+
+ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
+     (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
+-  require (!old.any (fun row => row.1 == 0x70000035))
+-    "position-relative DYNAMIC entry requires transport"
+   let f := Header.format src
++  let relative := old.any (fun row => row.1 == 0x70000035)
++  if relative then
++    let machine ← f.read src 18 2
++    let destinations := fun (rows : List WordRow) => rows.zipIdx.filterMap fun ((tag,raw),i) =>
++      if tag == 0x70000035 then some ((dyn.va+i*(2*f.width)+raw)%f.limit) else none
++    require (machine == 8 && destinations old == destinations new) "position-relative DYNAMIC entry changes its referent"
+   let a := dyn.file
+   let worlds := worlds?.getD (sourcePages ps none)
+   let some memory := protectedMemory src ps ss (some dyn) none (some worlds) | throw "uninspected DYNAMIC readers"
+@@ -1352,7 +1356,7 @@
+   let machine ← f.read src 18 2
+   let writable := fun off => worlds.contains 4096 && worlds.all (fun page =>
+     Header.filePagesWith ps page (fun flags => flags &&& 2 != 0) (a.pos+off) (dyn.va+off) f.width)
+-  DynamicStartup.permission old new runtime machine f.width privateSlot writable
++  DynamicStartup.permission old new (if relative then none else runtime) machine f.width privateSlot writable
+   require (Header.preserves src spans writes) reason
+
+ /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
+@@ -1502,8 +1506,10 @@
+   let (s,_) ← prefixSite src
+   wordsIn (Header.format src) (s.entry.file.bytes src)
+
++def debugCut (old : List WordRow) := if old.any (·.1 == 0x70000035) then old.length-1 else 0
++
+ def debugWords (old : List WordRow) : List WordRow :=
+-  if old.any (fun r => r.1 == 21) then old else (21,0) :: old
++  if old.any (fun r => r.1 == 21) then old else old.take (debugCut old) ++ (21,0) :: old.drop (debugCut old)
+
+ def prefixPayload (src : ByteArray) (dyn : Entry) (old added : List WordRow) (cut : Nat := 0) : ByteArray :=
+   let f := Header.format src
+@@ -1612,14 +1618,14 @@
+   fresh false >>= finish false
+
+ /-- Insert the first numeric row. A full table or a retained original chooses fresh backing. -/
+-def firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
++def firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) (cut : List WordRow → Nat := fun _ => 0) : NumericWriter := fun src ps ss dyn old => do
+   let f := Header.format src
+   if keep || (old.length+1)*(2*f.width) > dyn.file.len then
+     moveTable (← image src) src page (prefixBytes f [row]) (row.1 == 21)
+-  else insertPrefix src ps ss dyn old [row]
++  else insertPrefix src ps ss dyn old [row] none (cut old)
+
+ def checkedDebug (src : ByteArray) (keep := false) (page : Option Nat := none) := checkedWords src debugWords fun b ps ss dyn old =>
+-  if old.any (fun r => r.1 == 21) then pure b else firstNumeric (21,0) keep page b ps ss dyn old
++  if old.any (fun r => r.1 == 21) then pure b else firstNumeric (21,0) keep page debugCut b ps ss dyn old
+
+ def addDebug (src : ByteArray) (keep := false) (page : Option Nat := none) : E ByteArray := Subtype.val <$> checkedDebug src keep page
+
+@@ -1656,7 +1662,7 @@
+
+ def updateFlags (existing : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
+   let some i := old.findIdx? (·.1 == flags1) |
+-    firstNumeric (flags1,nodeflib) existing page src ps ss dyn old
++    firstNumeric (flags1,nodeflib) existing page (fun _ => 0) src ps ss dyn old
+   require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+     "first FLAGS_1 update does not enable the effective last FLAGS_1"
+   let value := old[i]!.2 ||| nodeflib
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -191,22 +191,32 @@
+     simpa only [prefixBytes,List.foldl_cons,List.foldl_nil,ByteArray.empty_append,row,←file] using
+       congrArg (Except.ok (ε := String)) (write_middle (pre++left) (suffix++spare) (row++suffix) (tail++post) eqn)
+
+-theorem SourceCut.debug (q : SourceCut src) (head : q.xs = []) (absent : (q.xs++q.ys).any (·.1 == 21) = false)
+-    (permitted : q.permits (21,0)) :
+-    addDebug src = .ok (q.output (21,0)) ∧ prefixWords (q.output (21,0)) = .ok ((21,0)::q.ys) := by
++theorem SourceCut.debug (q : SourceCut src) (site : debugCut (q.xs++q.ys) = q.xs.length)
++    (absent : (q.xs++q.ys).any (·.1 == 21) = false) (permitted : q.permits (21,0)) :
++    addDebug src = .ok (q.output (21,0)) ∧ prefixWords (q.output (21,0)) = .ok (q.xs++(21,0)::q.ys) := by
+   have bound := word_bound (format src)
+   obtain ⟨original,changed,put⟩ := q.insert (21,0) (by decide) (by omega) (by omega)
+   have read : wordsIn (format src) (q.site.entry.file.bytes src) = .ok (q.xs++q.ys) := by
+     simpa [prefixWords,q.mapped,bind,Except.bind] using original
+   have write := put none permitted
+-  simp only [head,List.length_nil,List.nil_append] at write
+-  rw [head,List.nil_append] at original changed absent read
+-  have room : (q.ys.length+1)*(2*(format src).width) ≤ q.site.entry.file.len := by
+-    rw [q.area,q.whole]; exact Nat.mul_le_mul_right _ (by simpa [head] using q.room)
++  have room : ((q.xs++q.ys).length+1)*(2*(format src).width) ≤ q.site.entry.file.len := by
++    rw [q.area,q.whole]; exact Nat.mul_le_mul_right _ (by simpa using q.room)
++  have wanted : debugWords (q.xs++q.ys) = q.xs++(21,0)::q.ys := by simp [debugWords,absent,site]
+   refine ⟨?_,changed⟩
+   simp only [addDebug,checkedDebug,checkedWords,witness_ok q.mapped,bind,Except.bind,witness_ok read,
+-    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
++    absent,Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),ite_false,site,write,witness_ok changed,wanted,pure,Except.pure]
+   rfl
++
++/-- Earlier successful DEBUG requests either had the tag already or had no active relative row. -/
++theorem addDebug_raw {src out old keep page} (read : prefixWords src = .ok old)
++    (ordinary : old.any (·.1 == 0x70000035) = false ∨ old.any (·.1 == 21) = true)
++    (success : addDebug src keep page = .ok out) :
++    prefixWords out = .ok (if old.any (·.1 == 21) then old else (21,0)::old) := by
++  obtain ⟨_,input,result⟩ := addDebug_reads success
++  obtain rfl := Except.ok.inj (read.symm.trans input)
++  rcases ordinary with noRel | present
++  · simpa [debugWords,debugCut,noRel] using result
++  · simpa [debugWords,present] using result
+
+ /-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/
+ private theorem selected_cell (f : Format) (left slot tail : ByteArray) (n j : Nat)
