@@ -1,0 +1,156 @@
+--- a/StableForced.lean
++++ b/StableForced.lean
+@@ -0,0 +1 @@
++import Issued
+@@ -7 +8,2 @@
++open private Image.strtab from Editor.Dynamic
+ open private slices kept retained framedValues dsoVersion from Pivot
+@@ -10,2 +12,2 @@
+-/-- The prospective geometry elects a read-only binding query. Run it on the original
+-    bytes and preserve the windows it actually visited through the assigned writes. -/
++/-- Elect the binding query using prospective geometry. Only issued pool writes
++    change its reference bytes. The full assignment must retain the visited ranges. -/
+@@ -23,4 +25,2 @@
+-  let ⟨answer,reached⟩ ← Wheel.acquire (query.run.run src)
+-  let ⟨same,installed⟩ ← verified ((answer == frame) = true ∧ Fit.Local.permits query.run src ws)
+-  have reading : query.run.run (emit src ws) = .ok frame :=
+-    (Fit.Local.same query.run src ws installed).trans (reached.trans (congrArg Except.ok (beq_iff_eq.mp same)))
++  let pool := (Image.strtab g).file
++  let ⟨_,reading⟩ ← Issued.proves? query.run src ws (fun w => pool.covers ⟨w.1,w.2.size⟩) frame
+--- a/Forced.lean
++++ b/Forced.lean
+@@ -0,0 +1 @@
++import NoteInput
+@@ -5,0 +7 @@
++set_option maxHeartbeats 1500000
+@@ -8,2 +10,2 @@
+-def argv (add : Bool) (file text : String) :=
+-  ["--force-rpath",if add then "--add-rpath" else "--set-rpath",text,file]
++def argv (add : Bool) (file text : String) (force := true) :=
++  (if force then ["--force-rpath"] else []) ++ [if add then "--add-rpath" else "--set-rpath",text,file]
+@@ -11,2 +13,2 @@
+-private def config (file : String) (add : Bool) (arg : ByteArray) :=
+-  fileCommand (some file) false none (force := true)
++private def config (file : String) (force add : Bool) (arg : ByteArray) :=
++  fileCommand (some file) false none (force := force)
+@@ -18,2 +20,2 @@
+-private theorem publish (add : Bool) (file text : String)
+-    (head : Header.check src = .ok ()) (uncached : cacheMarker src = false)
++private theorem publish (force add : Bool) (file text : String)
++    (head : Header.check src = .ok ())
+@@ -24 +26 @@
+-    (written : edit src (setSearchPath true (target add old text.toUTF8)) = .ok out)
++    (written : ResolutionCache.edit src (fun _ => pure (old != target add old text.toUTF8)) (edit · (setSearchPath force (target add old text.toUTF8))) = .ok out)
+@@ -29,4 +31,4 @@
+-    mainBytes ((argv add file text).map String.toUTF8) w = writeResult file out wr := by
+-  have parsed : textOptions start (argv add file text) = pure (some (config file add text.toUTF8)) := by
+-    cases add <;> parseFileOptions plain [config,argv,literal]
+-  rw [singleQuiet _ rfl _ (config file add _) parsed rfl rfl rfl quiet read]
++    mainBytes ((argv add file text force).map String.toUTF8) w = writeResult file out wr := by
++  have parsed : textOptions start (argv add file text force) = pure (some (config file force add text.toUTF8)) := by
++    cases force <;> cases add <;> parseFileOptions plain [config,argv,literal]
++  rw [singleQuiet _ (by cases force <;> rfl) _ (config file force add _) parsed rfl rfl rfl quiet read]
+@@ -36 +38 @@
+-  have act : fileEdit src (config file add text.toUTF8) = pure (some out) := by
++  have act : fileEdit src (config file force add text.toUTF8) = pure (some out) := by
+@@ -39,3 +41,3 @@
+-    cases add <;> simp [target] at roots change written printed
+-    all_goals simp [-List.getLast?_filterMap,-beq_iff_eq,fileEdit,config,fileCommand,head,uncached,roots,lookup,chosen,limit,change,
+-      different,written,printed,ResolutionCache.edit,IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
++    cases add <;> simp [-beq_iff_eq,target,bne] at roots change written printed
++    all_goals simp [-List.getLast?_filterMap,-beq_iff_eq,fileEdit,config,fileCommand,head,roots,lookup,chosen,limit,change,
++      different,written,printed,IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+@@ -44 +46 @@
+-structure Result (add : Bool) (src : ByteArray) (text : String) where
++structure Result (add : Bool) (src : ByteArray) (text : String) (force := true) where
+@@ -48 +50 @@
+-    mainBytes ((argv add file text).map String.toUTF8) w = writeResult file (emit src writes) wr
++    mainBytes ((argv add file text force).map String.toUTF8) w = writeResult file (emit src writes) wr
+@@ -50,2 +52,2 @@
+-def fromOriginal? (add : Bool) (src : ByteArray) (text : String) :
+-    Option (Result add src text) := do
++def fromOriginal? (add : Bool) (src : ByteArray) (text : String) (force := true) :
++    Option (Result add src text force) := do
+@@ -56,2 +58 @@
+-  let ⟨uncached,count,changed⟩ ← verified (cacheMarker src = false ∧
+-    (select ns 15).length+(select ns 29).length ≤ 1 ∧ old ≠ wanted)
++  let ⟨count,changed⟩ ← verified ((select ns 15).length+(select ns 29).length ≤ 1 ∧ old ≠ wanted)
+@@ -59,2 +60,7 @@
+-  Wheel.withVersionWrites src (setSearchPath true wanted) (stableVersion src) fun _ ws _ _ delivered _ => do
+-    let n ← Fit.Named.project src ws
++  let erasure ← NoteInput.acquire? src
++  let inner := emit src erasure.writes
++  Wheel.withVersionWrites inner (setSearchPath force wanted) (stableVersion inner) fun _ ws _ _ delivered _ => do
++    let ⟨clean⟩ ← (if marked : cacheMarker src then (NoteInput.empty? inner ws).map (fun h => PLift.up (fun _ => h.down))
++      else some ⟨fun h => False.elim (marked h)⟩ : Option (PLift (cacheMarker src = true → ResolutionNote.inspect (emit inner ws) = .ok ⟨none,[]⟩)))
++    let compound := erasure.change (fun b => edit b (setSearchPath force wanted)) (emit inner ws) delivered.1.1 clean
++    let n ← Fit.Named.project inner ws
+@@ -62,4 +68,8 @@
+-    have printed : printPath? (emit src ws) = .ok (some wanted) := n.read wanted (okOfSome seen) (fun _ _ x => .ok x)
+-    have differs : emit src ws ≠ src := fun eq => changed (Option.some.inj (Except.ok.inj ((okOfSome prior).symm.trans (eq ▸ printed))))
+-    return ⟨ws,fun f _ _ _ hp hl hq hr =>
+-      publish add f text header uncached roots lookup count changed differs delivered.1.1 printed hp hl hq hr⟩
++    have printed : printPath? (emit inner ws) = .ok (some wanted) := n.read wanted (okOfSome seen) (fun _ _ x => .ok x)
++    have differs : emit inner ws ≠ src := fun eq => changed (Option.some.inj (Except.ok.inj ((okOfSome prior).symm.trans (eq ▸ printed))))
++    return ⟨erasure.writes ++ ws,fun f _ _ _ hp hl hq hr => by
++      simpa only [emit,List.foldl_append,inner] using
++        publish force add f text header roots lookup count changed differs (by
++          change ResolutionCache.edit src (fun _ => pure (old != wanted)) _ = _
++          rw [show (old != wanted) = true from by simp [changed]]
++          exact compound) printed hp hl hq hr⟩
+--- a/ForcedCheck.lean
++++ b/ForcedCheck.lean
+@@ -3,2 +3,2 @@
+-open Editor Header Dynamic ForcedPath
+-open private Image Image.versionFrameQuery Image.versionExtents image versionBytes from Editor.Dynamic
++open Editor Header Dynamic ForcedPath FileReading
++open private Image Image.strtab Image.versionFrameQuery Image.versionExtents image versionBytes from Editor.Dynamic
+@@ -5,0 +6 @@
++open private readWrite grows from Editor.Frame
+@@ -29,0 +31,27 @@
++private theorem wireAt {src pool name : ByteArray} (pos i : Nat) (lookup : StringPool.lookup pool i = .ok name)
++    (fit : pos+pool.size ≤ src.size) :
++    (Area.mk (pos+i) (name.size+1)).bytes (emit src [(pos,pool)]) = name.push 0 := by
++  obtain ⟨length,wire⟩ := StringPool.lookup_wire lookup
++  rw [← wire]
++  apply (ByteArray.extract_eq_extract_iff_getElem (by change pos+i+(name.size+1) ≤ (pool.copySlice 0 src pos pool.size).size; have := grows src pool pos; omega) length).mpr
++  intro j hj
++  have upper := grows src pool pos
++  change (pool.copySlice 0 src pos pool.size)[pos+i+j] = _
++  rw [readWrite src pool pos (pos+i+j) (by omega),dite_eq_left (by omega)]
++  simp [Nat.add_assoc]
++
++private def issuedWire? (src pool : ByteArray) (ws : Writes) (s : Area) (i : Nat) (name : ByteArray) :
++    Option (PLift ((Area.mk (s.pos+i) (name.size+1)).bytes (emit src ws) = name.push 0)) := do
++  let choose := fun (w : Nat × ByteArray) => s.covers ⟨w.1,w.2.size⟩
++  let a := Area.mk (s.pos+i) (name.size+1)
++  let ref := emit src (ws.filter choose)
++  let ⟨bounded,copy,room,found,agree⟩ ← verified ((∀ w ∈ ws, w.1+w.2.size ≤ src.size) ∧
++    ws.filter choose = [(s.pos,pool)] ∧ s.pos+pool.size ≤ src.size ∧
++    (StringPool.lookup pool i).toOption = some name ∧ preserves ref [a] ws = true)
++  have original := wireAt s.pos i (okOfSome found) room
++  have width := (StringPool.lookup_wire (okOfSome found)).1
++  have base : ref = emit src [(s.pos,pool)] := by simp [ref,copy]
++  return ⟨by
++    rw [← Issued.preinstall src ws choose bounded]
++    exact (OldStorage.emit_keeps ref ws [a] a agree (by simp) (by rw [base]; change s.pos+i+(name.size+1) ≤ (pool.copySlice 0 src s.pos pool.size).size; have := grows src pool s.pos; omega)).trans (base ▸ original)⟩
++
+@@ -38,2 +66,14 @@
+-  unless cacheMarker src && !cacheMarker inner && erased == inner && actual == out &&
+-    (fromOriginal? add src text).isNone && (fromOriginal? add inner text).isNone do throw (IO.userError "unexpected source coverage")
++  unless cacheMarker src && !cacheMarker inner && erased == inner && actual == out do throw (IO.userError "unexpected source coverage")
++  let some grant := fromOriginal? add src text false | throw (IO.userError "marked source qualification declined")
++  unless emit src grant.writes == out do throw (IO.userError "marked source assignment differs")
++  if let some tool ← IO.getEnv "VERSION_PIVOT_EDITOR" then
++    let dest := before ++ ".inplace"
++    IO.FS.writeBinFile dest src
++    let run ← IO.Process.output {cmd := tool, args := (argv add dest text false).toArray}
++    unless run.exitCode == 0 && (← IO.FS.readBinFile dest) == out do throw (IO.userError "marked bare argv differs")
++  let request := setSearchPath false wanted
++  let ⟨_,_,_,_,pool,_,_,_,_,_,_⟩ ← IO.ofExcept (nameAssignment inner request false)
++  let some (ws,fresh) := Wheel.withWrites inner request (fun _ ws g _ _ _ => some (ws,g)) | throw (IO.userError "assignment declined")
++  let s := (Image.strtab fresh).file
++  unless s.pos == 3328 && (issuedWire? inner pool ws s 162 "GLIBC_2.34".toUTF8).isSome &&
++    !preserves inner [⟨3490,1⟩] ws && preserves inner [⟨3500,1⟩] ws do throw (IO.userError "whole pool or raw subscriber differs")
+@@ -46,0 +87 @@
++  IO.println s!"{before}: {grant.writes.length} issued writes; relocated {pool.size}-byte pool, {s.pos+162} reads GLIBC_2.34; source and ordinary outputs match"

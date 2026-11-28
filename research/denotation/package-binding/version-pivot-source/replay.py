@@ -95,6 +95,12 @@ def run(work, args):
         sp.run(["git", "apply", "--include=editor/Editor/Dynamic.lean",
                 HERE.parent / "version-retag-frame-roster.patch"], cwd=work, check=True)
         patch(HERE / "roster-source.patch")
+    if args.issued:
+        if args.frame not in ("values", "roster"):
+            raise ValueError("--issued requires --frame-values or --frame-roster")
+        patch(HERE / "issued-source.patch")
+        for module in ("Issued", "NoteInput"):
+            shutil.copyfile(HERE / (module + ".lean"), work / (module + ".lean"))
     lib = EDITOR / ".lake/build/lib/lean"
     editor = work / "Editor"
     editor.mkdir()
@@ -123,6 +129,8 @@ def run(work, args):
         lean("-o", "Editor/Dynamic.olean", "Editor/Dynamic.lean")
     shutil.copyfile(work / INPUTS[1], work / "FileRealization.lean")
     mods = ["FileRealization", "Pivot", "PivotFile"]
+    if args.issued:
+        mods.extend(["Issued", "NoteInput"])
     if args.frame == "roster":
         mods.append("RosterFrame")
     if args.frame:
@@ -136,6 +144,11 @@ def run(work, args):
     kernel_root = "PivotFile"
     if args.frame:
         sp.run(["bash", HERE.parent / "stable-version-inputs.sh", "--prepare", work / "pair"], cwd=ROOT, check=True)
+        if args.issued:
+            cases = work / "marked"
+            sp.run([sys.executable, "-B", HERE.parent / "version-marked-inputs.py", "--prepare", cases],
+                   cwd=ROOT, check=True)
+            env["VERSION_MOVED_POOL_CASES"] = str(cases)
         lean("-o", "ForcedCheck.olean", "ForcedCheck.lean")
         if args.frame == "roster":
             lean("RosterFault.lean")
@@ -154,6 +167,7 @@ if __name__ == "__main__":
     flavor.add_argument("--frame-values", dest="frame", action="store_const", const="values", help="preserve fully read non-path names through a relocated string pool")
     flavor.add_argument("--frame-roster", dest="frame", action="store_const", const="roster",
                         help="share the original and fresh name acquisitions and retain their positive source proofs")
+    parser.add_argument("--issued", action="store_true", help="derive the two cache drops and subsequent path assignments from their originals")
     parser.add_argument("--native", type=Path, help="ordinary frozen executable, independently checked byte for byte")
     parser.add_argument("--facet", type=Path, help="optional prebuilt Dynamic.olean from the exact chosen frozen patch")
     with tempfile.TemporaryDirectory(prefix="elf-pivot-source-") as temp:
