@@ -1,7 +1,7 @@
 import ElfTheory.Dependent
 import Editor.AreaQuery
 
-/-! Linux v6.12 fs/binfmt_elf.c lines 868–900. The interpreter selected by the kernel
+/-! Linux v6.12 fs/binfmt_elf.c lines 813–859. The interpreter selected by the kernel
     must end in NUL, but the pathname passed to open_exec stops at its *first* NUL. -/
 
 namespace ElfTheory.Interpreter
