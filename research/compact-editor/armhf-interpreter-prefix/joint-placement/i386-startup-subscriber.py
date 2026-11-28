@@ -1,4 +1,5 @@
 """Distinguish i386 loader setup, code reached by the lazy path, and an explicit application read."""
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import resource
@@ -6,7 +7,6 @@ import runpy
 import signal
 import struct
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +19,7 @@ SECTION_TRIALS = {
 }
 
 
-def relative_alias(tool, work, qemu, guest, providers, raw):
+def relative_alias(tool, work, qemu, guest, providers, raw, expected):
     def install(name, contents):
         dest = work / name
         dest.write_bytes(contents)
@@ -49,9 +49,16 @@ def relative_alias(tool, work, qemu, guest, providers, raw):
     feasible = install("fixed-feasible", ordinary[:0x298] + alias + ordinary[0x2a0:])
     assert run(tool, "--print-rpath", "--print-needed", feasible)[0] == b"$ORIGIN/providers\nlibc.so.6\n"
     compare(feasible, 0, [0, 0], from_path=True)
-    refusal = work / "fixed-refusal"
-    run(tool, "--set-rpath", PATH, "--output", refusal, source, status=1)
-    assert not refusal.exists()
+    public = work / "fixed-public"
+    run(tool, "--set-rpath", PATH, "--output", public, source, status=int(expected == "refuse"))
+    if expected == "publish":
+        published = public.read_bytes()
+        assert published == feasible.read_bytes()
+        print("public matches the independently derived file", sha256(published).hexdigest())
+        compare(public, 0, [0, 0], from_path=True)
+    else:
+        assert not public.exists()
+        print("fixed alias refused; independent file runs")
 
     # A PIC PIE calls exactly one private provider. Its RELATIVE initially applies to .data.
     sdk = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "bin"
@@ -89,14 +96,14 @@ _start: call 1f
     compare(install("pie-alias", data), 0x400000, [-signal.SIGSEGV, 42])
 
 
-def check(tool, work):
+def check(tool, work, fixed_alias):
     qemu, guest, _, library = fixture["guest_kit"](work)
     providers = work / "providers"
     providers.mkdir()
     (providers / "libc.so.6").symlink_to(library)
     stock = fixture["FIXTURES"] / "no-rpath-i386"
     raw = stock.read_bytes()
-    relative_alias(tool, work, qemu, guest, providers, raw)
+    relative_alias(tool, work, qemu, guest, providers, raw, fixed_alias)
     original, edited = work / "original", work / "edited"
 
     def observe(file, lazy_status=0):
@@ -150,8 +157,12 @@ def check(tool, work):
     print("eager SET refused, alternative runs" if refused else "public eager SET equals whole independently derived file")
 
 
-
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tool", type=Path)
+    parser.add_argument("--fixed-alias", choices=("refuse", "publish"), default="refuse",
+                        help="expected action on the fixed-address RELATIVE/JMP_SLOT overlap (default: refuse)")
+    args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     with TemporaryDirectory(prefix="elf-i386-read-") as work:
-        check(Path(sys.argv[1]).resolve(), Path(work))
+        check(args.tool.resolve(), Path(work), args.fixed_alias)
