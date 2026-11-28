@@ -1,0 +1,246 @@
+{
+  "base": "dc2ab44a307378d1392bb87ec2d2501226a9afaf",
+  "compiler": "leanprover/lean4:v4.36.0-rc2, AArch64 Linux",
+  "upstream": {
+    "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "native_sha256": "a3e661c6622a4de5374d2b203ca93a480c325eb31b8db315b5726584681c516f",
+    "counts": {
+      "TOTAL": 75,
+      "PASS": 65,
+      "FAIL": 0,
+      "SKIP": 10,
+      "ERROR": 0
+    },
+    "remote_heads": "On 2026-11-28 UTC upstream master points to this commit. No refs/heads/unstable was advertised."
+  },
+  "profile": {
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "SEED": 2085591,
+    "ITERS": 25,
+    "suite": "make -C tests -j4 check",
+    "distinct_scripts": 74,
+    "repeated": "empty-note.sh",
+    "fixtures": {
+      "main": "0cefb7537b22ee4d19ae835076d23bc951f4ff805bcfc7a6e205af44f93f5dc1",
+      "main-no-pie-rpath": "3dcbf6d968660d8bfbffe5e5053c0f50c5abafff43735cadf25df4346c2298c0",
+      "libfoo.so": "76f97e1d62b3d5e85e65ac32018fc5a28ce337d1f86dc27eddf2af93976c9cea",
+      "libbar.so": "1885199183daf16fe3fdef0d43dfba622171ca23d19b1615301817f473c8a6b6"
+    }
+  },
+  "selected": {
+    "native_sha256": "e5903e52fdca4c1aeea5a103dcbc612be76b50dae0aebf14475192547f744b7d",
+    "official": {
+      "TOTAL": 75,
+      "PASS": 28,
+      "SKIP": 9,
+      "FAIL": 38,
+      "ERROR": 0
+    },
+    "reachable_lines": 7003,
+    "maintained_lines": 7726
+  },
+  "historical_broader": {
+    "release": "../../../../theory/tests/upstream-suite.json#/cached_row_removal_release/broader_same_source",
+    "native_sha256": "e614e3c5ad5e32adce96c80d492f264fdf317353f096804a1158806446835a4d",
+    "official": {
+      "PASS": 64,
+      "FAIL": 1,
+      "SKIP": 10
+    },
+    "failing": "invalid-elf.sh"
+  },
+  "shape_qualified_pair": {
+    "core": "4b802f9efe949a35f54b0fda716aaf6d7483885ff721c8788df8c08b8d19a9dd",
+    "proof": "84f12fe12ea66ce6db2cc3987a8fadbd78d29130639e89121401bf8da60f75cd",
+    "shared_entry_patch": "1d21a59d4db1e499802b6568d60a4b7848a335e89d2825dc6f81f57545422f4f",
+    "narrow_overlay": "edcef5ecba8957c2fc97de9e630897116573c9f9e93316ef4c3bfe88dd2f3df6",
+    "narrow": {
+      "binary_sha256": "70d2a6857f4008ca180e13bb2ace34d2d2c8fa3272e4a8c38170ce927fd59008",
+      "binary_bytes": 8745264,
+      "official": {
+        "TOTAL": 75,
+        "PASS": 30,
+        "SKIP": 9,
+        "FAIL": 36,
+        "ERROR": 0
+      },
+      "cost": {
+        "reachable": {
+          "files": 54,
+          "lines": 7284,
+          "bytes": 386041
+        },
+        "maintained": {
+          "files": 62,
+          "lines": 8115,
+          "bytes": 433035
+        },
+        "replays": {
+          "files": 43,
+          "lines": 4258,
+          "bytes": 214402
+        }
+      },
+      "changes_from_selected": [
+        "no-rpath-mips.sh",
+        "no-rpath-mipsel.sh"
+      ]
+    },
+    "wide": {
+      "binary_sha256": "2307f6897c6e57a733732ab659780be1b571ff97e12fa06acc4fd02264e873ba",
+      "binary_bytes": 9582800,
+      "official": {
+        "TOTAL": 75,
+        "PASS": 38,
+        "SKIP": 9,
+        "FAIL": 28,
+        "ERROR": 0
+      },
+      "cost": {
+        "reachable": {
+          "files": 55,
+          "lines": 9314,
+          "bytes": 505704
+        },
+        "maintained": {
+          "files": 63,
+          "lines": 10145,
+          "bytes": 552698
+        },
+        "replays": {
+          "files": 43,
+          "lines": 4258,
+          "bytes": 214402
+        }
+      },
+      "changes_from_selected": [
+        "contiguous-note-sections.sh",
+        "empty-note.sh",
+        "no-gnu-hash.sh",
+        "no-rpath-mips.sh",
+        "no-rpath-mipsel.sh",
+        "no-rpath.sh",
+        "set-interpreter-long.sh",
+        "set-interpreter-same.sh",
+        "set-interpreter-short.sh"
+      ]
+    },
+    "cold_rebuild": "The narrow executable was built in a fresh source archive. Changing only the documented narrow overlay in that archive reproduced the wide binary. Both independent binary SHA-256 values matched.",
+    "fresh_kernel": "lake env leanchecker --fresh ElfTheory.PairExtentProof exited 0 in the independently built package.",
+    "same_plan_substitution": {
+      "reachable_lines": 7293,
+      "maintained_lines": 8124,
+      "additional_lines": 9,
+      "proof": "section-move.py",
+      "scope": "Both original Option-valued plan computations agree on arbitrary inputs. Separate migration comparison is additional research cost."
+    }
+  },
+  "same_official_classifications": {
+    "before_original_note_acquisition": {
+      "narrow": "07a5a3c520aedb41d26198d5b98f0900e4ef1827ada7f964e73adc86bfbbb108",
+      "wide": "85c7ba0fb08cc8607ab2535173c21fc1735a4d5e45d015a089393f950fcd1972"
+    },
+    "after_physical_note_acquisition": {
+      "narrow": "8f756e77d207bfa5eda8382f4188eb5daa4e76bd6808800f0fe71b59e891a1db",
+      "wide": "a4123dc94393aeb3f71e602aa96fb122971ac8cd8867e1a2d19141af1be4c86e"
+    },
+    "scope": "All 74 per-script classifications are equal to the corresponding final variant. Independent readers distinguished both earlier revisions."
+  },
+  "scripts_by_upstream_selected_narrow_wide": {
+    "PASS/FAIL/FAIL/FAIL": [
+      "add-debug-tag.sh",
+      "args-from-file.sh",
+      "basic-flags.sh",
+      "change-abi.sh",
+      "endianness.sh",
+      "grow-file.sh",
+      "invalid-elf.sh",
+      "modify-execstack.sh",
+      "no-rpath-alpha.sh",
+      "no-rpath-amd64.sh",
+      "no-rpath-armel.sh",
+      "no-rpath-armhf.sh",
+      "no-rpath-hurd-i386.sh",
+      "no-rpath-i386.sh",
+      "no-rpath-ia64.sh",
+      "no-rpath-kfreebsd-amd64.sh",
+      "no-rpath-kfreebsd-i386.sh",
+      "no-rpath-pie-powerpc.sh",
+      "no-rpath-powerpc.sh",
+      "no-rpath-s390.sh",
+      "no-rpath-sh4.sh",
+      "no-rpath-sparc.sh",
+      "phdr-corruption.sh",
+      "print-execstack.sh",
+      "property-rewrite.sh",
+      "rename-dynamic-symbols.sh",
+      "shared-rpath.sh"
+    ],
+    "PASS/FAIL/FAIL/PASS": [
+      "contiguous-note-sections.sh",
+      "empty-note.sh",
+      "no-gnu-hash.sh",
+      "no-rpath.sh",
+      "set-interpreter-long.sh",
+      "set-interpreter-same.sh",
+      "set-interpreter-short.sh"
+    ],
+    "PASS/FAIL/PASS/PASS": [
+      "no-rpath-mips.sh",
+      "no-rpath-mipsel.sh"
+    ],
+    "PASS/PASS/PASS/PASS": [
+      "add-rpath.sh",
+      "big-dynstr.sh",
+      "build-id.sh",
+      "build-resolution-cache-edits.sh",
+      "build-resolution-cache-no-pie.sh",
+      "build-resolution-cache-search-hint.sh",
+      "build-resolution-cache-stale.sh",
+      "build-resolution-cache-symtab.sh",
+      "build-resolution-cache.sh",
+      "force-rpath.sh",
+      "no-dynamic-section.sh",
+      "output-flag.sh",
+      "overlapping-segments-after-rounding.sh",
+      "pht-collision.sh",
+      "plain-fail.sh",
+      "plain-needed.sh",
+      "plain-run.sh",
+      "preserve-init.sh",
+      "repeated-updates.sh",
+      "replace-add-needed.sh",
+      "replace-needed.sh",
+      "set-empty-rpath.sh",
+      "set-rpath-library.sh",
+      "set-rpath.sh",
+      "shrink-rpath-with-allowed-prefixes.sh",
+      "shrink-rpath.sh",
+      "soname.sh",
+      "too-many-strtab.sh"
+    ],
+    "SKIP/FAIL/FAIL/FAIL": [
+      "verdef-relocate.sh"
+    ],
+    "SKIP/SKIP/SKIP/SKIP": [
+      "executable-header-rewrite.sh",
+      "executable-page-growth.sh",
+      "header-load-pht-growth.sh",
+      "large-page-dynamic.sh",
+      "remove-rld-map-rel.sh",
+      "set-rpath-rel-map.sh",
+      "short-first-segment.sh",
+      "strip-gap-rewrite.sh",
+      "zsh-completion.sh"
+    ]
+  },
+  "replay": [
+    "paired-entry.md",
+    "paired-entry.py",
+    "interpreter-process.py",
+    "aligned-width.py",
+    "../../../production-resolution-cache/independent-argv-suite.py"
+  ],
+  "decision": "Research only. Two official compound cases pass in both trials. The wide variant adds the historical interpreter fallback. Neither retires the selected singleton or proves its fresh root and NOTE equations for all qualified originals."
+}

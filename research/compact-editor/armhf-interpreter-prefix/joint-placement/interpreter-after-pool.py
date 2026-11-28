@@ -70,6 +70,72 @@ def final_reads(reference, file, needed):
     assert values == [addr] and raw == INTERP + b"\0"
 
 
+def borrowed_terminator(reference, tight, directory):
+    data, _, endian, _, _, _, rows = sections["table"](tight)
+    pos = rows[".interp"][1][4]
+    phoff = struct.unpack_from(endian+"I", data, 28)[0]
+    stride, count = struct.unpack_from(endian+"HH", data, 42)
+    row, = (p for p in range(phoff, phoff+stride*count, stride)
+            if struct.unpack_from(endian+"I", data, p)[0] == 3)
+    assert data[pos+268] == ord("I") and data[pos+524] == 0
+
+    def symbols(file):
+        return sorted(line.split()[0] for line in run("nm", "--format=posix", file).stdout.splitlines())
+
+    names = symbols(tight)
+    assert names.count(b"_DYNAMIC") == 1 and b"_DYNAM" not in names
+    for width, clear in [(269, False), (269, True), (525, False)]:
+        out = directory / f"borrowed-{width}-{int(clear)}"
+        raw = bytearray(data)
+        struct.pack_into(endian+"II", raw, row+16, width, 13)
+        if clear:
+            raw[pos+width-1] = 0
+        out.write_bytes(raw)
+        expected = sorted(b"_DYNAM" if clear and s == b"_DYNAMIC" else s for s in names)
+        renamed = out.with_suffix(".next")
+        run(reference, "--replace-needed", OLD, NEW, "--output", renamed, out)
+        for file, needed in [(out, OLD), (renamed, NEW)]:
+            assert symbols(file) == expected
+            assert run(reference, "--print-interpreter", "--print-rpath", "--print-needed", file).stdout.splitlines() == [INTERP, RUNPATH, needed]
+
+
+def note_sources(directory):
+    """Two original MIPSel files differ only in the file offset of one complete NOTE."""
+    src = FIXTURES / "no-rpath-mipsel"
+    data, _, endian, shoff, stride, _, rows = sections["table"](src)
+    ordinal, old = rows[".comment"]
+    base = bytearray(data)
+    name = rows[".shstrtab"][1][4] + old[0]
+    assert base[name:name+9] == b".comment\0"
+    base[name:name+9] = b".note.id\0"
+    phoff = struct.unpack_from(endian+"I", base, 28)[0]
+    assert struct.unpack_from(endian+"I", base, phoff)[0] == 6
+    assert struct.unpack_from(endian+"I", base, phoff+32)[0] == 3
+    # PT_PHDR's flags/alignment and PT_INTERP's type spell namesz=0, descsz=32, type=3.
+    start = phoff + 24
+    struct.pack_into(endian+"II", base, start, 0, 32)
+    note = base[start:start+44]
+    assert old[5] >= len(note) and old[4] % 4 == 0
+    base[old[4]:old[4]+len(note)] = note
+    section = shoff + ordinal*stride
+    struct.pack_into(endian+"II", base, section+4, 7, 0)
+    struct.pack_into(endian+"II", base, section+32, 4, 0)
+    files = []
+    for label, pos in [("note-header", start), ("note-copy", old[4])]:
+        struct.pack_into(endian+"II", base, section+16, pos, len(note))
+        file = directory / label
+        file.write_bytes(base)
+        file.chmod(src.stat().st_mode & 0o777)
+        files.append(file)
+    return files
+
+
+def note_bytes(file):
+    data, _, _, _, _, _, rows = sections["table"](file)
+    section = rows[".note.id"][1]
+    return data[section[4]:section[4]+section[5]]
+
+
 def rename(selected, reference, file, ref_expected, selected_expected):
     final_reads(reference, file, OLD)
     for tool, expected in [(reference, ref_expected), (selected, selected_expected)]:
@@ -232,6 +298,7 @@ def compare(selected, broader, reference, directory, save):
             assert digest(first) == "7861237439b792b0f4ce5ca56f45c9bfd978975b9872231b67c31b9a3c1cce88"
             after_pool(first, out)
             assert digest(out) == "05faa9f28a621da35cffa4a96b371e29f3d766b359e13ab87dd51e839bfd7fcb"
+            borrowed_terminator(reference, out, directory)
             rename(selected, reference, out, 0, selected_rename)
             if save:
                 shutil.copy2(out, save)
