@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T11:31:56Z",
+  "updated_utc": "2026-11-28T11:33:17Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -3414,25 +3414,25 @@
       "timed_self_review": {
         "interval_minutes": 30,
         "anchor_utc": "2026-11-28T08:32:47Z",
-        "next_due_utc": "2026-11-28T11:32:47Z",
+        "next_due_utc": "2026-11-28T12:02:47Z",
         "scope": "While this work is active, the orchestrator checks the goal and live plan against actual changes in supported operations, source guarantees and total maintained code. Check for previously recorded drift and decide whether to stop or redirect a line of work. Review outstanding processes, loans, build outputs, worktrees and branches for verified cleanup. Record the result here. A review at another time does not postpone the next scheduled review.",
         "latest": {
-          "due_utc": "2026-11-28T11:02:47Z",
-          "started_utc": "2026-11-28T11:02:51Z",
-          "completed_utc": "2026-11-28T11:03:16Z",
-          "decision": "Course correction was required. The preceding 10:32 review questioned a mixed-source interpreter build. The fresh 196-job build and independent kernel checks now bind the interpreter behavior to a complete 8,794-line source tree. It passes 40/26/9 yet still exceeds the 8,114-line, 30/36/9 selected editor by 680 lines and its ordinary long private-package composition still refuses. That trial is frozen. This interval moved to the shared-rpath failure from the full command list. My initial selection described a refusal. Replaying selected showed all three SETs succeed; a GNU raw string count is the first failing assertion. A new glibc and real Nix comparison distinguishes directly setting the desired path from reaching it through a fitting intermediate. They use the same provider but publish different Nix closures. This is directly relevant to relocatable packages and supplies a discriminator for one common spelling constructor.",
-          "next_decision": "The selected path publication preserves its actual enrolled original ranges. The dependency growth theorem additionally preserves both complete pool prefixes. Reuse the per-occurrence inverse, distinguish fixed old-address demand from an active dynamic name after moving its pool, and test an independent byte that makes original retirement impossible. Defining a wider writable window alone did not retire anything. The seeded experiment uses original or staged grants and has no whole-file source theorem yet. No complete writer or proof was retired this interval. Require the actual default public SET on the official input, direct versus composed Nix registration and the correct version owner, then price any replacement against the whole editor.",
+          "due_utc": "2026-11-28T11:32:47Z",
+          "started_utc": "2026-11-28T11:32:47Z",
+          "completed_utc": "2026-11-28T11:33:17Z",
+          "decision": "Course correction was required. The preceding review isolated a genuine failed shared-rpath assertion and a dead Nix reference. A cold normal candidate, 8cdb4871, gains that one official script at +22 maintained lines (31 pass, 35 fail, 9 skip). A mapped GNU NOTE and a resident SONAME independently refute its resource policy. The final compared setter meets both and no longer searches twice for the same index. Its whole cost including source proofs is 8,238 versus 8,114 (+124 lines and 7,140 bytes), it retires neither writer, and the theorem requires a particular assigned window in every acquired implementation schedule. The production binary stays at 30/36/9. I closed the path-placement comparison. An occupied-name inverse tested in both ordinary families already had a documented 59-line gross ceiling on the helper. Framed and unframed public replays strengthened the decision; I stopped that helper comparison as well.",
+          "next_decision": "Move to the missing public dynamic-symbol rename from the command inventory. Derive the meaning from both (a) the declared names used by tools and (b) the exact versioned lookup and relocation an installed process actually performs, preserving independently enrolled original storage or ordinals. Reusing only an ordered name list can change the required runtime import from answer@PACKAGE_1 to .so@PACKAGE_1. Conversely empty GNU buckets can leave every native lookup absent while the declared symbol must still be renamed. The normal broader rename and selected dependency change composed in either order on a versioned client, calling 79; changing just one side of the symbol name broke real binding. Check independently useful source resources and the actual public scope before judging a compact inverse. An equal-hash example alone cannot establish the full upstream rename operation or a smaller whole editor.",
           "evidence": [
-            "denotation/formats/interpreter-roles-clean-suite.json",
-            "denotation/formats/interpreter-roles.md",
-            "compact-editor/shared-path-inventory/README.md",
-            "compact-editor/shared-path-inventory/no-clobber/nonresident-runpath/README.md",
-            "../theory/tests/nix_rpath_refs.py",
-            "../theory/ElfTheory/Addition.lean",
-            "../theory/ElfTheory/TableReplacement.lean"
+            "compact-editor/shared-path-inventory/retirement-growth-only-suite.json",
+            "compact-editor/shared-path-inventory/occurrence-retirement.md",
+            "compact-editor/shared-path-inventory/occurrence-policies.py",
+            "compact-editor/shared-path-inventory/retirement-indices.py",
+            "../tests/rename-dynamic-symbols.sh",
+            "../theory/tests/needed_version.py",
+            "../editor/tests/rename.py",
+            "denotation/symbols/runtime-control-report.md"
           ],
-          "housekeeping": "The completed cold interpreter suite/build, corrected-source proof build and sparse-fixture recovery are booked in the prior review followup. This interval removed the 3,616,768-byte shared-path matrix and 1,773,568-byte independent encoding comparator, and the private package/store reviewer reported 12,866,674 bytes of scratch removed. Verified all three named /tmp directories absent. My own C++ reference, Nix replay and Lean source comparisons ran in self-removing directories. Two registered worktrees are active, registry prune dry-run is empty, and the third local branch has 150 unique commits. The remaining temporary seed experiment at /tmp/elf-held-window.jvYl5e4M (about 1.2 MiB) still has its owner working. The subsequent constructor reviewer reported no build, worktree or borrowed files as of this review.",
-          "housekeeping_followup": "The seed reviewer removed /tmp/elf-held-window.jvYl5e4M (1,564,672 allocated bytes), which the orchestrator verified absent after copying the code and inputs into a self-removing replay. The subsequent selected-setter experiment created a new working directory and one single-core clean build after this review. Track each to its borrower and cleanup."
+          "housekeeping": "Verified the cold growth-only native/proof build and configured official suite directories gone (65,138,688 and 27,774,976 allocated bytes). The three-candidate source directory and numeric-index replay directory are also gone (21,487,616 and 5,226,496 bytes). The four measurements total 119,627,776 bytes (114.09 MiB) before deletion. I verified their named roots plus the retired held-window probe, two-root library and my independent occupied and versioned-package scratch directories absent. I did not add overlapping individual cleanup reports. The new symbol investigations use small, owned temporary files; no outstanding cold build or build loan was reported. Two worktrees remain active, prune dry-run returned no entries, and integration/lean-elf has 150 unique commits. The selected and broader binaries and shared SDK remain in use."
         },
         "previous_reviews": [
           {
@@ -3508,6 +3508,24 @@
             "housekeeping": "Removed and verified the owned 9,834,496-byte root native integration directory. The native/suite builder removed its two temporary trees (42,774,528 allocated bytes), the iterator reviewer removed 6,864,896 bytes, and the resident-role comparison removed 3,088,384. Root checked these named paths, the original suite tree and its seeded property scratch were absent. Disposable checks for the inverse and both old and new input roles used self-removing directories. The current clean build, remaining strict kernel checks and terminal-replay inputs still have borrowers. Git reports two registered worktrees, no stale worktree metadata, and three local branches. integration/lean-elf has 150 commits unique against the active research branch. No disposable branch was found.",
             "verification_followup": "The corrected fresh 196-job build reproduced 40/26/9 with a different native. Each rebuilt proof root passed a fresh kernel check. The exact old-function theorem passes with every optional argument; deliberately dropping the held region fails the theorem and a concrete retained-byte control. Root ran the clean native and package observations. The low-byte conflict at the private LOAD alias is real; the 15,054-byte experiment requires the weaker contract. No complete writer retired. See current_gate.program_header_contract_review.symmetric_interpreter_roles.",
             "housekeeping_followup": "In-place sparse deallocation of verified zero pages in five historic generated fixtures recovered 84,070,400 allocated bytes gross, 84,062,208 net of their 8,192-byte receipt. Root independently verified all five original file digests, sizes, inodes, original atime/mtime, final block counts and receipt SHA-256 3670b43190158f74b67324fae768ec2543adf196660f67eb61c20289bf3ba793. ctime and physical sparse extents changed. The five paths remain available to the original replays. Receipt: ~/.cache/patchelf-research/cleanup/20261128-sparse-elf-fixtures.json. The clean upstream suite removed another 28,450,816 allocated bytes. Proof and native loans on the clean build have been returned. After the final proof and guest loans closed, the clean source/compiled tree (83,886,080 allocated bytes) and the corrected-source reviewer’s private build (51,961,856) were removed. The two canonical worktrees and the three source branches remain."
+          },
+          {
+            "due_utc": "2026-11-28T11:02:47Z",
+            "started_utc": "2026-11-28T11:02:51Z",
+            "completed_utc": "2026-11-28T11:03:16Z",
+            "decision": "Course correction was required. The preceding 10:32 review questioned a mixed-source interpreter build. The fresh 196-job build and independent kernel checks now bind the interpreter behavior to a complete 8,794-line source tree. It passes 40/26/9 yet still exceeds the 8,114-line, 30/36/9 selected editor by 680 lines and its ordinary long private-package composition still refuses. That trial is frozen. This interval moved to the shared-rpath failure from the full command list. My initial selection described a refusal. Replaying selected showed all three SETs succeed; a GNU raw string count is the first failing assertion. A new glibc and real Nix comparison distinguishes directly setting the desired path from reaching it through a fitting intermediate. They use the same provider but publish different Nix closures. This is directly relevant to relocatable packages and supplies a discriminator for one common spelling constructor.",
+            "next_decision": "The selected path publication preserves its actual enrolled original ranges. The dependency growth theorem additionally preserves both complete pool prefixes. Reuse the per-occurrence inverse, distinguish fixed old-address demand from an active dynamic name after moving its pool, and test an independent byte that makes original retirement impossible. Defining a wider writable window alone did not retire anything. The seeded experiment uses original or staged grants and has no whole-file source theorem yet. No complete writer or proof was retired this interval. Require the actual default public SET on the official input, direct versus composed Nix registration and the correct version owner, then price any replacement against the whole editor.",
+            "evidence": [
+              "denotation/formats/interpreter-roles-clean-suite.json",
+              "denotation/formats/interpreter-roles.md",
+              "compact-editor/shared-path-inventory/README.md",
+              "compact-editor/shared-path-inventory/no-clobber/nonresident-runpath/README.md",
+              "../theory/tests/nix_rpath_refs.py",
+              "../theory/ElfTheory/Addition.lean",
+              "../theory/ElfTheory/TableReplacement.lean"
+            ],
+            "housekeeping": "The completed cold interpreter suite/build, corrected-source proof build and sparse-fixture recovery are booked in the prior review followup. This interval removed the 3,616,768-byte shared-path matrix and 1,773,568-byte independent encoding comparator, and the private package/store reviewer reported 12,866,674 bytes of scratch removed. Verified all three named /tmp directories absent. My own C++ reference, Nix replay and Lean source comparisons ran in self-removing directories. Two registered worktrees are active, registry prune dry-run is empty, and the third local branch has 150 unique commits. The remaining temporary seed experiment at /tmp/elf-held-window.jvYl5e4M (about 1.2 MiB) still has its owner working. The subsequent constructor reviewer reported no build, worktree or borrowed files as of this review.",
+            "housekeeping_followup": "The seed reviewer removed /tmp/elf-held-window.jvYl5e4M (1,564,672 allocated bytes), which the orchestrator verified absent after copying the code and inputs into a self-removing replay. The subsequent selected-setter experiment created a new working directory and one single-core clean build after this review. Track each to its borrower and cleanup."
           }
         ]
       }
