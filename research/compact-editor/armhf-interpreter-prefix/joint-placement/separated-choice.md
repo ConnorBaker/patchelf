@@ -49,3 +49,16 @@ python3 -B "$evidence/separated-choice.py" --candidate "$candidate" --packed "$p
 python3 -B "$evidence/separated-choice.py" --originals "$empty_directory"
 (cd "$trial/theory" && lake env lean -DwarningAsError=true --run "$evidence/ChoiceSource.lean" "$empty_directory"/declared{0,1,-both})
 ~~~
+
+### Which original reader permits the released interval?
+
+The marked MIPSel executable’s static symbols 41 and 49 share the `crtstuff.c` spelling at index 5 of the 586-byte table. Two versions of its guest code open their own executable, seek to an original file offset and return one character of that same spelling. They differ in one instruction byte. Offset 7625 reads `t` (116), and offset 7626 reads `u` (117). With the table transported intact from 7616 to 8591, GNU readelf still reads both symbol names. An interpreter installed at 7616 assigns `u` to both old offsets. The ordinary research command chooses that origin on both inputs. [Originals, readers and complete replay](released-tail-guest.py)
+
+| Original fixed read | Ordinary guest | Guest with that byte enrolled | Chosen interpreter origin | Guest after pinned dependency rename |
+| --- | ---: | ---: | ---: | ---: |
+| 7625 → 116 | 117 | 116 | 7626 | 0 |
+| 7626 → 117 | 117 | 117 | 7616 | 0 |
+
+Both enrolled outputs have 9,177 bytes. The first equals the independently constructed file with a shifted interpreter (`3107efa90d69`). The second equals the ordinary file (`ae7e312ab333`). The research library accepts a fixed-file subscription separately from the command-line request. Both guests run with lazy and immediate binding from the private provider in `/foo`. Pinned upstream's plain and no-clobber dependency renames preserve the elected static symbol names and produce zero at the original fixed offset, both when run on the original and on the enrolled output. Removing the newly named provider gives exit 127 while the old library remains installed. The fixed read is guaranteed for the elected initial edit; the successor has its own measured behavior. [Source grant and pinned consumer replay](released-tail-guest.py)
+
+Run `python3 -B released-tail-guest.py CANDIDATE PROBE UPSTREAM KIT` from this directory. The measured research native starts `657b4958e881` and its library adapter starts `0fc0ff582787`. KIT contains the three authenticated MIPSel runtime files. [Tool versions and hashes](section-role.md#reproduction)
