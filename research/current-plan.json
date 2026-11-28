@@ -2921,6 +2921,7 @@
             "reuse": "The order-specific reader uses Lean List.filterMap_map/map_filterMap. In the corrected full 209-line source module, actual Equiv.swap_apply_eq_iff replaced manual case splitting at +49 bytes and zero lines, and loaded 618 additional modules in matched instrumentation. A direct core grind [role] saved one line and 125 bytes. Swapping complete tag/operand pairs agrees for absent RUNPATH and preserves the old default by reduction; it does not discharge independent raw subscribers.",
             "cleanup": "Completed memory trial implementation scratch was removed after the two borrowers released (32,444,029 owned bytes). The independent fresh-kernel and fixture trees (17,510,400 and 27,758,592 allocated bytes) and its 20,480-allocated-byte pristine input loan have been removed. Root's private GDB, move/withdraw and copied binaries were removed. No additional branches or worktrees.",
             "evidence": [
+              "../theory/ElfTheory/Coordinates.lean",
               "denotation/formats/first-path-scalar-memory.patch",
               "denotation/formats/first-path-scalar-memory-suite.json",
               "denotation/formats/ScalarRegistrationCheck.lean",
@@ -2929,7 +2930,8 @@
               "denotation/formats/dynamic-interpreter-wire.md",
               "denotation/first-insertion-shared/retirement/placement-meaning/observed-writes/README.md",
               "https://man7.org/linux/man-pages/man2/mmap.2.html#NOTES"
-            ]
+            ],
+            "shared_representation_to_compare": "The existing Probe C V is C ⊕ V with an executable read, substitution, and Coordinates.satisfies_pull_iff. A candidate initial-memory reader can return Option (Probe FileOffset UInt8): a physically present file coordinate, a supplied zero, or no readable cell. Interpret the original name through NUL, then pull those expected bytes through each proposed mapping with its own final file size. The raw-object grants remain separately enrolled. This could replace the physical-only registry grant and derives the zero/padding choice from the required values. Its use in the complete command and total source cost are under review."
           }
         }
       }
