@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T01:10:03Z",
+  "updated_utc": "2026-11-28T01:28:37Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -164,7 +164,7 @@
   },
   "current_gate": {
     "status": "Selected dc2ab44a3, AArch64 native e5903e52fd, passes 28/75 (38 fail, 9 skip). Pinned upstream passes 65 (0 fail, 10 skip). Both removal commands derive the ordered row filter and the original cache residual. All six official cache scripts pass. Qualifying examples preserve the exact private versioned provider and the originally subscribed cache byte. Complete command costs 7,003 reachable and 7,726 maintained lines, +118. Broad parity, small whole-product size and a source-only guarantee for general cache erasure remain open.",
-    "next_action": "Derive the correspondence between an ELF role in the original file and the role its reader elects in the published file. The tested shared field and symbol writer grows the whole command and leaves the two source proofs in place. The singleton currently also promises complete projected program and section arrays. Express those as independently requested observations wherever the current source theorem requires them. Use the same source and published readers for the counted interpreter, first kernel row, live glibc name, linked/runtime path and retained NOTE. Compare a genuine replacement of a whole ordinary computation against both singletons and the paired trial on fixed, moved and transferred ordinals, including the aligned terminal table and a newly available mapped NOTE. Keep all per-pair layout trials in research. The other 14 official interpreter+first-path cases, the general changed-file source laws and detached-cache BUILD are still open.",
+    "next_action": "Derive the inputs and effects of a startup relocation from its ELF record and the loader that consumes it. Identify its original table, destination, implicit or explicit addend, loader-initialized slots and any separately observed symbol extent. Use those readings to compute the original write permissions for the public first-RUNPATH setter. Compare a complete replacement of RelocationTargets.reading on its ELF64 sources and an ELF32 source currently refused at this step. Check the one-byte symbol-size and section-stride controls, fresh directory and NOTE elections, a relocated process and a subsequent upstream edit. Price the whole command and source proofs at matched behavior. Retiring FirstPath.candidate?'s final reparse still requires its complete Plan.Published guarantee. Detached-cache BUILD and broader command parity also remain open.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -2610,6 +2610,26 @@
           "counterexample": "On MIPSel changing only the original extended LOAD physical address changes one byte at original file offset 161. Both singleton publications still differ only there. Both paired publications also differ at offset 97 in PT_INTERP.p_paddr. Both alternatives run Hello world. Equal decoded rows, name and NOTE readings permit different physical representatives.",
           "reason": "FirstPath.Plan.Matches additionally promises the elected complete arrays at fixed ordinals. A product of role observations can express that promise if the roster is enrolled. A section projection alone supplies neither the location of the new directory nor proof that the ordinary reader elects the new ordinal. Keep the stronger singleton and reject this substitution.",
           "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/section-move.py"
+        },
+        "fresh_election_and_startup": {
+          "directory": "The existing singleton promises the original ordered program-row offsets and kinds. Swapping PT_INTERP with REGINFO preserves the path, section names and notes and changes the promised array. Changing one NOTE byte preserves both arrays and changes the NOTE meaning.",
+          "section": "A runnable MIPSel file uses one 16-byte aligned section both for PT_INTERP's pathname and a valid NT_VERSION. The narrow ordinary pair preserves every original enrolled span and produces a 27-byte fresh SHT_NOTE. Separate section rows retain the original 16-byte note and both requested paths.",
+          "continuation": "Two 10,736-byte split representations differ by one section-name index byte. Both run with lazy and eager binding and retain the original selected and opaque NOTE readings. The assertion-enabled pinned C++ dependency rename aborts on the empty-name collision. A unique suffix of the original section-name table admits the rename. On the verified build-id witness the 76,272-byte successor kept the ordered notes and required the renamed private libc to execute. The bounded original table independently supplies the first unused nonempty key, symtab at offset 2. The published 76,272-byte successor with this computed key, SHA-256 c858619ca14e71adb87026b82b12f9d03be51a0a45ae4f341b942a5bdd3ba5af, also retains the complete NOTE reading and runs only with the private provider.",
+          "admission": "All 14 non-O32 originals have a first-path source directory and an EOF placement offer. Eleven stop at original relocation enrollment, one PowerPC PIE first exceeds the two-page padding budget, and two AMD64 path singletons publish. Omitting relocation enrollment experimentally lets eight of the eleven pass all subsequent path publication checks. Their original startup observations would still need a proof. The selected command has no public interpreter setter.",
+          "substitution": "A declared dynamic symbol size of one or two bytes gives identical broad MemorySupport values and different selected referents. The running second byte can change from 9 to 11. The broad reader also rejects an executable with a differing section-declared relocation stride that selected and glibc accept. A direct import would add 1,788 reachable lines and retain the selected reader.",
+          "research_only": true,
+          "evidence": [
+            "compact-editor/armhf-interpreter-prefix/joint-placement/section-role.md",
+            "compact-editor/armhf-interpreter-prefix/joint-placement/DirectoryElection.lean",
+            "compact-editor/armhf-interpreter-prefix/joint-placement/first-path-gates.py",
+            "compact-editor/strict-shorter/program-extent/owner-replay.md"
+          ],
+          "primary_sources": [
+            "https://gabi.xinuos.com/elf/06-reloc.html",
+            "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1054-L1162",
+            "https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/i386/dl-machine.h",
+            "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Order/Setoid/Basic.lean#L145-L159"
+          ]
         }
       }
     }
