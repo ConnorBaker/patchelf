@@ -1,0 +1,23 @@
+# Which page readings permit the post-rename BUILD?
+
+On the 466,945-byte Nix libpng after the pinned dependency rename, all four original LOADs end by `0x82000`. The broader `Dynamic.freshPlace` puts a read-only LOAD at file offset and VA `0x90000`, covering the new PHT and 128-byte NOTE. The source ends at `0x72001`. The published file is 592,432 bytes. The source, broader output and running package are identified in the [row-table comparison](row-table.md#the-broader-allocator-on-the-exact-post-rename-package). The checker derives the 128-byte packet from the original names, runs the placement with the original memory and section subscribers, and matches the public publisher's complete output. [Caller](../../editor/Editor/ResolutionNote.lean) · [Placement](../../editor/Editor/Dynamic.lean) · [Replay](RowLoadDomain.lean)
+
+The observation at a virtual address consists of its selected LOAD's optional permissions and its file origin for every subread beginning there on that page. This distinguishes an owned zero-filled range from an address with no owner in this ELF. `RowLoadDomain.source` proves that appending an active LOAD whose first rounded page is beyond every original last page preserves this observation on the entire old owned domain. An additional subscriber outside the new pages keeps its observation. Inside a new page an enrolled original absence must fail: the new owner supplies flags even when a byte has no file origin. The proof preserves last-LOAD priority, so existing shadowed rows keep their meaning. It uses Lean's reverse search on `Array.push` and Mathlib's `Set.EqOn.union`. [Page interpretation](../../editor/Editor/Header.lean) · [Existing layer projection](../../theory/ElfTheory/LoadMapping.lean) · [Mathlib `EqOn`](https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Data/Set/Function.lean#L82-L89)
+
+On all five source-compatible page sizes, the actual offer has exactly those four original layers followed by the new layer. Final NOTE registration satisfies `LoadMapping.agrees` with the offer. The original RW zero-filled byte at VA `0x50008` retains flags 6 and has no file origin. At `0x90230` this ELF gains a readable byte at file offset 590,384. Projecting that address to original file spans yields an empty list, so an explicit promise of absence must be carried separately. Another process mapping may occupy that address relative to the library's load bias. [Positive and conflicting subscribers](RowLoadDomain.lean) · [Live process observations and in-page alternative](row-table.md)
+
+An equal file origin also requires a byte grant. At VA `0x38` both files give RX permission and file offset `0x38`, but `e_phnum` reads 8 in the original and 10 after broader BUILD. Adding this one original byte to the writer's subscribers rejects the offer. Adding byte `0x200` accepts it. The original final LOAD's exclusive backing ends for 4/8/16/32/64 KiB pages are `0x72000`, `0x72000`, `0x74000`, `0x78000` and `0x80000`. The three large-page worlds include the original partial file page beyond EOF. The actual enlarged file contains zero in all 8,191, 24,575 and 57,343 formerly zero-filled positions respectively. [Checked original byte grants and backing bounds](RowLoadDomain.lean)
+
+`ExtendedLoad.Offer.retains_owner` applies when one old LOAD grows. This source adds a fifth LOAD and preserves the old ones. The new law supplies the missing page-domain obligation for that placement with no old-address absence enrolled inside it. Deriving the complete file additionally requires interpreting the new directory bytes and licensing their physical writes. The selected cache writer still promises exact layer agreement. An independently compatible placement can retain that stronger domain. The two files here are optional research. [Old LOAD theorem](../../theory/ElfTheory/ExtendedLoad.lean) · [Directory and native comparison](row-table.md)
+
+To reproduce, build `ElfTheory` and `Editor.ResolutionNote` at the recorded candidate, and use the Mathlib checkout matching Lean 4.36.0-rc2. Generate the original and broader output once with the [existing-page replay](existing-page.py). Starting from the repository root, run the following with the absolute path of an empty caller-owned directory in `work`.
+
+```sh
+repo=$(pwd)
+python3 -B research/production-resolution-cache/existing-page.py "$work"
+(cd "$HOME/Packages/mathlib4" && lake env sh -c '
+  export LEAN_PATH="$1/theory/.lake/build/lib/lean:$1/editor/.lake/build/lib/lean:$LEAN_PATH"
+  exec lean -DwarningAsError=true --run "$1/research/production-resolution-cache/RowLoadDomain.lean" \
+    "$2/moved/renamed.so" "$2/moved/broad-built.so"
+' sh "$repo" "$work")
+```
