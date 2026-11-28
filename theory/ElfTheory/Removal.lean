@@ -91,8 +91,8 @@ theorem Original.selected (o : Original src anyFormat) : original? src anyFormat
 theorem Original.observed (o : Original src) : observe src = some (o.rows,o.lines) := by
   rw [observe,o.selected]; rfl
 
-def Original.routing (o : Original src) :=
-  (roots src.size).run.spans src ++ (pools o.root (key o.rows)).run.spans src
+def Original.routing (o : Original src anyFormat) :=
+  (roots src.size anyFormat).run.spans src ++ (pools o.root (key o.rows)).run.spans src
 
 /-- Original protected file origins and startup locations. The effective PHT mapping
     and every foreign declared section, including both symbol tables, stay fixed. -/
@@ -124,9 +124,9 @@ def protected? (src : ByteArray) (g : Roots) (old new : List Row) (unmarked := t
 def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) (unmarked := true) :=
   if raw == o.root.named.file.bytes src then some [] else protected? src o.root o.rows after unmarked
 
-private abbrev Original.write (o : Original src) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
+private abbrev Original.write (o : Original src anyFormat) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
 
-def licensed (o : Original src) (raw : ByteArray) (extra : List Area) : Bool :=
+def licensed (o : Original src anyFormat) (raw : ByteArray) (extra : List Area) : Bool :=
   let held := o.routing ++ extra
   raw.size == o.root.named.file.len && o.root.named.file.stop ≤ src.size &&
     held.all (·.stop ≤ src.size) && preserves src held (o.write raw)
@@ -148,27 +148,37 @@ def FilePlan.output (p : FilePlan src unmarked) := emit src (p.input.write p.raw
 /-- Full-file transport of a source-derived row table. Both selectors reacquire
     their directories, the strict scan stops on the emitted NULL, and the string
     tables are independently fetched through the retained source coordinates. -/
+theorem Original.captureRows (o : Original src anyFormat) (raw : ByteArray) (after : List Row)
+    (encoded : DynamicRows.scan o.root.f raw = .ok after) (samePools : key after = key o.rows)
+    (lines : List (List ByteArray)) (namesAfter : names o.tables after = some lines)
+    (extra : List Area) (framePaid : licensed o raw extra) :
+    let out := emit src (o.write raw)
+    out.size = src.size ∧ (∃ fresh : Original out anyFormat, fresh.root = o.root ∧
+      fresh.rows = after ∧ fresh.tables = o.tables ∧ fresh.lines = lines) ∧
+    ∀ a ∈ o.routing ++ extra, a.bytes out = a.bytes src := by
+  obtain ⟨⟨⟨width,room⟩,bounds⟩,frame⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] using framePaid :
+      ((raw.size = o.root.named.file.len ∧ o.root.named.file.stop ≤ src.size) ∧
+      (o.routing ++ extra).all (fun a => decide (a.stop ≤ src.size))) ∧ preserves src _ _)
+  have kept : ∀ a ∈ o.routing ++ extra, a.bytes (emit src (o.write raw)) = a.bytes src := fun a m =>
+    OldStorage.emit_keeps _ _ _ _ frame m (of_decide_eq_true (List.all_eq_true.mp bounds a m))
+  let a := o.root.named.file
+  obtain ⟨pre,original,post,start,oldSize,source,written⟩ := splitWrite src raw a.pos (by simpa [a,width,Area.stop] using room)
+  change pre ++ raw ++ post = (emit src (o.write raw)) at written
+  have size : (emit src (o.write raw)).size = src.size := (congrArg ByteArray.size written).symm.trans (by simpa [oldSize] using congrArg ByteArray.size source)
+  have payload : a.bytes (emit src (o.write raw)) = raw := by
+    rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
+  have dirEq := (roots src.size anyFormat).run.locality src (emit src (o.write raw)) fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
+  have poolEq := (pools o.root (key o.rows)).run.locality src (emit src (o.write raw)) fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
+  refine ⟨size,⟨⟨o.root,after,o.tables,lines,?_,?_,?_,namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
+  · rw [size,dirEq,o.directory]
+  · simpa only [show o.root.named.file.bytes (emit src (o.write raw)) = raw from payload] using encoded
+  · rw [samePools,poolEq,o.poolRead]
+
 theorem FilePlan.capture (p : FilePlan src unmarked) :
     p.output.size = src.size ∧ (∃ fresh : Original p.output, fresh.root = p.input.root ∧
       fresh.rows = p.after ∧ fresh.tables = p.input.tables ∧ fresh.lines = p.lines) ∧
-    ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
-  obtain ⟨⟨⟨width,room⟩,bounds⟩,frame⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] using p.frame :
-      ((p.raw.size = p.input.root.named.file.len ∧ p.input.root.named.file.stop ≤ src.size) ∧
-      (p.input.routing ++ p.extra).all (fun a => decide (a.stop ≤ src.size))) ∧ preserves src _ _)
-  have kept : ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := fun a m =>
-    OldStorage.emit_keeps _ _ _ _ frame m (of_decide_eq_true (List.all_eq_true.mp bounds a m))
-  let a := p.input.root.named.file
-  obtain ⟨pre,original,post,start,oldSize,source,written⟩ := splitWrite src p.raw a.pos (by simpa [a,width,Area.stop] using room)
-  change pre ++ p.raw ++ post = p.output at written
-  have size : p.output.size = src.size := (congrArg ByteArray.size written).symm.trans (by simpa [oldSize] using congrArg ByteArray.size source)
-  have payload : a.bytes p.output = p.raw := by
-    rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+p.raw.size) pre.size)]
-  have dirEq := (roots src.size).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
-  have poolEq := (pools p.input.root (key p.input.rows)).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
-  refine ⟨size,⟨⟨p.input.root,p.after,p.input.tables,p.lines,?_,?_,?_,p.namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
-  · rw [size,dirEq,p.input.directory]
-  · simpa only [show p.input.root.named.file.bytes p.output = p.raw from payload] using p.encoded
-  · rw [p.samePools,poolEq,p.input.poolRead]
+    ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src :=
+  p.input.captureRows p.raw p.after p.encoded p.samePools p.lines p.namesAfter p.extra p.frame
 
 theorem FilePlan.realizes (p : FilePlan src unmarked) :
     p.output.size = src.size ∧ observe src = some (p.input.rows,p.input.lines) ∧

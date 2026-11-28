@@ -3,7 +3,7 @@ import ElfTheory.PathOperation
 import ElfTheory.CachedReplacement
 import ElfTheory.CacheBuild
 import Editor.SearchPath
-import Editor.NamedDynamic
+import ElfTheory.FixedDebug
 
 private abbrev Bytes := ByteArray
 
@@ -17,6 +17,7 @@ private def argument (name : Bytes) : IO Bytes :=
   if name[0]? == some 64 then readFile (name.extract 1 name.size) else pure name
 
 private structure Request where
+  addDebug : Bool := false
   buildCache : Bool := false
   printPath : Bool := false
   forcePath : Bool := false
@@ -55,6 +56,8 @@ private def parse (req : Request) : List Bytes → IO Request
       let path ← argument name
       if word == "--add-rpath".toUTF8 then parse {req with addPath := some path} tail
       else parse {req with setPath := some path} tail
+    else if word == "--add-debug-tag".toUTF8 then
+      parse {req with addDebug := true} rest
     else if word == "--build-resolution-cache".toUTF8 then
       parse {req with buildCache := true} rest
     else if word == "--shrink-rpath".toUTF8 then
@@ -81,15 +84,15 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
     let req ← parse {} args
     let pathArg := req.setPath <|> req.addPath
     let readsPath := req.printPath || req.shrink || req.removePath || pathArg.isSome
-    if req.buildCache && req.files.isEmpty then throw <| IO.userError "missing filename"
+    if (req.addDebug || req.buildCache) && req.files.isEmpty then throw <| IO.userError "missing filename"
     if req.buildCache && req.forcePath then
       throw <| IO.userError "--build-resolution-cache cannot be combined with --force-rpath"
-    if req.buildCache && req.output.isSome && req.files.length != 1 then
+    if (req.addDebug || req.buildCache) && req.output.isSome && req.files.length != 1 then
       throw <| IO.userError "--output option only allowed with single input file"
     if req.setPath.isSome && req.addPath.isSome then
       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
-    unless (req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
-      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--build-resolution-cache] [--output FILE] INPUT"
+    unless (req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--output FILE] INPUT"
     for file in req.files.reverse do
       let src ← readFile file
       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
@@ -98,7 +101,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
           | throw <| IO.userError (name ++ " has no representation in the supported ELF domain")
         return out
       let mut b := src
-      if req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
+      if req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
         IO.ofExcept (Editor.Header.check src)
         let f := Editor.Header.format src
         let ph ← IO.ofExcept (Editor.Header.tableSpec src true)
@@ -143,7 +146,8 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
       let renamed ← step "replacement" req.pairs.isEmpty
         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
       let added ← step "addition" req.add.isEmpty (ElfTheory.Addition.addWithCache? · req.add) renamed
-      let out ← if req.buildCache then ElfTheory.CacheBuild.build added else pure added
+      let tagged ← if req.addDebug then IO.ofExcept (ElfTheory.FixedDebug.edit added) else pure added
+      let out ← if req.buildCache then ElfTheory.CacheBuild.build tagged else pure tagged
       if req.output.isSome || out != src then
         let dest := req.output.getD file
         publish (dest.push 0) out

@@ -6,3 +6,4 @@ import ElfTheory.PoolExtension
 import ElfTheory.CachedReplacement
 import ElfTheory.Addition
 import ElfTheory.FirstPathPublication
+import ElfTheory.FixedDebugProof
