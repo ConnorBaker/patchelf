@@ -1,4 +1,4 @@
-import ElfTheory.Addition
+import ElfTheory.FirstPathPublication
 import ElfTheory.CacheBuild
 open ElfTheory Editor Header Addition
 
@@ -6,6 +6,27 @@ open ElfTheory Editor Header Addition
 def visits (src : ByteArray) (ws : Writes) (pos : Nat) (value : ByteArray) : Bool :=
   ws.zipIdx.any fun (w,k) => w == (pos,value) &&
     CacheBuild.room (emit src (ws.take k)) value pos (ws.drop (k+1)) []
+
+theorem visits_supplies (h : visits src ws pos value) : WritesWindow src ws pos value := by
+  obtain ⟨⟨w,k⟩,m,ok⟩ := List.any_eq_true.mp h
+  obtain ⟨rfl,room⟩ := (by simpa only [Bool.and_eq_true,beq_iff_eq] using ok :
+    w = (pos,value) ∧ CacheBuild.room (emit src (ws.take k)) value pos (ws.drop (k+1)) [] = true)
+  obtain ⟨bound,elem⟩ := List.mem_zipIdx' m
+  refine ⟨ws.take k,ws.drop (k+1),?_,room⟩
+  simpa only [List.drop_eq_getElem_cons bound,← elem] using (List.take_append_drop k ws).symm
+
+/-- At the nominated storage, all active reads can retain their staged values
+    exactly when they agree with the source on their overlap. -/
+theorem current_grant_iff (src stage : ByteArray) (fixed live : List Area) (a : Area) (fill : UInt8) :
+    (∀ j : Fin a.len, live.any (·.covers ⟨a.pos+j,1⟩) →
+      (PathFitting.prescribed src stage fixed live a fill)[j.val]? = some (stage[a.pos+j]?.getD 0)) ↔
+    ∀ j : Fin a.len, fixed.any (·.covers ⟨a.pos+j,1⟩) → live.any (·.covers ⟨a.pos+j,1⟩) →
+      src[a.pos+j]?.getD 0 = stage[a.pos+j]?.getD 0 := by
+  constructor
+  · intro h j f l
+    simpa only [PathFitting.prescribed_at,f,ite_true,Option.some.injEq] using h j l
+  · intro h j l
+    by_cases f : fixed.any (·.covers ⟨a.pos+j,1⟩) <;> simp [f,l,h j]
 
 def main (args : List String) : IO Unit := do
  let [input,request,policy] := args | throw (IO.userError "original, requested pathname, expected fill byte")
@@ -19,7 +40,10 @@ def main (args : List String) : IO Unit := do
  let a : Area := ⟨pos,old.size⟩
  let some held := Removal.subscribers? src o.root o.rows [a] | throw (IO.userError "no source subscriptions")
  let notes ← IO.ofExcept ((Editor.ResolutionNote.carrierAreas src.size).run.run src)
- let fill := UInt8.ofNat ((policy.toNat?.getD 0).min 255)
+ let fill ← match policy with
+   | "held" | "0" => pure (0 : UInt8)
+   | "88" => pure 88
+   | _ => throw (IO.userError "expected 0, 88, or held")
  let body := PathFitting.prescribed src src (if policy == "held" then held ++ notes else []) [] a fill
  let slot := PathFitting.acquire? src o 29 name
  let fit := slot.all fun s => visits src s.writes pos body
