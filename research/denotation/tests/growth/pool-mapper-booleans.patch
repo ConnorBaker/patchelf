@@ -1,0 +1,34 @@
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -80,3 +80,3 @@
+-/-- The file mapper tests the interval between its first and last LOADs.
+-    After dlclose, pages beyond its original reservation can remain mapped. -/
+-def sharedMap? (ps : Array Entry) (q : Nat) : Option (Bool × Area) := do
++/-- The glibc hole check and containment of all mmap destinations in its
++    initial reservation are separate original observations. -/
++def sharedMap (ps : Array Entry) (q : Nat) : Bool × Bool :=
+@@ -84,9 +84,9 @@
+-  let first :: rest := loads | none
+-  guard (loads.all fun r => r.va%q == r.file.pos%q)
+-  let last := rest.getLastD first
+-  let fileEnd := fun (r : Entry) => (r.va+r.file.len+q-1)/q
+-  let memEnd := fun (r : Entry) => (r.va+r.extent+q-1)/q
+-  let reserve := memEnd last
+-  let high := loads.foldl (fun n r => max n (memEnd r)) reserve
+-  let abut := (loads.zip rest).all fun (a,b) => fileEnd a == b.va/q
+-  return (abut || fileEnd first ≤ last.va/q,⟨reserve,high-reserve⟩)
++  match loads with
++  | [] => (false,false)
++  | first :: rest =>
++    let last := rest.getLastD first
++    let fileEnd := fun (r : Entry) => (r.va+r.file.len+q-1)/q
++    let memEnd := fun (r : Entry) => (r.va+r.extent+q-1)/q
++    let aligned := loads.all fun r => r.va%q == r.file.pos%q
++    let abut := (loads.zip rest).all fun (a,b) => fileEnd a == b.va/q
++    (aligned && (abut || fileEnd first ≤ last.va/q), aligned && loads.all (memEnd · ≤ memEnd last))
+@@ -95,2 +95,3 @@
+-  (sharedMap? old q).all fun (admitted,left) => (sharedMap? more q).any fun (ok,remains) =>
+-    (!admitted || ok) && (remains.len == 0 || left.covers remains)
++  let a := sharedMap old q
++  let b := sharedMap more q
++  (!a.1 || b.1) && (!a.2 || b.2)

@@ -1,0 +1,45 @@
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -79,0 +80,26 @@
++/-- The file mapper tests the interval between its first and last LOADs.
++    After dlclose, pages beyond its original reservation can remain mapped. -/
++def sharedMap? (ps : Array Entry) (q : Nat) : Option (Bool × Area) := do
++  let loads := ps.toList.filter (·.kind == 1)
++  let first :: rest := loads | none
++  guard (loads.all fun r => r.va%q == r.file.pos%q)
++  let last := rest.getLastD first
++  let fileEnd := fun (r : Entry) => (r.va+r.file.len+q-1)/q
++  let memEnd := fun (r : Entry) => (r.va+r.extent+q-1)/q
++  let reserve := memEnd last
++  let high := loads.foldl (fun n r => max n (memEnd r)) reserve
++  let abut := (loads.zip rest).all fun (a,b) => fileEnd a == b.va/q
++  return (abut || fileEnd first ≤ last.va/q,⟨reserve,high-reserve⟩)
++
++def preservesMap (old more : Array Entry) (q : Nat) :=
++  (sharedMap? old q).all fun (admitted,left) => (sharedMap? more q).any fun (ok,remains) =>
++    (!admitted || ok) && (remains.len == 0 || left.covers remains)
++
++def Plan.sharedObject (p : Plan src name) :=
++  let o := p.original
++  (o.root.f.read src 16 2).toOption == some 3 &&
++    (NeededRead.values o.rows 0x6ffffffb).getLastD 0 &&& 0x08000000 == 0
++
++def Plan.libraryPages (p : Plan src name) :=
++  !p.sharedObject || pageSizes.all (preservesMap p.original.root.programs p.programs)
++
+@@ -81 +107 @@
+-  p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes
++  p.libraryPages && (p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes)
+@@ -85 +111 @@
+-  obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp paid
++  obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp paid).2
+@@ -178,0 +205,9 @@
++theorem Plan.published_mapper (p : Plan src name) (paid : p.permitted) (result : p.Published)
++    (library : p.sharedObject) (world : q ∈ pageSizes) :
++    ∃ f : Removal.Original p.output true, Removal.original? p.output true = some f ∧
++      preservesMap p.original.root.programs f.root.programs q := by
++  obtain ⟨f,h⟩ := result
++  have maps := (Bool.and_eq_true_iff.mp paid).1
++  simp only [Plan.libraryPages,library,Bool.not_true,Bool.false_or] at maps
++  exact ⟨f,f.selected,by rw [h.1]; exact List.all_eq_true.mp maps q world⟩
++
