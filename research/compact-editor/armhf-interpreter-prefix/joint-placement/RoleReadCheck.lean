@@ -28,6 +28,12 @@ private def proofAt (src : ByteArray) (va : Nat) (name : ByteArray) : Bool := Id
   return false
 
 def main (args : List String) : IO Unit := do
+  if let ["kernel",file,want] := args then
+    let bytes ← IO.FS.readBinFile file
+    let answer := Interpreter.readFile bytes.data.toVector
+    let expected := if want == "-" then none else some want.toUTF8.data.toList
+    unless answer == expected do throw (IO.userError s!"kernel pathname on {file}")
+    return
   if let ["fresh",src,out,name] := args then
     unless answers (← IO.FS.readBinFile src) (← IO.FS.readBinFile out) (some (same name.toUTF8)) == some true do
       throw (IO.userError "expected all enrolled fresh answers")
