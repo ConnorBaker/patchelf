@@ -1,0 +1,379 @@
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -23,7 +23,49 @@
+   liftExcept (decoded (ss.toList.map (·.nameIndex)) bytes)
+ 
++/-- A positive interpreter demand may designate a section and a separate program
++    field. Their exact new bounds and original storage grant come from the file. -/
++structure Rebind where
++  named : Entry
++  program : Entry
++  pos : Nat
++  va : Nat
++  physical : Nat
++  wire : ByteArray
++  symbols : Writes
++
++def Rebind.entry (v : Rebind) (r : Entry) (pg : Bool) :=
++  if (!pg || r.kind == 3) && r.base == (if pg then v.program else v.named).base then
++    {r with file := ⟨v.pos, v.wire.size⟩, va := v.va, extent := if pg then r.extent else v.wire.size}
++  else r
++
++def Rebind.assign (v : Rebind) (f : Format) : Writes :=
++  let coords := fun (r : Entry) (pg : Bool) =>
++    [f.putWord r.base (f.rowOffset pg) v.pos, f.putWord r.base (f.rowAddress pg) v.va,
++     f.putWord r.base (f.rowSize pg) v.wire.size]
++  coords v.program true ++ [f.putWord v.program.base f.physical v.physical] ++
++    coords v.named false ++ v.symbols ++ [(v.pos,v.wire)]
++
++def channel? (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (i : Nat) : Option Rebind := do
++  let g := o.root
++  let sec := (← (Section.site src ".interp".toUTF8).toOption).entry
++  let ord ← g.sections.findIdx? (·.base == sec.base)
++  let [ph] := g.programs.toList.filter (·.kind == 3) | none
++  let wire := name.push 0
++  let pos := pool.file.pos+i
++  let va := pool.va+i
++  guard (!name.isEmpty && !name.data.contains 0 && wire.size ≤ 4096 && i+wire.size ≤ pool.file.len &&
++    pos % max 1 sec.alignment == 0 && va % max 1 sec.alignment == 0 &&
++    (g.pages.all fun q => filePagesWith g.programs q (fun flags => flags &&& 4 != 0) pos va wire.size))
++  let load ← g.programs.find? fun l => l.kind == 1 && l.va ≤ va && va+wire.size ≤ l.va+l.file.len &&
++    pos == l.file.pos + (va-l.va)
++  let physical := (← (g.f.read src (load.base+g.f.physical) g.f.width).toOption) + (va-load.va)
++  guard (physical < g.f.limit && sec.kind == 1 && sec.file == ph.file && sec.va == ph.va &&
++    sec.base != pool.base && pool.file.stop ≤ src.size)
++  let syms ← (Dynamic.sectionSymbolFields src g.sections sec ord va wire.size [] (some wire)).toOption
++  return ⟨sec,ph,pos,va,physical,wire,syms⟩
++
+ /-- A new spelling and one new occurrence in the original DYNAMIC table. The chosen
+     LOAD supplies the virtual address of the retained pool and its appended name. -/
+-structure Plan (src name : ByteArray) where
++structure Plan (src name : ByteArray) (channel : Option Rebind := none) where
+   original : Removal.Original src true
+   pool : Entry
+@@ -41,5 +83,5 @@
+   held : List Area
+ 
+-theorem Plan.last_offset (p : Plan src name) (row : Entry)
++theorem Plan.last_offset (p : Plan src name c) (row : Entry)
+     (inside : row ∈ p.original.root.sections.toList.drop 1) (kept : row.base ≠ p.pool.base) :
+     row.file.pos ≤ p.tail.file.pos := by
+@@ -50,36 +92,36 @@
+   simpa only [elected,Option.get_some] using h
+ 
+-abbrev Plan.va (p : Plan src name) := p.loc.va
+-abbrev Plan.programs (p : Plan src name) := p.loc.programs
+-
+-def Plan.payload (p : Plan src name) := p.pool.file.bytes src ++ name.push 0
+-
+-def Plan.tailArea (p : Plan src name) : Area := ⟨p.pos+p.payload.size,p.tail.file.len⟩
+-
+-def Plan.labelArea (p : Plan src name) :=
++abbrev Plan.va (p : Plan src name c) := p.loc.va
++abbrev Plan.programs {c : Option Rebind} (p : Plan src name c) := c.elim p.loc.programs fun v => p.loc.programs.map (v.entry · true)
++
++def Plan.payload (p : Plan src name c) := p.pool.file.bytes src ++ name.push 0
++
++def Plan.tailArea (p : Plan src name c) : Area := ⟨p.pos+p.payload.size,p.tail.file.len⟩
++
++def Plan.labelArea (p : Plan src name c) :=
+   if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file
+ 
+-def Plan.sections (p : Plan src name) := p.original.root.sections.map fun s =>
++def Plan.sections {c : Option Rebind} (p : Plan src name c) := p.original.root.sections.map fun s =>
+   if s.base == p.pool.base then {s with file := ⟨p.pos,p.payload.size⟩, va := p.va, extent := p.payload.size}
+-  else if s.base == p.tail.base then {s with file := p.tailArea} else s
+-
+-def Plan.appended (p : Plan src name) :=
++  else if s.base == p.tail.base then {s with file := p.tailArea} else c.elim s (fun v => v.entry s false)
++
++def Plan.appended (p : Plan src name c) :=
+   (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tail.file.bytes src
+ 
+-def Plan.after (p : Plan src name) :=
++def Plan.after (p : Plan src name c) :=
+   FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)]
+ 
+-def Plan.raw (p : Plan src name) :=
++def Plan.raw (p : Plan src name c) :=
+   DynamicRows.write p.original.root.f (p.original.root.named.file.bytes src) p.after
+ 
+-def Plan.writes (p : Plan src name) :=
++def Plan.writes (p : Plan src name c) :=
+   p.metadata ++ [(src.size,p.appended),(p.original.root.named.file.pos,p.raw)]
+ 
+-def Plan.output (p : Plan src name) := emit src p.writes
+-
+-def Plan.permitted (p : Plan src name) :=
++def Plan.output (p : Plan src name c) := emit src p.writes
++
++def Plan.permitted (p : Plan src name c) :=
+   p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes
+ 
+-theorem Plan.retains (p : Plan src name) (paid : p.permitted) (mem : a ∈ p.held) :
++theorem Plan.retains (p : Plan src name c) (paid : p.permitted) (mem : a ∈ p.held) :
+     a.bytes p.output = a.bytes src := by
+   obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp paid
+@@ -102,5 +144,5 @@
+ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
+     {idx pos : Nat} (loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1))
+-    (extra : List Area) : Option (Plan src name) := do
++    (extra : List Area) (channel : Option Rebind := none) : Option (Plan src name channel) := do
+   let va := loc.va
+   let g := o.root
+@@ -129,6 +171,16 @@
+     f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
+     f.putWord tail.base (f.rowOffset false) (pos+width)]
+-  let writes := head ++ syms
+-  let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
++  let writes ← match channel with
++    | none => pure (head ++ syms)
++    | some v => do
++      let edit := v.assign f
++      let payload := [(v.pos,v.wire)]
++      let roots := (g.sections.toList.filter fun s => s.base != pool.base && s.kind != 8).map (·.file) ++
++        (g.programs.toList.filter fun ph => ph.kind != 1).map (·.file) ++ directories
++      let affected := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
++      guard (v.named.base != tail.base && preserves src roots payload &&
++        preserves src affected (edit.take 7) && preserves src foreignSegments (edit.take 7))
++      pure ((head ++ syms) ++ edit)
++  let p : Plan src name channel := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
+   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
+   let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width+tail.file.len⟩]
+@@ -158,5 +210,5 @@
+ /-- The old DYNAMIC root, all three enlarged tables, ordered dependencies, new
+     RUNPATH and NOTE payloads are observations of the newly interpreted file. -/
+-def Plan.Matches (p : Plan src name) (f : Removal.Original p.output true) : Prop :=
++def Plan.Matches (p : Plan src name c) (f : Removal.Original p.output true) : Prop :=
+   f.root.programs = p.programs ∧
+   ((labelDirectory p.output.size).run.run p.output).toOption = some p.names ∧
+@@ -169,5 +221,5 @@
+   ResolutionNote.state p.output = ResolutionNote.state src
+ 
+-instance (p : Plan src name) (f : Removal.Original p.output true) : Decidable (p.Matches f) := by
++instance (p : Plan src name c) (f : Removal.Original p.output true) : Decidable (p.Matches f) := by
+   letI : Decidable (ResolutionNote.state p.output = ResolutionNote.state src) := inferInstance
+   unfold Plan.Matches
+@@ -175,14 +227,14 @@
+   all_goals infer_instance
+ 
+-def Plan.Published (p : Plan src name) := ∃ f : Removal.Original p.output true, p.Matches f
+-
+-abbrev Result (src name : ByteArray) := {p : Plan src name // p.permitted ∧ p.Published}
++def Plan.Published (p : Plan src name c) := ∃ f : Removal.Original p.output true, p.Matches f
++
++abbrev Result (src name : ByteArray) (c : Option Rebind := none) := {p : Plan src name c // p.permitted ∧ p.Published}
+ 
+ def candidate? (o : Removal.Original src true) (pool : Entry) (name : ByteArray)
+-    (extra : List Area) (idx : Nat) : Option (Result src name) := do
++    (extra : List Area) (idx : Nat) (channel : Option Rebind := none) : Option (Result src name channel) := do
+   let size := pool.file.len+name.size+1
+   let pos ← ExtendedLoad.start? src o.root.programs idx pool.alignment size
+   let loc ← ExtendedLoad.offer? src o.root.programs idx pos size
+-  let p ← bind? src name o pool loc extra
++  let p ← bind? src name o pool loc extra channel
+   if paid : p.permitted then
+     let f ← Removal.original? p.output true
+@@ -191,10 +243,10 @@
+ 
+ theorem candidate_from {src name : ByteArray} {o : Removal.Original src true} {pool : Entry}
+-    {idx pos : Nat} {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
++    {idx pos : Nat} {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name c}
+     (start : ExtendedLoad.start? src o.root.programs idx pool.alignment (pool.file.len+name.size+1) = some pos)
+     (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
+-    (bound : bind? src name o pool loc extra = some p)
++    (bound : bind? src name o pool loc extra c = some p)
+     (paid : p.permitted) (published : p.Published) :
+-    (candidate? o pool name extra idx).isSome := by
++    (candidate? o pool name extra idx c).isSome := by
+   obtain ⟨f, fresh⟩ := published
+   simp [candidate?,start,geometry,bound,paid,f.selected,fresh]
+--- a/theory/ElfTheory/FirstPathPublication.lean
++++ b/theory/ElfTheory/FirstPathPublication.lean
+@@ -4,21 +4,21 @@
+ open Editor Editor.Header Acquisition
+ 
+-private abbrev stage (p : Plan src name) := emit src (p.metadata ++ [(src.size,p.appended)])
+-private abbrev extent (p : Plan src name) := src.size+p.appended.size
+-private abbrev table (p : Plan src name) := p.original.root.named.file
+-private abbrev poolAt (p : Plan src name) : Area := ⟨p.pos,p.payload.size⟩
+-private abbrev lastWrites (p : Plan src name) : Writes := [(table p |>.pos,p.raw)]
+-private abbrev directory (p : Plan src name) := (Removal.roots (extent p) true).run
+-private abbrev mapping (p : Plan src name) (g : Removal.Roots) :=
++private abbrev stage (p : Plan src name c) := emit src (p.metadata ++ [(src.size,p.appended)])
++private abbrev extent (p : Plan src name c) := src.size+p.appended.size
++private abbrev table (p : Plan src name c) := p.original.root.named.file
++private abbrev poolAt (p : Plan src name c) : Area := ⟨p.pos,p.payload.size⟩
++private abbrev lastWrites (p : Plan src name c) : Writes := [(table p |>.pos,p.raw)]
++private abbrev directory (p : Plan src name c) := (Removal.roots (extent p) true).run
++private abbrev mapping (p : Plan src name c) (g : Removal.Roots) :=
+   (NeededRead.mapped g.programs p.va p.payload.size g.pages).run
+-private abbrev notes (p : Plan src name) := ResolutionNote.noteState (extent p)
+-private abbrev sectionDir (p : Plan src name) := (ResolutionNote.sectionDirectory (extent p)).run
++private abbrev notes (p : Plan src name c) := ResolutionNote.noteState (extent p)
++private abbrev sectionDir (p : Plan src name c) := (ResolutionNote.sectionDirectory (extent p)).run
+ private def labelRoots (r : ByteArray × Array Entry × Area) := (r.2.2,r.2.1.toList.map (·.nameIndex))
+-private def frame (p : Plan src name) (g : Removal.Roots) := (directory p).spans (stage p) ++
++private def frame (p : Plan src name c) (g : Removal.Roots) := (directory p).spans (stage p) ++
+   (mapping p g).spans (stage p) ++ (notes p).spans (stage p) ++ (sectionDir p).spans (stage p)
+ 
+ /-- Check the original resources and changed directories before installing the
+     DYNAMIC row. The bounds license the exact reader spans. -/
+-def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
++def Plan.capacity (p : Plan src name c) (g : Removal.Roots) :=
+   let o := p.original
+   let a := table p
+@@ -42,5 +42,5 @@
+     (frame p g).all (·.stop ≤ (stage p).size) ∧ preserves (stage p) (frame p g) (lastWrites p)
+ 
+-instance (p : Plan src name) (g : Removal.Roots) : Decidable (p.capacity g) := by
++instance (p : Plan src name c) (g : Removal.Roots) : Decidable (p.capacity g) := by
+   unfold Plan.capacity
+   dsimp only
+@@ -54,5 +54,5 @@
+   cases a; cases b; simp_all
+ 
+-private theorem appended_parts (p : Plan src name) (forward : src.size ≤ p.pos)
++private theorem appended_parts (p : Plan src name c) (forward : src.size ≤ p.pos)
+     (full : (p.tail.file.bytes src).size = p.tail.file.len)
+     (installed : (Area.mk src.size p.appended.size).bytes out = p.appended) :
+@@ -115,5 +115,5 @@
+     pools and mapped pool from the actual output. The directory and NOTE reads
+     are acquired after installing the transported sections and before replacing DYNAMIC. -/
+-theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
++theorem Plan.from_original (p : Plan src name c) (g : Removal.Roots)
+     (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
+   obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
+@@ -177,5 +177,5 @@
+ 
+ /-- Executable original-source qualification. Reading the final file is a consequence. -/
+-def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} := do
++def Plan.certificate? (p : Plan src name c) : Option {_u : Unit // p.Published} := do
+   let ⟨g,dir⟩ ← ((directory p).run (stage p)).toOption.attach
+   if available : p.capacity g then return ⟨(),p.from_original g (ok_of_some dir) available⟩ else none
+@@ -195,14 +195,37 @@
+   exact set_from original inside (candidate_from start geometry bound paid s.property) priorMiss
+ 
++theorem Rebind.pageOwner (v : Rebind) (ps : Array Entry) (q addr : Nat) :
++    Header.pageOwner (ps.map (v.entry · true)) q addr = Header.pageOwner ps q addr := by
++  let owns (p : Entry) := p.kind == 1 && p.extent > 0 &&
++    p.va/q ≤ addr/q && addr/q ≤ (p.va+p.extent-1)/q
++  have test : owns ∘ (v.entry · true) = owns := by
++    funext r
++    by_cases k : r.kind = 3
++    · by_cases b : r.base = v.program.base <;> simp [Rebind.entry,owns,k,b]
++    · simp [Rebind.entry,k]
++  change (ps.map (v.entry · true)).findRev? owns = ps.findRev? owns
++  rw [← Array.back?_filter,← Array.back?_filter,Array.filter_map,test]
++  apply congrArg Array.back?
++  apply Eq.trans _ (Array.map_id _)
++  apply Array.map_congr_left
++  intro r hr
++  have hit := (Array.mem_filter.mp hr).2
++  have k : r.kind ≠ 3 := fun eq => by simp [owns,eq] at hit
++  simp [Rebind.entry,k]
++
+ /-- The selected extension preserves each originally backed virtual subread,
+     including the flags. A placement never needs to project that page again. -/
+-theorem Plan.page_read (p : Plan src name) {q lo hi flags pos : Nat}
++theorem Plan.page_read (p : Plan src name c) {q lo hi flags pos : Nat}
+     (read : filePage? p.original.root.programs q lo hi = some (flags,pos)) :
+     filePage? p.programs q lo hi = some (flags,pos) := by
++  have elected : pageOwner p.programs q lo = pageOwner p.loc.programs q lo := by
++    cases c with
++    | none => rfl
++    | some v => exact v.pageOwner _ _ _
+   cases owner : pageOwner p.original.root.programs q lo with
+   | none => simp [filePage?,owner] at read
+   | some r =>
+     obtain ⟨s,picked,perm,origin⟩ := p.loc.retains_owner owner
+-    simpa [filePage?,picked,perm,origin,Plan.programs] using
++    simpa [filePage?,elected,picked,perm,origin] using
+       (show (do return (r.info,← fileOrigin r q lo hi)) = some (flags,pos) by
+         simpa [filePage?,owner] using read)
+@@ -210,5 +233,5 @@
+ /-- The ordinary reader of the published file sees the same backing, permissions
+     and bytes for every original piece covered by an enrolled receipt. -/
+-theorem Plan.published_read (p : Plan src name) (paid : p.permitted) (pub : p.Published)
++theorem Plan.published_read (p : Plan src name c) (paid : p.permitted) (pub : p.Published)
+     (enroll : LoadMapping.originalFiles? src p.original.root.programs pages areas mask = some fs)
+     (mem : (q,lo,hi) ∈ LoadMapping.pieces pages areas) (held : fs ⊆ p.held) :
+--- /dev/null
++++ b/theory/ElfTheory/PairExtent.lean
+@@ -0,0 +1,67 @@
++import ElfTheory.FirstPath
++import ElfTheory.Interpreter
++import Editor.InterpreterName
++
++namespace Editor.Interpreter
++open Header (Entry)
++def initialByte (src : ByteArray) (ps : Array Entry) (page va : Nat) : Option UInt8 := do
++  let load ← Header.pageOwner ps page va
++  guard (load.info &&& 4 != 0 && load.file.len ≤ load.extent)
++  match Header.fileOrigin load page va (va+1) with
++  | some off =>
++    guard (off < (src.size+page-1)/page*page)
++    return src[off]?.getD 0
++  | none => return 0
++
++/-- Read through the first NUL or the first inaccessible byte. Fuel is the
++    remaining address space of the ELF class, independent of the file extent. -/
++def cstring (atVA : Nat → Option UInt8) (fuel va : Nat) :=
++  go fuel va []
++where
++  go : Nat → Nat → List UInt8 → Option (List UInt8)
++    | 0, _, _ => none
++    | n+1, addr, rev => do
++      let b ← atVA addr
++      if b == 0 then return rev.reverse
++      go n (addr+1) (b::rev)
++
++def registered (src : ByteArray) (ps : Array Entry) (va : Nat) : Option ByteArray := do
++  let world := fun q => cstring (initialByte src ps q) ((Header.format src).limit-va) va
++  let pages := Header.pageSizes.filter (Header.compatible ps)
++  let q :: qs := pages | none
++  let name ← world q
++  guard (qs.all fun k => world k == some name)
++  return ⟨name.toArray⟩
++
++end Editor.Interpreter
++
++namespace ElfPairExtent
++open ElfTheory ElfTheory.FirstPath Editor.Header
++
++/-- The source and the output elect the interpreter independently of the path pool. -/
++def reads (file name : ByteArray) := (Editor.Interpreter.named file).toOption == some name &&
++  (ElfTheory.Interpreter.readFile file.data.toVector).map (fun bs => ByteArray.mk bs.toArray) == some name &&
++  ((Editor.Section.rows file true).toOption.bind fun (_,ps) =>
++    (ps.findRev? (·.kind == 3)).bind fun ph => Editor.Interpreter.registered file ps ph.va) == some name
++
++/-- One chosen source-qualified plan, including each independently elected live answer. -/
++abbrev Solution (src path requested : ByteArray) :=
++  {b : ByteArray // reads b requested ∧ ∃ (c : Option Rebind) (p : Plan src path c),
++    p.output = b ∧ p.permitted ∧ p.Published}
++
++def choose? (src path requested : ByteArray) (extra : List Area := []) : Option (Solution src path requested) := do
++  let (o,pool) ← FirstPath.original? src path
++  let run (v : Option Rebind) := (List.range o.root.programs.size).findSome? fun idx => do
++    let ⟨p,paid,published⟩ ← candidate? o pool path extra idx v
++    if h : reads p.output requested then
++      return (⟨p.output,h,v,p,rfl,paid,published⟩ : Solution src path requested)
++    none
++  run none <|> do
++    (List.range (pool.file.len-requested.size)).findSome? fun i => do
++      let v ← channel? o pool requested i
++      run (some v)
++
++def edit? (src path requested : ByteArray) (extra : List Area := []) :=
++  (choose? src path requested extra).map Subtype.val
++
++end ElfPairExtent
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -134,5 +134,5 @@
+         else discard <| IO.ofExcept (Editor.Section.scope src)
+       let paired := if req.interp.isEmpty || req.forcePath || req.shrink || req.removePath then none
+-        else req.setPath.bind (ElfPairExtent.edit? b · req.interp)
++        else req.setPath.bind (ElfPairExtent.edit? b · req.interp [])
+       if !req.interp.isEmpty && paired.isNone then
+         throw <| IO.userError "interpreter has no placement in the supported paired domain"
