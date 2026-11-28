@@ -1,0 +1,86 @@
+diff --git a/theory/ElfTheory/FirstPath.lean b/theory/ElfTheory/FirstPath.lean
+index 5cb32af..b83a31d 100644
+--- a/theory/ElfTheory/FirstPath.lean
++++ b/theory/ElfTheory/FirstPath.lean
+@@ -59,8 +59,22 @@ def Plan.tailArea (p : Plan src name) : Area := ⟨p.pos+p.payload.size,p.tail.f
+ def Plan.labelArea (p : Plan src name) :=
+   if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file
+ 
++/-- Requested current file and virtual geometry. A program's memory extent is an independent reader. -/
++def placed (s : Entry) (program : Bool) (pos va size : Nat) :=
++  {s with file := ⟨pos,size⟩, va, extent := if program then s.extent else size}
++
++def coordinates (f : Format) (pg : Bool) (r : Entry) : Writes :=
++  [f.putWord r.base (f.rowOffset pg) r.file.pos, f.putWord r.base (f.rowAddress pg) r.va,
++   f.putWord r.base (f.rowSize pg) r.file.len]
++
++/-- The current section provides its fields. The defining ordinal on the original ELF
++    determines which symbol displacements and relocation consumers must accompany that move. -/
++def moveSection? (src : ByteArray) (f : Format) (ss : Array Entry) (old dest : Entry) (ordinal : Nat)
++    (held : List Area := []) (payload : Option ByteArray := none) : Option (Writes × Writes) := do
++  return (coordinates f false dest, ← (Dynamic.sectionSymbolFields src ss old ordinal dest.va dest.file.len held payload).toOption)
++
+ def Plan.sections (p : Plan src name) := p.original.root.sections.map fun s =>
+-  if s.base == p.pool.base then {s with file := ⟨p.pos,p.payload.size⟩, va := p.va, extent := p.payload.size}
++  if s.base == p.pool.base then placed s false p.pos p.va p.payload.size
+   else if s.base == p.tail.base then {s with file := p.tailArea} else s
+ 
+ def Plan.appended (p : Plan src name) :=
+@@ -124,10 +138,8 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
+   let directories := (Area.mk 0 f.headerSize) :: directories
+   guard ((g.named.file::directories).Pairwise fun x y => !x.overlaps y)
+   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
+-  let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
+-  let head := loc.writes ++ [f.putWord pool.base (f.rowOffset false) pos,
+-    f.putWord pool.base (f.rowAddress false) va,f.putWord pool.base (f.rowSize false) width,
+-    f.putWord tail.base (f.rowOffset false) (pos+width)]
++  let (fields,syms) ← moveSection? src f g.sections pool (placed pool false pos va width) g.named.info (directories ++ foreignSegments)
++  let head := loc.writes ++ (fields ++ [f.putWord tail.base (f.rowOffset false) (pos+width)])
+   let writes := head ++ syms
+   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
+   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
+diff --git a/theory/ElfTheory/PairExtent.lean b/theory/ElfTheory/PairExtent.lean
+index 7eb1b4a..2ef34d9 100644
+--- a/theory/ElfTheory/PairExtent.lean
++++ b/theory/ElfTheory/PairExtent.lean
+@@ -100,10 +100,6 @@ theorem Built.keeps {src : ByteArray} (b : Built src path interp) {a : Area} (me
+     a.bytes (emit src b.writes) = a.bytes src :=
+   OldStorage.emit_keeps _ _ _ _ b.allowed member (of_decide_eq_true <| List.all_eq_true.mp b.bounds a member)
+ 
+-private def coords (f : Format) (s : Entry) (program : Bool) (pos va size : Nat) : Writes :=
+-  [f.putWord s.base (f.rowOffset program) pos,f.putWord s.base (f.rowAddress program) va,
+-   f.putWord s.base (f.rowSize program) size]
+-
+ /-- A relocated source directory must describe the real PT_PHDR and leave at least
+     one byte of e_phoff available. The original complete table is inside EOF. -/
+ def directory? (src : ByteArray) (s : Source src) : Option (Area × Entry) := do
+@@ -160,7 +156,7 @@ def offer (src path interp : ByteArray) (s : Source src) (choice : Extent) (dire
+   let physical ← (f.read src (loc.old.base+f.physical) f.width).toOption
+   let interpPA := physical+(va+pool.size-loc.old.va)
+   guard (interpPA < f.limit)
+-  let changed := loc.writes ++ coords f s.program true (pos+pool.size) (va+pool.size) choice.nominal ++
++  let changed := loc.writes ++ FirstPath.coordinates f true (FirstPath.placed s.program true (pos+pool.size) (va+pool.size) choice.nominal) ++
+     [f.putWord s.program.base f.physical interpPA]
+   let (programWrites,dirBytes) ← match directory with
+     | none => pure (changed,ByteArray.empty)
+@@ -168,14 +164,15 @@ def offer (src path interp : ByteArray) (s : Source src) (choice : Extent) (dire
+       let pa := physical+(loc.va-loc.old.va)
+       let bind := [f.putWord 0 (f.pick 28 32) start]
+       guard (pa < f.limit && loc.va % f.width == 0 && pos % max 1 s.pool.alignment == 0 && preserves src s.held bind)
+-      let self := coords f phdr true start loc.va table.len ++
++      let self := FirstPath.coordinates f true (FirstPath.placed phdr true start loc.va table.len) ++
+         [f.putWord phdr.base f.memorySize table.len,f.putWord phdr.base f.physical pa]
+       pure (bind,table.bytes (emit src (changed ++ self)))
+-  let syms ← (Dynamic.sectionSymbolFields src g.sections s.pool g.named.info va pool.size).toOption
+-  let iSyms ← (Dynamic.sectionSymbolFields src g.sections s.interpSection s.ordinal (va+pool.size) raw.size [] (some raw)).toOption
++  let (poolFields,syms) ← FirstPath.moveSection? src f g.sections s.pool (FirstPath.placed s.pool false pos va pool.size) g.named.info
++  let (interpFields,iSyms) ← FirstPath.moveSection? src f g.sections s.interpSection
++    (FirstPath.placed s.interpSection false (pos+pool.size) (va+pool.size) raw.size) s.ordinal [] (some raw)
+   let rows := FirstPathSource.active o.rows va pool.size s.pool.file.len ++ [(0,s.term)]
+-  let metadata := programWrites ++ coords f s.pool false pos va pool.size ++ syms ++
+-    [f.putWord s.tail.base (f.rowOffset false) tailPos] ++ coords f s.interpSection false (pos+pool.size) (va+pool.size) raw.size ++ iSyms
++  let metadata := programWrites ++ poolFields ++ syms ++
++    [f.putWord s.tail.base (f.rowOffset false) tailPos] ++ interpFields ++ iSyms
+   let rawRows := DynamicRows.write f (g.named.file.bytes src) rows
+   return ⟨metadata,g.named.file.pos,rawRows,ByteArray.mk (Array.replicate (start-src.size) 0) ++ dirBytes,oldPool,afterInterp,loc.programs,rows⟩
+ 
