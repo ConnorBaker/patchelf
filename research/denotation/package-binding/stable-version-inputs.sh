@@ -39,7 +39,7 @@ a13680f4341431074910042794ef27b62a818adba590b5173a8f2071ac09cbd8  conda-final
 SHA
 if [[ -n $save ]]; then
     mkdir -- "$save"
-    cp -- before after condaanswer conda-final "$save/"
+    cp -- main libfoo.so libbar.so before after condaanswer conda-final "$save/"
     exit
 fi
 if [[ -n $candidate ]]; then
