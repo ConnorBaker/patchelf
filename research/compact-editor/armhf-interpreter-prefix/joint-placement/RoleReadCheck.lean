@@ -28,6 +28,11 @@ private def proofAt (src : ByteArray) (va : Nat) (name : ByteArray) : Bool := Id
   return false
 
 def main (args : List String) : IO Unit := do
+  if let ["emit-pair", src, dest] := args then
+    let some out := ElfPairExtent.edit? (← IO.FS.readBinFile src) path interp
+      | throw (IO.userError s!"paired writer refuses {src}")
+    IO.FS.writeBinFile dest out
+    return
   if let ["kernel",file,want] := args then
     let bytes ← IO.FS.readBinFile file
     let answer := Interpreter.readFile bytes.data.toVector

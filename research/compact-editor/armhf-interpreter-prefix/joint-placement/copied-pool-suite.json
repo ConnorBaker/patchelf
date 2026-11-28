@@ -1,0 +1,128 @@
+{
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "selected_source": "5b49dbd567f42e27932fa46df4dcc4bf5123c38f",
+  "trial_patch": "copied-pool.patch",
+  "trial_patch_sha256": "4207e0108723a68dcfc06604d68ddb86fa385d38e1e4f1838bfc8c9a3c803efc",
+  "host": "aarch64 Linux",
+  "lean": "4.36.0-rc2",
+  "runner": "research/production-resolution-cache/independent-argv-suite.py::suite",
+  "fixture_build": "Archive the upstream commit, run sh bootstrap.sh, ./configure with CXXFLAGS=-g -O2 -ffile-prefix-map=$PWD=., and make -C src -j4. Save this pristine tree before any test has run. Restore it separately at the identical path for each executable, install the executable as src/patchelf, then run make -C tests -j4 check. All 74 distinct script results for the reference and selected agree with theory/tests/upstream-suite.json. The 75-entry inventory contains empty-note.sh twice.",
+  "suite_build_directory": "/home/connorbaker/.cache/patchelf-research/original-pool-role-bpdul66i/suite-active/tests",
+  "fixture_sha256_on_all_three_runs": {
+    "libbar.so": "cf4f5fc26024fe152cabf355b0be6716fd378fd3339c6a1b83525662ade1ab28",
+    "libfoo.so": "86c2be8c5f0bd17c2aa63fc28307e876fb83011107900ac6662e6b2cc24dfcf6",
+    "main": "6ea4ca6dc8d733f9e8a80b33fb67592a4ff5e2b310593740d0389dffd97fe6cc",
+    "main-no-pie-rpath": "91b1fdfbaa33ef00401d05d75e347fee9cdae0825f30a38b8980fa05a30205d7"
+  },
+  "runs": {
+    "reference": {
+      "binary_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+      "automake": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 65,
+        "SKIP": 10,
+        "TOTAL": 75
+      }
+    },
+    "selected": {
+      "binary_sha256": "c01f89d29cf6436d91bad8d24f5aca278fc4b99f4dd4ee03a4a05eca05a6cbdc",
+      "automake": {
+        "ERROR": 0,
+        "FAIL": 38,
+        "PASS": 28,
+        "SKIP": 9,
+        "TOTAL": 75
+      }
+    },
+    "trial": {
+      "binary_sha256": "0d8a554b4748edf4fc36c7d5f6025b4d1b4025926901b0602a7b5ba645d32000",
+      "automake": {
+        "ERROR": 0,
+        "FAIL": 30,
+        "PASS": 36,
+        "SKIP": 9,
+        "TOTAL": 75
+      }
+    }
+  },
+  "all_changes_from_selected": {
+    "no-rpath-amd64.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath-hurd-i386.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath-i386.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath-kfreebsd-amd64.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath-kfreebsd-i386.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath-mips.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath-mipsel.sh": [
+      "FAIL",
+      "PASS"
+    ],
+    "no-rpath.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "source_cost": {
+    "counts": [
+      "files",
+      "physical_lines",
+      "bytes"
+    ],
+    "selected": {
+      "reachable": [
+        51,
+        7041,
+        373024
+      ],
+      "maintained": [
+        58,
+        7764,
+        413690
+      ]
+    },
+    "trial": {
+      "reachable": [
+        55,
+        7376,
+        390260
+      ],
+      "maintained": [
+        61,
+        7971,
+        424086
+      ]
+    }
+  },
+  "source_rebuild": {
+    "base_commit": "61bba291543c1733892bcf045bc08300dac908d2",
+    "patch_archive_commit": "b19dba755b95832cf8c11d63160649b5ef6052e1",
+    "ordered_patches_sha256": {
+      "paired-entry.patch": "1d21a59d4db1e499802b6568d60a4b7848a335e89d2825dc6f81f57545422f4f",
+      "paired-entry-narrow.patch": "edcef5ecba8957c2fc97de9e630897116573c9f9e93316ef4c3bfe88dd2f3df6",
+      "copied-pool.patch": "4207e0108723a68dcfc06604d68ddb86fa385d38e1e4f1838bfc8c9a3c803efc"
+    },
+    "reachable_source_sha256": "371d08bc42d7de8fb21213d015262f89d4250d9709372bef6a2097600a053071",
+    "maintained_source_sha256": "fefda1c5107ccd6bfbd6403b163c968fe5a999fd37d6c9c7e2193341a6e54265",
+    "source_digest_method": "SHA-256 over sorted package-root-relative filenames, each followed by NUL, lower-case SHA-256 hex of the file bytes, and LF. Include the output.cpp adapter. The import sets come from ReplacementCmd.setup.json and ElfTheory.setup.json using the grouping in research/measure-theory.py.",
+    "fresh_binary_sha256": "0d8a554b4748edf4fc36c7d5f6025b4d1b4025926901b0602a7b5ba645d32000",
+    "verification": "In a clean archive of the base, apply the three recorded patches, run lake build patchelf-theory ElfTheory, then run copied-pool-compat.py against that freshly built package. The executable matched the full-suite binary byte-for-byte; the reconstructed old setter equality compiled with warnings treated as errors."
+  }
+}
