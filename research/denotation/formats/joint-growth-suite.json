@@ -1,0 +1,134 @@
+{
+  "native_sha256": "1b5fba99b4a7ff7a8c6ba562aa2d25221b1ca78f90fa4d60481408b611fda60f",
+  "runtime_sources": {
+    "JointGrowth.lean": "760596f9d76ba212ea0e01e1112f021aeb3be9b1c0c182cfe3c14b3b2c1127c2",
+    "JointRepeat.lean": "99b93525e32f2a15f8c6403448b99e55382770e7fd78993dcafd35dc5c1bffb7",
+    "ReplacementCmd.lean": "fb04fa7689e70d7270324f430182900d659ea13b4ab62616adb72324373b28dd"
+  },
+  "source": "research/denotation/formats/{joint-growth.patch,joint-growth-repeat.patch} in order on the d1c3d3250 bounded header trial",
+  "method": "One fresh run of independent-argv-suite.py::suite at pinned 2b4b49d36b62690860414dd127f567be4f1f3208 on AArch64. Rebuilt just the test fixtures in the exact prior absolute tree, installed this candidate as src/patchelf, and checked all four recorded fixture SHA-256 values before and after. No C++ or earlier Lean reruns. PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25; one nice 10 compilation job, normal make -C tests -j4 check at nice 10 on one CPU.",
+  "prior_assigned": "c071b1bec:research/denotation/formats/assigned-header-suite.json",
+  "prior_bounded": "51ac882ad:research/denotation/formats/bounded-header-suite.json",
+  "prior_bounded_script_map_digest": "beba5d2d7be936dd80b66049bfa338912aefda6701157f6239c81a01e06e47af",
+  "fresh_script_map_digest": "99cb0c4e2ac774f81b06ff9040316cd8499050487c30673e7655d7512d64b37e",
+  "mapping": "The prior bounded receipt reconstructs all 74 original verdicts. Apply exactly the following one change for this command. The 75 entries include two copies of empty-note.sh. Map digest is SHA-256 of UTF-8 sorted JSON using comma and colon separators.",
+  "changes_from_bounded": {
+    "no-rpath.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "fresh_totals": {
+    "ERROR": 0,
+    "FAIL": 29,
+    "PASS": 37,
+    "SKIP": 9,
+    "TOTAL": 75
+  },
+  "property_log": [
+    "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.CZodPp",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "native_no_rpath": {
+    "script": "no-rpath.sh prints the candidate’s own interpreter before legacy mixed SET, reprints the installed RUNPATH, then executes the modified file. The original executable’s interpreter already equals the requested /lib/ld-linux-aarch64.so.1; its RUNPATH was absent.",
+    "original_sha256": "c3f9ea25c220656aeaba12eacda4b49349a244b1ef6ab1a3ea2676d313b20963",
+    "requested_runpath": "/foo:/bar:/xxxxxxxxxxxxxxx",
+    "mixed_sha256": "85a99e29491bbbf6ec2448e2c7ae31682652b3c5c756c376cf07ad47d3715ffa",
+    "mixed_bytes": 197143,
+    "path_only_sha256": "1ac9dfda00eff9b2ff75ede01d36d43e9774635e0171dfdc1c2ae5ca9d90ffaf",
+    "path_only_bytes": 72320,
+    "actual_readers": "GNU readelf reported identical interpreter and requested RUNPATH; DT_STRTAB differs, 0x30000 in the mixed output and 0x8b4 after the singleton path SET. Both processes printed Hello world. Repeating the mixed request through the CLI on each of these two files produced its respective original bytes."
+  },
+  "fifteen_foreign_scripts": "Each regular prebuild script first ran --page-size 4096 --print-rpath INPUT. All 15 exited at this call with the empty-filename diagnostic; none reached the mixed edit. This is the observed first public action, separate from any available layout.",
+  "pie_powerpc": {
+    "source_sha256": "568f2ca54f06695973ec6114ba29a05e753eb28a663d5c3b5cdc344d3a27c303",
+    "first_actions": "Original --print-rpath returned empty. --print-interpreter on the tool yielded /lib/ld-linux-aarch64.so.1. The mixed --set-interpreter and --set-rpath on the PIE failed before its PHDR and LOAD alignment checks.",
+    "wire": "GNU readelf places both .interp and PT_INTERP at 0x134 with width 29. Original bytes are /lib/ld-uClibc.so.0 NUL /foo/bar NUL. Requested interpreter and terminator occupy 27 bytes. Width alone does not account for refusal.",
+    "separate_replay": {
+      "interp": {
+        "exit": 1,
+        "message": "patchelf-theory: interpreter and stack has no representation in the supported ELF domain",
+        "sentinel": true,
+        "output_sha256": null
+      },
+      "rpath": {
+        "exit": 1,
+        "message": "patchelf-theory: search path has no representation in the supported ELF domain",
+        "sentinel": true,
+        "output_sha256": null
+      },
+      "joint": {
+        "exit": 1,
+        "message": "patchelf-theory: interpreter and first RUNPATH has no representation in the supported ELF domain",
+        "sentinel": true,
+        "output_sha256": null
+      }
+    }
+  },
+  "historical_mixed_comparison": {
+    "source": "theory/tests/upstream-suite.json#released_terminal_trial and research/compact-editor/armhf-interpreter-prefix/joint-placement/separated-choice.md",
+    "measured_native": "a89e080f49eb9cb9c51e7a965b1ad46e619973c46d37b21d3870d6e6d3a24b21",
+    "totals": {
+      "ERROR": 0,
+      "FAIL": 28,
+      "PASS": 38,
+      "SKIP": 9,
+      "TOTAL": 75
+    },
+    "maintained_delta_on_its_base": "+339 lines and 18,187 bytes; prior mixed command refused an already-satisfied repeat on its marked source.",
+    "fixture_scope": "Historical observations from a different build path; all four compiled fixture fingerprints differ there. The seven named architecture cases use pinned tracked prebuilts. Historical selected and trial map digests verified before comparison.",
+    "common_gain_over_selected": [
+      "no-rpath.sh"
+    ],
+    "script_differences_historical_then_current": {
+      "empty-note.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "modify-execstack.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-gnu-hash.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "no-rpath-amd64.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "no-rpath-hurd-i386.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "no-rpath-i386.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "no-rpath-kfreebsd-amd64.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "no-rpath-kfreebsd-i386.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "no-rpath-mips.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "no-rpath-mipsel.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "print-execstack.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "set-interpreter-short.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    }
+  }
+}
