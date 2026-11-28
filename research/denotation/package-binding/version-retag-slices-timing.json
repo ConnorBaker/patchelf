@@ -1,0 +1,88 @@
+{
+  "processor": 19,
+  "nice": 12,
+  "warmups_per_executable": 1,
+  "order": "All permutations of [broader, pointwise, slices], twice. Child times are user plus system.",
+  "operation": "--set-rpath, reversing the two original directories, --output, named fresh path, original library",
+  "library": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib/libstdc++.so.6.0.36",
+  "requester": "/nix/store/km0f550sa5nd6shh8p4zham7ayjggvlq-nix-pgo-2.37.0pre20261123_6bc0ca8/bin/nix",
+  "binding_counts": "total, GLIBCXX, CXXABI. Count bindings from that executable to the edited libstdc++.",
+  "native_sha256": {
+    "broader": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+    "pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+    "slices": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142"
+  },
+  "source": "581148a57cedf7132c2b22ccc46b40f38a10946e8b12490e9e42e22085f7e126",
+  "output": "b517c5be625d529f4d07d785959786469a8b2498ccd729c057444006e8feaf3d",
+  "load": [
+    66.2822265625,
+    90.93896484375,
+    69.65087890625
+  ],
+  "bindings": {
+    "broader": [
+      202,
+      166,
+      28
+    ],
+    "pointwise": [
+      202,
+      166,
+      28
+    ],
+    "slices": [
+      202,
+      166,
+      28
+    ]
+  },
+  "timings_ms": {
+    "broader": [
+      94.184,
+      95.143,
+      92.846,
+      91.68,
+      94.232,
+      99.252,
+      96.117,
+      95.653,
+      97.779,
+      97.749,
+      98.566,
+      99.588
+    ],
+    "pointwise": [
+      104.195,
+      106.006,
+      108.698,
+      105.371,
+      108.059,
+      107.037,
+      108.768,
+      103.544,
+      109.848,
+      109.631,
+      110.906,
+      109.201
+    ],
+    "slices": [
+      93.567,
+      92.703,
+      93.595,
+      97.486,
+      97.123,
+      97.104,
+      96.674,
+      96.036,
+      96.52,
+      98.042,
+      96.729,
+      98.355
+    ]
+  },
+  "median_ms": {
+    "broader": 95.885,
+    "pointwise": 108.3785,
+    "slices": 96.70150000000001
+  }
+}
