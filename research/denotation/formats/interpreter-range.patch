@@ -1,0 +1,146 @@
+--- a/theory/HeaderRoles.lean
++++ b/theory/HeaderRoles.lean
+@@ -149,18 +149,13 @@
+     t.pointer.all (fun (_,name,_) => view.read pos (pos+name.size+1) == name.push 0))
+   return ws
+ 
+-/-- A bounded search does not materialize the bytes of a LOAD as a list of offsets. -/
+-def scan (offer : Nat → Option α) : Nat → Nat → Option α
+-  | 0, _ => none
+-  | left+1, i => (offer i).orElse fun _ => scan offer left (i+1)
+-
+ def Task.choose (t : Task) (src : ByteArray) : Option Writes := do
+   let some (p,name,oldPos) := t.pointer | t.offer src 0 0
+   let loads := t.ps.toList.filter (fun l => l.kind == 1 && l.info &&& 4 != 0)
+   let atPos := fun (l : Entry) i => t.offer src i (l.va+(i-l.file.pos))
+   let nominal := fun (l : Entry) => if l.file.covers ⟨p.file.pos,name.size+1⟩ then atPos l p.file.pos else none
+-  let search := fun (l : Entry) => scan (fun i => if src[i]? == some (name[0]?.getD 0) then atPos l i else none)
+-    l.file.len l.file.pos
++  let search := fun (l : Entry) => (l.file.pos...l.file.stop).iter.findSome? fun i =>
++    if src[i]? == some (name[0]?.getD 0) then atPos l i else none
+   (t.offer src oldPos p.va).orElse fun _ => (loads.findSome? nominal).orElse fun _ => loads.findSome? search
+ 
+ /-- Offers at a LOAD end and at the first aligned gap beyond original subscribers.
+--- a/theory/HeaderRolesSource.lean
++++ b/theory/HeaderRolesSource.lean
+@@ -2,25 +2,6 @@
+ 
+ namespace HeaderRoles
+ open Editor Header
+-
+-private theorem possible (a : Option α) (b : Unit → Option α) :
+-    (a.orElse b).isSome ↔ a.isSome ∨ (b ()).isSome := by
+-  cases a <;> simp [Option.orElse]
+-
+-theorem scan_iff (offer : Nat → Option α) (n start : Nat) :
+-    (scan offer n start).isSome ↔ ∃ i, start ≤ i ∧ i < start+n ∧ (offer i).isSome := by
+-  induction n generalizing start with
+-  | zero => simp [scan]; omega
+-  | succ n ih =>
+-    rw [scan,possible,ih]
+-    constructor
+-    · rintro (h | ⟨i,lo,hi,h⟩)
+-      · exact ⟨start,by omega,by omega,h⟩
+-      · exact ⟨i,by omega,by omega,h⟩
+-    · rintro ⟨i,lo,hi,h⟩
+-      by_cases e : i = start
+-      · exact Or.inl (e ▸ h)
+-      · exact Or.inr ⟨i,by omega,by omega,h⟩
+ 
+ /-- Source-only availability of the shared registered-wire selector. -/
+ theorem Task.source_available {src name : ByteArray} {t : Task} {p l : Entry} {oldPos i : Nat}
+@@ -29,13 +10,13 @@
+     (within : l.file.pos ≤ i ∧ i < l.file.stop) (source : src[i]? = some (name[0]?.getD 0) ∨ i = p.file.pos ∧ l.file.covers ⟨i,name.size+1⟩)
+     (offered : (t.offer src i (l.va+(i-l.file.pos))).isSome) :
+     (t.choose src).isSome := by
+-  simp only [Task.choose,interpRow,possible,List.findSome?_isSome_iff]
++  simp only [Task.choose,interpRow,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true,List.findSome?_isSome_iff]
+   right
+   rcases source with first | ⟨rfl,covers⟩
+   · right
+     refine ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,?_⟩
+-    apply (scan_iff ..).mpr
+-    exact ⟨i,within.1,within.2,by simpa [first] using offered⟩
++    rw [← Std.Iter.findSome?_toList, List.findSome?_isSome_iff]
++    exact ⟨i,by simpa [Std.Rco.mem_toList_iff_mem,Std.Rco.mem_iff] using within,by simpa [first] using offered⟩
+   · left
+     exact ⟨l,List.mem_filter.mpr ⟨load,by simp [readable.1,readable.2]⟩,by simpa [covers] using offered⟩
+ 
+@@ -51,7 +32,7 @@
+     ∃ out, edit src interp bit = some out := by
+   obtain ⟨ws,h⟩ := Option.isSome_iff_exists.mp (t.source_available interpRow load readable within source offered)
+   apply Option.isSome_iff_exists.mp
+-  apply (possible _ _).mpr
++  simp only [edit,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true]
+   rcases representation with rfl | ⟨e,n,rfl,rfl,rfl,member⟩
+   · left
+     apply List.findSome?_isSome_iff.mpr
+@@ -104,18 +85,6 @@
+   OldStorage.emit_keeps _ _ _ _ (offer_reads ptr offer).1 mem bound
+ end
+ 
+-private theorem picked {a : Option α} {b : Unit → Option α} (hit : a.orElse b = some x) :
+-    a = some x ∨ b () = some x := by cases a <;> simp_all [Option.orElse]
+-
+-private theorem scan_hit (f : Nat → Option α) (n i : Nat) (hit : scan f n i = some x) :
+-    ∃ j, f j = some x := by
+-  induction n generalizing i with
+-  | zero => contradiction
+-  | succ n ih =>
+-    rcases picked hit with h | h
+-    · exact ⟨i,h⟩
+-    · exact ih (i+1) h
+-
+ /-- The actual winner, including an earlier one than the given source witness,
+     retains the complete wire at its elected source. -/
+ theorem chosen_wire {src : ByteArray} {t : Task} {p : Entry} {name : ByteArray} {oldPos : Nat}
+@@ -126,14 +95,14 @@
+   suffices h : ∃ i a, t.offer src i a = some ws by
+     obtain ⟨i,a,ok⟩ := h
+     exact ⟨i,a,ok,offered_wire ptr ok⟩
+-  simp only [Task.choose,ptr] at hit
+-  rcases picked hit with ok | more
++  simp only [Task.choose,ptr,Option.orElse_eq_or,Option.or_eq_some_iff] at hit
++  rcases hit with ok | ⟨_,more⟩
+   · exact ⟨_,_,ok⟩
+-  rcases picked more with nominal | later
++  rcases more with nominal | ⟨_,later⟩
+   · obtain ⟨l,_,hl⟩ := List.exists_of_findSome?_eq_some nominal
+     split at hl <;> first | exact ⟨_,_,hl⟩ | contradiction
+   · obtain ⟨l,_,hl⟩ := List.exists_of_findSome?_eq_some later
+-    obtain ⟨j,hj⟩ := scan_hit _ _ _ hl
++    obtain ⟨j,_,hj⟩ := List.exists_of_findSome?_eq_some (Std.Iter.findSome?_toList.trans hl)
+     split at hj <;> first | exact ⟨_,_,hj⟩ | contradiction
+ 
+ end HeaderRoles
+--- a/theory/JointGrowth.lean
++++ b/theory/JointGrowth.lean
+@@ -38,7 +38,7 @@
+   let (o,pool) ← FirstPath.original? mid path
+   guard (sameSource old o)
+   let area : Area := ⟨whereAt.2,wire.size+1⟩
+-  [false,true].findSome? fun inFile => (List.range o.root.programs.size).findSome? fun i => do
++  [false,true].findSome? fun inFile => (0...o.root.programs.size).iter.findSome? fun i => do
+     let r ← FirstPath.candidate? o pool path [area] i inFile
+     guard (license old ws r.val)
+     return r.val.output
+--- a/theory/JointGrowthSource.lean
++++ b/theory/JointGrowthSource.lean
+@@ -36,7 +36,7 @@
+   change ((origins t).findSome? (first old t wire path)).isSome
+   apply List.findSome?_isSome_iff.mpr
+   refine ⟨atVA,origin,?_⟩
+-  simp [first,assigned,phase,sameSource,same.1,same.2.1,same.2.2.1,same.2.2.2.1,same.2.2.2.2,guard]
++  simp [first,← Std.Iter.findSome?_toList,Std.Rco.toList_iter,← List.range_eq_toList_rco,assigned,phase,sameSource,same.1,same.2.1,same.2.2.1,same.2.2.2.1,same.2.2.2.2,guard]
+   cases inFile with
+   | false => exact Or.inl ⟨i,member,by simp [ch,mix]⟩
+   | true => exact Or.inr ⟨i,member,by simp [ch,mix]⟩
+@@ -70,7 +70,7 @@
+   obtain ⟨⟨o,_⟩,_,h⟩ := Option.bind_eq_some_iff.mp h
+   obtain ⟨_,_,h⟩ := Option.bind_eq_some_iff.mp h
+   obtain ⟨_,_,h⟩ := List.exists_of_findSome?_eq_some h
+-  obtain ⟨_,_,h⟩ := List.exists_of_findSome?_eq_some h
++  obtain ⟨_,_,h⟩ := List.exists_of_findSome?_eq_some (Std.Iter.findSome?_toList.trans h)
+   obtain ⟨p,_,h⟩ := Option.bind_eq_some_iff.mp h
+   by_cases paid : license old ws p.val
+   · simp [paid,guard] at h
