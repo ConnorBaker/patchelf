@@ -1,0 +1,109 @@
+"""AArch64 GNU/Linux, GNU ld and cc. Give one or more ordinary patchelf binaries."""
+import ctypes
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+def observe():
+    lib = ctypes.CDLL(str(Path("provider.so").resolve()))
+    ld = ctypes.CDLL(None)
+    ld.dlvsym.argtypes = [ctypes.c_void_p,ctypes.c_char_p,ctypes.c_char_p]
+    ld.dlvsym.restype = ctypes.c_void_p
+    values = []
+    for version in (b"V1",b"V2"):
+        p = ld.dlvsym(lib._handle,b"api",version)
+        values.append(ctypes.CFUNCTYPE(ctypes.c_int)(p)() if p else None)
+    print(lib.api(),*values)
+    try:
+        print(ctypes.CDLL(str(Path("consumer.so").resolve())).call())
+    except OSError as exc:
+        assert "undefined symbol: api, version V1" in str(exc)
+        print("missing api@V1")
+
+
+def main(work, tools):
+    os.chdir(work)
+    def cc(code, out, *args):
+        subprocess.run(["cc","-shared","-nostdlib","-fPIC","-Wl,--hash-style=gnu",*args,
+                        "-x","c","-","-o",out],input=code,text=True,check=True)
+    Path("old").mkdir()
+    Path("new").mkdir()
+    cc("int marker(void){return 97;}","old/libmarker.so","-Wl,-soname,libmarker.so")
+    Path("new/libmarker.so").write_bytes(Path("old/libmarker.so").read_bytes())
+    Path("versions").write_text("V1 {global: api;}; V2 {global: extra; local: *;} V1;\n")
+    cc("int api(void){return 35;} int extra(void){return 88;}","provider.so","-Lold",
+       "-Wl,--version-script=versions,-soname,provider.so,--disable-new-dtags,-rpath,$ORIGIN/old,--no-as-needed","-lmarker")
+    cc('extern int api(void); __asm__(".symver api,api@V1"); int call(void){return api();}',"consumer.so",
+       "-Wl,-rpath,$ORIGIN,--no-as-needed","-L.","-l:provider.so")
+    src = bytearray(Path("provider.so").read_bytes())
+    assert b"There are no relocations" in subprocess.check_output(["readelf","-Wr","provider.so"])
+    assert b"api@V1" in subprocess.check_output(["readelf","-Wr","consumer.so"])
+    rows = lambda fmt,offset,size,count: [struct.unpack_from(fmt,src,offset+i*size) for i in range(count)]
+    u = lambda fmt,offset: struct.unpack_from(fmt,src,offset)[0]
+    ps = rows("<IIQQQQQQ",u("<Q",32),56,u("<H",56))
+    ss = rows("<IIQQQQIIQQ",u("<Q",40),64,u("<H",60))
+    d, = (r for r in ps if r[0] == 2)
+    tags = {u("<Q",i):i for i in range(d[2],d[2]+d[5],16)}
+    sym, = (r for r in ss if r[1] == 11)
+    pool = ss[sym[6]][4]
+    ordinal, = (i for i in range(sym[5]//24) if src.startswith(b"api\0",pool+u("<I",sym[4]+24*i)))
+    vers, = (r for r in ss if r[1] == 0x6fffffff)
+    names, = (r for r in ss if r[1] == 0x6ffffffd)
+    assert ordinal == 1 and u("<H",vers[4]+2*ordinal) == 2
+    pos = names[4]
+    while True:
+        index, advance = u("<H",pos+4),u("<I",pos+16)
+        if index in (2,3):
+            struct.pack_into("<H",src,pos+4,{2:15,3:29}[index])
+        if advance == 0:
+            break
+        pos += advance
+    start = tags[15]-2*ordinal
+    src[vers[4]:vers[4]+vers[5]] = src[start:start+vers[5]]
+    Path("disjoint").write_bytes(src)
+    struct.pack_into("<Q",src,tags[0x6ffffff0]+8,d[3]+start-d[2])
+    Path("alias").write_bytes(src)
+
+    def check(file, changed):
+        Path("provider.so").write_bytes(Path(file).read_bytes())
+        for eager in (False,True):
+            env = {k:v for k,v in os.environ.items() if k not in ("LD_PRELOAD","LD_LIBRARY_PATH","LD_BIND_NOW")}
+            if eager:
+                env["LD_BIND_NOW"] = "1"
+            result = subprocess.check_output([sys.executable,script,"--observe"],text=True,env=env)
+            assert result == ("35 None 35\nmissing api@V1\n" if changed else "35 35 None\n35\n"), result
+    for tool in tools:
+        def edit(src, dst, *flags):
+            subprocess.run([tool,*flags,"--set-rpath","$ORIGIN/new","--output",dst,src],check=True)
+            assert subprocess.check_output([tool,"--print-rpath",dst]) == b"$ORIGIN/new\n"
+        for name in ("disjoint","alias"):
+            check(name,False)
+            edit(name,"out")
+            check("out",name == "alias")
+        edit("out","repeated")
+        assert Path("out").read_bytes() == Path("repeated").read_bytes()
+        edit("alias","forced","--force-rpath")
+        check("forced",False)
+        # The complete original version array is already present in the declared
+        # section of this same emitted file. Redirect the pointer to that copy.
+        good = bytearray(Path("out").read_bytes())
+        assert u("<Q",tags[0x6ffffff0]) == struct.unpack_from("<Q",good,tags[0x6ffffff0])[0]
+        struct.pack_into("<Q",good,tags[0x6ffffff0]+8,vers[3])
+        Path("repair").write_bytes(good)
+        check("repair",False)
+        print(f"{tool}: original/disjoint/forced/repaired api@V1=35, converted alias api@V2=35, api@V1 absent")
+
+
+if __name__ == "__main__":
+    script = Path(__file__).resolve()
+    if sys.argv[1:] == ["--observe"]:
+        observe()
+    else:
+        assert sys.argv[1:], "supply the ordinary editor executable"
+        tools = [Path(arg).resolve() for arg in sys.argv[1:]]
+        with TemporaryDirectory(prefix="elf-export-version-") as work:
+            main(work,tools)
