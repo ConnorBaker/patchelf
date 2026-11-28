@@ -1,0 +1,22 @@
+--- a/PoolAssignment.lean
++++ b/PoolAssignment.lean
+@@ -0,0 +1 @@
++import PoolAssignmentSource
+@@ -49 +50 @@
+-    (l : NeededRead.Layout) (expected : List VersionOwners.Observation) (changes : Writes) (suffix : ByteArray) (extra : List Area) (mode idx : Nat) : Option (Nat × ByteArray) := do
++    (l : NeededRead.Layout) (joint : Option PoolAssignmentSource.Names) (expected : List VersionOwners.Observation) (changes : Writes) (suffix : ByteArray) (extra : List Area) (mode idx : Nat) : Option (Nat × ByteArray) := do
+@@ -93,2 +94,9 @@
+-  let m ← VersionOwners.Runtime.route out
+-  guard (VersionOwners.observeWith (some m) (·.name out) == some expected)
++  let m ← match joint with
++    | some n => do
++      let slot := g.named.file.pos+(o.rows.length-1)*(2*f.width)+f.width
++      let result ← PoolAssignmentSource.publication src ws l pool.file ⟨pos,blob.size⟩ ⟨slot,f.width⟩ n
++      pure result.val
++    | none => do
++      let m ← VersionOwners.Runtime.route out
++      guard (VersionOwners.observeWith (some m) (·.name out) == some expected)
++      pure m
+@@ -135 +143 @@
+-    let (p,out) ← attempt src o pool l expected writes suffix extra tried i
++    let (p,out) ← attempt src o pool l (path.bind fun h => rename.map fun (old,n) => ⟨h,old,n⟩) expected writes suffix extra tried i
