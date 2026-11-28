@@ -1,0 +1,112 @@
+"""Compare a section's displayed name, its stored string, and the running loader."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import tempfile
+
+
+def directories(data):
+    assert data[:6] == b"\x7fELF\x02\x01", "requires a little-endian ELF64 host"
+    ph, sh = struct.unpack_from("<QQ", data, 32)
+    pe, pn, se, sn, ni = struct.unpack_from("<5H", data, 54)
+    progs = [(p, struct.unpack_from("<II6Q", data, p)) for p in range(ph, ph+pe*pn, pe)]
+    secs = [(p, struct.unpack_from("<IIQQQQIIQQ", data, p)) for p in range(sh, sh+se*sn, se)]
+    names = secs[ni][1][4]
+    return (next(pair for pair in progs if pair[1][0] == 3),
+            {bytes(data[names+s[0]:]).split(b"\0", 1)[0]: (p, s) for p, s in secs})
+
+
+GUEST = """
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <link.h>
+#include <sys/auxv.h>
+#include <unistd.h>
+__attribute__((used,section(".second"))) static const char spelling[] = OLD;
+int main(int argc, char **argv) {
+    if (argc != 2 || unlink(argv[1])) return 10;
+    void *h = dlopen(argv[1], RTLD_NOLOAD | RTLD_NOW);
+    struct link_map *map;
+    if (!h || dlinfo(h, RTLD_DI_LINKMAP, &map)) return 11;
+    return map->l_addr != getauxval(AT_BASE);
+}
+"""
+
+
+def check(binary, temp, counted_only):
+    env = os.environ | {"LC_ALL": "C"}
+    host = Path("/usr/bin/true").read_bytes()
+    _, seg = directories(host)[0]
+    loader = Path(os.fsdecode(host[seg[2]:seg[2]+seg[5]-1])).resolve(strict=True)
+    old, new = temp/"long-interpreter", temp/"ld"
+    src, out, corrected, shared = [temp/k for k in ("source", "out", "corrected", "shared")]
+    subprocess.run(["/usr/bin/cc", "-x", "c", "-Os", "-s", "-Wl,--build-id=none",
+                    "-Wl,--dynamic-linker="+str(old), "-DOLD="+json.dumps(str(old)),
+                    "-o", src, "-", "-ldl"], input=GUEST.encode(), check=True, env=env)
+    data = bytearray(src.read_bytes())
+    (p, _), sec = directories(data)
+    second, loc = sec[b".second"]
+    named, label = sec[b".interp"]
+    assert loc[4] != label[4] and data[loc[4]:loc[4]+loc[5]] == os.fsencode(old)+b"\0"
+    # The linker allocated this storage in a LOAD. PT_INTERP now owns its bytes.
+    struct.pack_into("<5Q", data, p+8, loc[4], loc[3], loc[3], loc[5], loc[5])
+    struct.pack_into("<Q", data, second+32, 0)
+    src.write_bytes(data)
+
+    def observe(file, path):
+        path.symlink_to(loader)
+        subprocess.run([file, path], check=True, env=env)
+        assert not path.exists()
+        try:
+            subprocess.run([file, path], check=True, env=env)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError("kernel opened a withdrawn interpreter")
+        printed = subprocess.check_output([binary, "--print-interpreter", file], env=env).rstrip(b"\n")
+        dump = subprocess.check_output(["/usr/bin/readelf", "-p", ".interp", file], env=env)
+        stored, = re.findall(rb"^\s*\[\s*0\]\s+([^\n]*)", dump, re.M)
+        assert printed == os.fsencode(path)
+        return stored
+
+    assert observe(src, old) == os.fsencode(old)
+    subprocess.run([binary, "--set-interpreter", new, "--output", out, src], check=True, env=env)
+    out.chmod(0o755)
+    actual = observe(out, new)
+    b = bytearray(out.read_bytes())
+    (_, interp), sections = directories(b)
+    sh, s = sections[b".interp"]
+    assert sh == named and s[5] == len(os.fsencode(new))+1
+    last = s[4]+s[5]-1
+    assert b[last] == (ord("n") if counted_only else 0)
+    assert actual == os.fsencode(new)+(b"n" if counted_only else b"")
+    print("trial named final byte", b[last], "section suffix", actual[len(os.fsencode(new)):])
+    fixed = b.copy()
+    fixed[last] = 0
+    corrected.write_bytes(fixed)
+    corrected.chmod(0o755)
+    assert observe(corrected, new) == os.fsencode(new)
+    # A different equation solution keeps the original last byte at its address.
+    assert b[interp[2]:interp[2]+s[5]] == os.fsencode(new)+b"\0"
+    original_end = label[4]+s[5]-1
+    assert data[original_end] == ord("n") and original_end == last
+    b[original_end] = data[original_end]
+    struct.pack_into("<QQ", b, sh+16, interp[3], interp[2])
+    shared.write_bytes(b)
+    shared.chmod(0o755)
+    assert observe(shared, new) == os.fsencode(new)
+    print("one-byte correction and shared named/nominal spelling each passed the three consumers")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--counted-only", action="store_true",
+                        help="verify the historical trial whose section ends in 'n'")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="i", dir="/tmp") as t:
+        check(args.binary.resolve(), Path(t), args.counted_only)
