@@ -1,0 +1,67 @@
+--- a/theory/ElfTheory/Addition.lean
++++ b/theory/ElfTheory/Addition.lean
+@@ -573,9 +573,9 @@
+   else none
+ 
+ def addWithCache? (src : ByteArray) (ns : List ByteArray) :=
+-  if ns.isEmpty || (ResolutionNote.inspect src).toOption.all (fun v => v.named.isNone && v.runtime.isEmpty) then
+-    add? src ns
+-  else invalidateWith? src (dependencySchedule? · ns)
++  add? src ns <|> do
++    guard (!ns.isEmpty && ResolutionNote.marked src)
++    invalidateWith? src (dependencySchedule? · ns)
+ 
+ def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
+   match ← pathAction? src name force with
+@@ -683,6 +683,9 @@
+ theorem invalidated_notes (selected : invalidated? src name force = some out) :
+     OccurrenceErase.remaining src = some (ResolutionNote.state out) := invalidateWith_notes selected
+ 
++theorem addWithCache_prior (first : add? src ns = some out) : addWithCache? src ns = some out := by
++  simp [addWithCache?,first]
++
+ private theorem marked_startup {s : Removal.Original src} (read : ResolutionNote.inspect src = .ok v)
+     (live : ¬ (v.named = none ∧ v.runtime = [])) :
+     Removal.protected? src s.root s.rows s.rows true = none := by
+@@ -690,22 +693,21 @@
+     Except.toOption]
+   split <;> first | rfl | split <;> rfl
+ 
+-theorem addWithCache_prior (first : add? src ns = some out) : addWithCache? src ns = some out := by
++/-- The prior row chooser needs an original startup license even for an already resident name. -/
++theorem unavailable (o : Removal.Original src)
++    (blocked : Removal.protected? src o.root o.rows o.rows true = none) : add? src ns = none := by
+   cases h : prepare? src ns with
+-  | none => simp [add?,h] at first
++  | none => simp [add?,h]
+   | some p =>
+-    cases read : ResolutionNote.inspect src with
+-    | error e => simpa [addWithCache?,read,Except.toOption] using first
+-    | ok v =>
+-      by_cases absent : v.named = none ∧ v.runtime = []
+-      · simpa [addWithCache?,read,Except.toOption,absent.1,absent.2] using first
+-      · have seen := p.input.startup
+-        change (Removal.protected? src p.input.original.root p.input.original.rows p.input.original.rows true).isSome = true at seen
+-        simp [marked_startup read absent] at seen
++    have same := Option.some.inj (p.input.original.selected.symm.trans o.selected)
++    have seen := p.input.startup
++    rw [same] at seen
++    change (Removal.protected? src o.root o.rows o.rows true).isSome = true at seen
++    simp [blocked] at seen
+ 
+ /-- On the projected erasure, any winning plan must satisfy the original subscribers and
+     preserve the residual NOTE observation. Its dependency readings come from the row inverse. -/
+-theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
++theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false ∧ ResolutionNote.marked src = true)
+     (inspected : ResolutionNote.inspect src = .ok cache) (present : ¬ (cache.named = none ∧ cache.runtime = []))
+     (erase : Writes) (plan : (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption = some (erase,ignored))
+     (target : OccurrenceErase.remaining src = some (ResolutionNote.state (View.schedule src erase)))
+@@ -732,7 +734,7 @@
+     simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
+   have same : p.input.original = f := Option.some.inj (p.input.original.selected.symm.trans f.selected)
+   refine ⟨_,areas,p.input.writes,p.rows.after,?_,rfl,?_,invalidateWith_notes combined,sites,?_⟩
+-  · simp [addWithCache?,active,inspected,Except.toOption,present,combined]
++  · simp [addWithCache?,unavailable o (marked_startup inspected present),active,combined,guard]
+   · rw [equal,p.rows.realizes.2.2.1,p.lines,same,← lines]
+     rfl
+   · exact fun a m => OldStorage.emit_keeps src _ _ a paid m (bound a m)

@@ -85,7 +85,46 @@ private def labelVeto (src out : ByteArray) : Option Unit := do
   guard ((rejects (enrolled ++ i.bound.routing)).isEmpty && rejects extra == [labels] &&
     !Removal.licensed i.bound i.raw extra)
 
+open Editor
+private theorem ok {x : Except String α} (h : x.toOption = some y) : x = .ok y := by cases x <;> simp_all [Except.toOption]
+/-- Certify the prospective erasure and the actual winning row schedule from the source alone. -/
+private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool × PLift (∃ out, Addition.addWithCache? src ns = some out ∧
+    OccurrenceErase.remaining src = some (ResolutionNote.state out))) := do
+  let o ← Removal.original? src
+  let ⟨(e,_),er⟩ ← ((ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption).attach
+  let mid := emit src e
+  let f ← Removal.original? mid
+  let cap ← fromFile mid ns
+  let ⟨p,win⟩ ← (Addition.prepare? mid ns).attach
+  let ws := e ++ p.input.writes
+  let ⟨areas,sites⟩ ← (Removal.subscribers? src o.root o.rows (Addition.targets ws)).attach
+  let ⟨cache,inspected⟩ ← (ResolutionNote.inspect src).toOption.attach
+  let ⟨target,read⟩ ← (OccurrenceErase.remaining src).attach
+  if active : ns.isEmpty = false ∧ ¬ (cache.named = none ∧ cache.runtime = []) then
+    if agrees : target = ResolutionNote.state (View.schedule src e) then
+      if link : o.rows = f.rows ∧ o.tables = f.tables ∧ o.lines = f.lines ∧ o.root.named.file = f.root.named.file ∧
+          o.root.runtime.va = f.root.runtime.va ∧ LoadMapping.agrees o.root.programs f.root.programs then
+        if paid : ResolutionNote.state (View.schedule mid p.input.writes) = ResolutionNote.state mid ∧
+            (∀ a ∈ areas, a.stop ≤ src.size) ∧ preserves src areas ws then
+          let rawNotes := (ResolutionNote.noteState mid.size).spans mid
+          return (preserves mid rawNotes p.input.writes, ⟨by
+            have cert := Addition.add_cached_from o active.1 (ok inspected) active.2 e er (read.trans (congrArg some agrees)) f
+              link.1 link.2.1 link.2.2.1 link.2.2.2.1 link.2.2.2.2.1 link.2.2.2.2.2 cap.down (by
+                intro q selected
+                cases Option.some.inj (win.symm.trans selected)
+                exact ⟨paid.1,areas,sites,paid.2⟩)
+            obtain ⟨out,_,_,_,chosen,_,_,notes,_⟩ := cert
+            exact ⟨out,chosen,notes⟩⟩)
+        else none
+      else none
+    else none
+  else none
+
 def main : List String → IO UInt32
+  | "--cached-add" :: file :: names => do
+    let some (raw,_) := cachedSource (← IO.FS.readBinFile file) (names.map String.toUTF8) | return 1
+    IO.println s!"original NOTE trace bytes retained: {raw}"
+    return 0
   | ["--label-trace",original,manual] => do
     return if (labelVeto (← IO.FS.readBinFile original) (← IO.FS.readBinFile manual)).isSome then 0 else 1
   | "--shrink" :: file :: allowed :: found => do
