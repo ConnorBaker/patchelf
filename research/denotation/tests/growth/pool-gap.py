@@ -52,7 +52,27 @@ print(d.call(), getattr(d,'old.so')(), c.string_at(a[1]+968,1)[0])"""
     return tuple(map(int,subprocess.check_output([sys.executable,"-c",child,file],env=env).split()))
 
 
-def check(work, tool, upstream):
+def public_gap(work, original, stock, name, theory, upstream):
+    """Run the source implication and independently observe the elected ordinary output."""
+    tool = theory / ".lake/build/bin/patchelf-theory"
+    pos, observed, later = (932,79,90) if original == stock else (969,0,0)
+    proof = Path(__file__).resolve().with_name("GapSource.lean")
+    resource = subprocess.check_output(["lake","env","lean","--run",proof,original,name],cwd=theory)
+    assert resource.strip() == f"some ({pos}, 67728)".encode(), resource
+    out = common["published"](tool,original,["--set-rpath",name],"ordinary.so")
+    assert out.stat().st_size == 67728 and common["roots"](out.read_bytes())[-2] == pos
+    assert subprocess.check_output([tool,"--print-rpath",out]).rstrip(b"\n") == name
+    assert common["live"](out,original,31) and watch(out) == (31,46,observed)
+    args = ["--replace-needed","libold.so","box"]
+    next_file = common["published"](upstream,out,args,"following.so")
+    assert common["live"](next_file,original,79) and watch(next_file) == (79,46,later)
+    unchanged = work/"unpublished"
+    assert subprocess.run([tool,*args,"--output",unchanged,out],capture_output=True).returncode == 1
+    assert not unchanged.exists()
+    print(original.name,"certified and ordinary",pos,"original VA968",observed,"after upstream",later)
+
+
+def check(work, tool, upstream, theory=None):
     stock = common["build"](work)
     name = (b"$ORIGIN:" + b"a:"*4335)[:4335]
     raw = bytearray(stock.read_bytes())
@@ -64,6 +84,8 @@ def check(work, tool, upstream):
     enrolled.write_bytes(raw)
     for original in [stock,enrolled]:
         assert watch(original,True) == (31,46,0) and common["live"](original,original,31)
+        if theory:
+            public_gap(work,original,stock,name,theory,upstream)
         for addr, observed, later in [(932,79,90),(4096,0,0)]:
             neutral = place(original,name,addr,work/"neutral.so")
             out = common["published"](tool,neutral,["--set-rpath",name],"edited.so")
@@ -78,11 +100,27 @@ def check(work, tool, upstream):
             assert fail.returncode == 1 and not (work/"declined").exists()
             print(original.name, "pool", addr, "watch", observed, "after upstream", later)
 
+    if theory:
+        raw = bytearray(stock.read_bytes())
+        assert raw[932] == 0
+        raw[932] = 1
+        occupied = work/"occupied.so"
+        occupied.write_bytes(raw)
+        assert watch(occupied,True) == (31,46,0)
+        candidate = theory/".lake/build/bin/patchelf-theory"
+        dest = work/"unsupplied.so"
+        assert subprocess.run([candidate,"--set-rpath",name,"--output",dest,occupied],capture_output=True).returncode == 1
+        assert not dest.exists()
+        neutral = place(occupied,name,4096,work/"late.so")
+        good = common["published"](candidate,neutral,["--set-rpath",name],"late-edited.so")
+        assert good.read_bytes()[932] == 1 and common["live"](good,occupied,31) and watch(good) == (31,46,0)
+
 
 if __name__ == "__main__":
     opts = argparse.ArgumentParser(description=__doc__)
     opts.add_argument("tool",type=Path)
     opts.add_argument("upstream",type=Path)
+    opts.add_argument("--theory",type=Path,help="add ordinary gap publication and original-source proof from this built Lean project")
     args = opts.parse_args()
     with TemporaryDirectory(prefix="elf-gap-read-") as d:
-        check(Path(d),args.tool.resolve(),args.upstream.resolve())
+        check(Path(d),args.tool.resolve(),args.upstream.resolve(),args.theory.resolve() if args.theory else None)
