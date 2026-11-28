@@ -113,3 +113,16 @@ tool="$repo/editor/.lake/build/bin/patchelf"
 "$tool" --print-needed --rename-dynamic-symbols "$d/reverse" --output "$d/restored" "$d/all-many-syms-main/out"
 python3 -B "$probe/load-origin-worlds.py" "$tool" "$d/all-many-syms-main/out" "$d/all-libmany-syms.so/out"
 ```
+
+## Which weak bindings survive the two official maps?
+
+The official library has four AArch64 GLOB_DAT relocations through undefined weak symbols. The definitions-only map keeps their four spellings. The full map also appends `_special_suffix` to the imports. After `dlopen(RTLD_NOW)` in a fresh glibc process with the host libc, the original and definitions-only DSOs hold libc’s `__cxa_finalize` at module offset `0x3ffc8`. In the full-map DSO the same slot holds zero. The 2,000 exported function calls can still succeed. An installation promising to retain that binding also needs a provider for the translated query in the enrolled scope. [Pinned upstream map selection](../../../tests/rename-dynamic-symbols.sh) · [gABI symbol binding](https://gabi.xinuos.com/elf/05-symtab.html#symbol-binding) · [glibc AArch64 relocation](https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/aarch64/dl-machine.h#L169-L187)
+
+Holding the original numeric indices asks a separate question about the new string table. The relocations use symbol ordinals 3 through 6 and original indices 70, 44, 16 and 1. The first 85 bytes of the original table already realize all four names for the definitions-only map. With the full map and all four indices held, `__gmon_start___special_suffix` at index 1 requires byte 115 at position 16. The renamed `_ITM_deregisterTMCloneTable` at index 16 requires byte 95 there. This rules out any table satisfying those four additional numeric subscriptions. It gives the same finite coordinate consistency test used by the shared assignment theorem. [Decoded original and actual live slots](tests/weak-bindings.py) · [Assignment law](../../../theory/ElfTheory/Coordinates.lean)
+
+Run this on the original library and the two provider outputs from the reproduction above. It verifies the names, the conflicting byte and the loaded pointer in an independent process for each DSO.
+
+```sh
+python3 -B "$probe/weak-bindings.py" "$d/up/tests/libmany-syms.so" \
+  "$d/live-libmany-syms.so/out" "$d/all-libmany-syms.so/out"
+```
