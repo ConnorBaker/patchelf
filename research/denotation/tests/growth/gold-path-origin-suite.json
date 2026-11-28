@@ -1,0 +1,486 @@
+{
+  "subject": "Ordinary long gold ADD, two-site retirement and bound pool reader on fitting-first selected source",
+  "base": "29d32351e965efd160b0beb28ad7feb7dfdb1f2b",
+  "whole_source": {
+    "manifest": "research/denotation/symbols/gnu-order-suite.json#/whole_source/{selected_full_paths,broader_full_paths}; all 118 base files checked byte-for-byte, LF count and byte size, including registered proofs and adapters",
+    "columns": [
+      "files",
+      "LF",
+      "bytes"
+    ],
+    "selected_baseline": [
+      60,
+      8231,
+      440235
+    ],
+    "broader_baseline": [
+      77,
+      7954,
+      448272
+    ],
+    "union_baseline": [
+      118,
+      14105,
+      784947
+    ],
+    "rebased_two_site": {
+      "base": "29d32351e965efd160b0beb28ad7feb7dfdb1f2b",
+      "role": "prior",
+      "patch_sha": {
+        "gold-dynamic-array.patch": "4ae930ce98804b2e31a56829973ad1399365201cc909c6df91f7f07d5b10b606",
+        "gold-dynamic-meaning.patch": "58328bd66cacf8f3b6bdd957e960252d20de23bb52dd9164740532d6c7950481",
+        "gold-path-retirement.patch": "a5129edfac9771c3ed99a8b52eace68b473bf114093689d70706011386785a53"
+      },
+      "changed_sources": {
+        "editor/Editor/Dynamic.lean": "51ee40f241bbef97316488cf4f9ab63b9de72818651dbe79620b0a9f11f48a72",
+        "editor/Editor/NamedDynamic.lean": "73e595d2a4705d45fe1eae3dddb443b67e1d8d0be22c3f7f3d9a453736ad42cd",
+        "theory/ElfTheory/Addition.lean": "d64735cfb0f5cbb06c2b4300190e0c62f56e2f2c4d24d7911799dee9912ba327",
+        "theory/ElfTheory/PathFitting.lean": "b257028b6eb777fcaa2f290ead0b47787dcecd8992568e120f6350db9c3fab3f",
+        "theory/ElfTheory/PoolUses.lean": "522fd6e3220080b216046063d004ebb03969e390f638c92a3c0ff434e7e3f3b6",
+        "theory/ElfTheory/Removal.lean": "caf5dbd1ebd9cd04823bd55918bd5a3e05d21363c6a12651b97e0143075f2308"
+      },
+      "selected": [
+        60,
+        8295,
+        444360
+      ],
+      "broader": [
+        77,
+        7959,
+        448488
+      ],
+      "distinct": [
+        118,
+        14156,
+        788316
+      ]
+    },
+    "binding_origin": {
+      "base": "29d32351e965efd160b0beb28ad7feb7dfdb1f2b",
+      "role": "final",
+      "patch_sha": "887c351557458fa9943c92870f534051961706e6605eb3807ccf4bb420d27c2c",
+      "changed_sources": {
+        "editor/Editor/Dynamic.lean": "51ee40f241bbef97316488cf4f9ab63b9de72818651dbe79620b0a9f11f48a72",
+        "editor/Editor/NamedDynamic.lean": "73e595d2a4705d45fe1eae3dddb443b67e1d8d0be22c3f7f3d9a453736ad42cd",
+        "theory/ElfTheory/Addition.lean": "5a00d94be9c926911b05319ba6b850c3881ab4f0c7f2c16d9f9e4b88a5efb661",
+        "theory/ElfTheory/PathFitting.lean": "34e4c4327938b7b082a9878acbd5da9ef0ccb4aee906f6a35aa0d273c15b1dc4",
+        "theory/ElfTheory/PoolUses.lean": "522fd6e3220080b216046063d004ebb03969e390f638c92a3c0ff434e7e3f3b6",
+        "theory/ElfTheory/Removal.lean": "caf5dbd1ebd9cd04823bd55918bd5a3e05d21363c6a12651b97e0143075f2308"
+      },
+      "selected": [
+        60,
+        8284,
+        443774
+      ],
+      "broader": [
+        77,
+        7959,
+        448488
+      ],
+      "distinct": [
+        118,
+        14145,
+        787730
+      ],
+      "patch_name": "research/denotation/tests/growth/gold-path-reservations.patch"
+    },
+    "pinned_cpp_sources": {
+      "automake_src_list": [
+        "src/patchelf.cc",
+        "src/elf.h",
+        "src/patchelf.h"
+      ],
+      "counts": [
+        3,
+        7968,
+        324207
+      ],
+      "detail": "Source files listed by pinned src/Makefile.am; C++ compile headers include the ELF constants; no Lean-style proof root charged or implied."
+    },
+    "binding_origin_scopes_files_lines_bytes_tree_sha256": {
+      "selected_runtime_w_adapter": [
+        52,
+        7422,
+        395123,
+        "f3c6f58b2f045cfbc0758e9776469e3ad46964fb5c1a61f1137f160014545df5"
+      ],
+      "broader_runtime_lean": [
+        24,
+        4608,
+        251277,
+        "a8634af53e609543551e27549f520cc0cd167b8a2487f1d249152a372a5f623b"
+      ],
+      "broader_registered_lean": [
+        72,
+        7771,
+        441326,
+        "8f047a960313f0e7feef7ef33e71dc57e719f9deb86d43738496abb43e3b519e"
+      ],
+      "selected": [
+        60,
+        8284,
+        443774,
+        "f3c3a339612ab313e157e07723c8bc03c2b8c17804dc6ea993bec5249bf13cd6"
+      ],
+      "broader": [
+        77,
+        7959,
+        448488,
+        "0305d32657781a92340b815432ab500d85fdf9813ca60d2b1d7eaba44c7821ed"
+      ],
+      "union": [
+        118,
+        14145,
+        787730,
+        "80339cd2ac34aa4773bab9b1199c0f17fc0be7c254244a375ee2312cf49277cc"
+      ]
+    }
+  },
+  "native": {
+    "selected_before": "20c81a71d18309d267450771b3f58f1a6d8d16504bc9e37b0190758b2403eaa0",
+    "prior": {
+      "sha256": "9e94fa6ba2256a3b1946576f4bbce87508f01632fe695b3e0ba64b0bea227dd7",
+      "size": 8870304,
+      "rebuilt_object_count": 27,
+      "build_seconds": 171.62,
+      "strict_modules": "same as fully_rebuilt"
+    },
+    "frozen": {
+      "sha256": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9",
+      "bytes": 8871104
+    },
+    "fully_rebuilt": {
+      "sha256": "20a75a018471da38d87946067bf3c947d1f81da271a45e78e6fb544ce55732c4",
+      "size": 8871352,
+      "strict": [
+        "Editor.NamedDynamic",
+        "Editor.DynamicWire",
+        "ElfTheory.DynamicRows",
+        "ElfTheory.NeededRead",
+        "ElfTheory.RemovalNames",
+        "ElfTheory.VersionOwners",
+        "ElfTheory.RelocationTargets",
+        "ElfTheory.PoolUses",
+        "ElfTheory.Removal",
+        "ElfTheory.CacheEdit",
+        "Editor.SectionSymbols",
+        "ElfTheory.TableExtent",
+        "ElfTheory.NeededPool",
+        "ElfTheory.VersionEdit",
+        "ElfTheory.Replacement",
+        "ElfTheory.TableReplacement",
+        "ElfTheory.CachedReplacement",
+        "ElfTheory.PathFitting",
+        "ElfTheory.PathOperation",
+        "ElfTheory.Addition",
+        "ElfTheory.FirstPathSource",
+        "Editor.Linkage",
+        "ElfTheory.FirstPathO32",
+        "ElfTheory.FirstPath",
+        "ElfTheory.FirstPathPublication",
+        "ElfTheory.FixedDebug",
+        "ElfTheory.FixedDebugProof",
+        "ElfTheory",
+        "ElfTheory.CacheBuild",
+        "ReplacementCmd"
+      ],
+      "rebuilt_object_count": 27,
+      "build_seconds": 167.06
+    },
+    "common_broader": {
+      "sha256": "f2b0e268a83e96340abc08f9fc2f8f0fb98a8ae41c24267d175152f7b97acd35",
+      "size": 9001672,
+      "objects": [
+        "Editor.NamedDynamic",
+        "Editor.Linkage",
+        "Editor.SectionSymbols",
+        "Editor.Dynamic",
+        "Editor.ResolutionNote",
+        "Editor.ResolutionCache",
+        "Editor.SymbolVersion",
+        "Editor.SymbolRename",
+        "Editor.Interpreter",
+        "Main"
+      ],
+      "objects_linked": 10
+    },
+    "method": "Pinned Lean 4.36.0-rc2. Generated all 27 selected transitive C objects from the authenticated changed sources and their downstream client modules; applied canonical O3 export compile commands and linked via the original SDK clang response, keeping source-identical unmodified imports. Both branches used the same build method. Compared all 77 broader source files between the two trials before linking its common ordinary command. A separate run of strict builds and fresh kernel check covered each final registered root.",
+    "canonical_filenames": {
+      "native_sha256": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9",
+      "bytes": 8871104,
+      "method": "On the freshly generated ordinary objects, objcopy --redefine-sym Editor.X.c=X.c or ElfTheory.X.c=X.c restores Lake\u2019s compiler input basenames in local STT_FILE entries. Relinking the same SDK clang response reproduces frozen 12a254bf byte-for-byte. Before correction, nonallocated .strtab was 248 bytes larger and .symtab st_name offsets shifted. All loaded section contents were byte-identical."
+    },
+    "broader_prior_identity": "Byte-identical to independently archived f2b0e268 from gold-dynamic-array.patch. Every byte of all 77 maintained sources and adapters is identical across +64/+53 rebases."
+  },
+  "suite": {
+    "reference": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "previous_selected": "3a01a48d3:research/denotation/tests/growth/path-retirement-choice-suite.json",
+    "previous_broader": "research/denotation/symbols/gnu-order-suite.json#/suites/broader",
+    "fixtures": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b"
+    },
+    "method": "GNU AArch64 Autotools fixed /tmp/elf-format-suite.CSK8BBKA/up/tests; restore same pristine tar per run, verify tool and C fixture digests before/after make -j1 check. PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25. taskset -c 11, nice 10. counts_hash is SHA256 of json.dumps(named,sort_keys=True); full 74-name vector equals prior vector plus stated deltas. 75 entries include empty-note.sh twice. mktemp suffixes vary; old and new routes tested independently on identical copied gold source below.",
+    "runs": {
+      "prior": {
+        "sha256": "9e94fa6ba2256a3b1946576f4bbce87508f01632fe695b3e0ba64b0bea227dd7",
+        "elapsed_seconds": 30.49,
+        "property_draw": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.5RS9Ot",
+        "same_75_verdicts_and_property": "frozen"
+      },
+      "frozen": {
+        "sha256": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9",
+        "elapsed_seconds": 19.5,
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 30,
+          "SKIP": 10,
+          "FAIL": 35,
+          "ERROR": 0
+        },
+        "counts_hash": "74dffd60bdbb8d6a52701027e7e40b1c64a744ef930f9af2c1556fefc86699a2",
+        "property_summary": "done: 19 passed, 6 failed, 5 skipped, 30 attempts (seed=2085591)",
+        "first_failures": [
+          "FAIL case 12: patchelf failed: --add-needed libextra.so.0",
+          "FAIL case 14: patchelf failed: --remove-rpath"
+        ],
+        "property_draw": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.lUipMS",
+        "delta_selected": {
+          "verdef-relocate.sh": [
+            "FAIL",
+            "SKIP"
+          ]
+        }
+      },
+      "rebuilt": {
+        "sha256": "20a75a018471da38d87946067bf3c947d1f81da271a45e78e6fb544ce55732c4",
+        "elapsed_seconds": 19.03,
+        "property_draw": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.ROr63m",
+        "same_75_verdicts_and_property": "frozen"
+      },
+      "cpp": {
+        "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+        "elapsed_seconds": 8.55,
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 65,
+          "SKIP": 10,
+          "FAIL": 0,
+          "ERROR": 0
+        },
+        "counts_hash": "d115283aeeb48675ecd2720c7268306709b2fea2ce59742f44a0e866f9fb5679",
+        "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+        "first_failures": [],
+        "property_draw": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.Zh2KYw"
+      },
+      "broad-old": {
+        "sha256": "f484a71c81f2e99300f90f7c97e8739c8c98818dfd7ee9ef330b322c1595fbf3",
+        "elapsed_seconds": 83.35,
+        "totals": {
+          "TOTAL": 75,
+          "PASS": 64,
+          "SKIP": 10,
+          "FAIL": 1,
+          "ERROR": 0
+        },
+        "counts_hash": "8b5d2ff1111311e5d586911feafb63964fb19fd77b05a0df79c156c47a8b514d",
+        "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+        "first_failures": [],
+        "property_draw": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.gzJDLq"
+      },
+      "broad": {
+        "sha256": "f2b0e268a83e96340abc08f9fc2f8f0fb98a8ae41c24267d175152f7b97acd35",
+        "elapsed_seconds": 55.17,
+        "property_draw": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.xvaABd",
+        "same_75_verdicts_and_property": "broad-old"
+      }
+    },
+    "verdef_skip": "linker 'default': .gnu.version_d not relocated, nothing to check\nlinker 'bfd': .gnu.version_d not relocated, nothing to check\nlinker 'gold': .gnu.version_d not relocated, nothing to check\nno available linker relocates .gnu.version_d here; skipping\nSKIP verdef-relocate.sh (exit status: 77)\n",
+    "broad_difference": "none",
+    "case12": {
+      "app": "1e793c450bcbb129e20cfb8ee5ceed0ca3de7b09308250b974a79f4bfe33c6c0",
+      "ops_log": "d9e6d381718ac62ac05cff5a7baa6b4a27e546c52e3801131725454bb6e71381",
+      "request": "First action --add-needed libextra.so.0. Both local shared objects had identical bytes at 5ed31392bdb2cbaf725b6ffdfce62881c4cc9fd5bd91d89a8614163f4421da2b. This is the exact input from the suite on 20a75a01, whose allocated ELF sections are identical to 12a254bf. Other mktemp suffixes produce distinct runpath bytes."
+    },
+    "broader_remaining_failure": "patching ELF file 'scratch/invalid-elf/invalid-shrstrtab-idx'\nnot modified, but alwaysWrite=true\nwriting /dev/null\nFAIL invalid-elf.sh (exit status: 1)\n"
+  },
+  "fresh_proofs": {
+    "selected": "lean -j1 -DwarningAsError=true affected dependencies through ElfTheory and ReplacementCmd; leanchecker --fresh ElfTheory exited 0. Source-identical unmodified canonical dependencies were reused.",
+    "selected_olean": "2cc01cffcb19422167d746798894f6a55cd4e04e0f4dd86c2947964a2303be5f",
+    "ordinary_olean": "9dee8d4efadfca92280a8612c0bc9abaae30e537858e2d4d0979e62a2eab5bda",
+    "broader": {
+      "rebuilt": [
+        "Editor.NamedDynamic",
+        "Editor.Linkage",
+        "Editor.SectionSymbols",
+        "Editor.Dynamic",
+        "Editor.ResolutionNote",
+        "Editor.ResolutionCache",
+        "Editor.SymbolVersion",
+        "Editor.SymbolRename",
+        "Editor.Interpreter",
+        "Main",
+        "Local",
+        "FileReading",
+        "Editor.DynamicWire",
+        "Editor.DynamicPrefixProof",
+        "NeededGeometry",
+        "Window",
+        "WheelDirectory",
+        "ForcedGeometry",
+        "ForceStage",
+        "VersionFields",
+        "FileRealization",
+        "Resident",
+        "Winner",
+        "Roster",
+        "WheelStage",
+        "OneInput",
+        "SourceFile",
+        "Public",
+        "Named",
+        "SonameFile",
+        "FittingNames",
+        "RemoveSource",
+        "Provider",
+        "RemoveFile",
+        "PathConstruction",
+        "Compound",
+        "ProjectedPath",
+        "WheelFile",
+        "FirstPath",
+        "Slot",
+        "NixFixup",
+        "NixPackage",
+        "Published",
+        "FlagFile",
+        "ClearedWord",
+        "Editor.TerminalRow",
+        "NoSort",
+        "ClearFile",
+        "Warning",
+        "AbiFile",
+        "Audit"
+      ],
+      "fresh_seconds": 249.43,
+      "Audit_olean": "fad0e0420655fcf482526902fdcdbfb1ddede35d7626f81627ad47de5810125e"
+    },
+    "append": "original relocation areas=17; changed original NOTE trace spans=[(19072, 2048), (64, 504)]",
+    "source_premise": "theory/tests/AdditionSource.lean --append uses the original singleton effective RUNPATH in all three views, original NEEDED and NOTE observations and protected old relocation ranges, plus Addition.Source with a constructed input, proposed row/pool writes and checked permissions. FirstPath.set_from_search yields success of the ordinary first setter and the stated fresh path/NEEDED/NOTE plus protected bytes. This does not establish feasibility from bare capacity or constrain arbitrary process reads or Nix references.",
+    "timings": {
+      "selected_fresh_seconds": 179.529,
+      "selected_fresh_user_seconds": 107.158,
+      "selected_fresh_system_seconds": 16.645,
+      "broader_fresh_seconds": 249.43,
+      "processor": 11,
+      "nice": 10
+    },
+    "broader_packages": "Unmodified editor/tests/comparison.py ran to completion on f2b0e268; only its upstream(work) constructor supplied the already SHA-verified pinned C++ reference executable. Its optional external Nix scanner argument was omitted.",
+    "optional_projection": {
+      "source": "ea65c442b:research/denotation/tests/growth/GoldPathReservations{,Check}.lean",
+      "lines_bytes": [
+        157,
+        8989
+      ],
+      "selected_with_both": [
+        8441,
+        452763
+      ],
+      "original_file_result": "original pool, binding, auxiliary spans: [1072, 3368, 739]",
+      "details": "Checks its computed auxiliary-table read with original vs projected layouts, actual masked wires, and projected trace preservation on byte-matched output. The condition includes the stage, bounded writes and retained trace; this comparison does not establish final layout re-election or global input-domain inclusion."
+    },
+    "broader_packages_environment": {
+      "skips": [
+        "Big-endian guest execution skipped: set QEMU_AARCH64_BE to enable",
+        "Foreign object/relocation tests skipped: require Clang and LLD",
+        "ARMhf private-provider fixture skipped: install GNU ARMhf assembler and linker",
+        "Skipping i386 glibc guest. Set I386_SYSROOT and QEMU_I386 to run it.",
+        "Skipping armhf glibc guest. Set ARMHF_SYSROOT and QEMU_ARM to run it."
+      ],
+      "optional_nix_scanner": false,
+      "temporary_harness_directory_removed": true
+    }
+  },
+  "real_package": {
+    "original_sha256": "afd0c0f98c4be5c217ac8d1a08720be74adc60536f1e68118a5c7da92eb4f6c7",
+    "providers": {
+      "stock": "5ed31392bdb2cbaf725b6ffdfce62881c4cc9fd5bd91d89a8614163f4421da2b",
+      "version": "LIBDEP_1.0",
+      "generated_73": "202c3c98e54ce58449b790083ac065744a3eb955e8bb67173b38e111bf734496"
+    },
+    "request": [
+      "--add-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "following": [
+      "--set-rpath",
+      "$ORIGIN/release"
+    ],
+    "methods": "Original DT_FLAGS=BIND_NOW, FLAGS_1=NOW PIE. In default and LD_BIND_NOW environments LD_DEBUG=bindings checked provider filename and dep_value version; the first file uses the copied stock provider via LD_LIBRARY_PATH. The second file resolves $ORIGIN/release with no LD_LIBRARY_PATH, exits 127 before provider installation, returns 73 with the versioned provider and exits 127 after withdrawal. Print+edit and quiet publication bytes matched.",
+    "observed": {
+      "current": "initial ADD refusal; sentinel retained and original path printed",
+      "prior": "byte-identical outputs and runtime observations to candidate",
+      "candidate": {
+        "sha256_add": "5773438218bed065ac37a56f0385ce336a1968b002bba41fc8450e373005cae3",
+        "sha256_following_set": "2189349ffd6a395d9f43a86cc97a73e8193b69a02d5df36fc22aa8d3a852ed78",
+        "old_prefix_count": [
+          1,
+          0
+        ],
+        "needed": [
+          "libdep.so.0",
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "process": [
+          42,
+          127,
+          73,
+          127
+        ]
+      },
+      "relinked": "byte-identical outputs and runtime observations to candidate",
+      "cpp": {
+        "sha256_add": "faa86b632296c808062a8e9e2b779e6df1a3ede357ffae8e0180176e08fd4781",
+        "sha256_following_set": "c2496dd1bfd57a8f0aec82b0ebe2bc25e0d64bda17a0ffecc2ff121b5ab5bac1",
+        "old_prefix_count": [
+          1,
+          0
+        ],
+        "needed": [
+          "libdep.so.0",
+          "libstdc++.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "process": [
+          42,
+          127,
+          73,
+          127
+        ]
+      }
+    },
+    "candidate_add_and_successor_bytes": [
+      21120,
+      21120
+    ],
+    "cpp_add_and_successor_bytes": [
+      68817,
+      68817
+    ]
+  },
+  "scope": "The shared _DYNAMIC classifier treats the recognized complete static descriptor as an active table. Independent byte subscribers remain, but the arbitrarily observed raw contents of that entire descriptor are outside the selected contract. On an unmarked gold string the old prefix at its original backing is now retired even while later edits and ordinary names/readers succeed. No general old-success inclusion or application-specific address promise follows.",
+  "cleanup_allocated_bytes": {
+    "/tmp/elf-format-suite.CSK8BBKA": 35020800,
+    "/tmp/elf-gold-rebased-suite.71PUL6g1": 255148032
+  },
+  "promoted_source_identity": {
+    "git": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
+    "verification": "All 118 selected/broader manifest files at this Git revision compared byte-for-byte to this authenticated source overlay.",
+    "lake_release_binaries": "cmp of canonical theory/.lake/build/bin/patchelf-theory against the normalized rebuild, and editor/.lake/build/bin/patchelf against the private fresh broader link, both exited 0 when the integrated normal builds finished."
+  }
+}
