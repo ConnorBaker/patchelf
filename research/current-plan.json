@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T20:31:50Z",
+  "updated_utc": "2026-11-28T20:33:48Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -4341,26 +4341,27 @@
       "timed_self_review": {
         "interval_minutes": 30,
         "anchor_utc": "2026-11-28T08:32:47Z",
-        "next_due_utc": "2026-11-28T20:32:47Z",
+        "next_due_utc": "2026-11-28T21:02:47Z",
         "scope": "While this work is active, the orchestrator checks the goal and live plan against actual changes in supported operations, source guarantees and total maintained code. Check for previously recorded drift and decide whether to stop or redirect a line of work. Review outstanding processes, loans, build outputs, worktrees and branches for verified cleanup. Record the result here. A review at another time does not postpone the next scheduled review.",
         "latest": {
-          "due_utc": "2026-11-28T20:02:47Z",
-          "started_utc": "2026-11-28T20:02:47Z",
-          "completed_utc": "2026-11-28T20:03:26Z",
-          "decision": "Compared to 19:32, 7a6c9795e now derives the previously missing gold long ADD and a subsequent SET from elected string and object readings. The ordinary candidate runs the relocated package and retires the unshared Nix reference. Archival 29d32351e had 30/36/9; the new selected native has 30/35/10 and +53 physical lines (+3,539 bytes), 8,284/443,774 across all 60 maintained files. The broad 77-file native has 7,959/448,488 and 64/1/10. The union is 14,145/787,730. This is a gain in behavior with a higher cost. Crediting the 11 lines saved against an unselected trial as a product reduction would repeat F1/F6. The original row/NOTE question already concluded at +122 lines and is closed as an implementation choice.",
-          "refutation": "The Conda binary and gold long-path case set eager binding in the file. Changing LD_BIND_NOW alone did not test two distinct binding phases. On the next gold ET_EXEC, the actual lazy JUMP_SLOT started in the executable and then pointed to its versioned provider; in the eager environment it already pointed there in the constructor. A complete hash packet moved into original mapped space preserves dlvsym lookup of the main executable’s COPY object, but the original and proposed addresses change from (2,0) to (97,2) for raw subscribers. Requiring the entire old hash prefix as in the generic string-pool contract rules out the working 8,672-byte placement. A previous whole-prefix guarantee for dependency replacement still has actual proof clients.",
-          "next_decision": "Determine whether one original-side grant for an elected table and its subscribed physical residues can replace an existing complete allocator, proof or caller across the string pool and GNU hash. Use ordinary ADD-NEEDED on the newly reached case 12, including versioned provider order, COPY in the writable zero tail and independent raw subscribers. The original-derived 8,672-byte file and both other editors ran the observed providers; the release still refuses the source. A private composition has computed matching bytes; validate its real CLI, source conditions, preserved prior domain and total maintained cost before considering adoption. A second per-format allocator alone would repeat the last size tradeoff. Broad parity, general theory and useful joint grants for the published continuations remain open.",
+          "due_utc": "2026-11-28T20:32:47Z",
+          "started_utc": "2026-11-28T20:32:47Z",
+          "completed_utc": "2026-11-28T20:33:48Z",
+          "decision": "The selected editor has not got smaller or gained an official pass since 20:02. It remains 8,284 lines/443,774 bytes and 30/35/10, versus the same-source broader 7,959/448,488 and 64/1/10. Fresh kernels and both native hashes verified. Rejected the ADD-only hash displacement, which gained the first ADD and subsequent REMOVE of one failing seeded episode for +63 lines and zero official verdict changes. The research output is 8,672 file bytes; this is a property of the output, not a measure of Lean source. Benchmarking more holes in this one input would repeat F1/F6. Reviewed all 16 shipped foreign no-rpath origins; seven already accepted path SET alone, so the fifteen initial page-size print failures cannot each establish a missing allocator.",
+          "refutation": "An already populated 40-byte hash packet preserves all destination bytes but the trial requires zeros. Two actual admitted originals with equal expanded PoolUses answers and different ordinary answers refute projection of the returned value alone (Mathlib Function.FactorsThrough). Fresh runtime readings on the BFD replacement then distinguished the fixed byte 577=99 from whether the ACTIVE string table still covers it. Moving the pool to 816 retains the byte and whole old pool but loses membership. Pinned C++ also loses membership and overwrites the old bytes with 0x5a. A different original-derived assignment moves the intact JUMP_SLOT relocation table to 816 instead. A running process gets provider 79 and alias 46; VA577 is 99 and still belongs to the active pool. Real reads at 608 and 818 can veto that assignment. No need to weaken both promises to admit the source. The prior overlapping relocation at 616 is also a candidate; its historical test omitted the section symbol transport.",
+          "next_decision": "Test a single existing-section binding at TableExtent.acquire?/TableReplacement.Input.prepare? in ordinary NEEDED insertion and replacement. Both must elect an independent auxiliary packet (GNU hash or RELA), preserve its actual symbol or relocation meaning and change only licensed bytes at the two backings. Compare true membership, fixed-address bytes, and the combination, at the same original admission and prior winning outputs. Compare full registered costs against the selected editor, +63 private trial and explicitly transported fixed-byte fallback. No complete writer or proof has yet been retired. Source sufficiency for the public command, broad parity and a much smaller full implementation remain open.",
           "evidence": [
-            "../theory/ElfTheory/Addition.lean",
-            "../theory/ElfTheory/TableExtent.lean",
+            "../theory/tests/upstream-suite.json#/gold_path_retirement_release",
+            "denotation/tests/growth/gold-needed-packet-suite.json",
+            "denotation/tests/growth/gold-needed-hash.py",
+            "denotation/tests/growth/common-pool-command.md#does-the-expanded-pool-reading-determine-the-ordinary-one",
+            "denotation/tests/growth/pool-observation.py",
+            "denotation/tests/growth/within-original-file.py",
+            "../theory/tests/table_extent.py",
             "../theory/ElfTheory/TableReplacement.lean",
-            "../theory/ElfTheory/RelocationTargets.lean",
-            "denotation/tests/growth/gold-path-retirement.md",
-            "denotation/tests/growth/gold-path-reservations.patch",
-            "denotation/tests/growth/gold-shared-readers-packages.json.gz",
-            "production-cli-parity/option-reachability-67896975/selected-source-contracts.md"
+            "denotation/formats/joint-growth-suite.json"
           ],
-          "housekeeping": "One active work branch, one local master, two checkouts. The verified push and live fetch from the fork both reported 7a6c9795e. Whole-suite reviewer removed the completed fixed-path upstream fixture (35,020,800 allocated bytes). Root owns /tmp/elf-root-gold-contract-mn4wjspy for the still running ordinary Lake build, baseline and package controls; all outside borrowers have released it. Independent /tmp/elf-gold-rebased-suite.71PUL6g1 still serves fresh kernel/maintained verification. New experiments use private scratch with no added git branch or worktree. Serialize native compilation under host load; record no speed claim."
+          "housekeeping": "One active work branch and one local master, with two permanent checkouts. The fork was verified at 5fa6ed64e. All completed root package controls, pinned reference builds, fixed-path upstream runs and first proof comparisons were removed. The root working directory elf-root-gold-contract-mn4wjspy no longer exists; a read-only directory belonging to its private Nix copy needed owner write permission for removal. Its remaining allocation before the second cleanup pass measured 56,299,520 bytes. The 42,700,800-byte hash trial and 1,716,224-byte first membership investigation are also gone. Subsequent source/semantic comparisons have distinct owners and are still active. No additional worktree or Git branch."
         },
         "previous_reviews": [
           {
@@ -4768,6 +4769,25 @@
               "../theory/ElfTheory/TableExtent.lean"
             ],
             "housekeeping": "Previous integration scratch (21,954,560 allocated bytes) was deleted after all releases. Two permanent worktrees, master and the sole working branch. The fork matches the verified release ledger at b77440201. The new root loan /tmp/elf-root-gold-contract-mn4wjspy contains the regenerated property case, pinned C++ comparator and Nix controls. The implementation reviewer copied and released the original. The package-replay reviewer is taking a separate copy. No disposable Git worktree or branch."
+          },
+          {
+            "due_utc": "2026-11-28T20:02:47Z",
+            "started_utc": "2026-11-28T20:02:47Z",
+            "completed_utc": "2026-11-28T20:03:26Z",
+            "decision": "Compared to 19:32, 7a6c9795e now derives the previously missing gold long ADD and a subsequent SET from elected string and object readings. The ordinary candidate runs the relocated package and retires the unshared Nix reference. Archival 29d32351e had 30/36/9; the new selected native has 30/35/10 and +53 physical lines (+3,539 bytes), 8,284/443,774 across all 60 maintained files. The broad 77-file native has 7,959/448,488 and 64/1/10. The union is 14,145/787,730. This is a gain in behavior with a higher cost. Crediting the 11 lines saved against an unselected trial as a product reduction would repeat F1/F6. The original row/NOTE question already concluded at +122 lines and is closed as an implementation choice.",
+            "refutation": "The Conda binary and gold long-path case set eager binding in the file. Changing LD_BIND_NOW alone did not test two distinct binding phases. On the next gold ET_EXEC, the actual lazy JUMP_SLOT started in the executable and then pointed to its versioned provider; in the eager environment it already pointed there in the constructor. A complete hash packet moved into original mapped space preserves dlvsym lookup of the main executable’s COPY object, but the original and proposed addresses change from (2,0) to (97,2) for raw subscribers. Requiring the entire old hash prefix as in the generic string-pool contract rules out the working 8,672-byte placement. A previous whole-prefix guarantee for dependency replacement still has actual proof clients.",
+            "next_decision": "Determine whether one original-side grant for an elected table and its subscribed physical residues can replace an existing complete allocator, proof or caller across the string pool and GNU hash. Use ordinary ADD-NEEDED on the newly reached case 12, including versioned provider order, COPY in the writable zero tail and independent raw subscribers. The original-derived 8,672-byte file and both other editors ran the observed providers; the release still refuses the source. A private composition has computed matching bytes; validate its real CLI, source conditions, preserved prior domain and total maintained cost before considering adoption. A second per-format allocator alone would repeat the last size tradeoff. Broad parity, general theory and useful joint grants for the published continuations remain open.",
+            "evidence": [
+              "../theory/ElfTheory/Addition.lean",
+              "../theory/ElfTheory/TableExtent.lean",
+              "../theory/ElfTheory/TableReplacement.lean",
+              "../theory/ElfTheory/RelocationTargets.lean",
+              "denotation/tests/growth/gold-path-retirement.md",
+              "denotation/tests/growth/gold-path-reservations.patch",
+              "denotation/tests/growth/gold-shared-readers-packages.json.gz",
+              "production-cli-parity/option-reachability-67896975/selected-source-contracts.md"
+            ],
+            "housekeeping": "One active work branch, one local master, two checkouts. The verified push and live fetch from the fork both reported 7a6c9795e. Whole-suite reviewer removed the completed fixed-path upstream fixture (35,020,800 allocated bytes). Root owns /tmp/elf-root-gold-contract-mn4wjspy for the still running ordinary Lake build, baseline and package controls; all outside borrowers have released it. Independent /tmp/elf-gold-rebased-suite.71PUL6g1 still serves fresh kernel/maintained verification. New experiments use private scratch with no added git branch or worktree. Serialize native compilation under host load; record no speed claim."
           }
         ]
       },
