@@ -1,0 +1,167 @@
+{
+  "source": "190a86552:research/compact-editor/shared-path-inventory/retirement-growth-only.patch on 0fd63f70c55d8879890347f88b6c65625e15efc3, no other changes",
+  "patch_sha256": "711767ba43824cd2ceab58c5e101259469c4e26aaa3fcb35ea267ad033485a9b",
+  "modules": {
+    "Addition": "c082e5924ce9c3e63f2fc6477ecd6420464fdd25957cb0840380dfd8c6ff618b",
+    "PathFitting": "a433a1fbd4a58cd24f99a94ae7a6898eda8172420ab6a1fe75eb25daaabc4b1f"
+  },
+  "native": {
+    "sha256": "8cdb4871f7cf8bfced9ac9220dd37b58088b98f987678f60e43cb6c15ad45ff3",
+    "bytes": 8751152
+  },
+  "build": "Archive only theory and editor. Fresh project .lake, no prior project objects or facets. Lean 4.36.0-rc2 ran lake --fail-fast build ElfTheory patchelf-theory from theory at nice 15, CPU 11, LEAN_NUM_THREADS=1. 174 jobs. One-minute host load before/after 72.69/47.00 (20 logical CPUs). Editor.StringPool had a pre-existing deprecation warning.",
+  "proof_clients": "All 15 original theory/tests/*.lean elaborated separately against the fresh candidate; file-level #guard tests ran where present. Two changed-module import lists, ReplacementCmd, ElfTheory, native adapter and theory manifest were identical to the original. Ordinary/public proof roots and the public clients were included; runtime script outcomes below have independent scope.",
+  "pricing": "Fresh ReplacementCmd/ElfTheory Lake importArts. Read each selected file for this exact original from Git. Use research/measure-theory.py definition of reached source, all local theory and reused shared sources, including native adapter. Each footprint is reported as lines / bytes.",
+  "price": {
+    "reachable": {
+      "files": 52,
+      "original_lines_and_bytes": [
+        7252,
+        384203
+      ],
+      "candidate_lines_and_bytes": [
+        7274,
+        385741
+      ],
+      "file_list_sha256": "64d58053b4e9757f49f52d936d8b5c4ba6a57dce9f26bb45075179f61e369edc"
+    },
+    "maintained": {
+      "files": 60,
+      "original_lines_and_bytes": [
+        8114,
+        432854
+      ],
+      "candidate_lines_and_bytes": [
+        8136,
+        434392
+      ],
+      "file_list_sha256": "f8e03348307a469ee0c376dad055c7ebf4dde4f6ab3b1afbd0acf85824978c94"
+    },
+    "maintained_with_lakefile": {
+      "files": 61,
+      "original_lines_and_bytes": [
+        8129,
+        433143
+      ],
+      "candidate_lines_and_bytes": [
+        8151,
+        434681
+      ],
+      "file_list_sha256": "8d7bd25799405f0cbed2ef7eb3c88a1f237bf45e493a90d5cb9a0f3639803ce9"
+    },
+    "native_adapter": {
+      "files": 1,
+      "original_lines_and_bytes": [
+        120,
+        4966
+      ],
+      "candidate_lines_and_bytes": [
+        120,
+        4966
+      ],
+      "file_list_sha256": "11b685dabb01853b192d3d22e6942fb9b9820f620e136255ea9f18a322c63209"
+    }
+  },
+  "suite": "Rebuilt tests of 2b4b49d36b62690860414dd127f567be4f1f3208 at the pinned /tmp/elf-format-suite.CSK8BBKA/up path and flags. AArch64, one nice-10 test-build job, run independent-argv-suite.py::suite under CPU 11, nice 10, PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25. Four fixture hashes matched before and after. Earlier complete selected suite is a historical comparison; its three individual SETs below were rerun with the current SHA-verified selected 5e0f56db command.",
+  "baseline": "c071b1bec:research/denotation/formats/assigned-header-suite.json, selected (second) column",
+  "selected_native_sha256": "5e0f56db314bcde9432802e432017b6d2e907da02e63a43b4fb5480ee4f3c435",
+  "matched_fixture_sha256": {
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+  },
+  "totals": {
+    "TOTAL": 75,
+    "PASS": 31,
+    "SKIP": 9,
+    "FAIL": 35,
+    "ERROR": 0
+  },
+  "changes_from_30_36_9": {
+    "shared-rpath.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "scope": "All other 73 distinct verdicts of 75 entries match, including the twice-run empty-note failure. No prior pass regressed.",
+  "maps_sha256": {
+    "selected": "8001558c0652ed63dd1c508b88e52f97f08fb0ccbf1046bc4fb75d01410ba28e",
+    "candidate": "05d8ac5b28348e433d956b117048863c6c01b7e73c108ec4555d39e16bda6465"
+  },
+  "property": [
+    "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.NQU0b5",
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "normal_set_rpath_script": {
+    "emitted_sha256": "657a7c43b2c853afb54e9b0bccba8685ac1bcf2c655222060208be5293339a79",
+    "guest_return": 46
+  },
+  "shared_rpath": "Upstream first compares the number of strings containing a_symbol_name to the original after requesting a larger RPATH. Selected preserves the exported symbol and requested path, but stops the script at 4 versus 3 raw spellings. For the independent short SET and subsequent longer edit, we ran the selected commands directly on the same upstream inputs (the follow-on uses its own first result). The candidate passes the full original script. The directly printed paths, complete file hashes and counts below distinguish these two observers.",
+  "outputs": {
+    "input": {
+      "size": 70432,
+      "sha256": "52b3bb0e8e9c1c882670194422e5e53dbbc22d9ba925dd9102614e90d14176ec",
+      "path": "a_symbol_name",
+      "symbol_name_lines": 3,
+      "eight_X_lines": 0
+    },
+    "selected_large": {
+      "size": 70432,
+      "sha256": "8ab4e99996067125ec64fb6befdb0a1dcef18a5b9af352f646c0c235b67f86d3",
+      "path": "a_very_big_rpath_that_is_larger_than_original",
+      "symbol_name_lines": 4,
+      "eight_X_lines": 0
+    },
+    "selected_short": {
+      "size": 70432,
+      "sha256": "fcd2a2b6c002508f367a162bb04867ee652831c8f4672001af03023c5f640ca9",
+      "path": "shrt_rpth",
+      "symbol_name_lines": 4,
+      "eight_X_lines": 0
+    },
+    "selected_follow": {
+      "size": 70432,
+      "sha256": "6f647308532d3710d9f034b4bbace92446f50aa1b4514bdd51ec29a5587bf801",
+      "path": "a_very_big_rpath_that_is_larger_than_original__even_larger",
+      "symbol_name_lines": 4,
+      "eight_X_lines": 0
+    },
+    "new_large": {
+      "size": 70432,
+      "sha256": "af8080d922c5330f5a3f63d584a20d31e09714c9dafed30dc17aa8c4f33991ce",
+      "path": "a_very_big_rpath_that_is_larger_than_original",
+      "symbol_name_lines": 3,
+      "eight_X_lines": 0
+    },
+    "new_short": {
+      "size": 70432,
+      "sha256": "e5b5635bdbe7661ab1ddf0217122489391fc94e1b5a495dcefe7e19262be06e7",
+      "path": "shrt_rpth",
+      "symbol_name_lines": 3,
+      "eight_X_lines": 0
+    },
+    "new_follow": {
+      "size": 70432,
+      "sha256": "8ab3c5beab82448215d1f55af342b9bcb3519ae1338c63391d61f3c0d4776bbb",
+      "path": "a_very_big_rpath_that_is_larger_than_original__even_larger",
+      "symbol_name_lines": 3,
+      "eight_X_lines": 1
+    }
+  },
+  "scope_of_retirement": "Growth-only. On the independent existing-path package, a resident requested spelling leaves an unwanted Nix reference, while the nonresident control retires it. The public sequence and observer evidence on this exact native is archived in eb6fdff6d:research/compact-editor/shared-path-inventory/no-clobber/nonresident-runpath/README.md.",
+  "independent_confirmation": {
+    "proof": "The integrator ran leanchecker --fresh ElfTheory.FirstPathPublication on the cold project facets with matching SDK, exit 0.",
+    "changed_olean_sha256": {
+      "Addition": "a18a5d98c82958654980da8b5f48d3055afa8d25b3bb334088af4760e9eed1dd",
+      "PathFitting": "d818319618cb02027565707214cfa8c15dd4ed92300b3c8d1cb18cead646b755"
+    },
+    "neighbor": "A separate 70,440-byte linked library (SHA-256 prefix bfb2742116f6) gave the same 3/0, 3/0 and 3/1 raw symbol and eight-X counts. The three normal SETs and their versions including PRINT produced byte-identical files for each request. Updating the exported integer to 97 made foo() return 97. This is distinct from the official 70,432-byte input recorded above."
+  },
+  "cleanup": {
+    "upstream_allocated_bytes_removed": 27774976,
+    "build_allocated_bytes_removed": 65138688,
+    "native_and_proof_loans": "Released by integration and the package tester. Both private roots removed."
+  }
+}
