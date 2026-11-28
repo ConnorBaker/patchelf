@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28T19:38:58Z",
+  "updated_utc": "2026-11-28T20:03:26Z",
   "objective": "Derive a very small usable patchelf for relocatable packages from a general executable theory of ELF in Lean. Cover upstream master/unstable commands and their observable compositions. Use the same interpreters on original and published files. Derive source conditions for successful edits and retained observations, reuse Lean and Mathlib, and measure the complete editor, proofs and adapters at matched guarantees.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -4259,25 +4259,26 @@
       "timed_self_review": {
         "interval_minutes": 30,
         "anchor_utc": "2026-11-28T08:32:47Z",
-        "next_due_utc": "2026-11-28T20:02:47Z",
+        "next_due_utc": "2026-11-28T20:32:47Z",
         "scope": "While this work is active, the orchestrator checks the goal and live plan against actual changes in supported operations, source guarantees and total maintained code. Check for previously recorded drift and decide whether to stop or redirect a line of work. Review outstanding processes, loans, build outputs, worktrees and branches for verified cleanup. Record the result here. A review at another time does not postpone the next scheduled review.",
         "latest": {
-          "due_utc": "2026-11-28T19:32:47Z",
-          "started_utc": "2026-11-28T19:32:47Z",
-          "completed_utc": "2026-11-28T19:33:43Z",
-          "decision": "Select the existing licensed opposite-mode fitting assignment first (29d32351e). The real Conda prefix, following version-owner rename and Nix suffix boundary distinguish it at the same 8,231 maintained lines / 440,235 bytes. Its 30/36/9 official entries and 17/8/5 seeded outcomes equal the prior release. The broader editor at 7,954 lines has 64/1/10. Full parity and a small common editor are open. Two optional proofs cost 63 and 142 Lean lines, with zero production declarations retired.",
-          "refutation": "Reading the original and requested paths and the current Nix edge misses a following SET. On the newly generated gold original, DT_STRSZ 438 and RUNPATH index 363 allow 75 bytes, while the request including NUL needs 281. With the already enlarged table, using index 363 for the requested path can overwrite an empty SONAME at index 437. Re-electing an empty string at index zero preserved the running glibc name and changed its independently readable operand. Restoring only detached old path bytes on an unshared input kept one registered Nix hash after ordinary SET; the other output had none. Both files ran the same providers. Treating a movable empty SONAME as necessarily pinning its index would repeat the representation trap.",
-          "next_decision": "Test the normal long ADD and subsequent SET with one derived terminal extension on the rebound pool. Account for a separately held numerical operand, a C string through NUL, termination at the old fixed VA and the surviving detached bytes. Compare the ordinary command with the existing +64-line trial and all 75 upstream verdicts before adoption. Definitions or a stand-alone observation proof alone cannot supply this missing operation.",
+          "due_utc": "2026-11-28T20:02:47Z",
+          "started_utc": "2026-11-28T20:02:47Z",
+          "completed_utc": "2026-11-28T20:03:26Z",
+          "decision": "Compared to 19:32, 7a6c9795e now derives the previously missing gold long ADD and a subsequent SET from elected string and object readings. The ordinary candidate runs the relocated package and retires the unshared Nix reference. Archival 29d32351e had 30/36/9; the new selected native has 30/35/10 and +53 physical lines (+3,539 bytes), 8,284/443,774 across all 60 maintained files. The broad 77-file native has 7,959/448,488 and 64/1/10. The union is 14,145/787,730. This is a gain in behavior with a higher cost. Crediting the 11 lines saved against an unselected trial as a product reduction would repeat F1/F6. The original row/NOTE question already concluded at +122 lines and is closed as an implementation choice.",
+          "refutation": "The Conda binary and gold long-path case set eager binding in the file. Changing LD_BIND_NOW alone did not test two distinct binding phases. On the next gold ET_EXEC, the actual lazy JUMP_SLOT started in the executable and then pointed to its versioned provider; in the eager environment it already pointed there in the constructor. A complete hash packet moved into original mapped space preserves dlvsym lookup of the main executable’s COPY object, but the original and proposed addresses change from (2,0) to (97,2) for raw subscribers. Requiring the entire old hash prefix as in the generic string-pool contract rules out the working 8,672-byte placement. A previous whole-prefix guarantee for dependency replacement still has actual proof clients.",
+          "next_decision": "Determine whether one original-side grant for an elected table and its subscribed physical residues can replace an existing complete allocator, proof or caller across the string pool and GNU hash. Use ordinary ADD-NEEDED on the newly reached case 12, including versioned provider order, COPY in the writable zero tail and independent raw subscribers. The original-derived 8,672-byte file and both other editors ran the observed providers; the release still refuses the source. A private composition has computed matching bytes; validate its real CLI, source conditions, preserved prior domain and total maintained cost before considering adoption. A second per-format allocator alone would repeat the last size tradeoff. Broad parity, general theory and useful joint grants for the published continuations remain open.",
           "evidence": [
-            "../theory/tests/upstream-suite.json#/opposite_mode_fitting_release",
-            "denotation/tests/growth/path-retirement-choice-suite.json",
-            "denotation/tests/growth/FittingReference.lean",
-            "denotation/tests/growth/GoldPathRoot.lean",
-            "denotation/tests/growth/gold-path-nix.py",
+            "../theory/ElfTheory/Addition.lean",
+            "../theory/ElfTheory/TableExtent.lean",
             "../theory/ElfTheory/TableReplacement.lean",
-            "../theory/ElfTheory/TableExtent.lean"
+            "../theory/ElfTheory/RelocationTargets.lean",
+            "denotation/tests/growth/gold-path-retirement.md",
+            "denotation/tests/growth/gold-path-reservations.patch",
+            "denotation/tests/growth/gold-shared-readers-packages.json.gz",
+            "production-cli-parity/option-reachability-67896975/selected-source-contracts.md"
           ],
-          "housekeeping": "Previous integration scratch (21,954,560 allocated bytes) was deleted after all releases. Two permanent worktrees, master and the sole working branch. The fork matches the verified release ledger at b77440201. The new root loan /tmp/elf-root-gold-contract-mn4wjspy contains the regenerated property case, pinned C++ comparator and Nix controls. The implementation reviewer copied and released the original. The package-replay reviewer is taking a separate copy. No disposable Git worktree or branch."
+          "housekeeping": "One active work branch, one local master, two checkouts. The verified push and live fetch from the fork both reported 7a6c9795e. Whole-suite reviewer removed the completed fixed-path upstream fixture (35,020,800 allocated bytes). Root owns /tmp/elf-root-gold-contract-mn4wjspy for the still running ordinary Lake build, baseline and package controls; all outside borrowers have released it. Independent /tmp/elf-gold-rebased-suite.71PUL6g1 still serves fresh kernel/maintained verification. New experiments use private scratch with no added git branch or worktree. Serialize native compilation under host load; record no speed claim."
         },
         "previous_reviews": [
           {
@@ -4667,6 +4668,24 @@
               "README.md#which-branch-contains-which-implementation"
             ],
             "housekeeping": "Two canonical worktrees, one local Lean development branch and local C++ master. Archived the retired historical branch at the exact local comparison tag 03b09da90. All 150 commits outside the development branch remain accessible, and the new local tag refspec, 30 recovered source lookups and 270 support blobs verified. Active branch tracking now points to its same-named branch on the fork. The pinned proof overlays, package archives and pointer/directory probes completed earlier in this interval were released. New source checks on the alternative symbol reader and the exact Conda proof retain only their owners’ live scratch. Root file/offer and local fetch replays used self-removing directories. No new worktree, build installation or disposable branch."
+          },
+          {
+            "due_utc": "2026-11-28T19:32:47Z",
+            "started_utc": "2026-11-28T19:32:47Z",
+            "completed_utc": "2026-11-28T19:33:43Z",
+            "decision": "Select the existing licensed opposite-mode fitting assignment first (29d32351e). The real Conda prefix, following version-owner rename and Nix suffix boundary distinguish it at the same 8,231 maintained lines / 440,235 bytes. Its 30/36/9 official entries and 17/8/5 seeded outcomes equal the prior release. The broader editor at 7,954 lines has 64/1/10. Full parity and a small common editor are open. Two optional proofs cost 63 and 142 Lean lines, with zero production declarations retired.",
+            "refutation": "Reading the original and requested paths and the current Nix edge misses a following SET. On the newly generated gold original, DT_STRSZ 438 and RUNPATH index 363 allow 75 bytes, while the request including NUL needs 281. With the already enlarged table, using index 363 for the requested path can overwrite an empty SONAME at index 437. Re-electing an empty string at index zero preserved the running glibc name and changed its independently readable operand. Restoring only detached old path bytes on an unshared input kept one registered Nix hash after ordinary SET; the other output had none. Both files ran the same providers. Treating a movable empty SONAME as necessarily pinning its index would repeat the representation trap.",
+            "next_decision": "Test the normal long ADD and subsequent SET with one derived terminal extension on the rebound pool. Account for a separately held numerical operand, a C string through NUL, termination at the old fixed VA and the surviving detached bytes. Compare the ordinary command with the existing +64-line trial and all 75 upstream verdicts before adoption. Definitions or a stand-alone observation proof alone cannot supply this missing operation.",
+            "evidence": [
+              "../theory/tests/upstream-suite.json#/opposite_mode_fitting_release",
+              "denotation/tests/growth/path-retirement-choice-suite.json",
+              "denotation/tests/growth/FittingReference.lean",
+              "denotation/tests/growth/GoldPathRoot.lean",
+              "denotation/tests/growth/gold-path-nix.py",
+              "../theory/ElfTheory/TableReplacement.lean",
+              "../theory/ElfTheory/TableExtent.lean"
+            ],
+            "housekeeping": "Previous integration scratch (21,954,560 allocated bytes) was deleted after all releases. Two permanent worktrees, master and the sole working branch. The fork matches the verified release ledger at b77440201. The new root loan /tmp/elf-root-gold-contract-mn4wjspy contains the regenerated property case, pinned C++ comparator and Nix controls. The implementation reviewer copied and released the original. The package-replay reviewer is taking a separate copy. No disposable Git worktree or branch."
           }
         ]
       },
