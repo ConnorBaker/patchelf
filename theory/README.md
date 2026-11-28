@@ -24,6 +24,7 @@ On a native little-endian ELF64 GNU/Linux host with Python, GCC, GNU ld and binu
 python3 -B theory/tests/replacement_command.py
 python3 -B theory/tests/named_dependency.py theory/.lake/build/bin/patchelf-theory
 python3 -B theory/tests/named_dependency.py editor/.lake/build/bin/patchelf
+python3 -B theory/tests/named_dependency.py --released-name editor/.lake/build/bin/patchelf
 ```
 
 On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/exported_dynamic.py editor/.lake/build/bin/patchelf` checks an exported byte across DEBUG and ADD-NEEDED. Each ordinary invocation is also exercised with `--print-needed`.

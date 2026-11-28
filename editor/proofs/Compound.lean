@@ -19,7 +19,7 @@ theorem selected_runpath (runpath : selected ns 29 = [original]) : ns.lookup 29 
 
 def afterPath (src mid old new path : ByteArray) : IO (Option ByteArray) := do
   let request := replaceNeeded [(old,new)]
-  let out ← IO.ofExcept (ResolutionCache.edit mid (fun _ => return (← observe mid).any (invalidatesName request))
+  let out ← IO.ofExcept (ResolutionCache.edit mid (fun _ => invalidatesNames mid request)
     (edit · request))
   unless (← IO.ofExcept (printPath? out)) == some path do throw (IO.userError "emitted named path differs")
   return if out != src then some out else none

@@ -287,7 +287,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   if !c.replacements.isEmpty then
     let request := Dynamic.replaceNeeded c.replacements
     edited ← IO.ofExcept <| ResolutionCache.edit edited
-      (fun _ => return (← Dynamic.observe edited).any (Dynamic.invalidatesName request))
+      (fun _ => Dynamic.invalidatesNames edited request)
       (Dynamic.edit · request c.pageSize c.keepOld)
     if c.keepOld && edited != beforeReplace then retired := (← remember beforeReplace beforeReplace) :: retired
   let replaced := edited

@@ -672,6 +672,26 @@ private def Image.separateStrings (v : Image) (src : ByteArray) : E (Option Entr
     require (str.kind == 3 && !str.file.overlaps v.strtab.file) "overlapping named string tables"
     return some str
 
+private def namedReading (shadow : Option ByteArray) (r : Reference) : E (Option ByteArray) :=
+  match shadow,r.role with
+  | some t,.dynamic _ | some t,.earlierSoname => some <$> StringPool.lookup t r.index
+  | _,_ => pure none
+
+private def Image.anyReading (v : Image) (src : ByteArray) (refs : List Reference)
+    (test : Role × ByteArray → Bool) : E Bool := do
+  if (readings refs).any test then return true
+  let some st ← v.separateStrings src | return false
+  let pool := some (st.file.bytes src)
+  refs.anyM fun r => do
+    let n ← namedReading pool r
+    return n.any fun (name : ByteArray) => test (r.role,name)
+
+/-- Either the loader's string references or a separately elected named operand
+    can invalidate the resolution cache. -/
+def invalidatesNames (src : ByteArray) (request : Request) : E Bool := do
+  let v ← image src
+  v.anyReading src (← v.references src) (invalidatesName request)
+
 /-- Publish the requested named wires and keep every symbol name reached through
     the same sh_link. A displaced symbol may use a resident spelling or the
     released part of an original name. Its numeric word has its own grant. -/
@@ -695,11 +715,12 @@ private def Image.namedBacking (v : Image) (src : ByteArray) (st : Entry) (spans
   let pool := emit original changes
   let fixed := wanted.map fun (i,raw) => Area.mk i raw.size
   require (wanted.all fun (i,raw) => pool.extract i (i+raw.size) == raw) "conflicting named string readings"
-  let (retained,displaced) := old.partition fun (op,n) => (StringPool.lookup pool op.index).toOption == some n
+  let (retained,movable) := old.partition fun (op,n) =>
+    (StringPool.lookup pool op.index).toOption == some n && released.all (!·.overlaps ⟨op.index,n.size+1⟩)
   let held := fixed ++ retained.map fun (op,n) => Area.mk op.index (n.size+1)
   let atFile := fun (i,raw) => (st.file.pos+i,raw)
   let restore : ByteArray × List Area → Option Writes :=
-    displaced.foldr (init := fun _ => some []) fun (op,n) next (bytes,locked) =>
+    movable.foldr (init := fun _ => some []) fun (op,n) next (bytes,locked) =>
       let wire := n.push 0
       let offer (copy : Bool) (i : Nat) : Option Writes := do
         let word := (op.offset,f.encode i op.width)
@@ -710,7 +731,7 @@ private def Image.namedBacking (v : Image) (src : ByteArray) (st : Entry) (spans
         let tail ← next (if copy then emit bytes [(i,wire)] else bytes, ⟨i,wire.size⟩ :: locked)
         return (if i == op.index then [] else [word]) ++ (if copy then [atFile (i,wire)] else []) ++ tail
       let positions := List.range bytes.size
-      positions.findSome? (offer false) <|> positions.findSome? (offer true)
+      offer false op.index <|> positions.findSome? (offer false) <|> positions.findSome? (offer true)
   let some bindings := restore (pool,⟨0,1⟩ :: ⟨pool.size-1,1⟩ :: held) | throw "no licensed spelling for a retained symbol"
   let ws := changes.map atFile ++ bindings
   require (Header.preserves src spans ws) "named string assignment changes observed storage"
@@ -724,40 +745,40 @@ private def assignNames (v : Image) (src original : ByteArray) (spans : List Are
   if separate.isNone && Header.preserves src spans preferred then return (pool,preferred)
   let err := "name assignment changes observed storage"
   let shadow := separate.map (fun s => s.file.bytes src)
-  let mut wanted := []
+  let mut goals := []
   let mut released := []
-  let mut ws := []
+  let mut tags := []
   for r in refs do
     let (role,name) := request (r.role,r.name)
     if role != r.role then
-      ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
-    let extra ← match shadow,r.role with
-      | some t,.dynamic _ | some t,.earlierSoname => do
-        let old ← StringPool.lookup t r.index
-        pure (some (t,(request (r.role,old)).2,old))
-      | _,_ => pure none
-    let preferredIndex ← (preferred.lookup r.offset).elim (pure r.index) (fun bytes => f.read bytes 0 r.width)
-    let allowed (i : Nat) := i < 256^r.width && Header.preserves src spans [(r.offset,f.encode i r.width)] &&
-      (StringPool.lookup pool i).toOption == some name
-    let same (i : Nat) := allowed i && extra.all fun (t,n,_) => (StringPool.lookup t i).toOption == some n
-    let idx ← if name == r.name && extra.all (fun (_,n,old) => n == old) then pure r.index
-      else if same preferredIndex then pure preferredIndex else do
-        require (!keep) err
-        if let some i := (0...pool.size).iter.find? (fun i => pool[i]? == some (name[0]?.getD 0) && same i) then pure i
-        else
-          -- Only the new active suffix has a corresponding fresh wire in the
-          -- shadow. The shadow's declared bound and all of its other readers remain.
-          require (v.pool.size ≤ preferredIndex && allowed preferredIndex && extra.any (fun (t,n,_) =>
-            preferredIndex+n.size < min t.size pool.size && !(0 ∈ n.data))) err
-          pure preferredIndex
-    if let some (_,n,old) := extra then
-      wanted := (idx,n.push 0) :: wanted
-      if n != old then released := ⟨r.index,old.size+1⟩ :: released
-    if idx != r.index then ws := (r.offset,f.encode idx r.width) :: ws
-  if let some st := separate then ws := (← v.namedBacking src st spans released wanted) ++ ws
-  require (ws.isEmpty || refs.any (fun r => request (r.role,r.name) != (r.role,r.name)))
-    "changed named assignment lacks an original placement reading"
-  require (Header.preserves src spans ws) err
+      tags := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: tags
+    let extra := (← namedReading shadow r).map fun old => (old,(request (r.role,old)).2)
+    if let some (old,want) := extra then
+      require (!invalidatesName request (r.role,old) || !ResolutionNote.marked src) "cache-bearing ELF requires invalidation"
+      if want != old then released := ⟨r.index,old.size+1⟩ :: released
+    let idx ← (preferred.lookup r.offset).elim (pure r.index) (fun b => f.read b 0 r.width)
+    goals := (r,name,idx,extra) :: goals
+  let finish (wanted ws : Writes) : Option Writes := do
+    let named ← separate.elim (some []) fun st => (v.namedBacking src st spans released wanted).toOption
+    let all := named ++ ws
+    guard (Header.preserves src spans all)
+    return all
+  let search (copy : Bool) := goals.foldl (init := finish) fun next (r,name,idx,extra) wanted ws =>
+    let offer (i : Nat) := do
+      guard (i < 256^r.width && (StringPool.lookup pool i).toOption == some name)
+      let word := (r.offset,f.encode i r.width)
+      guard (Header.preserves src spans [word])
+      let mut demands := wanted
+      if let some (_,n) := extra then
+        let wire : Area := ⟨i,n.size+1⟩
+        guard (shadow.any fun t => (StringPool.lookup t i).toOption == some n ||
+          (copy && !keep && wire.stop ≤ min t.size pool.size &&
+            (v.pool.size ≤ i || released.any (·.covers wire)) && !(0 ∈ n.data)))
+        demands := (i,n.push 0) :: demands
+      next demands (if i == r.index then ws else word :: ws)
+    offer idx <|> (if keep || (r.name == name && extra.all fun (old,n) => n == old) then none
+      else (List.range pool.size).findSome? offer)
+  let some ws := search false [] tags <|> search true [] tags | throw err
   return (pool,ws)
 
 private def objectQuery (ss : Array Entry) (memory : Area)
@@ -1183,8 +1204,8 @@ private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List P
     (expected,(Area.mk (old.strtab.file.pos+i) expected.size).bytes out,
               (Area.mk (fresh.strtab.file.pos+i) expected.size).bytes out)
 
-private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) :=
-  if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure (default,[])
+private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) := do
+  if ← v.anyReading src refs (fun n => request n != n) then v.placementReads src else pure (default,[])
 
 /-- Flagged SET retains a shared original spelling in full. Upstream counts
     physical string-bearing DYNAMIC rows, including dormant rows after NULL. -/
@@ -1248,6 +1269,16 @@ private def keepDynamicObjects (old fresh : Image) (src out : ByteArray) : E Uni
 private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
     observe src = .ok (readings rs) := by
   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+
+/-- If the named directory elects the linked pool, the original active-reader
+    cache decision is exactly the decision used by the file command. -/
+theorem invalidatesNames_linked {src v rs request} (hv : image src = .ok v)
+    (hr : v.references src = .ok rs) (linked : v.separateStrings src = .ok none) :
+    invalidatesNames src request = (observe src).map (·.any (invalidatesName request)) := by
+  rw [observedAt hv hr]
+  simp only [invalidatesNames,Image.anyReading,hv,hr,linked,bind,Except.bind,pure,Except.pure,Except.map]
+  cases (readings rs).any (invalidatesName request) <;> rfl
+
 
 private abbrev Image.atPool (v : Image) (ws : Writes) : Writes :=
   ws.map fun (i,b) => (v.strtab.file.pos+i,b)

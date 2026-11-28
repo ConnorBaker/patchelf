@@ -53,12 +53,12 @@ def readings(file):
             needed(origin, bound, loader_fields))
 
 
-def fixtures(root):
+def fixtures(root, runpath="$ORIGIN"):
     for name, value in (("libold.so", 31), ("box", 79)):
         run("cc", "-nostdlib", "-shared", "-fPIC", "-Wl,-soname," + name, "-x", "c", "-",
             "-o", root / name, input=f"int answer(void) {{ return {value}; }}".encode())
     source = root / "source.so"
-    run("cc", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=bfd", "-Wl,--build-id=none,--hash-style=both,-rpath,$ORIGIN",
+    run("cc", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=bfd", "-Wl,--build-id=none,--hash-style=both,-rpath," + runpath,
         "-x", "c", "-", "-L" + str(root), "-lold", "-o", source, input=b"""
         extern int answer(void); int call(void) { return answer(); }
         int alias(void) __asm__("old.so"); int alias(void) { return 46; } int x(void) { return 7; }
@@ -145,9 +145,65 @@ def check(command, root):
             assert filename(again, ordinal) == b"red"
 
 
+def released_name(command, root):
+    """Replace the section-selected name while retaining the loader's name and a live export."""
+    _, split = fixtures(root, "$ORIGIN:" + "p" * 96)
+    (root / "x").write_bytes((root / "libold.so").read_bytes())
+    raw = bytearray(split.read_bytes())
+    programs, sections, _, _, labels = directory(raw)
+    named, = (s for s in sections if string(raw, labels + s[0]) == b".dynstr")
+    table, = (s for s in sections if s[1] == 6)
+    linked = sections[table[6]]
+    needed, = (table[4] + 16*i + 8 for i, (tag, _) in enumerate(dynamic(raw, table[4], table[5])) if tag == 1)
+
+    # Shorten RUNPATH to $ORIGIN, then use its former suffix as two distinct pools.
+    for pool in (linked, named):
+        start, size = pool[4:6]
+        assert raw[start + 64:start + 74] == b"p" * 10
+        raw[start + raw[start:start + size].index(b"$ORIGIN:") + 7] = 0
+    raw[linked[4] + 64:linked[4] + 73] = b"box\0pbox\0"
+    raw[named[4] + 64:named[4] + 74] = b"libold.so\0"
+    struct.pack_into("<Q", raw, needed, 64)
+
+    # The last file-backed page maps the named bytes beyond the nominal LOAD extent.
+    load = [ph for ph in programs if ph[0] == 1][-1]
+    offset = named[4] + 64
+    end = load[2] + load[5]
+    assert load[5] == load[6] and end <= offset < (end + 4095) // 4096 * 4096 - 4
+    read_export = """import ctypes as c, sys
+library = c.CDLL(sys.argv[1])
+info = (c.c_void_p * 4)()
+assert c.CDLL(None).dladdr(c.cast(library.call, c.c_void_p), c.byref(info))
+address = c.cast(library.x, c.c_void_p).value
+assert address == int(sys.argv[2])
+print(c.c_ubyte.from_address(info[1] + address).value)"""
+    for shift in (0, 4):
+        address = load[3] + offset - load[2] + shift
+        for symbols in (s for s in sections if s[1] in (2, 11)):
+            strings = sections[symbols[6]][4]
+            for row in range(symbols[4], symbols[4] + symbols[5], symbols[9]):
+                index, = struct.unpack_from("<I", raw, row)
+                if string(raw, strings + index) == b"x":
+                    struct.pack_into("<BBHQQ", raw, row + 4, 17, 0, 0xfff1, address, 1)
+        source = root / "input.so"
+        source.write_bytes(raw)
+        assert observe(command, source) == (b"libold.so\n", (b"libold.so", b"box", b"box"), b"79 46\n")
+        assert run(sys.executable, "-c", read_export, source, str(address)).stdout == b"108\n"
+        for old, new, answer in [(b"libold.so", b"box", 79), (b"box", b"x", 31)]:
+            edited, bare = root / (new.decode() + ".edited"), root / "bare.so"
+            for flags, dest in [([], bare), (["--print-needed"], edited)]:
+                result = run(command, *flags, "--replace-needed", old, new, "--output", dest, source)
+                assert result.stdout == (old + b"\n" if flags else b"")
+            assert bare.read_bytes() == edited.read_bytes()
+            assert observe(command, edited) == (new + b"\n", (new,) * 3, f"{answer} 46\n".encode())
+            assert run(sys.executable, "-c", read_export, edited, str(address)).stdout == b"108\n"
+            source = edited
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", type=Path)
+    parser.add_argument("--released-name", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
-        check(args.command.resolve(), Path(tmp))
+        (released_name if args.released_name else check)(args.command.resolve(), Path(tmp))
