@@ -165,12 +165,13 @@ def main():
     for name in ('selected','upstream','broader'): parser.add_argument(name,type=Path)
     args = parser.parse_args()
     tools = [p.resolve() for p in (args.selected,args.upstream,args.broader)]
-    with tempfile.TemporaryDirectory(prefix='gold-needed-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='gold-needed-') as tmp, \
+         tempfile.TemporaryDirectory(dir='/tmp',prefix='gold-seed-') as short:
         work = Path(tmp)
-        # Keep the upstream absolute RUNPATH length congruent to the measured layout's 64-byte text alignment.
-        padding = (39-len(os.fsencode(tmp))-1) % 64 or 64
-        seed = work/('g'*padding)
-        seed.mkdir(exist_ok=True)
+        # RUNPATH length affects earlier edit decisions and hence the generator's RNG state.
+        seed = Path(short)/('g' * (39-len(os.fsencode(short))-1))
+        assert len(os.fsencode(seed)) == 39
+        seed.mkdir()
         script = sp.check_output(['git','-C',repo,'show',pin+':tests/property-rewrite.sh'])
         ran = sp.run(['sh','-e'],input=script,cwd=work,capture_output=True,env=env | dict(
             PATH='/usr/bin:/bin',LC_ALL='C',PATCHELF=str(tools[0]),TMPDIR=str(seed),SEED='2085591',ITERS='12'))
