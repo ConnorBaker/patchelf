@@ -51,3 +51,17 @@ Run the replay on AArch64 in the bounded trial's Lean build environment with its
 python3 -B research/denotation/formats/dynamic-interpreter-wire.py \
   --trial "$bounded_header_native" --selected theory/.lake/build/bin/patchelf-theory --lean "$lean"
 ```
+
+## Can the registered name end outside the physical file?
+
+On the official AArch64 PIE with SHA-256 prefix `c3f9ea25`, replace the optional GNU EH frame program header with a read-only LOAD. It contains one byte, `Z`, at file offset `0x30200` and VA `0x80200`. EOF follows that byte. Each of the five admitted page sizes places the addresses below in the same partially backed page. On the native 4 KiB kernel, a fresh mapping supplies zero to reads past EOF in that page. A separate deliberately oversized file extent made a read from the following completely unbacked page raise SIGBUS. Writable BSS and the partially cleared last page of a nonwritable LOAD are distinct sources of initial bytes. [Linux mmap](https://man7.org/linux/man-pages/man2/mmap.2.html) · [Linux ELF loading](https://github.com/torvalds/linux/blob/v6.16/fs/binfmt_elf.c) · [Independent read-only and writable BSS experiments](../first-insertion-shared/retirement/placement-meaning/observed-writes/README.md)
+
+Only the interpreter VA changes between the three originals. At main, GDB followed the executable's active DT_DEBUG link map and identified the interpreter by AT_BASE. The registered name, the `RTLD_NOLOAD` answers for `Z` and `puts`, and the program's ordinary `Hello world` output were checked on each published file.
+
+| Interpreter VA | Original registered name | Selected first RUNPATH `02280b24` | One zero appended to the original before the same SET |
+| --- | --- | --- | --- |
+| `0x80200` | `Z` | `Z` | `Z` |
+| `0x80201` | empty | empty | empty |
+| `0x80202` | empty | `puts` | empty |
+
+The 4,335-byte request made the selected file grow from 197,121 to 201,965 bytes. Its new pool starts at the original EOF with `00 70 75 74 73 00`. The original-source wire trial `5d542120` refused all three after printing the empty path and preserved an existing destination. Preparing one zero before the same ordinary SET consumes one extra output byte and preserves the three original answers. That preparation shows feasible storage on the conflicting input. It is independent of the tested ordinary command's choice on the original. Run `python3 -B research/denotation/formats/interpreter-eof-page.py OFFICIAL_NO_RPATH SELECTED`; use `--policy refuses` for the historical trial. [Preparation, process and public-command checks](interpreter-eof-page.py)
