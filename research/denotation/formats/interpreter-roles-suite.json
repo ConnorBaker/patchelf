@@ -1,0 +1,66 @@
+{
+  "native_sha256": "9e84c8e2eef03c1cc22760632e8259b0a926127497ba03ac0bfb253d6b7eda18",
+  "native_size": 8926960,
+  "build": {
+    "modules": {
+      "editor/Editor/SectionSymbols.lean": "4eed7a148bcc3b777d823c4da963d36891763358e9251026e65cccd772bb2738",
+      "theory/ElfTheory/InterpreterWire.lean": "1a3b9ffbb615dd272f1b332f4f1ebcd0c0ba3b477888c536dc2fb4fd43b6f4f1",
+      "theory/HeaderRoles.lean": "bb66b1a274b6c66cea3d514840af6f5c81e6e357278efb707a4a4aeacf0729f2",
+      "theory/JointGrowth.lean": "e5ae953ddb9fe76f13bb698c7a33e6c1ff86da53074309cb0f07d7f21db74811",
+      "theory/JointRepeat.lean": "99b93525e32f2a15f8c6403448b99e55382770e7fd78993dcafd35dc5c1bffb7",
+      "theory/ReplacementCmd.lean": "fb04fa7689e70d7270324f430182900d659ea13b4ab62616adb72324373b28dd"
+    },
+    "previous": "8d9b7dde3:research/denotation/formats/extended-interpreter-suite.json",
+    "range": "ee01bb43a:research/denotation/formats/interpreter-range.patch",
+    "range_patch_sha256": "ff4068e84126a1859a53b5cccf958946efdba9e8028e8c3d2ae45f88e3708e3a",
+    "following_runtime_delta_sha256": "1f08bef9f32cf5291c24ed1299ef6c43a73b990d6f30ca4d00537773b9410eb1",
+    "one_build": "Pinned Lean 4.36.0-rc2, strict six-module elaboration; source module replacement with the canonical selected object export/link response and Editor.Stack. Sequential nice 15, pinned CPU 11, one-minute load before/after 32.90/34.39 on 20 logical CPUs. No earlier editor binary rebuilt.",
+    "following_runtime_delta": "research/denotation/formats/interpreter-roles-runtime.patch"
+  },
+  "method": "AArch64, fresh upstream archive at 2b4b49d36b62690860414dd127f567be4f1f3208 using the same absolute /tmp/elf-format-suite.CSK8BBKA/up path and compiler flags as prior. Freshly built upstream test dependencies at nice 10, make -j1. Checked all four fixture SHA-256 values and the upstream simple binary against the prior receipt, reran normal independent-argv-suite.py::suite on CPU 11 with PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25. Old verdicts come from the prior frozen receipt.",
+  "fixtures_sha256": {
+    "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+    "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+    "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b",
+    "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7"
+  },
+  "verdicts": {
+    "TOTAL": 75,
+    "PASS": 40,
+    "SKIP": 9,
+    "FAIL": 26,
+    "ERROR": 0
+  },
+  "changes_from_prior": {
+    "contiguous-note-sections.sh": [
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "reconstruction": "Use the 74-verdict map in the previous receipt chain, then apply the one change. The other 73 distinct scripts retained their verdicts, including both Automake entries for empty-note.sh.",
+  "prior_map_sha256": "eb18272188b49184522012c153f8a49706e7bcf182b6361a516b6cf3c5838cab",
+  "map_sha256": "716a353bbe91b87f1fd60f24d7f580c9929537f9ee7eee955597714d3541602e",
+  "contiguous-note-sections.sh": {
+    "source_sha256": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
+    "output_sha256": "4f6bc926e9dbd1bbdb6f3cac0ff6dd583520f1be380d5dec66ad60f1eabc4155",
+    "source_and_output_bytes": 2456,
+    "argv": "--set-interpreter ld-linux-x86-64.so.2 scratch/contiguous-note-sections/contiguous-note-sections",
+    "reads": "On the matched 2,456-byte AArch64 ET_DYN file, .interp remains at file/VA 596 and contracts from 27 bytes to 21. PT_INTERP moves from file/VA 560 to 596 with both sizes still 63 and physical address still 560. GNU readelf reports the requested pathname. The 36 bytes of the GNU build-ID note at 560 (4f0cf111fbed6cba222fd43696ab81aa29069350) are unchanged. GNU readelf warns about alignments 16 and 256 in other notes on both original and edited files. The official script tests command success; it does not execute this foreign pathname."
+  },
+  "prior_public_outputs_unchanged": {
+    "set-interpreter-long": "514e4faed69c3a42c6cc85385472bdef139b3a2b91e15bf91dbcd26a34638654",
+    "set-interpreter-same": "b340f33ecaf3c89ce2cff0e3e6e10f8d498958e8450cbebe7763a6c7ee712666",
+    "no-rpath": "85a99e29491bbbf6ec2448e2c7ae31682652b3c5c756c376cf07ad47d3715ffa"
+  },
+  "property_observations": [
+    "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.g9GLJq",
+    "FAIL case 3: patchelf failed: --add-needed libextra.so.0",
+    "done: 9 passed, 16 failed, 8 skipped, 33 attempts (seed=2085591)"
+  ],
+  "next_failures": "Fifteen foreign no-rpath-* scripts stop on --page-size 4096 --print-rpath before mixed SET. PIE PowerPC prints the original path and the command interpreter, then refuses the combined interpreter/first-RUNPATH edit. Property case 3 still refuses --add-needed libextra.so.0.",
+  "cleanup": {
+    "build_allocated_bytes_removed": 14327808,
+    "suite_allocated_bytes_removed": 28446720,
+    "temporary_roots": "Both removed and verified absent, including the seeded property scratch. Native borrowers copied before release."
+  }
+}
