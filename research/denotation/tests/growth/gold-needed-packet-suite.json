@@ -1,0 +1,245 @@
+{
+  "subject": "Ordinary ADD-NEEDED packet trial, seeded AArch64 GNU suite",
+  "patch": "research/denotation/tests/growth/gold-needed-packet.patch",
+  "patch_sha256": "7eec44644e7a35844be9b466ac32d1c12b56e26c6a8a9daa4205691e5422e6a9",
+  "base": "7a6c9795edd80d1a78cddcacb39ac0dcf8f63865",
+  "baseline_receipt": "c9b4749a3:research/denotation/tests/growth/gold-path-origin-suite.json",
+  "maintained_scope": [
+    60,
+    8347,
+    447597
+  ],
+  "selected_reachable_with_adapter": [
+    52,
+    7485,
+    398946
+  ],
+  "distinct_source_scope": [
+    118,
+    14208,
+    791553
+  ],
+  "source_scope": "Cost supplied by implementation owner (+63 lines, +3,823 B). This comparison uses the pinned native; it did not rebuild Lean or recheck its proof root. Registered conditional Addition fresh-file and original-subscriber claims do not independently derive every hash relocation or caller.",
+  "official": {
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "fixture_sha256": {
+      "main": "bd39c500c5dd1194e14113974ddba255e7e4fa69585fe2af288e4191a7a13502",
+      "main-no-pie-rpath": "11d7854084cda86130ec6458fbae14f6bce69a9af2b55938f96793a218ef43cc",
+      "libbar.so": "c3a1c9deb69bcc2d1873f90580bf8f71fd86022f41c2af9de3810a94e09839d7",
+      "libfoo.so": "88793ab55a1679c53bb9a1fe65c13ba1166620f2b6af910e4e9e59bc0a852c0b"
+    },
+    "method": "One pinned CPU 11, nice 10, make -j1 check under PATH=/usr/bin:/bin LC_ALL=C SEED=2085591 ITERS=25, host AArch64. Bootstrapped/configured once; restore private pristine tar to identical absolute /tmp/elf-format-suite.CSK8BBKA/up and verify tool + fixture digests before and after each role. Duplicate empty-note.sh; 74 distinct verdicts in 75 entries. The unmodified shell suite chooses unique mktemp suffixes. The separate fixed-path replay pins the literal property work path below.",
+    "deltas_by_script": {},
+    "old": {
+      "seconds": 10.95,
+      "status": {
+        "TOTAL": 75,
+        "PASS": 30,
+        "SKIP": 10,
+        "FAIL": 35,
+        "ERROR": 0
+      },
+      "named_sha256": "74dffd60bdbb8d6a52701027e7e40b1c64a744ef930f9af2c1556fefc86699a2",
+      "native_sha256": "12a254bf3b8e702e4ef87ee8d5f621c9a74b30a2c9387ed8b382ea28923587e9",
+      "work_log": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.9kWW99",
+      "property_summary": "done: 19 passed, 6 failed, 5 skipped, 30 attempts (seed=2085591)"
+    },
+    "new": {
+      "seconds": 16.76,
+      "status": {
+        "TOTAL": 75,
+        "PASS": 30,
+        "SKIP": 10,
+        "FAIL": 35,
+        "ERROR": 0
+      },
+      "named_sha256": "74dffd60bdbb8d6a52701027e7e40b1c64a744ef930f9af2c1556fefc86699a2",
+      "native_sha256": "f1b06c6d321b886d5443404a803863f5933f70c52bd3acc001758d844b69d893",
+      "work_log": "seed=2085591 iters=25 linkers='default bfd gold' work=/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.b67vtL",
+      "property_summary": "done: 19 passed, 6 failed, 7 skipped, 32 attempts (seed=2085591)"
+    },
+    "same_named_map_as_prior": true
+  },
+  "matched_property": {
+    "work": "/tmp/elf-format-suite.CSK8BBKA/test-tmp/patchelf-property.ROr63m",
+    "work_path_bytes": 64,
+    "pinned_script_sha256": "0c47e37b28b38864630393cb35f7efd80df1ae633455e8ba52a82b92e8479e86",
+    "observer_script_sha256": "c2c74c5488d8348a4382c4751726a538f4f92469c5d6ca29205a4c0ceef87be4",
+    "method": "Only mktemp is replaced by exclusive mkdir of the same fixed pathname for each run. Echo observations of generator state, original pre-edit SHA, actual argv, and SHA after original run_app succeeded are inserted without additional draws. Original oracle requires stdout 42, exit 0, empty stderr via LD_LIBRARY_PATH, LD_BIND_NOW=1, LD_WARN=1, and trailer count when present.",
+    "summaries": [
+      "done: 19 passed, 6 failed, 5 skipped, 30 attempts (seed=2085591)",
+      "done: 19 passed, 6 failed, 7 skipped, 32 attempts (seed=2085591)"
+    ],
+    "same_number_same_state_and_original": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "changed_outcomes_on_identical_numbered_originals": {},
+    "case12": {
+      "original": "1e793c450bcbb129e20cfb8ee5ceed0ca3de7b09308250b974a79f4bfe33c6c0",
+      "generator_state": [
+        3194714333,
+        2376789621
+      ],
+      "old_first_refusal": "patchelf failed: --add-needed libextra.so.0",
+      "trial_steps": [
+        {
+          "argv": "--add-needed libextra.so.0",
+          "sha256_after_guest_42": "bb874f02ac6584f2067ad859a6f199884841ae9503b5f5b0fe9055f9d67ca147"
+        },
+        {
+          "argv": "--remove-needed libextra.so.0",
+          "sha256_after_guest_42": "1a9cb57666ac84942cb77181b96ccb25ed14fd0d23185be5350717982d45ed91"
+        },
+        {
+          "argv": "--add-rpath /lib/ + 200 copies of r",
+          "sha256_after_guest_42": null
+        }
+      ]
+    },
+    "failures_old": [
+      [
+        12,
+        "patchelf failed: --add-needed libextra.so.0"
+      ],
+      [
+        14,
+        "patchelf failed: --remove-rpath"
+      ],
+      [
+        15,
+        "patchelf failed: --add-rpath /lib/ + 200 copies of r"
+      ],
+      [
+        16,
+        "patchelf failed: --remove-rpath"
+      ],
+      [
+        26,
+        "patchelf failed: --set-rpath /lib/x:$WORK/c26"
+      ],
+      [
+        27,
+        "patchelf failed: --remove-rpath"
+      ]
+    ],
+    "failures_new": [
+      [
+        12,
+        "patchelf failed: --add-rpath /lib/ + 200 copies of r"
+      ],
+      [
+        14,
+        "patchelf failed: --set-rpath /lib/ + 200 copies of r:$WORK/c14"
+      ],
+      [
+        16,
+        "patchelf failed: --add-rpath /lib/ + 200 copies of r"
+      ],
+      [
+        17,
+        "patchelf failed: --remove-rpath"
+      ],
+      [
+        27,
+        "patchelf failed: --set-rpath /lib/x:$WORK/c27"
+      ],
+      [
+        28,
+        "patchelf failed: --remove-rpath"
+      ]
+    ],
+    "trace_sha256": [
+      "4aad1422f2f5f9884dfa176f3891d6bf08968cae50e6e736b44500037b1ea7f6",
+      "9a761d4a62b0b1b7e8c871e8c89f52422d473ff15536f3c1cff9d7c5e67b4199"
+    ],
+    "episode_hash_ledger_sha256": "49ed827a09de4593c56cb434e43c4ebe59a5c8e0671e11afe1160aee8b254768",
+    "qualification": "On all first eleven matched episodes compared all pre-edit original digests, exact argv, and successful post-execution file digests; they agree. The trials share the exact case-12 original and the first argv. Advancing the generator past its first additional accepted edit changes later draws; the 5 vs 7 skips do not measure recovered or lost source support. The final property still has six failing tested episodes on both streams.",
+    "per_role_trace_fields": "DRAW ordinal and incoming xorshift state; INPUT SHA and post-trailer state; OP original SHA, state and unmodified argv; LIVE SHA after official eager 42/status/stderr check. Trace digests include property diagnostics."
+  },
+  "decision": "All 75 upstream verdicts agree. On the same case-12 original the new command executes the first two operations, then refuses long ADD-RPATH. The property still fails the episode.",
+  "controls": {
+    "original_size": 8672,
+    "input_sha": "1e793c450bcbb129e20cfb8ee5ceed0ca3de7b09308250b974a79f4bfe33c6c0",
+    "original_run": [
+      0,
+      "42",
+      [
+        "libdep.so.0"
+      ]
+    ],
+    "original_names": [
+      "libdep.so.0",
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "old": {
+      "status": 1,
+      "sentinel_retained": true
+    },
+    "new": {
+      "output_sha256": "bb874f02ac6584f2067ad859a6f199884841ae9503b5f5b0fe9055f9d67ca147",
+      "output_bytes": 8672,
+      "operands": [
+        "libextra.so.0",
+        "libdep.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "run": [
+        0,
+        "42",
+        [
+          "libextra.so.0"
+        ]
+      ],
+      "withdraw_extra": 127
+    },
+    "reference": {
+      "output_sha256": "6ec51d1e7c77cf4ca48c585e34c8536e8a276ca12750433d03dcea33efcae568",
+      "output_bytes": 74208,
+      "operands": [
+        "libextra.so.0",
+        "libdep.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "run": [
+        0,
+        "42",
+        [
+          "libextra.so.0"
+        ]
+      ],
+      "withdraw_extra": 127
+    },
+    "following_remove": "1a9cb57666ac84942cb77181b96ccb25ed14fd0d23185be5350717982d45ed91",
+    "third_add_rpath_on_exact_candidate_remove_output": {
+      "old": 1,
+      "new": 1,
+      "reference": [
+        0,
+        74208,
+        "54ebee928de72b8ec30f5c12f90c3368a1775b72584ca5da1b8ae8009bd73cd9"
+      ]
+    },
+    "binding_check": "With LD_LIBRARY_PATH restricted to these private providers and LD_BIND_NOW=1, glibc LD_DEBUG=bindings identified dep_value@LIBDEP_1.0. Both provider files initially have SHA 5ed31392bdb2cbaf725b6ffdfce62881c4cc9fd5bd91d89a8614163f4421da2b; withdrawing libextra exercises its actual dependency. Prior print+edit retained the prefilled destination and emitted the original dependency names. Pinned C++ public control SHA256 4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023."
+  },
+  "cleanup_allocated_bytes": {
+    "/tmp/elf-format-suite.CSK8BBKA": 30457856,
+    "/tmp/elf-needed-case12-suite.e3rOluzA": 37576704
+  }
+}
