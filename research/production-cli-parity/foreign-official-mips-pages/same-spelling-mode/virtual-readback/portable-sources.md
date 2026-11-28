@@ -1,11 +1,11 @@
 # Recovering the two MIPS proof source graphs
 
-The selected F400 growing-path proof and the same-spelling proofs use the canonical research and product histories. In a local clone that already tracks research, fetch the product history from the repository that owns both branches. A clone of upstream C++ alone does not have these local histories.
+The selected F400 growing-path proof and the same-spelling proofs use the canonical research and product histories. Fetch the research branch and the frozen integration tag from the local repository containing both. The integration tag identifies the historical product commit used by the comparisons.
 
 ```sh
 git fetch --no-tags /absolute/path/to/original/patchelf \
   +refs/heads/audit/lean-rebased-upstream:refs/remotes/local-patchelf/research \
-  +refs/heads/integration/lean-elf:refs/remotes/local-patchelf/product
+  +refs/tags/integration/lean-elf:refs/remotes/local-patchelf/product
 git switch --detach refs/remotes/local-patchelf/research
 git merge-base --is-ancestor f400bea0a4eff246562695bfc26b4ea419da0b17 refs/remotes/local-patchelf/product
 ```
