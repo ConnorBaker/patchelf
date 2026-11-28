@@ -32,3 +32,28 @@ With the editor and registered proof dependencies built, put the pinned Lean 4.3
 python3 -B research/denotation/package-binding/version-pivot-source/replay.py --kernel --native "$pointwise"
 python3 -B research/denotation/package-binding/version-pivot-source/replay.py --slices --kernel --native "$slices"
 ```
+
+## What changes when startup writes reach a version key?
+
+The same fixed-size pivot law compiles for the bounded startup reader in native `5c857eab`. Its source qualification now asks which original version slots the PLT relocations or visible defined symbols can reach, and what those slots contain after the modeled GNU AArch64 writes. On the original where an ABS64 store supplies key 4, copying the *initial* table elsewhere loses that write. On the paired original it gains a write at the alternate address. Either changes which version of `second_need` loads. The new certificate declines both pivots. The ordinary command exchanges keys at the original address on each. [Startup reader and public choice](../version-retag-startup.patch) · [Original and alternate bindings](../startup-version.py)
+
+| Original | Source→pure and source→argv pivot | Actual bare SET | Output SHA-256 prefix |
+|---|---|---|---|
+| Nine resident version bytes | Both qualify | Pivot to 766 | `7e2f8a36a38ac3ef` |
+| Ten resident version bytes | Both qualify | Pivot to 766 | `f761f13ad546ae16` |
+| Object one byte before pointer | Both qualify | Pivot to 766 | `e0af765b4f132098` |
+| Object on pointer byte | Both decline | Exchange, keep 130700 | `68481e12a407ff90` |
+| Pivot would lose original ABS64 write | Both decline | Exchange, keep 130700 | `38289da22bb6650b` |
+| Pivot would gain ABS64 write | Both decline | Exchange, keep 130700 | `e1686e467faabfcd` |
+| Write ends before the reached key | Both qualify | Pivot to 766 | `33bb4d5ae87b5389` |
+| Separate DYNAMIC | Both decline | Direct update, keep 130700 | `25c549ce8215e3ea` |
+
+All eight files remain 67,864 bytes. The check compares the actual bare command with the pure file edit on each. For an admitted pivot it also compares both certificates' specified bytes. The three exchanges match an independent assignment of the version and Vernaux keys byte for byte. The direct output differs only in the path spelling and its tag. Actual lazy and immediate calls return 99 on the lost-write original and output, 61 on the gained-write pair, 61 on the neighbor and 99 on the separate DYNAMIC pair. On the gained-write output the reached numeric key changes from 15 to 29 while the export still returns 61. The `answer` call returns 35 throughout these four pairs. [Lean check](Check.lean) · [Exact exchange and guest checks](replay.py)
+
+The source proof frames the original static version values and their fault ranges through the proposed assignment. A changed static entry already excludes the direct alternative, by `List.getElem?_append_left`, whatever the appended phase answer. For the pivot it uses the offered section, original geometry and local DYNAMIC and string-pool assignments to derive the new geometry. It evaluates `Image.bindingVersions` on that geometry and scheduled bytes with the original mapped table value. This predicts reached slots under the bounded relocation and startup rules. It checks their equality to the original phase projection and uses `View.schedule_eq` to transport that prediction to the published file. It neither invokes the public setter as a premise nor assumes a successful final version re-observation. The local predicted phase remains a computation in the sufficient condition. For example, requiring the complete old DYNAMIC window to stay byte-identical would exclude the necessary 15→29 tag assignment. The certificate uses the original raw retention grants and only the finite-roster phase branch. The runtime also has a read-only alternative. Deriving glibc's entire binding behavior, preserving an arbitrary subsequent edit and qualifying the exchanges are outside this source law. [Proof change](startup.patch) · [Public file theorem](PivotFile.lean) · [Whole-editor version decision](../version-index.md)
+
+The 77-file editor grows from 8,130 lines / 459,992 B to 8,280 / 469,407 B. The preserved direct proof still costs 19 / 1,622 B above that scope, the pure pivot law costs 269 / 16,361 B, and the unchanged argv law costs 89 / 5,676 B. This gives 8,568 / 487,390 B with the pure law and **8,657 / 493,066 B** with the argv law. Compared to the earlier slice-plus-argv scope the increase is 174 / 10,797 B, including 24 / 1,382 B in the pure proof. The argv theorem's 43-file project import closure is 6,573 / 369,588 B. The Lean and Python checks now take 35 / 2,225 B and 128 / 6,558 B respectively, outside the proof count. The compiled pure proof source SHA-256 is `5b01182dfaaf9d26c50d7c51e81977988afdf367926c528169f23cd1d6c0bd75`. This change retires no ordinary output reread. [Frozen whole-source inventory](../version-retag-startup-suite.json) · [Proof delta over slices](startup.patch)
+
+```sh
+python3 -B research/denotation/package-binding/version-pivot-source/replay.py --startup --kernel --native "$phase"
+```

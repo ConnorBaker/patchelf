@@ -40,11 +40,22 @@ def originals(work):
         (work / name).write_bytes(raw)
 
 
-def startup_reads(work):
+def startup_reads(work, phase):
     guest = HERE.parent / "startup-version.py"
     env = {k: v for k, v in os.environ.items() if not k.startswith("LD_")}
+    if phase:
+        exchange = runpy.run_path(str(guest))["exchange_labels"]
+        for name in ("pointer0", "lost", "gained"):
+            assert exchange((work / name).read_bytes()) == (work / (name+".public")).read_bytes()
+        direct = bytearray((work / "separate").read_bytes())
+        row = struct.unpack_from("<Q", direct, 64+2*56+8)[0]
+        assert struct.unpack_from("<Q", direct, row)[0] == 15 and direct.count(b"$ORIGIN/old\0") == 1
+        struct.pack_into("<Q", direct, row, 29)
+        assert direct.replace(b"$ORIGIN/old\0", b"$ORIGIN/new\0") == (work / "separate.public").read_bytes()
     for case, before, after in [("lost", (4,4,99,35), (4,15,61,35)), ("gained", (15,15,61,35), (15,4,99,35)),
                                 ("neighbor", (15,15,61,35), (15,15,61,35)), ("separate", (4,4,99,35), (4,4,99,35))]:
+        if phase:
+            after = {"lost": (4,4,99,35), "gained": (29,29,61,35)}.get(case, after)
         for name, expected in [(case, before), (case+".public", after)]:
             file = work / name
             raw = file.read_bytes()
@@ -59,7 +70,7 @@ def startup_reads(work):
 def run(work, args):
     def patch(file):
         sp.run(["patch", "--quiet", "-p1", "-i", file], cwd=work, check=True)
-    flavor = "slices" if args.slices else "pointwise"
+    flavor = "startup" if args.startup else ("slices" if args.slices else "pointwise")
     for source in INPUTS:
         target = work / source
         target.parent.mkdir(exist_ok=True, parents=True)
@@ -68,8 +79,10 @@ def run(work, args):
     patch(HERE / "from-choice.patch")
     for module in ("Pivot.lean", "PivotFile.lean", "Check.lean"):
         shutil.copyfile(HERE / module, work / module)
-    if args.slices:
+    if args.slices or args.startup:
         patch(HERE / "slices.patch")
+    if args.startup:
+        patch(HERE / "startup.patch")
     lib = EDITOR / ".lake/build/lib/lean"
     editor = work / "Editor"
     editor.mkdir()
@@ -79,8 +92,10 @@ def run(work, args):
     env = {**os.environ, "VERSION_PIVOT_INPUTS": str(work), "LEAN_PATH": os.pathsep.join(map(str, [
         work, EDITOR / "proofs/.lake/build/lib/lean", lib,
         EDITOR / "proofs/.lake/packages/batteries/.lake/build/lib/lean"]))}
+    env["VERSION_PIVOT_STARTUP"] = str(int(args.startup))
     if args.native:
         expected = {"pointwise": "174a936c920a4a872749083169d8e5decbbd63367a623ad3d31ac0bd495c918c",
+                    "startup": "5c857eabb3a73acd69518065a613e680ff63fde1bdb16a84a50d03d3b34cd178",
                     "slices": "80370643f343fe6f34192f77364bcf9bdd894026f04d1154f6181a1ebd94a142"}
         assert hashlib.sha256(args.native.read_bytes()).hexdigest() == expected[flavor]
         env["VERSION_PIVOT_EDITOR"] = str(args.native.resolve())
@@ -96,7 +111,7 @@ def run(work, args):
         lean("-o", f"{mod}.olean", f"{mod}.lean")
     originals(work)
     lean("Check.lean")
-    startup_reads(work)
+    startup_reads(work, args.startup)
     if args.kernel:
         sp.run(["leanchecker", "--fresh", "PivotFile"], cwd=work, env=env, check=True)
 
@@ -104,7 +119,9 @@ def run(work, args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kernel", action="store_true", help="fresh kernel audit of the full file theorem")
-    parser.add_argument("--slices", action="store_true")
+    flavor = parser.add_mutually_exclusive_group()
+    flavor.add_argument("--slices", action="store_true")
+    flavor.add_argument("--startup", action="store_true", help="bounded startup version semantics and fixed-size pivot theorem")
     parser.add_argument("--native", type=Path, help="ordinary frozen executable, independently checked byte for byte")
     parser.add_argument("--facet", type=Path, help="optional prebuilt Dynamic.olean from the exact chosen frozen patch")
     with tempfile.TemporaryDirectory(prefix="elf-pivot-source-") as temp:

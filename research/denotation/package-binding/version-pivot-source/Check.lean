@@ -28,6 +28,8 @@ def runPivotControls (cases : List (String × Bool × Nat)) : IO Unit := do
 
 #eval show IO Unit from do
   let some root ← IO.getEnv "VERSION_PIVOT_INPUTS" | throw (IO.userError "missing VERSION_PIVOT_INPUTS")
+  let startup := (← IO.getEnv "VERSION_PIVOT_STARTUP") == some "1"
   let cases := [("9",true,766),("10",true,766),("pointer-1",true,766),("pointer0",false,0x1fe8c),
-    ("lost",true,766),("gained",true,0x1fe7c),("neighbor",true,766),("separate",false,0x1fe8c)]
+    ("lost",!startup,if startup then 0x1fe8c else 766),
+    ("gained",!startup,if startup then 0x1fe8c else 0x1fe7c),("neighbor",true,766),("separate",false,0x1fe8c)]
   runPivotControls (cases.map fun (n,expected,ptr) => (root ++ "/" ++ n,expected,ptr))

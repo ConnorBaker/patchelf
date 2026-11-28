@@ -1,0 +1,50 @@
+--- a/Pivot.lean
++++ b/Pivot.lean
+@@ -7 +7 @@
+-open private Image Image.versionExtents VersionLabel VersionRun versionBytes from Editor.Dynamic
++open private Image Image.versionExtents Image.versionReadings Image.bindingVersions Image.readOnlyVersions versionKept VersionValue VersionLabel VersionRun versionBytes from Editor.Dynamic
+@@ -111,0 +112,3 @@
++private abbrev dsoVersion : VersionLabel := (0x6fffffff,some (.inr (false,4096)))
++private abbrev bindRole : VersionLabel := (0x6fffffff,none)
++
+@@ -114 +117,3 @@
+-    (equivalent : regions.map (versionBytes b) = raw)
++    (initial : (regions.map (versionBytes b)).lookup dsoVersion = some value)
++    (phase : Image.bindingVersions g (View.schedule b ws) value = .ok slots)
++    (equivalent : regions.map (versionBytes b) ++ [(bindRole,slots)] = raw)
+@@ -117,2 +122,8 @@
+-  simp [versionAccepts,shapes bounded,layout,Except.toOption,framedValues license,equivalent]
+-  exact fun a h => (retained license a (List.mem_append_left _ h)).symm
++  have obj : versionKept b (emit b ws) keep := by
++    apply Bool.or_eq_true_iff.mpr (.inl ?_)
++    exact List.all_eq_true.mpr fun a h => beq_iff_eq.mpr (retained license a (List.mem_append_left _ h)).symm
++  rw [View.schedule_eq] at phase
++  have found : Image.versionReadings g (emit b ws) qs = .ok raw := by
++    simp only [Image.versionReadings,shapes bounded,layout,framedValues license,bind,Except.bind,initial,phase]
++    exact congrArg Except.ok equivalent
++  simp [versionAccepts,found,Except.toOption,obj]
+@@ -126,3 +137,13 @@
+-  simp [versionAccepts,shapes bounded,layout,Except.toOption] at ok
+-  apply diff
+-  rw [←ok.1,List.getElem?_map,member,Option.map_some,View.schedule_eq]
++  have yes : Image.versionReadings g (emit b ws) qs = .ok raw :=
++    FileReading.okOfSome (beq_iff_eq.mp (Bool.and_eq_true_iff.mp ok).1)
++  simp only [Image.versionReadings,shapes bounded,layout,bind,Except.bind] at yes
++  split at yes
++  next initial tag =>
++    split at yes
++    next => contradiction
++    next z phase =>
++      injection yes with eq
++      apply diff
++      rw [←eq,List.getElem?_append_left (by simpa using (List.getElem?_eq_some_iff.mp member).choose),
++        List.getElem?_map,member,Option.map_some,View.schedule_eq]
++  next => contradiction
+@@ -213,2 +234,5 @@
+-  let ⟨equivalent,paid⟩ ← verified (regions.map (versionBytes b) = original ∧ kept b full (a.support.2 ++ regions.flatMap slices))
+-  have ver := honors free hr equivalent paid
++  let raw := regions.map (versionBytes b)
++  let some ⟨initial,hi⟩ := (raw.lookup dsoVersion).attach | none
++  let ⟨slots,phase⟩ ← (witness (Image.bindingVersions g (View.schedule b full) initial)).toOption
++  let ⟨equivalent,paid⟩ ← verified (raw ++ [(bindRole,slots)] = original ∧ kept b full (a.support.2 ++ regions.flatMap slices))
++  have ver := honors free hr hi phase equivalent paid
