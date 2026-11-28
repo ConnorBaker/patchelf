@@ -18,3 +18,9 @@ Apply the patch in a disposable checkout of `fe869f877`, build `patchelf-theory`
 ```sh
 python3 -B research/compact-editor/mips-linkage/selected-debug-entry.py /path/to/trial/patchelf-theory
 ```
+
+## What changes with the ordered O32 construction?
+
+The same adapter linked with the first combined `Editor.Dynamic` and `SectionSymbols` produces native SHA-256 `894c485240bec0bef3a9a6b81245fac36104903ce1a0015711a2476d2895b61f`. Both kinds of package are reachable through its single `--add-debug-tag` switch. The AArch64 tests above still pass. On the archived MIPSel executable with its original DEBUG deleted, the public command prints the original two dependencies. It places DEBUG first and moves the declared DYNAMIC base from 0x40021c to 0x4007d8. The relative operand changes from 0x1fd7c to 0x1f7b8, keeping the debugger destination at 0x420010. The reopened GNU NOTE has the original 68 bytes. The selected command's next `--replace-needed libfoo.so libmoo.so` prints the old dependencies and refuses without changing the sentinel. On the same first file the broader editor’s existing REPLACE runs the renamed versioned package. Run the command above with `--located` for the selected comparison. [File comparison and GLIBC execution](debug-tail.md) · [Ordinary selected replay](selected-debug-entry.py)
+
+Relative to the initial monolithic control, this version adds 152 lines / 7,908 bytes in `Dynamic.lean` (SHA-256 `a086a0a7510f02bda54c47a6acb46bb85480eaeebdef467642a3de069fe1e5b2`) and eight lines / 603 bytes in `SectionSymbols.lean` (`fd0f0c6c5d9dd74742803a38cb8ed0ae8bfc59680babf3c86c02337a632a3361`). That gives 9,116 lines / 493,036 bytes in the selected reachable graph, 9,847 / 534,458 in its maintained graph before any independently distributed proof module. The dynamic-name constructors remain in service. [Measurement convention](../../measure-theory.py) · [Production and proof comparison](debug-rows.md)

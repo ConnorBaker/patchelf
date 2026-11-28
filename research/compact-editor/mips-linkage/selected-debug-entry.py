@@ -97,11 +97,41 @@ def check(work, candidate, selected, broader):
     print("Official DEBUG, ordered SET/REPLACE/prints, subscribed ADD, and per-file publication verified.")
 
 
+def located(work, candidate):
+    sys.path.insert(0, str(HERE))
+    replay = runpy.run_path(str(HERE / "debug-rows.py"))
+    source = ROOT / "research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/source.gz"
+    data = bytearray(gzip.decompress(source.read_bytes()))
+    dynamic = replay["dynamic"]
+    pos, _, rows, _ = dynamic(data)
+    slot, = [i for i, (tag, _) in enumerate(rows) if tag == 21]
+    data[pos + 8 * slot:pos + 8 * len(rows)] = data[pos + 8 * (slot + 1):pos + 8 * (len(rows) + 1)]
+    src, out, next_file = (work / n for n in ("mips-in", "mips-out", "mips-next"))
+    src.write_bytes(data)
+    printed = b"libfoo.so\nlibc.so.6\n"
+    assert subprocess.check_output([candidate, "--print-needed", "--add-debug-tag", "--output", out, src]) == printed
+    _, base, old, suffix = dynamic(data)
+    _, fresh, new, tail = dynamic(out.read_bytes())
+    assert new[0] == (21, 0) and len(new) == len(old) + 1 and suffix == tail
+    assert replay["notes"](out.read_bytes()) == replay["notes"](data)
+    for i, (tag, val) in enumerate(old):
+        expected = (base + i*8 + val - (fresh + (i+1)*8)) % 2**32 if tag == replay["REL"] else val
+        assert new[i+1] == (tag, expected)
+    next_file.write_bytes(b"sentinel")
+    result = subprocess.run([candidate, "--print-needed", "--replace-needed", "libfoo.so", "libmoo.so",
+                             "--output", next_file, out], capture_output=True)
+    assert result.returncode == 1 and result.stdout == printed and next_file.read_bytes() == b"sentinel"
+    print("Selected ordered O32 insertion and its subsequent REPLACE refusal verified.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument("--located", action="store_true", help="also check the ordered O32 tail and following selected rename")
     parser.add_argument("--selected", type=Path, default=ROOT / "theory/.lake/build/bin/patchelf-theory")
     parser.add_argument("--broader", type=Path, default=ROOT / "editor/.lake/build/bin/patchelf")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="selected-debug-entry-") as tmp:
         check(Path(tmp), args.candidate.resolve(), args.selected.resolve(), args.broader.resolve())
+        if args.located:
+            located(Path(tmp), args.candidate.resolve())
