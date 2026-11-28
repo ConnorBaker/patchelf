@@ -1,0 +1,63 @@
+--- PairPlacement.lean
++++ PairPlacement.lean
+@@ -51,0 +52,9 @@
++/-- Redirect the ELF header and define PT_PHDR through the new readable mapping.
++The virtual and physical addresses belong to that mapping, independently of the old table. -/
++def programDirectory? (src : ByteArray) (ps : Array Entry) : Option (Area × Entry) := do
++  let spec ← (tableSpec src true).toOption
++  let a : Area := ⟨spec.pos,spec.stride*spec.count⟩
++  let [p] := ps.toList.filter (·.kind == 6) | none
++  guard (p.file == a && p.extent == a.len && a.stop ≤ src.size)
++  return (a,p)
++
+@@ -56 +65 @@
+-def packet (src path interp : ByteArray) (extra : List Area) (widthOf : Nat → Nat → Nat) : Option (Built src) := do
++def packet (src path interp : ByteArray) (extra : List Area) (widthOf : Nat → Nat → Nat) (moveTable := false) : Option (Built src) := do
+@@ -69 +78,3 @@
+-  let size := width + packet.size
++  let directory ← if moveTable then some <$> programDirectory? src g.programs else pure none
++  let tableBytes := directory.elim 0 (·.1.len)
++  let size := tableBytes + width + packet.size
+@@ -74 +85 @@
+-    let pos ← ExtendedLoad.start? src g.programs idx pool.alignment size
++    let pos ← ExtendedLoad.start? src g.programs idx (if moveTable then max f.width pool.alignment else pool.alignment) size
+@@ -78,2 +89,3 @@
+-    let va := loc.va
+-    let interpPos := pos + width
++    let poolPos := pos + tableBytes
++    let va := loc.va + tableBytes
++    let interpPos := poolPos + width
+@@ -88 +100,11 @@
+-    let writes := loc.writes ++ entryWords f pool false pos va width ++
++    let changedPH := loc.writes ++ entryWords f ph true interpPos interpVA packet.size ++
++      [f.putWord ph.base f.memorySize packet.size,f.putWord ph.base f.physical interpPA]
++    let (programWrites,programBytes) ← match directory with
++      | none => pure (changedPH,ByteArray.empty)
++      | some (table,phdr) => do
++        let pa := physical+(loc.va-loc.old.va)
++        guard (pa < f.limit && loc.va % f.width == 0 && (pos+tableBytes) % max 1 pool.alignment == 0)
++        let self := [f.putWord phdr.base (f.rowOffset true) pos,f.putWord phdr.base (f.rowAddress true) loc.va,
++          f.putWord phdr.base f.physical pa]
++        pure ([f.putWord 0 (f.pick 28 32) pos], (View.schedule src (changedPH ++ self)).area table)
++    let writes := programWrites ++ entryWords f pool false poolPos va width ++
+@@ -90,3 +112,2 @@
+-      entryWords f s.entry false interpPos interpVA raw.size ++ entryWords f ph true interpPos interpVA packet.size ++
+-      [f.putWord ph.base f.memorySize packet.size,f.putWord ph.base f.physical interpPA] ++ interpSyms ++
+-      [(src.size,installed (ByteArray.mk (Array.replicate (pos-src.size) 0)) poolBytes packet ++ tail.file.bytes src),
++      entryWords f s.entry false interpPos interpVA raw.size ++ interpSyms ++
++      [(src.size,installed (ByteArray.mk (Array.replicate (pos-src.size) 0) ++ programBytes) poolBytes packet ++ tail.file.bytes src),
+@@ -100,0 +122,14 @@
++
++def moved? (src path interp : ByteArray) := packet src path interp [] (fun body _ => body) true
++
++/-- In the movable layout, project the original-directory assignment from the emitted body.
++Further readers must elect these bytes through e_phoff or through the mapping. -/
++theorem published_directory (src rows pad directory pool packet tail : ByteArray) (pos : Nat) (metadata : Writes)
++    (room : pos+rows.size ≤ src.size) (bounded : ∀ w ∈ metadata, w.1+w.2.size ≤ src.size) :
++    let out := emit src (metadata ++ [(src.size,installed (pad ++ directory) pool packet ++ tail),(pos,rows)])
++    (Area.mk (src.size+pad.size) directory.size).bytes out = directory := by
++  obtain ⟨_,stored,_⟩ := FirstPathSource.installed src rows (installed (pad ++ directory) pool packet ++ tail)
++    pos metadata room bounded
++  obtain ⟨parts,_⟩ := split_stored _ _ _ _ stored
++  obtain ⟨location,_⟩ := split_stored _ _ (pad ++ directory) (pool ++ packet) parts
++  exact (split_stored _ _ pad directory location).2
