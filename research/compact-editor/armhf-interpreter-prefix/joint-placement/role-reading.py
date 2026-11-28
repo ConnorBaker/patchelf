@@ -14,7 +14,7 @@ inputs = runpy.run_path(str(here / "interpreter-after-pool.py"))
 root, stock = roles["ROOT"], roles["stock"]
 
 
-def check(work, lean, selected):
+def build_readers(work, lean):
     def run(*argv, **kwargs):
         subprocess.run(argv, check=True, cwd=work, **kwargs)
 
@@ -37,6 +37,11 @@ def check(work, lean, selected):
             shutil.copyfile(here / src.name, src)
         run(lean, "-DwarningAsError=true", "-o", lib/(module + ".olean"), src, env=env)
 
+    return run, env
+
+
+def check(work, lean, selected):
+    run, env = build_readers(work, lean)
     shutil.copyfile(stock, work/"stock")
     inputs["declared_object"](stock, work/"word", 100, 4)
     (work/"roles").write_bytes(roles["source"]())

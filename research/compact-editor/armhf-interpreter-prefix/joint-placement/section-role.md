@@ -56,6 +56,23 @@ Run the focused replay after building the selected theory and editor libraries, 
 python3 -B research/compact-editor/armhf-interpreter-prefix/joint-placement/role-reading.py
 ```
 
+## Which ordinal does the symbol reader observe?
+
+The original MIPSel file has a local `STT_SECTION` symbol for `.interp` at file offset 6,256. Its 16-bit little-endian `st_shndx` begins at 6,270. To give those bytes an independent file consumer, the control points the original empty, unallocated `.mdebug.abi32` section at either byte, with length one. GNU readelf 2.42 now prints that byte with `-x .mdebug.abi32` and independently prints the section symbol's numeric index and resolved name with `-sW`. Both split representations preserve the requested interpreter at virtual address `0x4020aa`, as seen through both the fresh section and the original symbol. [Source change, exact permutation and GNU readers](section-ordinal.py) · [gABI section-index interpretation](https://gabi.xinuos.com/elf/05-symtab.html)
+
+| File used for the next upstream dependency rename | Immediate source symbol's Ndx | Ndx after rename | Immediate complete ordered NOTE matches original |
+| --- | --- | --- | --- |
+| Original | 1 | 1 | Yes |
+| Shared paired SET | 1 | 41 | No |
+| Split with interpreter at the appended ordinal | 43 | 42 | Yes |
+| Split with interpreter kept at ordinal one | 1 | 42 | Yes |
+
+The second split permutes the first split's rows by `1 ↦ 2, 2 ↦ 3, 3 ↦ 43, 43 ↦ 1`. Three `.symtab` records at offsets 6,256, 6,272 and 6,288 change section index. All `.dynsym` records retain theirs. Other ordinals, the section-name directory index and this file's active section links stay in place. The named interpreter is again first, followed by the original 16-byte NOTE, the ABI note and then the build-ID note. Both splits satisfy all three interpreter elections, the ordered dependencies, three RUNPATH views, full named/mapped NOTE state and original held byte ranges. The low-byte subscriber distinguishes them immediately, while its high-byte neighbor reads zero in every case. [Checked fresh file readings](SectionOrdinalCheck.lean) · [Common interpretation](RoleRead.lean)
+
+The pinned next rename sorts sections by file offset. All four renamed files print `libc-priv.so.6`. The named low-byte subscriber reads the new ordinal shown in the table. Both proposed splits lose a request that this byte still equal 1 *after* the rename. The complete NOTE state still agrees for the ordinal-one split. At fixed file offset 6,270 even the renamed original has byte zero, because that address no longer locates the symbol. A requirement about names, a requirement about a numeric index, and one about an original file offset select different results. The two measured assignments leave feasibility under the stronger continuation requirement open. [Pinned sort and remapping](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L421-L465) · [Fresh and original-address replay](section-ordinal.py)
+
+Run `python3 -B section-ordinal.py --lean "$sdk/bin/lean" --upstream "$upstream"` from this directory. The replay compiles its readers in temporary storage and uses the pinned upstream build described below.
+
 ## Reproduction
 
 Run on the narrow paired candidate built by the [ordinary-entry procedure](paired-entry.md). The replay uses the existing selected binary to generate its independent singleton controls and kernel-checks the singleton theorem. It compares the public paired file against the exact `ElfPairExtent.build?` result on the original before checking the transfer. The runtime tools are Ubuntu noble arm64 `qemu-user` 1:8.2.2+ds-0ubuntu1.18 and `libc6-mipsel-cross` 2.39-0ubuntu8cross2. Their downloaded .deb hashes are `0160e88bbcabb5fa400b6242ebc921302ad574e4d302c0123dabe4375438ae79` and `2dd58a305c355f00fe9c09482c4b922b2e00af3b83464f9336fade7c3e07751d`. Only the following three tools are needed from them.
