@@ -1,6 +1,6 @@
 {
-  "theory_source": "a874af7432d338ed98b6bf2a16ec5fa1a2d1bf4d",
-  "theory_native_sha256": "8211a8f28123a85bedf9df2ef82db1773b7e7dbbc926031441a85b074a426823",
+  "theory_source": "f17aa660e708a54953782056916ad7103fd3dc8d",
+  "theory_native_sha256": "1e5687b0209cc219864ee7d824d2794a8c8e7234ae67f1e5d1e6a59d0936d002",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
   "host": "aarch64 Linux",
@@ -120,9 +120,9 @@
       "zsh-completion.sh"
     ]
   },
-  "scope": "First RUNPATH with a retained ordinary glibc admission and residual-page bound, using an admitted EOF or in-file LOAD and the original and freshly reopened ELF readers. grow-file.sh now passes. All 16 standalone first-path results on the upstream prebuilt files agree with 39c32eaf3, as do the bytes of its seven successes. The two 4,335-byte versioned DSO outputs illustrate the eligible in-file construction and the remaining next-replacement refusal.",
+  "scope": "First RUNPATH and subsequent versioned dependency replacement on the actual published files. Reopen the same named, linked and mapped role readers, bound the owning LOAD and check the original subscribers, provider calls and withdrawal. All upstream script outcomes agree with a874af743. Typed terminal symbol transport has a distinct raw-byte qualification.",
   "upstream_head_check": "2026-11-28 UTC. git ls-remote --heads upstream refs/heads/master refs/heads/unstable returned 2b4b49d36b62690860414dd127f567be4f1f3208 for master and no unstable head.",
-  "previous_receipt": "040080419:theory/tests/upstream-suite.json",
+  "previous_receipt": "0e647bd6c:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -3395,5 +3395,226 @@
       "input": "Move only the original static symbol table to aligned EOF and update its section header. With a 4336-byte first RUNPATH the AArch64 versioned DSO still calls 31, 46 and 7. Its elected static STT_SECTION for .dynstr still denotes 608 although the elected .dynstr is at 932. The original was consistent.",
       "status": "The fresh RUNPATH, NOTE and enrolled byte theorems retain their scope. Static symbol transport across a terminal raw-section copy is a separate outstanding condition on this release."
     }
+  },
+  "versioned_continuation_release": {
+    "source": "f17aa660e708a54953782056916ad7103fd3dc8d",
+    "binary": "1e5687b0209cc219864ee7d824d2794a8c8e7234ae67f1e5d1e6a59d0936d002",
+    "binary_bytes": 8704976,
+    "previous_source": "a874af7432d338ed98b6bf2a16ec5fa1a2d1bf4d",
+    "modules": {
+      "theory/ElfTheory/FirstPathPublication.lean": "b65b73ad3420f6b9c60b462adc5343be509c2459d69fe45e04e8af3d3b5e3699",
+      "theory/ElfTheory/FirstPath.lean": "a2f936530c2278441162d7c2fd2b33f4ca03fa9892964e34c6c637e0b3592df1",
+      "theory/ElfTheory/TableExtent.lean": "853eeba9fcc75bf50d5cc521beef675def3a254ba7e8e71383e4148f5572d58c"
+    },
+    "source_verification": {
+      "files": 58,
+      "sha256": "656f1dfc77356a9002d63fe39799c455c1e23c9e911fe0d68cdd7d702fcff39e",
+      "previous_sha256": "d4fbc487618aff7febf436566e954c0992f319ef47380c1ffc73929c8a183697",
+      "method": "Same 58 repository-relative paths and sorted file-hash encoding as shared_table_file_release.source_verification. Every path matched this source commit, the normal working sources, and the independently rebuilt project.",
+      "build": "Rebuilt both default targets normally and in the independently archived 169-job Lake graph. Both independent products, the captured candidate and the official suite runner agreed on the native SHA-256.",
+      "fresh_kernel": "Independent checks passed with lake env leanchecker --fresh ElfTheory.FirstPathPublication and lake env leanchecker --fresh ReplacementCmd in the verified reconstructed project.",
+      "axioms": "FirstPath.Plan.ordered, FirstPath.set_from_original, TableReplacement.edit_realizes and CachedReplacement.uncached each report exactly propext, Classical.choice and Quot.sound."
+    },
+    "measurement": {
+      "local": {
+        "files": 32,
+        "lines": 5088,
+        "bytes": 276050
+      },
+      "shared": {
+        "files": 18,
+        "lines": 1951,
+        "bytes": 97831
+      },
+      "all_local": {
+        "files": 39,
+        "lines": 5819,
+        "bytes": 317472
+      },
+      "reachable": {
+        "files": 51,
+        "lines": 7159,
+        "bytes": 378847
+      },
+      "maintained": {
+        "files": 58,
+        "lines": 7890,
+        "bytes": 420269
+      },
+      "replays": {
+        "files": 44,
+        "lines": 4448,
+        "bytes": 224447
+      },
+      "both_products_and_proofs": {
+        "files": 112,
+        "lines": 13696,
+        "bytes": 762865
+      }
+    },
+    "increment": {
+      "from_a874af743": {
+        "reachable_lines": 12,
+        "reachable_bytes": 594,
+        "maintained_lines": 19,
+        "maintained_bytes": 1230
+      },
+      "from_39c32eaf3": {
+        "reachable_lines": 92,
+        "reachable_bytes": 4361,
+        "maintained_lines": 100,
+        "maintained_bytes": 5117
+      }
+    },
+    "official": {
+      "upstream": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "SKIP": 10,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "previous": {
+        "TOTAL": 75,
+        "PASS": 29,
+        "SKIP": 9,
+        "FAIL": 37,
+        "ERROR": 0
+      },
+      "selected": {
+        "TOTAL": 75,
+        "PASS": 29,
+        "SKIP": 9,
+        "FAIL": 37,
+        "ERROR": 0
+      },
+      "changed_scripts_from_a874af743": [],
+      "changed_from_39c32eaf3": [
+        "grow-file.sh: FAIL to PASS"
+      ],
+      "fixture_sha256_on_each_run": {
+        "main": "3f4062ccdc7cb09001bb3c280130b137d555af89817fe5890073a14573074b7a",
+        "main-no-pie-rpath": "ead777c74163be6a7d1d523b00be10b24aaa5f594ed38c686257f1f6f7f028ec",
+        "libfoo.so": "df33cd69cd2ab4b8c87cd97809f7419d869a19421896c33ac1264d0999288fb8",
+        "libbar.so": "cd82204cd8d614b8938a02b433dde6cebb95d6f51df61529fb244bae99301832"
+      },
+      "status_sha256": "d02497e2bce6a67daf95fc678f73f3db19490d9bcf88bdc5380d93142992f781",
+      "runner": "research/production-resolution-cache/independent-argv-suite.py::suite, pristine configured tree restored at the same absolute path for each run",
+      "seed": 2085591,
+      "iters": 25,
+      "locale": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "originals_and_actual_winners": {
+      "source": {
+        "first_sha": "933db63bfd6599289be928c68ac8e182119f9f9aa1a9f539d0f0c55ee9b17016",
+        "second_sha": "7a2ffec65864e13f4ca26a083daf92d9d42859da175779b90217e5d88141b553",
+        "first": {
+          "pool": [
+            932,
+            932,
+            4371
+          ],
+          "labels": [
+            66358,
+            153
+          ],
+          "vn_file_offset": 660,
+          "vn_index": 15,
+          "vn_file": "libold.so",
+          "load_size": 5303
+        },
+        "second": {
+          "pool": [
+            932,
+            932,
+            4375
+          ],
+          "labels": [
+            66358,
+            153
+          ],
+          "vn_file_offset": 660,
+          "vn_index": 4371,
+          "vn_file": "box",
+          "load_size": 5307
+        },
+        "VA968": 79,
+        "first_qualification": "some (932, 67728)",
+        "second_qualification": "Compatible source assignment at index 4371, bound 4375"
+      },
+      "observer": {
+        "first_sha": "6c9faacdce9dc6e944ba37a46fe568bc29a8be1472c1425230e60d5b7ca36f46",
+        "second_sha": "f48344f1c300f330e960ab0544b45d4add0a758c0b9669bb8d974091021a9e2d",
+        "first": {
+          "pool": [
+            969,
+            969,
+            4371
+          ],
+          "labels": [
+            66358,
+            153
+          ],
+          "vn_file_offset": 660,
+          "vn_index": 15,
+          "vn_file": "libold.so",
+          "load_size": 5340
+        },
+        "second": {
+          "pool": [
+            969,
+            969,
+            4375
+          ],
+          "labels": [
+            66358,
+            153
+          ],
+          "vn_file_offset": 660,
+          "vn_index": 4371,
+          "vn_file": "box",
+          "load_size": 5344
+        },
+        "VA968": 0,
+        "first_qualification": "some (969, 67728)",
+        "second_qualification": "Compatible source assignment at index 4371, bound 4375"
+      }
+    },
+    "qualification": "Each original first SET qualified using GapSource.lean. The two second-command inputs are the exact ordinary first outputs above. Each satisfies ExtentSource.lean for a compatible assignment at index 4371 with bound 4375. TableReplacement.grow_realizes and edit_realizes give versioned roles and retained auxiliary readings on the growth solver. CachedReplacement.uncached additionally checks the original NOTE relation at the public entry. A general source-only guarantee covering both whole commands and that check remains open.",
+    "public_controls": [
+      "First SET with and without --print-rpath and --print-needed produced byte-identical files. The print request returned an original empty path and libold.so. A fresh print on the renamed library returned the 4335-byte assigned path and box.",
+      "In separate native RTLD_LAZY and RTLD_NOW processes the versioned call, alias and x returned (31,46,7) after SET and (79,46,7) after REPLACE. Withdrawing only box made the second file fail to open and the first still ran. Repeating the same REPLACE yielded identical bytes. The inverse rename selected the original provider.",
+      "The original 35 bytes at VA 608 were recovered from the fresh running process on both files. The registered VA 968 retained zero. With no subscriber there, the byte became 79. A second LOAD can give the same storage another virtual address. Enrolling that mapped byte refuses a change otherwise observable as 0 to 98. A BSS byte and nominal-ownership neighbor both refuse. A contained file-backed .dynstr and the 4-byte vn_file offset 660 were checked separately.",
+      "On the older a874af743 physical outputs, either replacing only the first constructor or removing only the extra extent condition still refused. A feasible representative on those same files can keep the active .shstrtab and place the whole string table after it at 5456 or 5493. The ordinary second setter does not discover those alternatives.",
+      "All 16 upstream standalone first-path results agree with the previous two releases. All seven successes and their printed repeated edits keep the previous released files byte for byte."
+    ],
+    "terminal_symbol": {
+      "control": {
+        "terminal-symtab.so": {
+          "guarded_exit": 1
+        },
+        "terminal-mipsel-False": {
+          "stale": "8: 004003a8     0 SECTION LOCAL  DEFAULT    8 .dynstr",
+          "guarded_exit": 1
+        },
+        "terminal-mips-False": {
+          "stale": "8: 004003a8     0 SECTION LOCAL  DEFAULT    8 .dynstr",
+          "guarded_exit": 1
+        }
+      },
+      "positive": "On the two original upstream O32 byte orders, the previous command moved .dynstr while leaving the corresponding STT_SECTION value at 0x4003a8 in an elected copied terminal .symtab. The new permission refuses that raw-versus-typed conflict. Changing only that interpretation to STT_NOTYPE permits both. A typed-only AArch64 layout can update the active symbol and preserve the process.",
+      "scope": "Raw bytes at the original address and bytes of the newly elected static symbol table are independent observations. A disjoint two-endian control permits the old virtual word to stay and the active symtab to change. Keeping every byte of the active terminal table is a stronger requirement in the current writer.",
+      "independent_guest": "The integrator reran terminal-symbols.py with --aarch64, pinned upstream, Ubuntu qemu-user-static 8.2.2 and MIPSel glibc 2.39. The older and selected commands preserve the source-row guest exit 143 in both binding modes, including after the pinned rename, and it exits 127 after provider withdrawal. A disjoint original and repaired ELF32 case distinguishes the old mapped raw word from the symbol in the elected file table. The working MIPSel guest reads 168 in both files."
+    },
+    "next_architecture": "Both older public table writers remain. Compare Dependent.Inverse.bind, conjunction and Query.locality applied to table election, subscribed addresses and GNU version ownership on the same two-phase package. Charge source qualifications and command adapters alongside both constructors.",
+    "replay": [
+      "research/denotation/tests/growth/pool-gap-next.py",
+      "research/denotation/tests/growth/GapSource.lean",
+      "theory/tests/ExtentSource.lean",
+      "research/compact-editor/mips-linkage/terminal-symbols.py",
+      "theory/ElfTheory/FirstPathPublication.lean",
+      "theory/ElfTheory/TableReplacement.lean"
+    ]
   }
 }
