@@ -1,0 +1,38 @@
+--- a/theory/ElfTheory/PoolUses.lean
++++ b/theory/ElfTheory/PoolUses.lean
+@@ -116,20 +116,6 @@
+   if (← field f (p-4) 4) != glob then return false
+   return (← field f (s.file.pos+24*index+6) 2) != 0
+ 
+-/-- At a reserved DYNAMIC label, an existing path and the table needed to read
+-    it may take new operands. Keep every other byte, including stop and tail. -/
+-private def dynamicFieldBytes (f : Format) (root : Area) : Reading (List Area) := do
+-  let mut cursor := root.pos
+-  let mut kept := []
+-  for i in [:root.len/(2*f.width)] do
+-    let pos := root.pos+2*f.width*i
+-    let tag ← field f pos f.width
+-    if tag == 0 then return (⟨cursor,root.stop-cursor⟩ :: kept).reverse
+-    if [5,10,15,29].contains tag then
+-      kept := ⟨cursor,pos+f.width-cursor⟩ :: kept
+-      cursor := pos+2*f.width
+-  return [root]
+-
+ /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
+     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
+ private def objectAt (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (table : Entry) (row : Nat) :
+@@ -148,12 +134,11 @@
+     let some sec := ss[idx]? | throw "unknown object section"
+     unless (← field f (sec.base+8) f.width) &&& 2 != 0 do return none
+     unless (Area.mk sec.va sec.extent).covers obj do throw "object outside defining section"
+-  let mut observed := spans
+   if let some d := root then
+     if spans == [d.file] then
+       if ← Editor.Dynamic.Named.dynamicSymbol f ss table d row info idx obj then
+-        observed ← dynamicFieldBytes f d.file
+-  return some (obj,← observed.mapM fun a => return (a,← fetch a))
++        return some (obj, [])
++  return some (obj,← spans.mapM fun a => return (a,← fetch a))
+ 
+ private def symbolObjects (root : Option Entry) (untyped : Bool) (f : Format) (ps ss : Array Entry) (targets : List Area) (s : Entry) :
+     Reading (Array Nat × Array Object) := do

@@ -8,7 +8,13 @@ from pathlib import Path
 from runpy import run_path
 
 gold = run_path(str(Path(__file__).with_name("gold-path-root.py")))
-small, broad, trial, *lean = (Path(arg).resolve() for arg in sys.argv[1:])
+args = sys.argv[1:]
+array = None
+if "--array" in args:
+    i = args.index("--array")
+    array = Path(args.pop(i+1)).resolve()
+    args.pop(i)
+small, broad, trial, *lean = (Path(arg).resolve() for arg in args)
 
 
 def dynamic(raw):
@@ -31,6 +37,91 @@ def edit(tool, src, dst, succeeds):
         dst.chmod(0o755)
     else:
         assert dst.read_bytes() == b"CANARY"
+
+
+def remove_after_append(work, tool):
+    client, moved = work/"client", work/"relocated"
+    raw = client.read_bytes()
+    ph, words = dynamic(raw)
+    tag = words[29][0]-8
+    early = Path(os.fsdecode(sp.check_output([small, "--print-rpath", client]).strip()))
+    late = moved/("r"*197)
+    request = "$ORIGIN/"+late.name
+    needed = sp.check_output([small, "--print-needed", client])
+    def notes(file):
+        b = file.read_bytes()
+        return [b[s[4]:s[4]+s[5]] for _,s in gold["rows"](b)[1] if s[1] == 7]
+    original_notes = notes(client)
+    assert len(original_notes) == 3
+    _, sections = gold["rows"](raw)
+    section = next(i for i, (_, s) in enumerate(sections) if s[1] == 6)
+    table, = [s for _, s in sections if s[1] == 2]
+    spare = next(p for p in range(table[4], table[4]+table[5], 24) if raw[p+4] == 4)
+    probe = work/"observe-tag.so"
+    c = """
+#define _GNU_SOURCE
+#include <link.h>
+#include <stdio.h>
+static int watch(struct dl_phdr_info *i, size_t n, void *args) {
+  if (*i->dlpi_name) return 0;
+  const ElfW(Dyn) *d = (const void *)(i->dlpi_addr + ROOT);
+  int count = 0;
+  for (; d->d_tag != DT_NULL; ++d) count += (d->d_tag == DT_RUNPATH);
+  const unsigned char *p = (const void *)(i->dlpi_addr + TAG);
+  fprintf(stderr, "TAGS %d %u %u\\n", count, p[0], p[1]);
+  return 1;
+}
+__attribute__((constructor)) static void run(void) { dl_iterate_phdr(watch, NULL); }
+"""
+    sp.run(["cc","-fPIC","-shared","-x","c","-",f"-DROOT={ph[3]}",f"-DTAG={ph[3]+tag-ph[2]}","-o",probe],
+           input=c.encode(),check=True)
+    def live(src, library, expected, tags, provider=None):
+        settings = {"LD_PRELOAD":str(probe),"LD_DEBUG":"bindings"}
+        if library: settings["LD_LIBRARY_PATH"] = str(library)
+        r = sp.run([src], cwd="/", env=gold["env"] | settings, capture_output=True)
+        if expected is None:
+            assert r.returncode == 127 and b"libdep.so.0" in r.stderr
+            return
+        assert (r.returncode,r.stdout) == (0,str(expected).encode()) and tags in r.stderr, r
+        assert any(os.fsencode(provider or library or early) in line and b"`dep_value' [LIBDEP_1.0]" in line for line in r.stderr.splitlines())
+        assert any(line.startswith(f"ROOT {ph[3]:x} ".encode()) for line in r.stderr.splitlines())
+    for lane in [None, 0, 1]:
+        src, added, removed = (moved/n for n in ("tag-source","tag-added","tag-removed"))
+        b = bytearray(raw)
+        if lane is not None:
+            struct.pack_into("<BBHQQ", b, spare+4, 16, 0, section, ph[3]+tag-ph[2]+lane, 1)
+        src.write_bytes(b)
+        src.chmod(0o755)
+        live(src, None, 42, b"TAGS 1 29 0")
+        r = sp.run([tool,"--print-rpath","--add-rpath",request,"--output",added,src],capture_output=True,check=True)
+        assert r.stdout == os.fsencode(early)+b"\n"
+        added.chmod(0o755)
+        masked = moved/"tag-masked"
+        sp.run([trial,"--add-rpath",request,"--output",masked,src],check=True)
+        assert added.read_bytes() == masked.read_bytes()
+        live(added, None, 42, b"TAGS 1 29 0")
+        first = early/"libdep.so.0"
+        first.rename(work/"park-first")
+        try:
+            live(added, None, 73, b"TAGS 1 29 0", late)
+        finally:
+            (work/"park-first").rename(first)
+        for command in [small, trial, broad, tool]:
+            removed.write_bytes(b"CANARY")
+            r = sp.run([command,"--print-rpath","--remove-rpath","--output",removed,added],capture_output=True)
+            assert r.stdout == os.fsencode(early)+b":"+request.encode()+b"\n"
+            if command in (small, trial) or (command == tool and lane == 0):
+                assert r.returncode == 1 and removed.read_bytes() == b"CANARY"
+            else:
+                assert r.returncode == 0 and 29 not in dynamic(removed.read_bytes())[1]
+                removed.chmod(0o755)
+                assert sp.check_output([small,"--print-needed",removed]) == needed
+                assert notes(removed) == original_notes
+                live(removed, None, None, None)
+                live(removed, late, 73, b"TAGS 0 30 0")
+                a = dynamic(removed.read_bytes())[0]
+                words = struct.iter_unpack("<QQ", removed.read_bytes()[a[2]:a[2]+a[5]])
+                assert next(v for t,v in words if t == 0) == (0 if command == broad else dynamic(raw)[1][0x6fffffff][1])
 
 
 with tempfile.TemporaryDirectory(prefix="elf-gold-root-") as directory:
@@ -85,6 +176,8 @@ __attribute__((constructor)) static void report(void) { dl_iterate_phdr(read_mai
         edit(trial, inp, work/"checked", binding == 0)
         edit(broad, inp, work/"checked", True)
     print(f"Matched 576 DYNAMIC bytes; live string residues differ at {sites} for {len(old)} bytes each.")
+    if array:
+        remove_after_append(work, array)
     if lean:
         prior = sp.check_output(["git", "-C", gold["repo"], "show",
                                  "b978cf597:theory/ElfTheory/PoolUses.lean"], text=True)
