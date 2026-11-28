@@ -72,17 +72,45 @@ def Plan.after (p : Plan src name) :=
 def Plan.raw (p : Plan src name) :=
   DynamicRows.write p.original.root.f (p.original.root.named.file.bytes src) p.after
 
+abbrev Plan.installAt (p : Plan src name) := min src.size p.pos
+
 def Plan.writes (p : Plan src name) :=
-  p.metadata ++ [(src.size,p.appended),(p.original.root.named.file.pos,p.raw)]
+  p.metadata ++ [(p.installAt,p.appended),(p.original.root.named.file.pos,p.raw)]
 
 def Plan.output (p : Plan src name) := emit src p.writes
 
+/-- The file mapper tests the interval between its first and last LOADs.
+    After dlclose, pages beyond its original reservation can remain mapped. -/
+def sharedMap? (ps : Array Entry) (q : Nat) : Option (Bool × Area) := do
+  let loads := ps.toList.filter (·.kind == 1)
+  let first :: rest := loads | none
+  guard (loads.all fun r => r.va%q == r.file.pos%q)
+  let last := rest.getLastD first
+  let fileEnd := fun (r : Entry) => (r.va+r.file.len+q-1)/q
+  let memEnd := fun (r : Entry) => (r.va+r.extent+q-1)/q
+  let reserve := memEnd last
+  let high := loads.foldl (fun n r => max n (memEnd r)) reserve
+  let abut := (loads.zip rest).all fun (a,b) => fileEnd a == b.va/q
+  return (abut || fileEnd first ≤ last.va/q,⟨reserve,high-reserve⟩)
+
+def preservesMap (old more : Array Entry) (q : Nat) :=
+  (sharedMap? old q).all fun (admitted,left) => (sharedMap? more q).any fun (ok,remains) =>
+    (!admitted || ok) && (remains.len == 0 || left.covers remains)
+
+def Plan.sharedObject (p : Plan src name) :=
+  let o := p.original
+  (o.root.f.read src 16 2).toOption == some 3 &&
+    (NeededRead.values o.rows 0x6ffffffb).getLastD 0 &&& 0x08000000 == 0
+
+def Plan.libraryPages (p : Plan src name) :=
+  !p.sharedObject || pageSizes.all (preservesMap p.original.root.programs p.programs)
+
 def Plan.permitted (p : Plan src name) :=
-  p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes
+  p.libraryPages && (p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes)
 
 theorem Plan.retains (p : Plan src name) (paid : p.permitted) (mem : a ∈ p.held) :
     a.bytes p.output = a.bytes src := by
-  obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp paid
+  obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp paid).2
   exact OldStorage.emit_keeps _ _ _ _ allowed mem (of_decide_eq_true <| List.all_eq_true.mp bounds _ mem)
 
 private def pool? (o : Removal.Original src true) := do
@@ -96,6 +124,12 @@ private def pool? (o : Removal.Original src true) := do
   return p
 
 private def regions (ws : Writes) := ws.map fun (pos,b) => Area.mk pos b.size
+
+private def directories? (src : ByteArray) := do
+  let tables ← [true,false].mapM fun pg => do
+    let t ← (tableSpec src pg).toOption
+    return Area.mk t.pos (t.stride*t.count)
+  return Area.mk 0 (format src).headerSize :: tables
 
 /-- Construct the two directory changes, the new occurrence and the transported
     section symbols together, charging the original readers for all the writes. -/
@@ -117,11 +151,8 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
     tail.file.stop ≤ src.size && (pos+width) % max 1 tail.alignment == 0 && pos+width+tail.file.len ≤ f.limit)
   let (0,term) ← (Dynamic.Named.cellAt f table o.rows.length).toOption | none
   guard (o.rows.length < table.size/(2*f.width) && va % (max 1 pool.alignment) == 0 &&
-    src.size ≤ pos && pos % (max 1 pool.alignment) == 0 && width < f.limit)
-  let directories ← [true,false].mapM fun pg => do
-    let t ← (tableSpec src pg).toOption
-    return Area.mk t.pos (t.stride*t.count)
-  let directories := (Area.mk 0 f.headerSize) :: directories
+    pos % (max 1 pool.alignment) == 0 && width < f.limit)
+  let directories ← directories? src
   guard ((g.named.file::directories).Pairwise fun x y => !x.overlaps y)
   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
   let syms ← (Dynamic.sectionSymbolFields src g.sections pool g.named.info va width (directories ++ foreignSegments)).toOption
@@ -131,7 +162,7 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let writes := head ++ syms
   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
   let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
-  let targets := regions writes ++ [g.named.file,⟨src.size,pos-src.size+width+tail.file.len⟩]
+  let targets := regions writes ++ [g.named.file,⟨min src.size pos,pos-src.size+width+tail.file.len⟩]
   let mips := g.machine == 8
   let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
     else Removal.subscribers? src g o.rows targets
@@ -176,33 +207,70 @@ instance (p : Plan src name) (f : Removal.Original p.output true) : Decidable (p
 
 def Plan.Published (p : Plan src name) := ∃ f : Removal.Original p.output true, p.Matches f
 
+theorem Plan.published_mapper (p : Plan src name) (paid : p.permitted) (result : p.Published)
+    (library : p.sharedObject) (world : q ∈ pageSizes) :
+    ∃ f : Removal.Original p.output true, Removal.original? p.output true = some f ∧
+      preservesMap p.original.root.programs f.root.programs q := by
+  obtain ⟨f,h⟩ := result
+  have maps := (Bool.and_eq_true_iff.mp paid).1
+  simp only [Plan.libraryPages,library,Bool.not_true,Bool.false_or] at maps
+  exact ⟨f,f.selected,by rw [h.1]; exact List.all_eq_true.mp maps q world⟩
+
 abbrev Result (src name : ByteArray) := {p : Plan src name // p.permitted ∧ p.Published}
 
+private def gap? (src : ByteArray) (o : Removal.Original src true) (pool : Entry) (width idx : Nat) (extra : List Area) : Option Nat := do
+  let g := o.root
+  guard ((g.f.read src 16 2).toOption == some 3)
+  let p ← g.programs[idx]?
+  guard (p.kind == 1 && p.info &&& 6 == 4 && p.file.len == p.extent)
+  let tail ← terminal g.sections pool
+  let size := width+tail.file.len
+  let full : Area := ⟨0,src.size⟩
+  let held ← Removal.subscribers? src g o.rows [full]
+  let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
+  let dirs ← directories? src
+  let live := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
+  let used := dirs ++ live ++ g.programs.toList.map (·.file) ++ held ++ explicit
+  let pos := firstFree (unionAreas used) p.file.stop pool.alignment size
+  guard (pos+size ≤ src.size && (src.extract pos (pos+size)).data.all (· == 0))
+  return pos
+
+/-- Old EOF supply remains first across the entire directory. The in-file
+    supply charges the occupied intervals and the original mapped subscribers. -/
+def position? (o : Removal.Original src true) (pool : Entry) (size idx : Nat)
+    (extra : List Area) (inFile : Bool) :=
+  if inFile then gap? src o pool size idx extra else ExtendedLoad.start? src o.root.programs idx pool.alignment size
+
 def candidate? (o : Removal.Original src true) (pool : Entry) (name : ByteArray)
-    (extra : List Area) (idx : Nat) : Option (Result src name) := do
-  let size := pool.file.len+name.size+1
-  let pos ← ExtendedLoad.start? src o.root.programs idx pool.alignment size
-  let loc ← ExtendedLoad.offer? src o.root.programs idx pos size
+    (extra : List Area) (idx : Nat) (inFile := false) : Option (Result src name) := do
+  let pos ← position? o pool (pool.file.len+name.size+1) idx extra inFile
+  let loc ← ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1)
   let p ← bind? src name o pool loc extra
   if paid : p.permitted then
     let f ← Removal.original? p.output true
     if fresh : p.Matches f then return ⟨p,paid,f,fresh⟩ else none
   else none
 
+private def findAt? (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (extra : List Area) (inFile : Bool) :=
+  (List.range o.root.programs.size).findSome? fun i => candidate? o pool name extra i inFile
+
+private def attempts (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (extra : List Area) :=
+  findAt? o pool name extra false <|> findAt? o pool name extra true
+
 theorem candidate_from {src name : ByteArray} {o : Removal.Original src true} {pool : Entry}
     {idx pos : Nat} {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
-    (start : ExtendedLoad.start? src o.root.programs idx pool.alignment (pool.file.len+name.size+1) = some pos)
+    (start : position? o pool (pool.file.len+name.size+1) idx extra inFile = some pos)
     (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
     (bound : bind? src name o pool loc extra = some p)
     (paid : p.permitted) (published : p.Published) :
-    (candidate? o pool name extra idx).isSome := by
+    (candidate? o pool name extra idx inFile).isSome := by
   obtain ⟨f, fresh⟩ := published
   simp [candidate?,start,geometry,bound,paid,f.selected,fresh]
 
-/-- Try EOF at each original LOAD after the existing path choices have refused. -/
+/-- Try the first qualified supply after the resident path choices have refused. -/
 def choose? (src name : ByteArray) (extra : List Area := []) : Option (Plan src name) := do
   let (o,pool) ← original? src name
-  let selected ← (List.range o.root.programs.size).findSome? (candidate? o pool name extra)
+  let selected ← attempts o pool name extra
   return selected.val
 
 theorem choose_publishes (ok : choose? src name extra = some p) : p.permitted ∧ p.Published := by
@@ -210,7 +278,7 @@ theorem choose_publishes (ok : choose? src name extra = some p) : p.permitted �
   | none => simp [choose?,inp] at ok
   | some pair =>
     obtain ⟨o,pool⟩ := pair
-    cases found : (List.range o.root.programs.size).findSome? (candidate? o pool name extra) with
+    cases found : attempts o pool name extra with
     | none => simp [choose?,inp,found] at ok
     | some r => simp [choose?,inp,found] at ok; exact ok ▸ r.property
 
@@ -219,10 +287,14 @@ def set? (src name : ByteArray) (force := false) :=
 
 theorem set_from {o : Removal.Original src true} {pool : Entry}
     (original : original? src name = some (o,pool)) (member : idx < o.root.programs.size)
-    (admitted : (candidate? o pool name [] idx).isSome) (priorMiss : Addition.setPath? src name false = none) :
+    (admitted : (candidate? o pool name [] idx inFile).isSome) (priorMiss : Addition.setPath? src name false = none) :
     ∃ p : Plan src name, set? src name false = some p.output ∧ p.permitted ∧ p.Published := by
-  have found : ((List.range o.root.programs.size).findSome? (candidate? o pool name [])).isSome :=
+  have selected : (findAt? o pool name [] inFile).isSome :=
     List.findSome?_isSome_iff.mpr ⟨idx,List.mem_range.mpr member,admitted⟩
+  have found : (attempts o pool name []).isSome := by
+    cases h : findAt? o pool name [] false with
+    | some r => simp [attempts,h]
+    | none => cases inFile <;> simp_all [attempts]
   obtain ⟨r,hr⟩ := Option.isSome_iff_exists.mp found
   exact ⟨r.val, by simp [set?,priorMiss,choose?,original,hr], r.property⟩
 

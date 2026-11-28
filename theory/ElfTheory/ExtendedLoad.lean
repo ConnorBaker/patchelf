@@ -13,7 +13,7 @@ private def legal (src : ByteArray) (ps : Array Entry) (p : Entry) (pos len : Na
   let limit := (format src).limit
   let size := pos+len-p.file.pos
   let loads := ps.toList.filter (·.kind == 1)
-  p.info &&& 6 == 4 && src.size ≤ pos && len > 0 && p.file.stop ≤ src.size &&
+  p.info &&& 6 == 4 && p.file.stop ≤ pos && len > 0 && p.file.stop ≤ src.size &&
     pos+len ≤ limit && size < limit && p.va+size ≤ limit && compatible ps 4096 &&
     (loads.zip loads.tail).all (fun (a,b) => a.va ≤ b.va) &&
     loads.all (fun r => r.file.len ≤ r.extent && r.va+r.extent ≤ limit &&
@@ -115,8 +115,8 @@ theorem retains_owner {p : Entry} (read : pageOwner ps q lo = some p) :
       exact ⟨p,by simp [outside,read],rfl,fun _ => rfl⟩
 end Offer
 
-/-- Pool storage begins at or after EOF. Intervening original file bytes
-    acquire no writes. The caller qualifies its other metadata writes. -/
+/-- The proposed pool begins beyond the original LOAD. The caller qualifies
+    its writes to the file against its original subscribers. -/
 def offer? (src : ByteArray) (ps : Array Entry) (idx pos len : Nat) : Option (Offer src ps idx pos len) := do
   let pre := ps.toList.take idx
   match h : ps.toList.drop idx with

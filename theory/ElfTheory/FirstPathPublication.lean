@@ -3,8 +3,8 @@ import ElfTheory.FirstPath
 namespace ElfTheory.FirstPath
 open Editor Editor.Header Acquisition
 
-private abbrev stage (p : Plan src name) := emit src (p.metadata ++ [(src.size,p.appended)])
-private abbrev extent (p : Plan src name) := src.size+p.appended.size
+private abbrev stage (p : Plan src name) := emit src (p.metadata ++ [(p.installAt,p.appended)])
+private abbrev extent (p : Plan src name) := max src.size (p.installAt+p.appended.size)
 private abbrev table (p : Plan src name) := p.original.root.named.file
 private abbrev poolAt (p : Plan src name) : Area := ⟨p.pos,p.payload.size⟩
 private abbrev lastWrites (p : Plan src name) : Writes := [(table p |>.pos,p.raw)]
@@ -27,7 +27,7 @@ def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
   0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧ p.tail.file.stop ≤ src.size ∧
     (p.labels = p.pool ∨ p.tail = p.labels ∨ (p.labels.file.stop ≤ src.size ∧ preserves src [p.labels.file] p.writes)) ∧
     (decoded (o.root.sections.toList.map (·.nameIndex)) (p.labels.file.bytes src)).toOption = some p.names ∧
-    src.size ≤ p.pos ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
+    (a.stop ≤ p.installAt ∨ p.installAt+p.appended.size ≤ a.pos) ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
     o.rows.length < (a.bytes src).size/(2*f.width) ∧
     (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
     p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ p.pool.file.len < 256^f.width ∧
@@ -53,21 +53,21 @@ private theorem ok_of_some {r : Except String α} (h : r.toOption = some x) : r 
 private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.big) : a = b := by
   cases a; cases b; simp_all
 
-private theorem appended_parts (p : Plan src name) (forward : src.size ≤ p.pos)
+private theorem appended_parts (p : Plan src name)
     (full : (p.tail.file.bytes src).size = p.tail.file.len)
-    (installed : (Area.mk src.size p.appended.size).bytes out = p.appended) :
+    (installed : (Area.mk p.installAt p.appended.size).bytes out = p.appended) :
     (poolAt p).bytes out = p.payload ∧ p.tailArea.bytes out = p.tail.file.bytes src := by
   let pad := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)))
   let old := p.tail.file.bytes src
-  have start : src.size+pad.size = p.pos := by
+  have start : p.installAt+pad.size = p.pos := by
     have : pad.size = p.pos-src.size := Array.size_replicate
-    omega
+    unfold Plan.installAt; omega
   have len : p.appended.size = pad.size+p.payload.size+old.size := by
     simp only [Plan.appended,ByteArray.size_append,pad,old]
   have part (i : Nat) (b : ByteArray) (fits : i+b.size ≤ p.appended.size)
-      (read : p.appended.extract i (i+b.size) = b) : (Area.mk (src.size+i) b.size).bytes out = b := by
+      (read : p.appended.extract i (i+b.size) = b) : (Area.mk (p.installAt+i) b.size).bytes out = b := by
     have h := congrArg (fun a : ByteArray => a.extract i (i+b.size)) installed
-    simp only [Area.bytes,Area.stop,ByteArray.extract_extract,Nat.min_eq_left (show src.size+i+b.size ≤ src.size+p.appended.size by omega),
+    simp only [Area.bytes,Area.stop,ByteArray.extract_extract,Nat.min_eq_left (show p.installAt+i+b.size ≤ p.installAt+p.appended.size by omega),
       ← Nat.add_assoc,read] at h
     exact h
   constructor
@@ -127,8 +127,9 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
   change p.raw.size = ((table p).bytes src).size at width
   change DynamicRows.scan p.original.root.f p.raw = .ok p.after at scan
   rw [srcSize _ dynRoom] at width
-  obtain ⟨tableBytes,suffix,outSize⟩ := FirstPathSource.installed src p.raw p.appended (table p).pos p.metadata
-    (by simpa only [width,Area.stop] using dynRoom) (by simpa [List.all_eq_true] using metabound)
+  obtain ⟨tableBytes,suffix,outSize⟩ := FirstPathSource.installed src p.raw p.appended (table p).pos p.installAt p.metadata
+    (by simpa only [width,Area.stop] using dynRoom) (Nat.min_le_left ..) (by simpa [width,Area.stop] using forward)
+    (by simpa [List.all_eq_true] using metabound)
   change (Area.mk (table p).pos p.raw.size).bytes p.output = p.raw at tableBytes
   rw [width] at tableBytes
   have rows : DynamicRows.scan g.f (g.named.file.bytes p.output) = .ok p.after := by
@@ -137,7 +138,7 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     simp only [Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil,stage,lastWrites]
   have keeps (a : Area) (h : a ∈ frame p g) : a.bytes p.output = a.bytes (stage p) := by
     rw [output]; exact OldStorage.emit_keeps _ _ _ _ retained h (of_decide_eq_true (List.all_eq_true.mp inFile a h))
-  have ⟨pay,tailBytes⟩ := appended_parts p forward (srcSize _ tailRoom) suffix
+  have ⟨pay,tailBytes⟩ := appended_parts p (srcSize _ tailRoom) suffix
   change p.tailArea.bytes p.output = p.tail.file.bytes src at tailBytes
   have labelRead : ((labelDirectory p.output.size).run.run p.output).toOption = some p.names := by
     rw [show p.output.size = extent p from outSize]
@@ -185,7 +186,7 @@ def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} :=
 theorem set_from_original {o : Removal.Original src true} {pool : Entry}
     {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
     (original : original? src name = some (o,pool)) (inside : idx < o.root.programs.size)
-    (start : ExtendedLoad.start? src o.root.programs idx pool.alignment (pool.file.len+name.size+1) = some pos)
+    (start : position? o pool (pool.file.len+name.size+1) idx [] inFile = some pos)
     (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
     (bound : bind? src name o pool loc [] = some p)
     (paid : p.permitted) (source : p.certificate?.isSome)

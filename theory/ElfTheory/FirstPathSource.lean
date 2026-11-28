@@ -81,7 +81,7 @@ private theorem metadata (rs : List Removal.Row) (k : Nat) (hk : k = 5 ∨ k = 1
 
 export Acquisition (reading_bind)
 
-/-- Once the three directory routes select the EOF area, the actual bounded
+/-- Once the three directory routes select the supplied area, the actual bounded
     reader obtains all three tables from the appended bytes, including the NUL. -/
 theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
     (rows : List Removal.Row) (shape : rows = xs ++ [(0,t)]) (index term : Nat)
@@ -123,43 +123,51 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
   simp only [List.mapM,List.mapM.loop,reading_bind,takeOne,pureRun,ok,List.reverse_cons,
     List.reverse_nil,List.nil_append,List.cons_append]
 
-/-- Earlier metadata writes may agree or overlap. Writing the bounded DYNAMIC
-    row after the EOF append preserves the complete appended bytes. -/
-theorem installed (src raw payload : ByteArray) (pos : Nat) (metadata : Header.Writes)
-    (room : pos + raw.size ≤ src.size) (bounded : ∀ w ∈ metadata, w.1+w.2.size ≤ src.size) :
-    let out := Header.emit src (metadata ++ [(src.size,payload),(pos,raw)])
+/-- Installing bytes in a bounded prefix or at EOF has the same interval reading. -/
+private theorem copy_at (file raw : ByteArray) (pos : Nat) (within : pos ≤ file.size) :
+    let out := raw.copySlice 0 file pos raw.size
+    (Header.Area.mk pos raw.size).bytes out = raw ∧ out.size = max file.size (pos+raw.size) := by
+  rw [ByteArray.copySlice_eq_append]
+  simp only [Nat.zero_add,ByteArray.extract_zero_size,ByteArray.size_data,
+    Nat.sub_zero,Nat.min_self]
+  have pre : (file.extract 0 pos).size = pos := by simp [ByteArray.size_extract, Nat.min_eq_left within]
+  constructor
+  · change ((_ ++ raw) ++ _).extract pos (pos+raw.size) = raw
+    rw [ByteArray.extract_append,ByteArray.extract_append_eq_right pre.symm (by rw [pre])]
+    simp [pre]
+  · simp [ByteArray.size_append,ByteArray.size_extract, Nat.min_eq_left within]; omega
+
+theorem installed (src raw payload : ByteArray) (pos slot : Nat) (metadata : Header.Writes)
+    (room : pos+raw.size ≤ src.size) (start : slot ≤ src.size)
+    (apart : pos+raw.size ≤ slot ∨ slot+payload.size ≤ pos)
+    (bounded : ∀ w ∈ metadata, w.1+w.2.size ≤ src.size) :
+    let out := Header.emit src (metadata ++ [(slot,payload),(pos,raw)])
     (Header.Area.mk pos raw.size).bytes out = raw ∧
-      (Header.Area.mk src.size payload.size).bytes out = payload ∧ out.size = src.size+payload.size := by
+      (Header.Area.mk slot payload.size).bytes out = payload ∧ out.size = max src.size (slot+payload.size) := by
   have size (b : ByteArray) (ws : Header.Writes) (h : ∀ w ∈ ws, w.1+w.2.size ≤ b.size) :
       (Header.emit b ws).size = b.size := by
     induction ws generalizing b with
     | nil => rfl
     | cons w rest ih =>
-      have fit := h w (by simp)
-      have width : (w.2.copySlice 0 b w.1 w.2.size).size = b.size := by
-        simp [ByteArray.copySlice_eq_append,ByteArray.size_extract]; omega
-      exact (ih _ (fun x hx => width ▸ h x (by simp [hx]))).trans width
-  have sz := size src metadata bounded
-  let staged := Header.emit src metadata ++ payload
-  have stSize : staged.size = src.size+payload.size := by simp [staged,sz]
-  have out : Header.emit src (metadata ++ [(src.size,payload),(pos,raw)]) = Header.emit staged [(pos,raw)] := by
-    have eof (b : ByteArray) : payload.copySlice 0 b b.size payload.size = b ++ payload := by
-      have empty : b.extract (b.size+payload.size) b.size = .empty := ByteArray.extract_eq_empty_iff.mpr (by omega)
-      simp [ByteArray.copySlice_eq_append,empty]
-    change _ = raw.copySlice 0 staged pos raw.size
-    simp only [Header.emit,List.foldl_append,List.foldl_nil,List.foldl_cons,← sz]
-    rw [show List.foldl _ src metadata = Header.emit src metadata from rfl,eof]
-  rw [out]
-  obtain ⟨pre,old,post,start,width,orig,put⟩ := Header.splitWrite staged raw pos (by omega)
-  have rawAt : (Header.Area.mk pos raw.size).bytes (Header.emit staged [(pos,raw)]) = raw := by
-    change (Header.Area.mk pos raw.size).bytes (raw.copySlice 0 staged pos raw.size) = _
-    rw [← put,← start]
-    simp [Header.Area.bytes, Header.Area.stop,ByteArray.append_assoc,ByteArray.extract_append,
-      ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
-  have suffix : (Header.Area.mk src.size payload.size).bytes staged = payload :=
-    ByteArray.extract_append_eq_right sz.symm (by rw [sz]; rfl)
-  refine ⟨rawAt,(OldStorage.emit_keeps staged [(pos,raw)] [⟨src.size,payload.size⟩] _
-    (by simp [Header.preserves,Header.Area.stop]; left; change min (pos+raw.size) (src.size+payload.size) ≤ max pos src.size; omega) (by simp) (by simp [Header.Area.stop,stSize])).trans suffix,?_⟩
-  exact (size staged [(pos,raw)] (by simpa using (show pos+raw.size ≤ staged.size by omega))).trans stSize
+      obtain ⟨p,x⟩ := w
+      have fit := h (p,x) (by simp)
+      have width := (copy_at b x p (by omega)).2.trans (Nat.max_eq_left fit)
+      exact (ih _ (fun k hk => width ▸ h k (by simp [hk]))).trans width
+  let baseFile := Header.emit src metadata
+  have sz : baseFile.size = src.size := size src metadata bounded
+  let stage := payload.copySlice 0 baseFile slot payload.size
+  obtain ⟨pay,stageSize⟩ := copy_at baseFile payload slot (by omega)
+  change (Header.Area.mk slot payload.size).bytes stage = payload at pay
+  change stage.size = _ at stageSize
+  rw [sz] at stageSize
+  have output : Header.emit src (metadata ++ [(slot,payload),(pos,raw)]) = Header.emit stage [(pos,raw)] := by
+    simp only [Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil,baseFile,stage]
+  rw [output]
+  obtain ⟨dynamic,final⟩ := copy_at stage raw pos (by omega)
+  refine ⟨dynamic,?_,final.trans (by omega)⟩
+  let a := Header.Area.mk slot payload.size
+  have frame : Header.preserves stage [a] [(pos,raw)] := by
+    rcases apart with h|h <;> simp [Header.preserves,a,Header.Area.stop,Std.Rco.HasRcoIntersection.intersection] <;> omega
+  exact (OldStorage.emit_keeps _ _ [a] a frame (by simp) (by dsimp [a,Header.Area.stop]; omega)).trans pay
 
 end ElfTheory.FirstPathSource
