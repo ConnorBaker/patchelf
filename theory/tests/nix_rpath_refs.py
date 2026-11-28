@@ -14,7 +14,7 @@ from replacement_command import COMMAND
 from needed_wire import ENV, run
 
 
-def exercise(work, theory, reference, suffixes=False, growth=None):
+def exercise(work, theory, reference, suffixes=False, growth=None, force=False):
     store = work / "store"
     env = {"PATH":os.environ["PATH"], "LC_ALL":"C", "NIX_REMOTE":"local",
            "NIX_CONFIG":"sandbox = false\nbuild-users-group =\nsubstituters =\n"}
@@ -56,12 +56,23 @@ def exercise(work, theory, reference, suffixes=False, growth=None):
     if growth:
         return growing_paths(work,theory,growth,target,register)
 
-    def check_output(tool, file, soname):
+    def check_output(tool, file, soname, address):
         assert run(tool,"--print-rpath",file).stdout == b"A\n"
+        assert roots(file.read_bytes())[0] == [(15 if force else 29, b"A")]
         assert run(tool,"--print-soname",file).stdout == (soname+b"\n" if soname else b"")
-        if soname:
-            probe = "import ctypes,sys; original=ctypes.CDLL(sys.argv[1]); print(ctypes.CDLL(sys.argv[2]).A())"
-            assert run(sys.executable,"-c",probe,file,soname,cwd=work).stdout == b"31\n"
+        probe = """import ctypes as c, os, sys
+binding = getattr(os, sys.argv[4])
+library = c.CDLL(sys.argv[1], mode=binding)
+assert library.A() == 31
+if sys.argv[2]: assert c.CDLL(sys.argv[2], mode=binding | os.RTLD_NOLOAD)._handle == library._handle
+info = (c.c_void_p * 4)()
+assert c.CDLL(None).dladdr(c.cast(library.A, c.c_void_p), c.byref(info))
+sys.stdout.buffer.write(c.string_at(info[1] + int(sys.argv[3]), 32))
+"""
+        lazy, now = [run(sys.executable,"-c",probe,file,soname,str(address),mode,cwd=work).stdout
+                     for mode in ("RTLD_LAZY","RTLD_NOW")]
+        assert lazy == now and len(lazy) == 32
+        return lazy
 
     cases = {}
     key = target.name[:32].encode()
@@ -74,8 +85,9 @@ def exercise(work, theory, reference, suffixes=False, growth=None):
         flags = [b"-Wl,-rpath,"+old] + ([b"-Wl,-soname,"+soname] if soname else [])
         run("cc","-shared","-fPIC","-nostdlib",*flags,"-x","c","-","-o",src,
             input=b"int A(void){return 31;}")
-        paths, fields, _ = roots(src.read_bytes())
+        paths, fields, pool = roots(src.read_bytes())
         words = {tag:i for tag,i,_ in fields}
+        address = words[5] + pool.index(key)
         assert paths == [(29,old)] and (14 in words) == bool(soname)
         if soname:
             assert words[14] == words[29] + len(old) - len(soname)
@@ -86,9 +98,11 @@ def exercise(work, theory, reference, suffixes=False, growth=None):
             assert control == {"sha256":observations["original"]["sha256"], "references":[]}
             observations["same_bytes_without_input"] = control
         for label, tool in [("upstream",reference),("theory",theory)]:
-            run(tool,"--set-rpath","A","--output",out,src)
-            check_output(tool, out, soname)
+            flags = ["--force-rpath"] if force else []
+            run(tool,*flags,"--set-rpath","A","--output",out,src)
+            same = check_output(tool,out,soname,address)
             observations[label] = register(out)
+            observations[label]["retained_hash_bytes_at_original_va"] = sum(a == b for a,b in zip(same,key))
             if key in soname:
                 assert observations[label]["references"] == [target.name]
             if label == "upstream" and mode == "unshared":
@@ -98,7 +112,7 @@ def exercise(work, theory, reference, suffixes=False, growth=None):
                 assert raw.count(key) == 1
                 alternative = work/"one-byte.so"
                 alternative.write_bytes(raw.replace(key, b"X"+key[1:]))
-                check_output(tool, alternative, soname)
+                check_output(tool,alternative,soname,address)
                 observations["one_byte_alternative"] = register(alternative)
                 assert observations["one_byte_alternative"]["references"] == []
         cases[mode] = observations
@@ -207,7 +221,9 @@ if __name__ == "__main__":
                         help="require Nix to drop the unshared provider and, with --suffix-boundary, the 31-character case")
     parser.add_argument("--suffix-boundary", action="store_true",
                         help="also retain SONAME suffixes containing 32 or 31 of the provider hash characters")
-    parser.add_argument("--growth-broader",type=Path,help="compare direct and successive RUNPATH growth against this broader editor")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--force-rpath",action="store_true",help="change the original RUNPATH into RPATH")
+    modes.add_argument("--growth-broader",type=Path,help="compare direct and successive RUNPATH growth against this broader editor")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="nix-rpath-") as tmp:
         work = Path(tmp)
@@ -215,7 +231,7 @@ if __name__ == "__main__":
             print(json.dumps(exercise(work,args.theory.resolve(),None,growth=args.growth_broader.resolve()),indent=2))
             sys.exit(0)
         cpp = args.upstream.resolve() if args.upstream else upstream(work)
-        result = exercise(work,args.theory.resolve(),cpp,args.suffix_boundary)
+        result = exercise(work,args.theory.resolve(),cpp,args.suffix_boundary,force=args.force_rpath)
         print(json.dumps(result, indent=2))
         if args.require_retirement:
             assert not result["cases"]["unshared"]["theory"]["references"], "Nix retained the unshared old RUNPATH provider"

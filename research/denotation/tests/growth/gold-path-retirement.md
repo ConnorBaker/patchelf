@@ -88,3 +88,33 @@ with tempfile.TemporaryDirectory() as directory:
                    cwd=Path(env["TRIAL"])/"theory", check=True)
 PY
 ```
+
+### Which existing path assignment retires the obsolete package reference?
+
+The ordinary command can fill its original singleton path slot when converting its tag. It can also reuse another resident index, or bind a larger string table. Trying the qualified fitting slot first makes forced RPATH on the Conda executable `38922684` produce `a13680f4`, byte-for-byte the broader package executable. Both old absolute prefix copies in the previous output disappear. Bare and printed SET agree. The moved package still returned 73 through its versioned provider, exited 127 on withdrawal, and returned 73 after restoration and a subsequent dependency rename. The one-line change leaves the selected command and registered proof graph at 8,231 lines / 440,235 bytes. The full upstream run remains 30 passes, 36 failures and 9 skips, including the failed long gold ADD for which all three offers are unavailable. [Choice patch](path-retirement-choice.patch) · [Suite, matched property episodes and kernel verification](path-retirement-choice-suite.json) · [Conda package and follow-up](../../package-binding/stable-version-inputs.sh)
+
+On the same four Nix originals, a process called `A()` and read 32 bytes at the hash’s original virtual address after each edit. The Nix scanner separately admitted the original provider when registering each output. The active SONAME, when present, reopened the loaded library. Both lazy and eager calls returned 31. The cells in the table give the registration and the number of original hash bytes retained at the original address. Pinned C++ gave these same results in either tag mode. [Isolated store and live-address reader](../../../../theory/tests/nix_rpath_refs.py)
+
+| Source consumer | Previous forced | Fitting-first forced | Previous and fitting-first default | Pinned C++ forced |
+| --- | --- | --- | --- | --- |
+| No alias | present, 32 | absent, 0 | absent, 0 | absent, 0 |
+| SONAME is the full old path | present, 32 | present, 32 | present, 32 | present, 0 |
+| SONAME includes all 32 hash characters | present, 32 | present, 32 | present, 32 | present, 0 |
+| SONAME includes the last 31 | present, 32 | absent, 31 | absent, 31 | present, 0 |
+
+The 32-character case admits two representations with the same registered provider. On the recorded 67,232-byte source, the earlier resident assignment changed two file bytes and the fitting assignment changed 48. Their 32 original-address characters and the loaded name agreed. On the unshared original, those two byte changes kept the old Nix provider while the fitting assignment changed 93 bytes and released it. The original-address reader in this replay is external. Giving it a promise to retain all 32 bytes makes absence of that admitted hash impossible. A consumer reading the active SONAME can instead follow its new address. [Nix scanner and reader](../../../../theory/tests/nix_rpath_refs.py) · [Competing source subscriptions](../../../../theory/ElfTheory/PathFitting.lean)
+
+An actual declared object can exclude the fitting offer. On the existing `OLDRUNPATH`/`XXXX` library, its local object retains the first old character `O`. Both forced setters return the identical file `6af0b6cf4842`, changing the path operand from 1 to the resident index 12. The process reads 79 at the old address and returns 73 from `XXXX()`. Declaring a second object over the original operand makes both commands refuse and retain the previous output file. The same selected tools also preserve the complete exported C string on the separate declared-size 1 and 32 sources in either tag mode. [Existing object and operand fixtures](../../../compact-editor/shared-path-inventory/retirement-indices.py) · [Exported-string reader](../../../../theory/tests/path_policy.py)
+
+The original-capacity theorem for any qualifying offer remains available. The optional comparison also proves exact fallback when fitting is unavailable and unchanged plans for every NEEDED or SONAME request. For ordinary changed SET the original absence of the desired tag rules out the same-mode fast path. The opposite-mode fitting input, its original subscriptions, preservation and row license then determine the exact file emitted by `FirstPath.set?`. This implication uses the existing projected table input and NOTE checks. Further package references and arbitrary physical observers need their own observations. Cache invalidation checks the combined schedule against the original file after selecting a path assignment on the intermediate file. The slot writes its new spelling and terminator and preserves the old suffix from its reserved boundary through the old terminating NUL. Its law applies to that write. The final file relation also accounts for the subsequent DYNAMIC row write. The optional proof and executable comparison occupy 63 lines / 4,023 bytes, and the parameterized Nix regression adds 16 net Python lines / 942 bytes outside the shipped command. [All-input choice laws and exact public construction](PathRetirementChoice.lean) · [Slot meaning](../../../../theory/ElfTheory/PathFitting.lean#L25) · [Composed original-subscriber check](../../../../theory/ElfTheory/CacheEdit.lean#L32)
+
+With the selected sources built, the following runs exercise the registration and original-address readings and the Conda source implication. Choose an empty temporary directory for the generated inputs.
+
+```sh
+python3 -B theory/tests/nix_rpath_refs.py --theory "$selected" --upstream "$pinned_cpp" \
+  --force-rpath --suffix-boundary --require-retirement
+bash research/denotation/package-binding/stable-version-inputs.sh --prepare "$temp/inputs"
+(cd theory && lake env lean -DwarningAsError=true --run \
+  ../research/denotation/tests/growth/PathRetirementChoice.lean \
+  "$temp/inputs/condaanswer" '$ORIGIN/../lib' "$temp/inputs/conda-final")
+```
