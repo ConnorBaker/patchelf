@@ -52,3 +52,21 @@ Against `329904b57`, the first-party source closure of the research requester an
 ```sh
 python3 -B research/denotation/package-binding/path-search.py theory/.lake/build/bin/patchelf-theory
 ```
+
+## A single DSO can import and export versions
+
+A GNU-linked AArch64 wrapper calls `leaf@DEP` at its mapped JUMP_SLOT and publishes `api@@PUB` to an independently linked PLT caller. On the original, the wrapper's local indices are 15 for DEP and 29 for PUB. On this source the ordinary selected SET from RPATH to RUNPATH can keep both numbers. It prints the original path and the external call returns 35 after SET. The following alternatives test the proposed transposition on **that same public SET output**. In every transposed row the requester's imported VERSYM and Vernaux both use 29. [Reproducer](mixed-version.py) · [Requester join theorem](VersionTransport.lean)
+
+| Additional assignments after SET | Unversioned wrapper call | Explicit `api@PUB` / `api@DEP` | Independent caller of `api@PUB` |
+|---|---:|---|---|
+| Retain original numbering, or transpose all affected keys | 35 | 35 / missing | 35 |
+| Transpose the PUB definition but omit `api`'s exported VERSYM | 35 | missing / 35 | Undefined symbol `api, version PUB` |
+| Transpose every affected VERSYM but omit the PUB definition’s `vd_ndx` | `leaf, version PUB` fails | Process fails at import binding | Import already fails |
+
+For the collision in the last row glibc fills one object-local table first from Vernaux, then from non-base Verdef. The latter overwrites the name and hash at key 29. Both input streams agree with the narrowed VERSYM-to-Vernaux join while the loader calls for the wrong version. For the middle row glibc uses the exported ordinal's unchanged 29 to obtain DEP. The originally absent lookup becomes available. With the two version arrays at different file offsets, correcting the entire declared array at 0x2ac still leaves that external failure when the active four-word array at 0x378 contains the stale exported index. GNU readelf displays DEP at the final ordinal and both native binding modes reproduce the result. [glibc version table construction](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L294-L351) · [glibc exported-symbol check](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-lookup.c#L86-L112)
+
+The sufficient equation on this profile is `newTable[e(k)] = oldTable[k]` for each reached version payload, paired with `newKey(ordinal) = e(oldKey(ordinal))` for each elected import **and export**. Payload includes the name, hash, owner and applicable flags. Explicit negative lookups matter. A constructor can use an import-only rule on a domain where the changed keys have no independently interpreted definitions or exported uses. This example does not require every DSO with VERDEF to refuse. It exercises explicit strong definitions and a tested default lookup on one host, without claiming a full GNU lookup theorem. The ordinary editor contains no code from this control.
+
+```sh
+python3 -B research/denotation/package-binding/mixed-version.py theory/.lake/build/bin/patchelf-theory
+```
