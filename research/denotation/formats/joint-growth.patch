@@ -1,0 +1,173 @@
+--- a/theory/lakefile.toml
++++ b/theory/lakefile.toml
+@@ -8,7 +8,7 @@
+ 
+ [[lean_lib]]
+ name = "ElfTheory"
+-roots = ["ElfTheory", "HeaderRoles", "HeaderRolesSource"]
++roots = ["ElfTheory", "HeaderRoles", "HeaderRolesSource", "JointGrowth", "JointGrowthSource"]
+ 
+ [[lean_exe]]
+ name = "patchelf-theory"
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1,4 +1,4 @@
+-import HeaderRoles
++import JointGrowth
+ import ElfTheory.FirstPath
+ import ElfTheory.PathOperation
+ import ElfTheory.CachedReplacement
+@@ -106,8 +106,10 @@
+       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
+     let stack := if req.printStack then none else req.stack
+     let headerEdit := req.interp.isSome || stack.isSome
+-    let otherEdit := req.buildCache || req.soname.isSome || req.shrink || req.removePath ||
+-      pathArg.isSome || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty
++    let unrelated := req.buildCache || req.soname.isSome || req.shrink || req.removePath ||
++      req.addPath.isSome || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty
++    let joint := req.interp.isSome && req.setPath.isSome && !req.forcePath && !unrelated
++    let otherEdit := unrelated || req.setPath.isSome
+     unless (headerEdit || req.printStack || req.printInterp || req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+       throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--shrink-rpath] [--allowed-rpath-prefixes PREFIXES] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--add-debug-tag] [--build-resolution-cache] [--output FILE] INPUT"
+     for file in req.files.reverse do
+@@ -118,7 +120,7 @@
+           | throw <| IO.userError (name ++ " has no representation in the supported ELF domain")
+         return out
+       if req.printInterp then (← IO.getStdout).write ((← IO.ofExcept (HeaderRoles.display src)).push 10)
+-      if headerEdit && otherEdit then throw <| IO.userError "combined dynamic edit has no retained program-header derivation"
++      if headerEdit && otherEdit && !joint then throw <| IO.userError "combined dynamic edit has no retained program-header derivation"
+       let applyHeaders := step "interpreter and stack" false (HeaderRoles.edit · req.interp stack)
+       let mut b := src
+       if req.addDebug || req.buildCache || req.printSoname || req.soname.isSome || readsPath || req.forcePath then
+@@ -135,8 +137,15 @@
+           if let some name := req.soname then
+             b ← step "SONAME" false (ElfTheory.Addition.setSoname? · name) src
+         else discard <| IO.ofExcept (Editor.Section.scope src)
+-      if req.interp.isSome then b ← applyHeaders b
+-      if readsPath then
++      if joint then
++        if req.printPath then
++          let phase ← applyHeaders b
++          if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? phase) then
++            (← IO.getStdout).write (old.push 10)
++        b ← step "interpreter and first RUNPATH" false
++          (fun input => JointGrowth.edit input (req.interp.getD .empty) (req.setPath.getD .empty) stack) b
++      else if req.interp.isSome then b ← applyHeaders b
++      if readsPath && !joint then
+         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
+           if req.printPath then (← IO.getStdout).write (old.push 10)
+           let set := fun path => step "search path" false (ElfTheory.FirstPath.set? · path req.forcePath) b
+--- /dev/null
++++ b/theory/JointGrowth.lean
+@@ -0,0 +1,48 @@
++import HeaderRoles
++import ElfTheory.FirstPath
++
++namespace JointGrowth
++open Editor Editor.Header ElfTheory
++
++abbrev Origin := Nat × Nat
++
++def origins (t : HeaderRoles.Task) : List Origin :=
++  match t.pointer with
++  | none => []
++  | some (p,name,old) => ((old,p.va) :: t.ps.toList.filterMap fun l =>
++      if l.kind == 1 && l.info &&& 4 != 0 && l.file.covers ⟨p.file.pos,name.size+1⟩ then
++        some (p.file.pos,l.va+(p.file.pos-l.file.pos)) else none).eraseDups
++
++def regions (ws : Writes) := ws.map fun (i,b) => Area.mk i b.size
++
++/-- Re-acquire the original memory subscribers at the combined writes. Candidate
++    membership is decided before selecting a load or an interpreter address. -/
++def license {src path : ByteArray} (old : Removal.Original src true) (ws : Writes)
++    (p : FirstPath.Plan (emit src ws) path) : Bool := Id.run do
++  let mid := emit src ws
++  let g := old.root
++  let targets := regions (ws ++ p.writes)
++  let some held := (if g.machine == 8 then FirstPathO32.protect? src g old.rows p.programs targets
++    else Removal.subscribers? src g old.rows targets) | return false
++  return held.all (·.stop ≤ src.size) && preserves src held ws &&
++    preserves mid (held ++ regions ws) p.writes
++
++def first (old : Removal.Original src true) (t : HeaderRoles.Task) (wire path : ByteArray)
++    (whereAt : Origin) : Option ByteArray := do
++  let ws ← t.offer src whereAt.1 whereAt.2
++  let mid := emit src ws
++  let (o,pool) ← FirstPath.original? mid path
++  guard (o.rows == old.rows && o.tables == old.tables && o.lines == old.lines &&
++    LoadMapping.agrees old.root.programs o.root.programs && decide (ResolutionNote.state src = ResolutionNote.state mid))
++  let area : Area := ⟨whereAt.2,wire.size+1⟩
++  [false,true].findSome? fun inFile => (List.range o.root.programs.size).findSome? fun i => do
++    let r ← FirstPath.candidate? o pool path [area] i inFile
++    guard (license old ws r.val)
++    return r.val.output
++
++def edit (src wire path : ByteArray) (bit : Option Bool) : Option ByteArray := do
++  let (old,_) ← FirstPath.original? src path
++  let t ← HeaderRoles.prepare src (some wire) bit
++  (origins t).findSome? (first old t wire path)
++
++end JointGrowth
+--- /dev/null
++++ b/theory/JointGrowthSource.lean
+@@ -0,0 +1,60 @@
++import JointGrowth
++import ElfTheory.FirstPathPublication
++
++namespace JointGrowth
++open Editor Editor.Header ElfTheory
++
++/-- Finite original choices imply success of the actual file operation. The
++    publication certificate is computed from the scheduled directory and original spans. -/
++theorem from_source {src wire path : ByteArray} {bit : Option Bool}
++    {old : Removal.Original src true} {oldPool pool : Entry} {t : HeaderRoles.Task} {atVA : Origin}
++    {ws : Writes} {o : Removal.Original (emit src ws) true}
++    {i pos : Nat} {inFile : Bool}
++    {loc : ExtendedLoad.Offer (emit src ws) o.root.programs i pos (pool.file.len+path.size+1)}
++    {p : FirstPath.Plan (emit src ws) path}
++    (original : FirstPath.original? src path = some (old,oldPool))
++    (headers : HeaderRoles.prepare src (some wire) bit = some t)
++    (origin : atVA ∈ origins t) (assigned : t.offer src atVA.1 atVA.2 = some ws)
++    (phase : FirstPath.original? (emit src ws) path = some (o,pool))
++    (same : o.rows = old.rows ∧ o.tables = old.tables ∧ o.lines = old.lines ∧
++      LoadMapping.agrees old.root.programs o.root.programs ∧ ResolutionNote.state src = ResolutionNote.state (emit src ws))
++    (member : i < o.root.programs.size)
++    (start : FirstPath.position? o pool (pool.file.len+path.size+1) i [⟨atVA.2,wire.size+1⟩] inFile = some pos)
++    (space : ExtendedLoad.offer? (emit src ws) o.root.programs i pos (pool.file.len+path.size+1) = some loc)
++    (bind : FirstPath.bind? (emit src ws) path o pool loc [⟨atVA.2,wire.size+1⟩] = some p)
++    (paid : p.permitted) (cert : p.certificate?.isSome) (mix : license old ws p) :
++    ∃ out, edit src wire path bit = some out := by
++  obtain ⟨c,_⟩ := Option.isSome_iff_exists.mp cert
++  obtain ⟨f,reads⟩ := c.property
++  have ch : FirstPath.candidate? o pool path [⟨atVA.2,wire.size+1⟩] i inFile =
++      some ⟨p,paid,f,reads⟩ := by simp [FirstPath.candidate?,start,space,bind,paid,f.selected,reads]
++  apply Option.isSome_iff_exists.mp
++  unfold edit
++  rw [original]
++  change ((HeaderRoles.prepare src (some wire) bit).bind _).isSome
++  rw [headers]
++  change ((origins t).findSome? (first old t wire path)).isSome
++  apply List.findSome?_isSome_iff.mpr
++  refine ⟨atVA,origin,?_⟩
++  simp [first,assigned,phase,same.1,same.2.1,same.2.2.1,same.2.2.2.1,same.2.2.2.2,guard]
++  cases inFile with
++  | false => exact Or.inl ⟨i,member,by simp [ch,mix]⟩
++  | true => exact Or.inr ⟨i,member,by simp [ch,mix]⟩
++
++/-- The registered raw object/relocation span is chosen on the leading source.
++    Each stage keeps that concrete byte interval, including an unchanged part
++    of an assigned field. -/
++theorem retained {src path : ByteArray} (old : Removal.Original src true) (ws : Writes)
++    (p : FirstPath.Plan (emit src ws) path) (held : List Area)
++    (readers : (if old.root.machine == 8 then FirstPathO32.protect? src old.root old.rows p.programs (regions (ws ++ p.writes))
++      else Removal.subscribers? src old.root old.rows (regions (ws ++ p.writes))) = some held)
++    (ok : license old ws p) (mem : a ∈ held) (fits : a.stop ≤ (emit src ws).size) :
++    a.bytes p.output = a.bytes src := by
++  simp only [license,readers] at ok
++  change (held.all (·.stop ≤ src.size) && preserves src held ws &&
++    preserves (emit src ws) (held ++ regions ws) p.writes) = true at ok
++  simp only [Bool.and_eq_true] at ok
++  exact (OldStorage.emit_keeps _ _ _ _ ok.2 (List.mem_append_left _ mem) fits).trans
++    (OldStorage.emit_keeps _ _ _ _ ok.1.2 mem (of_decide_eq_true (List.all_eq_true.mp ok.1.1 _ mem)))
++
++end JointGrowth

@@ -1,0 +1,144 @@
+--- a/theory/lakefile.toml
++++ b/theory/lakefile.toml
+@@ -8,7 +8,7 @@
+ 
+ [[lean_lib]]
+ name = "ElfTheory"
+-roots = ["ElfTheory", "HeaderRoles", "HeaderRolesSource", "JointGrowth", "JointGrowthSource"]
++roots = ["ElfTheory", "HeaderRoles", "HeaderRolesSource", "JointGrowth", "JointGrowthSource", "JointRepeat"]
+ 
+ [[lean_exe]]
+ name = "patchelf-theory"
+--- a/theory/ReplacementCmd.lean
++++ b/theory/ReplacementCmd.lean
+@@ -1,4 +1,4 @@
+-import JointGrowth
++import JointRepeat
+ import ElfTheory.FirstPath
+ import ElfTheory.PathOperation
+ import ElfTheory.CachedReplacement
+@@ -143,7 +143,7 @@
+           if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? phase) then
+             (← IO.getStdout).write (old.push 10)
+         b ← step "interpreter and first RUNPATH" false
+-          (fun input => JointGrowth.edit input (req.interp.getD .empty) (req.setPath.getD .empty) stack) b
++          (fun input => JointRepeat.edit input (req.interp.getD .empty) (req.setPath.getD .empty) stack) b
+       else if req.interp.isSome then b ← applyHeaders b
+       if readsPath && !joint then
+         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
+--- a/theory/JointGrowth.lean
++++ b/theory/JointGrowth.lean
+@@ -27,13 +27,16 @@
+   return held.all (·.stop ≤ src.size) && preserves src held ws &&
+     preserves mid (held ++ regions ws) p.writes
+ 
++def sameSource (old : Removal.Original src true) (fresh : Removal.Original mid true) :=
++  fresh.rows == old.rows && fresh.tables == old.tables && fresh.lines == old.lines &&
++    LoadMapping.agrees old.root.programs fresh.root.programs && decide (ResolutionNote.state src = ResolutionNote.state mid)
++
+ def first (old : Removal.Original src true) (t : HeaderRoles.Task) (wire path : ByteArray)
+     (whereAt : Origin) : Option ByteArray := do
+   let ws ← t.offer src whereAt.1 whereAt.2
+   let mid := emit src ws
+   let (o,pool) ← FirstPath.original? mid path
+-  guard (o.rows == old.rows && o.tables == old.tables && o.lines == old.lines &&
+-    LoadMapping.agrees old.root.programs o.root.programs && decide (ResolutionNote.state src = ResolutionNote.state mid))
++  guard (sameSource old o)
+   let area : Area := ⟨whereAt.2,wire.size+1⟩
+   [false,true].findSome? fun inFile => (List.range o.root.programs.size).findSome? fun i => do
+     let r ← FirstPath.candidate? o pool path [area] i inFile
+--- a/theory/JointGrowthSource.lean
++++ b/theory/JointGrowthSource.lean
+@@ -1,4 +1,4 @@
+-import JointGrowth
++import JointRepeat
+ import ElfTheory.FirstPathPublication
+ 
+ namespace JointGrowth
+@@ -36,7 +36,7 @@
+   change ((origins t).findSome? (first old t wire path)).isSome
+   apply List.findSome?_isSome_iff.mpr
+   refine ⟨atVA,origin,?_⟩
+-  simp [first,assigned,phase,same.1,same.2.1,same.2.2.1,same.2.2.2.1,same.2.2.2.2,guard]
++  simp [first,assigned,phase,sameSource,same.1,same.2.1,same.2.2.1,same.2.2.2.1,same.2.2.2.2,guard]
+   cases inFile with
+   | false => exact Or.inl ⟨i,member,by simp [ch,mix]⟩
+   | true => exact Or.inr ⟨i,member,by simp [ch,mix]⟩
+@@ -57,4 +57,49 @@
+   exact (OldStorage.emit_keeps _ _ _ _ ok.2 (List.mem_append_left _ mem) fits).trans
+     (OldStorage.emit_keeps _ _ _ _ ok.1.2 mem (of_decide_eq_true (List.all_eq_true.mp ok.1.1 _ mem)))
+ 
++/-- An earlier supply can win. Every winner is a published FirstPath plan on
++    the elected header phase, with its license acquired on the original file. -/
++theorem winner (hit : edit src wire path bit = some out) :
++    ∃ (old : Removal.Original src true) (t : HeaderRoles.Task) (a : Origin) (ws : Writes) (p : FirstPath.Plan (emit src ws) path),
++      HeaderRoles.prepare src (some wire) bit = some t ∧ a ∈ origins t ∧
++      t.offer src a.1 a.2 = some ws ∧ p.permitted ∧ p.Published ∧ license old ws p ∧ out = p.output := by
++  obtain ⟨⟨old,_⟩,_,h⟩ := Option.bind_eq_some_iff.mp hit
++  obtain ⟨t,ht,h⟩ := Option.bind_eq_some_iff.mp h
++  obtain ⟨a,mem,h⟩ := List.exists_of_findSome?_eq_some h
++  obtain ⟨ws,hw,h⟩ := Option.bind_eq_some_iff.mp h
++  obtain ⟨⟨o,_⟩,_,h⟩ := Option.bind_eq_some_iff.mp h
++  obtain ⟨_,_,h⟩ := Option.bind_eq_some_iff.mp h
++  obtain ⟨_,_,h⟩ := List.exists_of_findSome?_eq_some h
++  obtain ⟨_,_,h⟩ := List.exists_of_findSome?_eq_some h
++  obtain ⟨p,_,h⟩ := Option.bind_eq_some_iff.mp h
++  by_cases paid : license old ws p.val
++  · simp [paid,guard] at h
++    exact ⟨old,t,a,ws,p.val,ht,mem,hw,p.property.1,p.property.2,paid,h.symm⟩
++  · simp [paid,guard] at h
++    contradiction
++
+ end JointGrowth
++
++/-- On an original with no RUNPATH, an admitted growth remains the actual CLI file result. -/
++theorem JointRepeat.from_growth (old : ElfTheory.Removal.Original src true)
++    (original : ElfTheory.FirstPath.original? src path = some (old,pool))
++    (grown : JointGrowth.edit src wire path bit = some out) :
++    JointRepeat.edit src wire path bit = some out := by
++  have absent : ElfTheory.NeededRead.values old.rows 29 = [] := by
++    unfold ElfTheory.FirstPath.original? at original
++    rw [old.selected] at original
++    change (if _ then some () else none).bind _ = some _ at original
++    split at original <;> try contradiction
++    next admitted =>
++      have all := (Bool.and_eq_true_iff.mp admitted).2
++      apply List.filterMap_eq_nil_iff.mpr
++      intro ⟨tag,value⟩ mem
++      have := (Bool.and_eq_true_iff.mp (List.all_eq_true.mp all _ mem)).2
++      simpa using this
++  have miss : JointRepeat.fixed src wire path bit = none := by
++    unfold JointRepeat.fixed
++    rw [old.selected]
++    change (if _ then some () else none).bind _ = none
++    rw [ite_eq_right (by simp [absent])]
++    rfl
++  simp [JointRepeat.edit,miss,Option.orElse,grown]
+--- /dev/null
++++ b/theory/JointRepeat.lean
+@@ -0,0 +1,25 @@
++import JointGrowth
++namespace JointRepeat
++open Editor Editor.Header ElfTheory
++
++def fixed (src wire path : ByteArray) (bit : Option Bool) : Option ByteArray := do
++  let o ← Removal.original? src true
++  guard (!(NeededRead.values o.rows 29).isEmpty)
++  let mid ← HeaderRoles.edit src (some wire) bit
++  let f ← Removal.original? mid true
++  guard (JointGrowth.sameSource o f &&
++    Addition.changesPath? mid path false == some false)
++  return mid
++
++def edit (src wire path : ByteArray) (bit : Option Bool) :=
++  (fixed src wire path bit).orElse fun _ => JointGrowth.edit src wire path bit
++
++theorem from_fixed (o : Removal.Original src true) (present : NeededRead.values o.rows 29 ≠ [])
++    (headers : HeaderRoles.edit src (some wire) bit = some mid) (f : Removal.Original mid true)
++    (unchanged : f.rows = o.rows ∧ f.tables = o.tables ∧ f.lines = o.lines ∧ LoadMapping.agrees o.root.programs f.root.programs ∧ ResolutionNote.state src = ResolutionNote.state mid)
++    (identity : Addition.changesPath? mid path false = some false) :
++    edit src wire path bit = some mid ∧ FirstPath.set? mid path false = some mid := by
++  exact ⟨by simp [edit,fixed,o.selected,present,headers,f.selected,unchanged.1,JointGrowth.sameSource,unchanged.2.1,
++    unchanged.2.2.1,unchanged.2.2.2.1,unchanged.2.2.2.2,identity,guard,Option.orElse], FirstPath.prior (Addition.path_unchanged identity)⟩
++
++end JointRepeat
