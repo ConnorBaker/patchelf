@@ -53,3 +53,32 @@ With the subscription at VA 130936, selected `02280b24` prints the original path
 On each of the two independent assignments, ordinary `--print-needed --replace-needed libhiapi.so libhiqpi.so` printed the old dependency. Fresh reads of the emitted file gave the new NEEDED name and the new owner on the GNU version requirement. With only the renamed provider installed at the moved `$ORIGIN/new`, both calls and the originally held byte survived. They gave 35/61/15 after rebinding, 35/61/140 after transposition, and 35/99/140 when the destination key was occupied. Withdrawing the provider then failed in both binding modes. Repeating the same replacement produced byte-identical output. Both the selected and broader commands passed on these supplied SET outputs. Every accepted SET of the selected command also passed through its own public REPLACE, and adding a print flag gave the same SET output bytes. The selected command still refuses the two pointer-pinned SET inputs. [Fixture and both public invocations](version-index.py)
 
 Use `--follow-up PATH` to run this continuation and `--require-candidate` to require publication on every feasible input. With that requirement, the selected executable fails at the original with a subscriber on the pointer’s low byte. Both options can be used with the same candidate binary.
+
+## What does upstream SET publish on the six original subscribers?
+
+C++ master `2b4b49d36b62690860414dd127f567be4f1f3208` prints `$ORIGIN/old`, returns success and publishes one RUNPATH naming `$ORIGIN/new` on all six. Each 67,864-byte result changes four bytes. The path suffix at offsets 761–763 becomes `new`, and the former RPATH tag byte at 65168 changes from 15 to 29. That fourth byte also selects the version for the original `api` import. The C++ implementation retags the existing dynamic row and fits the equal-length path into its old string. [Active row election and retag](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1838-L1894) · [String fit](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1918-L1939) · [Six public comparisons](version-index.py)
+
+| Original subscriber | Pinned byte | Original api / anchor | C++ result with lazy / immediate binding | Output SHA-256 prefix |
+|---|---:|---|---|---|
+| Vernaux low, VA 798 | 15 | 35 / 61 | Fails in both | `35f1d284` |
+| Vernaux neighbor, VA 799 | 0 | 35 / 61 | Fails in both | `a309206f` |
+| Pointer low, VA 130936 | 140 | 35 / 61 | Fails in both | `6bbcfd52` |
+| Pointer neighbor, VA 130935 | 0 | 35 / 61 | Fails in both | `4f0954c8` |
+| Occupied key, pointer low | 140 | 35 / 99 | 88 / 99 in both | `499d96b8` |
+| Occupied key, pointer neighbor | 0 | 35 / 99 | 88 / 99 in both | `79732e88` |
+
+On the first four outputs a process that calls only `anchor` under lazy binding still returns 61 and reads its original byte. Calling `api` fails. Immediate binding fails when opening the DSO. The combined probe's observed exit statuses were 127 and 1 on this host; a separate probe of the same unresolvable slot also encountered SIGSEGV. On the occupied key, `api` instead binds to the other implementation and returns 88. Fresh processes also exercised the DSO that imports `leaf@DEP` and exports `api@@PUB`. On both its shared and separate version-array originals, the ordinary C++ SET preserved the unversioned call (35), explicit PUB lookup (35), negative DEP lookup and external call (35), in both modes. [Native probes](version-index.py) · [Mixed-role fixture](mixed-version.py)
+
+The reference binary's SHA-256 was `dbf608024211f36cac9ec246016cc39ad28be06c872728e4062ae8eee95101e7`, built with Ubuntu GCC 13.3.0 from the pinned `src/patchelf.cc`, `src/patchelf.h` and `src/elf.h` (`29586191`, `0d830f26`, `136aa68e` source SHA-256 prefixes). The configured parity suite installs each editor at the same `up/src/patchelf` path. Its executable at review time had digest `f484a71c` and was the broader Lean build. Rebuild the C++ reference straight from Git on AArch64 GNU/Linux with the existing helper. [Pinned source extraction and compiler command](fixed/replay.py#L24-L30)
+
+```sh
+python3 -B - <<'PYTHON'
+from pathlib import Path
+import runpy, subprocess, sys, tempfile
+base = Path('research/denotation/package-binding')
+with tempfile.TemporaryDirectory() as tmp:
+    cpp = runpy.run_path(str(base/'fixed/replay.py'))['upstream'](Path(tmp))
+    subprocess.run([sys.executable, '-B', base/'version-index.py', '--upstream', cpp], check=True)
+    subprocess.run([sys.executable, '-B', base/'mixed-version.py', cpp], check=True)
+PYTHON
+```

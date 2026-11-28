@@ -17,7 +17,11 @@ GUEST = """import ctypes as c, sys
 h = c.CDLL(sys.argv[1], mode=int(sys.argv[2]))
 info = (c.c_void_p*4)()
 assert c.CDLL(None).dladdr(c.cast(h.answer,c.c_void_p), c.byref(info)) and info[1]
-print(h.answer(), h.second_need(), c.string_at(info[1]+int(sys.argv[3]),1)[0])
+def held(): return c.string_at(info[1]+int(sys.argv[3]),1)[0]
+if len(sys.argv)>4:
+    print(getattr(h,sys.argv[4])(), held())
+else:
+    print(h.answer(), h.second_need(), held())
 """
 
 def get(b, p, n=8):
@@ -62,11 +66,14 @@ __asm__(".symver anchor1,anchor@VERS_1"); __asm__(".symver anchor2,anchor@@VERS_
     shutil.copyfile(provider,w/'new/libhiapi.so')
     return b,roots
 
-def calls(p,addr):
+def calls(p,addr,symbol=None):
     clean = {k:v for k,v in os.environ.items() if not k.startswith('LD_')}
     res = []
     for mode in (os.RTLD_LAZY,os.RTLD_NOW):
-        q = subprocess.run([sys.executable,'-c',GUEST,p,str(mode),str(addr)],capture_output=True,env=clean)
+        args=[sys.executable,'-c',GUEST,p,str(mode),str(addr)]
+        if symbol:
+            args.append(symbol)
+        q = subprocess.run(args,capture_output=True,env=clean)
         res.append(tuple(map(int,q.stdout.split())) if q.returncode==0 else q.returncode)
     return res
 
@@ -269,6 +276,31 @@ def check(w,old=None,candidate=None,follow=None,require_candidate=False):
         check_public(files[label],addr,(88,99,held),old,False)
     return files
 
+def check_upstream(tool,files):
+    cases = [('original-0',798,15),('original-1',799,0),('pointer-original-0',130936,140),
+             ('pointer-original--1',130935,0),('occupied-subscriber-0',130936,140),
+             ('occupied-subscriber--1',130935,0)]
+    for name,addr,held in cases:
+        src=files[name]
+        dst=src.with_name(name+'-upstream')
+        assert subprocess.check_output([tool,'--print-rpath','--set-rpath','$ORIGIN/new','--output',dst,src])==b'$ORIGIN/old\n'
+        assert subprocess.check_output([tool,'--print-rpath',dst])==b'$ORIGIN/new\n'
+        rows=subprocess.check_output(['readelf','-dW',dst])
+        assert rows.count(b'(RUNPATH)')==1 and b'[$ORIGIN/new]' in rows and b'(RPATH)' not in rows
+        wire=bytearray(src.read_bytes())
+        assert get(wire,ROW)==15 and wire[761:764]==b'old'
+        put(wire,ROW,29)
+        wire[761:764]=b'new'
+        assert dst.read_bytes()==wire
+        result=calls(dst,addr)
+        if name.startswith('occupied-'):
+            assert result==[(88,99,held)]*2
+        else:
+            assert all(isinstance(r,int) and r!=0 for r in result)
+            lazy,now=calls(dst,addr,'second_need')
+            assert lazy==(61,held) and isinstance(now,int) and now!=0
+        print(f'upstream {name}: RUNPATH $ORIGIN/new, lazy/NOW {result}, original byte {held}')
+
 def check_lean(w,files,sdk,mathlib):
     imports = [w, ROOT/'theory/.lake/build/lib/lean', ROOT/'editor/.lake/build/lib/lean',
                mathlib/'.lake/build/lib/lean', *mathlib.glob('.lake/packages/*/.lake/build/lib/lean')]
@@ -287,6 +319,7 @@ def check_lean(w,files,sdk,mathlib):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--upstream',type=Path,help='check pinned upstream C++ 2b4b49d36 on all six original subscribers')
     ap.add_argument('--old',type=Path,help='historical editor known to publish the broken result')
     ap.add_argument('--candidate',type=Path,help='accepts safe outcomes or a clean refusal')
     ap.add_argument('--require-candidate',action='store_true',help='require the candidate to publish on every feasible paired input')
@@ -299,5 +332,7 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='elf-local-join-') as tmp:
         files=check(Path(tmp),args.old and args.old.resolve(),args.candidate and args.candidate.resolve(),
                     args.follow_up and args.follow_up.resolve(), args.require_candidate)
+        if args.upstream:
+            check_upstream(args.upstream.resolve(),files)
         if args.lean:
             check_lean(Path(tmp),files,args.lean.resolve(),args.mathlib.resolve())
