@@ -70,7 +70,9 @@ def filterSchedule? (src mid : ByteArray) (rule : Removal.Filter) : Option (Cach
   let names ← roles src
   let aux ← subscribers src
   let needs ← Removal.runtimeVersions? src
-  guard (roles mid == some names && subscribers mid == some aux && Removal.runtimeVersions? mid == some needs)
+  let indices ← Removal.symbolAssociations? src
+  guard (roles mid == some names && subscribers mid == some aux && Removal.runtimeVersions? mid == some needs &&
+    Removal.symbolAssociations? mid == some indices)
   let p ← Removal.filterPlan? mid rule
   CacheEdit.retained? mid [(p.input.root.named.file.pos,p.raw)]
 
@@ -108,7 +110,7 @@ theorem remove_from_grant (o : Original src) (g : Grant o rule rs to ds)
   obtain ⟨p,win⟩ := g.plan
   obtain ⟨out,hit,done⟩ := remove_winner p win free
   exact ⟨p,out,win,Option.some.inj (p.input.selected.symm.trans o.selected),hit,done,
-    done.versions.trans (by simp [runtimeVersions?,o.selected,g.prior,Except.toOption])⟩
+    done.versions.trans (by simp [runtimeVersions?,readDirectory?,o.selected,g.prior,Except.toOption])⟩
 
 open Removal in
 theorem remove_uncached_versions (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩)
@@ -129,6 +131,7 @@ theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
     (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
     (names : roles src = some ns) (owners : roles (emit src erase) = some ns)
     (other : subscribers src = some aux) (kept : subscribers (emit src erase) = some aux)
+    (beforeInfo : Removal.symbolAssociations? src = some indices) (afterInfo : Removal.symbolAssociations? (emit src erase) = some indices)
     (beforeNeed : Removal.runtimeVersions? src = some needs) (afterNeed : Removal.runtimeVersions? (emit src erase) = some needs)
     (cap : Removal.FilterSource (emit src erase) rule)
     (ws : Writes) (image : ws = [(f.root.named.file.pos,(f.filterImage rule).bytes)])
@@ -148,7 +151,7 @@ theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
     rw [←writes]; rfl
   obtain ⟨h,hws⟩ := CacheEdit.retained_from_trace (emitted ▸ p.capture.1) noteFrame.1 noteFrame.2
   have chosen : filterSchedule? src (emit src erase) rule = some ⟨ws,h⟩ := by
-    simp [filterSchedule?,names,owners,other,kept,beforeNeed,afterNeed,choice,writes,hws,guard]
+    simp [filterSchedule?,names,owners,other,kept,beforeNeed,afterNeed,beforeInfo,afterInfo,choice,writes,hws,guard]
   have joined : CacheEdit.invalidateWith? src (filterSchedule? src · rule) CacheEdit.residualErase? =
       some (emit src (erase ++ ws)) := by
     simp [CacheEdit.invalidateWith?,o.selected,erased,originalNotes,f.selected,chosen,sites,frame,guard]

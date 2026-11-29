@@ -1,0 +1,144 @@
+"""Check the selected editor's dependency erasure against a symbol's ELF binding."""
+import os
+import struct
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from named_dependency import directory, dynamic, string
+from needed_version import NEW, OLD, provider
+from needed_wire import ENV, run, tags
+
+NEEDED, SYMINFO, SYMINSZ, SYMINENT = 1, 0x6ffffeff, 0x6ffffdfe, 0x6ffffdff
+SHT_SYMINFO, NONE = 0x6ffffffc, 0xfffd
+GUEST = """
+import ctypes as c, os, sys
+ld = c.CDLL(None)
+ld.dlopen.argtypes = [c.c_char_p, c.c_int]
+ld.dlopen.restype = c.c_void_p
+ld.dlvsym.argtypes = [c.c_void_p, c.c_char_p, c.c_char_p]
+ld.dlvsym.restype = c.c_void_p
+ld.dlerror.restype = c.c_char_p
+h = ld.dlopen(os.fsencode(sys.argv[1]), int(sys.argv[2]))
+if not h:
+    raise OSError(ld.dlerror().decode())
+answer = ld.dlvsym(h, b'answer', b'PACKAGE_1')
+link = c.c_void_p()
+assert answer and ld.dlinfo(c.c_void_p(h), 2, c.byref(link)) == 0
+base = c.c_size_t.from_address(link.value).value
+slot = c.c_void_p.from_address(base + int(sys.argv[3], 16))
+assert (slot.value == answer) == (int(sys.argv[2]) == os.RTLD_NOW)
+assert c.CDLL(None, handle=h).call() == 31 and slot.value == answer
+"""
+
+
+def answer_ordinal(raw, syms, strs, count):
+    found, = (i for i in range(count)
+              if string(raw, strs + struct.unpack_from("<I", raw, syms + 24*i)[0]) == b"answer")
+    return found
+
+
+def fixture(root, bound, runtime):
+    provider(root, NEW, 79, "OTHER")
+    provider(root, OLD, 31, "PACKAGE_1")
+    src = root / "requester.so"
+    run("cc", "-s", "-nostdlib", "-shared", "-fPIC", "-Wl,--no-as-needed,-rpath,$ORIGIN",
+        "-x", "c", "-", "-L" + str(root), "-lold", "-lnew", "-o", src, input=b"""
+        extern int answer(void);
+        int call(void) { return answer(); }
+        __asm__(".pushsection .binding_info,\\"a\\"\\n.balign 4\\n.space 64\\n.popsection");
+        """)
+    raw = bytearray(src.read_bytes())
+    _, ss, shoff, stride, labels = directory(raw)
+    marker, = (i for i, s in enumerate(ss) if string(raw, labels + s[0]) == b".binding_info")
+    syms, = (i for i, s in enumerate(ss) if s[1] == 11)
+    dt, = (i for i, s in enumerate(ss) if s[1] == 6)
+    assert all(s[1] != 2 for s in ss)  # Linker-stripped, with DYNSYM intact.
+    symbols, tab, storage = ss[syms], ss[dt], ss[marker]
+    table = dynamic(raw, tab[4], tab[5])
+    assert [t for t, _ in table[:3]] == [NEEDED, NEEDED, 29]
+    table[:3] = [table[1], table[2], table[0]]  # answer's original provider is at ordinal 2.
+    count = symbols[5] // symbols[9]
+    assert 4*count <= storage[5]
+    answer = answer_ordinal(raw, symbols[4], ss[symbols[6]][4], count)
+    info = struct.pack("<HH", 1, 0) + struct.pack("<HH", NONE, 0) * (count - 1)
+    raw[storage[4]:storage[4] + len(info)] = info
+    struct.pack_into("<HH", raw, storage[4] + 4*answer, bound, int(bound != NONE))
+    if runtime:
+        table += [(SYMINFO, storage[3]), (SYMINSZ, 4*count), (SYMINENT, 4)]
+    else:
+        label = labels + storage[0]
+        raw[label:label + len(b".binding_info")] = b".SUNW_syminfo"
+        base = shoff + marker*stride
+        struct.pack_into("<I", raw, base + 4, SHT_SYMINFO)
+        struct.pack_into("<QIIQQ", raw, base + 32, 4*count, syms, dt, 4, 4)
+    assert (len(table) + 1)*16 <= tab[5]
+    for i, row in enumerate(table + [(0, 0)]):
+        struct.pack_into("<QQ", raw, tab[4] + 16*i, *row)
+    src.write_bytes(raw)
+    return src
+
+
+def binding(file, runtime):
+    raw = file.read_bytes()
+    ph, ss, *_ = directory(raw)
+    def mapped(va, size):
+        p, = (p for p in ph if p[0] == 1 and p[3] <= va and va+size <= p[3]+p[5])
+        return p[2] + va-p[3]
+    if runtime:
+        assert all(s[1] != SHT_SYMINFO for s in ss)
+        p, = (p for p in ph if p[0] == 2)
+        rows = dynamic(raw, p[2], p[5])
+        d = dict(rows)
+        base, extent = mapped(d[SYMINFO], d[SYMINSZ]), d[SYMINSZ]
+        assert d[SYMINENT] == 4 and d[11] == 24
+        syms, strs = mapped(d[6], 24*(extent//4)), mapped(d[5], d[10])
+    else:
+        info, = (s for s in ss if s[1] == SHT_SYMINFO)
+        tab, sym = ss[info[7]], ss[info[6]]
+        assert tab[1] == 6 and sym[1] == 11 and info[9] == 4 and sym[9] == 24
+        rows = dynamic(raw, tab[4], tab[5])
+        base, extent, syms, strs = info[4], info[5], sym[4], ss[sym[6]][4]
+    i = answer_ordinal(raw, syms, strs, extent // 4)
+    ordinal, flags = struct.unpack_from("<HH", raw, base + 4*i)
+    if ordinal >= 0xff00:
+        return ordinal, flags
+    tag, index = rows[ordinal]
+    assert tag == NEEDED, (ordinal, tag)
+    return string(raw, strs + index), flags
+
+
+def check(command, root, bound, runtime):
+    src = fixture(root, bound, runtime)
+    expected = (NONE, 0) if bound == NONE else (OLD.encode(), 1)
+    before = [NEW.encode(), OLD.encode()]
+    previous = None
+    listed = []
+    for file, operation, needed, path in (
+        (src, [], before, b"$ORIGIN"),
+        (root / "removed", ["--remove-needed", NEW], [OLD.encode()], b"$ORIGIN"),
+        (root / "pathless", ["--remove-rpath"], [OLD.encode()], b""),
+    ):
+        if previous:
+            edit = run(command, "--print-needed", *operation, "--output", file, previous)
+            assert edit.stdout.splitlines() == listed
+        assert tags(file)[0] == needed and binding(file, runtime) == expected
+        assert run(command, "--print-rpath", file).stdout == path + b"\n"
+        rel, = (r.split()[0] for r in run("readelf", "-rW", file).stdout.splitlines()
+                if b"JUMP_SLOT" in r and b"answer@PACKAGE_1" in r)
+        for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+            guest = [sys.executable, "-c", GUEST, file, str(mode), rel]
+            subprocess.run(guest, env=ENV | {"LD_LIBRARY_PATH": str(root)}, check=True)
+            if path:
+                run(*guest)  # $ORIGIN suffices without the explicit provider directory.
+            else:
+                missing = subprocess.run(guest, env=ENV, capture_output=True)
+                assert missing.returncode and b"libold.so: cannot open" in missing.stderr
+        previous, listed = file, needed
+
+
+if __name__ == "__main__":
+    for bound, runtime in ((2, False), (NONE, False), (2, True)):
+        with TemporaryDirectory() as tmp:
+            check(Path(sys.argv[1]).resolve(), Path(tmp), bound, runtime)

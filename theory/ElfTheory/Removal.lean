@@ -120,11 +120,18 @@ def licensesStartup? (src : ByteArray) (g : Roots) (old new : List Row) (subscri
   let _ ← (DynamicStartup.permission old new (some g.runtime) g.machine g.f.width privateSlot writable).toOption
   return retained
 
-def protected? (src : ByteArray) (g : Roots) (old new : List Row) (unmarked := true) : Option (List Area) := do
-  licensesStartup? src g old new (← subscribers? src g old [g.named.file]) unmarked
+/-- The dependency form of DT_POSFLAG_1. A symbol-information table can name the
+    original DYNAMIC ordinal independently of its modifier and dependency. -/
+private def dependencyMods (rows : List Row) :=
+  (rows.zip rows.tail).all fun (r,s) =>
+    r.1 != 0x6ffffdfd || (r.2 < 8 && s.1 == 1)
 
-def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) (unmarked := true) :=
-  if raw == o.root.named.file.bytes src then some [] else protected? src o.root o.rows after unmarked
+def protected? (src : ByteArray) (g : Roots) (old new : List Row) (unmarked := true) (positioned := false) : Option (List Area) := do
+  licensesStartup? src g old new (← subscribers? src g old [g.named.file]) unmarked
+    (fun t => positioned && ([0x6ffffdfe,0x6ffffdff,0x6ffffeff].contains t || (t == 0x6ffffdfd && dependencyMods old)))
+
+def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) (unmarked := true) (positioned := false) :=
+  if raw == o.root.named.file.bytes src then some [] else protected? src o.root o.rows after unmarked positioned
 
 private abbrev Original.write (o : Original src anyFormat) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
 
@@ -142,16 +149,73 @@ inductive VersionDemand where
   | version (name : ByteArray) (hash : Nat) (weak : Bool) (other : Nat)
 deriving DecidableEq
 
+/-- Information needed to interpret an original or freshly published directory. -/
+abbrev DirectoryReading (α : Type) := Nat → Roots → List ByteArray → List Row → Reading α
+def Original.query (o : Original src) (r : DirectoryReading α) := r src.size o.root o.tables
+
+structure Association where
+  flags : Nat
+  target : Nat ⊕ (Nat × ByteArray)
+deriving DecidableEq
+
+/-- Interpret a symbol's fixed ordinal and flags in its own dependency directory.
+    Reserved entries have no directory or string operand. -/
+private def infoTable (f : Format) (limit : Nat) (table : Area) (row : Nat → Reading Row)
+    (pool : Reading ByteArray) (sectionView := false) : Reading (List Association) := do
+  unless table.len ≥ 4 && table.len ≤ limit && table.len % 4 == 0 && table.stop ≤ f.limit do throw "invalid syminfo extent"
+  unless (← field f table.pos 2) == 1 do throw "unsupported syminfo version"
+  (List.range (table.len/4-1)).mapM fun j => do
+    let atWord := table.pos+4*(j+1)
+    let i ← field f atWord 2
+    let flags ← field f (atWord+2) 2
+    if i ≥ 0xff00 || (i == 0 && flags == 0) then return ⟨flags,.inl i⟩
+    let (tag,index) ← row i
+    let expected := if flags &&& 2 != 0 then some 0x6000000f else if flags &&& 64 != 0 then some 0x6000000d
+      else if flags &&& 25 != 0 then some 1 else none
+    unless expected.all (· == tag) && (sectionView || expected.isSome) do throw "unsupported syminfo association"
+    let named := [1,14,15,29,0x6ffffefa,0x6ffffefb,0x7ffffffe,0x6ffffefc,0x6000000d,0x6000000f,0x7fffffff,0x7ffffffd]
+    let name ← if named.contains tag then do liftExcept (Editor.StringPool.lookup (← pool) index) else pure .empty
+    return ⟨flags,.inr (expected.getD 0,name)⟩
+
+/-- The section reader's sh_info selects its own DYNAMIC, and its sh_link selects
+    the symbol table whose strings elfdump reads. The runtime table has its own VA. -/
+def associations : DirectoryReading (List (Nat × List Association)) := fun size roots tables rows => do
+  let f := roots.f
+  let sec := fun (i : Nat) => single (roots.sections[i]?).toList
+  let stride := fun (s : Entry) => field f (s.base+f.pick 36 56) f.width
+  let nominal ← (roots.sections.toList.filter (·.kind == 0x6ffffffc)).mapM fun s => do
+    let syms ← sec s.info
+    let strs ← sec syms.info
+    let sw := f.pick 16 24
+    unless [2,11].contains syms.kind && strs.kind == 3 && (← stride s) == 4 && (← stride syms) == sw &&
+        syms.file.len == s.file.len/4*sw do throw "invalid linked symbol information"
+    let directory := fun i => do
+      let d ← sec (← field f (s.base+f.rowInfo false+4) 4)
+      unless d.kind == 6 && (← stride d) == 2*f.width && (i+1)*(2*f.width) ≤ d.file.len do throw "invalid syminfo directory row"
+      let pos := d.file.pos+i*(2*f.width)
+      return (← field f pos f.width,← field f (pos+f.width) f.width)
+    return (s.base,← infoTable f size s.file directory (fetch strs.file) true)
+  let vs := NeededRead.values rows
+  if [0x6ffffeff,0x6ffffdfe,0x6ffffdff].all (fun t => (vs t).isEmpty) then return nominal
+  let va ← single (vs 0x6ffffeff)
+  let sz ← single (vs 0x6ffffdfe)
+  let ent ← single (vs 0x6ffffdff)
+  unless ent == 4 do throw "unsupported runtime syminfo entry size"
+  let strs := pure (tables.getLastD .empty)
+  let indexed := fun (i : Nat) => single (rows[i]?).toList
+  let run := (infoTable f size ⟨va,sz⟩ indexed strs).run
+  return nominal ++ (← roots.pages.mapM fun q => return (q,← atLoad size roots.programs q run))
+
 /-- Ordered owners and auxiliary requirements. GNU ld.so follows the successor
     links. The bounded domain also requires those links to agree with the counts. -/
-def Original.requirements (o : Original src) (rows : List Row) : Reading (List (Nat × List VersionDemand)) := do
+def versionRequirements : DirectoryReading (List (Nat × List VersionDemand)) := fun size roots tables rows => do
   let vs := NeededRead.values rows
   if (vs 0x6ffffffe).isEmpty then return []
   let va ← single (vs 0x6ffffffe)
   let count ← single (vs 0x6fffffff)
-  unless count ≤ src.size / 16 do throw "invalid runtime version count"
-  let f := o.root.f
-  let pool := o.tables.getLastD .empty
+  unless count ≤ size / 16 do throw "invalid runtime version count"
+  let f := roots.f
+  let pool := tables.getLastD .empty
   let demand : Reading (List VersionDemand) := do
     let words ← Editor.Versions.wordQuery f f.limit va (f.limit-va) count false
     words.mapM fun (owner,word,index) => do
@@ -159,34 +223,43 @@ def Original.requirements (o : Original src) (rows : List Row) : Reading (List (
       if owner then return .owner name
       return .version name (← field f (word-8) 4) ((← field f (word-4) 2) &&& 2 != 0)
         (← field f (word-2) 2)
-  o.root.pages.mapM fun page => return (page,← atLoad src.size o.root.programs page demand.run)
+  roots.pages.mapM fun page => return (page,← atLoad size roots.programs page demand.run)
 
-def runtimeVersions? (src : ByteArray) := do
+abbrev Original.requirements (o : Original src) := o.query versionRequirements
+def readDirectory? (src : ByteArray) (r : DirectoryReading α) := do
   let o ← original? src
-  (o.requirements o.rows).run.run src |>.toOption
+  (o.query r o.rows).run.run src |>.toOption
+abbrev runtimeVersions? (src : ByteArray) := readDirectory? src versionRequirements
+abbrev symbolAssociations? (src : ByteArray) := readDirectory? src associations
 
-/-- The original query and the query following the chosen rows see the same
-    version requirements. Equivalent spellings may use different indices. -/
-def Original.versionsAllow (o : Original src) (p : DynamicRows.Plan) : Bool :=
-  p.bytes == o.root.named.file.bytes src || ((o.requirements o.rows).run.run src).toOption.any fun old =>
-    ((o.requirements p.after).run.run (View.schedule src (o.write p.bytes))).toOption == some old
+def Original.agrees [BEq α] (o : Original src) (r : DirectoryReading α) (p : DynamicRows.Plan) :=
+  p.bytes == o.root.named.file.bytes src || ((o.query r o.rows).run.run src).toOption.any fun old =>
+    ((o.query r p.after).run.run (View.schedule src (o.write p.bytes))).toOption == some old
+abbrev Original.versionsAllow (o : Original src) := o.agrees versionRequirements
 
 theorem Original.requirements_sameRoots (o : Original src) (new : List Row)
     (addr : NeededRead.values new 0x6ffffffe = NeededRead.values o.rows 0x6ffffffe)
     (count : NeededRead.values new 0x6fffffff = NeededRead.values o.rows 0x6fffffff) :
     o.requirements new = o.requirements o.rows := by
-  simp only [Original.requirements,addr,count]
+  simp only [Original.requirements,Original.query,versionRequirements,addr,count]
 
 /-- Equivalent GNU roots may follow different original bytes. Only the second
     query's reached fields must survive the write for it to transport. -/
+theorem Original.agrees_of_original [BEq α] [LawfulBEq α] (o : Original src) (r : DirectoryReading α) (p : DynamicRows.Plan)
+    (old : (o.query r o.rows).run.run src = .ok ds)
+    (new : (o.query r p.after).run.run src = .ok ds)
+    (paid : preserves src ((o.query r p.after).run.spans src) (o.write p.bytes))
+    (bounds : ∀ a ∈ (o.query r p.after).run.spans src, a.stop ≤ src.size) : o.agrees r p = true := by
+  have kept := (o.query r p.after).run.locality src (emit src (o.write p.bytes)) fun a h =>
+    OldStorage.emit_keeps _ _ _ _ paid h (bounds a h)
+  simp [Original.agrees,View.schedule_eq,old,kept.trans new,Except.toOption]
+
 theorem Original.versionsAllow_of_original (o : Original src) (p : DynamicRows.Plan)
     (old : (o.requirements o.rows).run.run src = .ok ds)
     (new : (o.requirements p.after).run.run src = .ok ds)
     (paid : preserves src ((o.requirements p.after).run.spans src) (o.write p.bytes))
-    (bounds : ∀ a ∈ (o.requirements p.after).run.spans src, a.stop ≤ src.size) : o.versionsAllow p = true := by
-  have kept := (o.requirements p.after).run.locality src (emit src (o.write p.bytes)) fun a h =>
-    OldStorage.emit_keeps _ _ _ _ paid h (bounds a h)
-  simp [Original.versionsAllow,View.schedule_eq,old,kept.trans new,Except.toOption]
+    (bounds : ∀ a ∈ (o.requirements p.after).run.spans src, a.stop ≤ src.size) : o.versionsAllow p = true :=
+  o.agrees_of_original versionRequirements p old new paid bounds
 
 theorem Original.versionsAllow_of_frame (o : Original src) (p : DynamicRows.Plan)
     (sameRoots : o.requirements p.after = o.requirements o.rows)
@@ -200,7 +273,7 @@ def licensed (o : Original src anyFormat) (raw : ByteArray) (extra : List Area) 
   raw.size == o.root.named.file.len && o.root.named.file.stop ≤ src.size &&
     held.all (·.stop ≤ src.size) && preserves src held (o.write raw)
 
-structure FilePlan (src : ByteArray) (unmarked := true) where
+structure FilePlan (src : ByteArray) (unmarked := true) (positioned := false) where
   input : Original src
   raw : ByteArray
   after : List Row
@@ -209,10 +282,10 @@ structure FilePlan (src : ByteArray) (unmarked := true) where
   lines : List (List ByteArray)
   namesAfter : names input.tables after = some lines
   extra : List Area
-  externalReads : input.support? after raw unmarked = some extra
+  externalReads : input.support? after raw unmarked positioned = some extra
   frame : licensed input raw extra
 
-def FilePlan.output (p : FilePlan src unmarked) := emit src (p.input.write p.raw)
+def FilePlan.output (p : FilePlan src unmarked positioned) := emit src (p.input.write p.raw)
 
 /-- Full-file transport of a source-derived row table. Both selectors reacquire
     their directories, the strict scan stops on the emitted NULL, and the string
@@ -245,13 +318,13 @@ theorem Original.captureRows (o : Original src anyFormat) (raw : ByteArray) (aft
   · simpa only [show o.root.named.file.bytes (emit src (o.write raw)) = raw from atRow] using encoded
   · rw [samePools,poolEq,o.poolRead]
 
-theorem FilePlan.capture (p : FilePlan src unmarked) :
+theorem FilePlan.capture (p : FilePlan src unmarked positioned) :
     p.output.size = src.size ∧ (∃ fresh : Original p.output, fresh.root = p.input.root ∧
       fresh.rows = p.after ∧ fresh.tables = p.input.tables ∧ fresh.lines = p.lines) ∧
     ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src :=
   p.input.captureRows p.raw p.after p.encoded p.samePools p.lines p.namesAfter p.extra p.frame
 
-theorem FilePlan.realizes (p : FilePlan src unmarked) :
+theorem FilePlan.realizes (p : FilePlan src unmarked positioned) :
     p.output.size = src.size ∧ observe src = some (p.input.rows,p.input.lines) ∧
     observe p.output = some (p.after,p.lines) ∧
     ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
@@ -287,38 +360,39 @@ def Original.survivors (o : Original src) (rule : Filter) :=
 def Original.filterImage (o : Original src) (rule : Filter) :=
   DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows (o.survivors rule)
 
-structure FilterResult (src : ByteArray) (rule : Filter) extends FilePlan src where
+structure FilterResult (src : ByteArray) (rule : Filter) extends FilePlan src true true where
   retained : otherRows false after = otherRows rule.isPath input.rows
   flags : markedNames input.tables after = rule.originalMarked input.tables input.rows
   wanted : lines = rule.lines input.lines
   versionFit : input.versionsAllow ⟨after,raw⟩
+  bindings : input.agrees associations ⟨after,raw⟩
 
-theorem FilePlan.runtime_versions_of_allow (p : FilePlan src unmarked)
-    (allowed : p.input.versionsAllow ⟨p.after,p.raw⟩)
-    (changed : p.raw ≠ p.input.root.named.file.bytes src) : runtimeVersions? p.output = runtimeVersions? src := by
+theorem FilePlan.reads_of_agrees [BEq α] [LawfulBEq α] (p : FilePlan src unmarked positioned) (r : DirectoryReading α)
+    (allowed : p.input.agrees r ⟨p.after,p.raw⟩)
+    (changed : p.raw ≠ p.input.root.named.file.bytes src) : readDirectory? p.output r = readDirectory? src r := by
   obtain ⟨size,⟨fresh,roots,rows,tables,_⟩,_⟩ := p.capture
-  have same : fresh.requirements fresh.rows = p.input.requirements p.after := by
-    simp only [Original.requirements,roots,rows,tables,size]
-  simp only [Original.versionsAllow,beq_eq_false_iff_ne.mpr changed,Bool.false_or,View.schedule_eq] at allowed
-  change ((p.input.requirements p.input.rows).run.run src).toOption.any
-    (fun old => ((p.input.requirements p.after).run.run p.output).toOption == some old) = true at allowed
-  unfold runtimeVersions?
+  have same : fresh.query r fresh.rows = p.input.query r p.after := by
+    simp only [Original.query,roots,rows,tables,size]
+  simp only [Original.agrees,beq_eq_false_iff_ne.mpr changed,Bool.false_or,View.schedule_eq] at allowed
+  change ((p.input.query r p.input.rows).run.run src).toOption.any
+    (fun old => ((p.input.query r p.after).run.run p.output).toOption == some old) = true at allowed
+  unfold readDirectory?
   rw [fresh.selected,p.input.selected]
-  cases h : (p.input.requirements p.input.rows).run.run src <;>
+  cases h : (p.input.query r p.input.rows).run.run src <;>
     simp_all [Except.toOption,Option.any,beq_iff_eq]
 
 theorem FilterResult.runtime_versions (p : FilterResult src rule)
     (changed : p.raw ≠ p.input.root.named.file.bytes src) : runtimeVersions? p.output = runtimeVersions? src :=
-  p.toFilePlan.runtime_versions_of_allow p.versionFit changed
+  p.toFilePlan.reads_of_agrees versionRequirements p.versionFit changed
 
 abbrev Result (src : ByteArray) (unwanted : List ByteArray) := FilterResult src (.needed unwanted)
 
 /-- Qualify a proposed stable-size table encoding from its original consumers. -/
 def Original.place? (o : Original src) (after : List Row) (raw : ByteArray)
     (encoded : DynamicRows.scan o.root.f raw = .ok after) (desired : List (List ByteArray))
-    (keys : key after = key o.rows) (reads : names o.tables after = some desired) (unmarked := true) :
-    Option {p : FilePlan src unmarked // p.input = o ∧ p.after = after ∧ p.lines = desired ∧ p.raw = raw} := do
-  let ⟨extra,allowed⟩ ← (o.support? after raw unmarked).attach
+    (keys : key after = key o.rows) (reads : names o.tables after = some desired) (unmarked := true) (positioned := false) :
+    Option {p : FilePlan src unmarked positioned // p.input = o ∧ p.after = after ∧ p.lines = desired ∧ p.raw = raw} := do
+  let ⟨extra,allowed⟩ ← (o.support? after raw unmarked positioned).attach
   if checked : licensed o raw extra then
     return ⟨⟨o,raw,after,encoded,keys,desired,reads,extra,allowed,checked⟩,rfl,rfl,rfl,rfl⟩
   else none
@@ -347,37 +421,52 @@ def Original.assemble? (o : Original src) (rule : Filter) (rs : List Row) (to : 
     let old ← (o.requirements o.rows).run.run src |>.toOption
     guard (((o.requirements p.after).run.run src).toOption == some old)
   if valid : (∀ r ∈ live, DynamicRows.Fits o.root.f r) ∧ live.length ≤ o.rows.dropLast.length then
-    if versions : o.versionsAllow p then
+    if check : o.versionsAllow p && o.agrees associations p then
       if reads : o.rowsOK rule p then
+        have joint : o.versionsAllow p ∧ o.agrees associations p := by simpa only [Bool.and_eq_true] using check
         have wire := (DynamicRows.image_of_values o.scan valid.1 valid.2).2
-        let ⟨file,input,after,lines,raw⟩ ← o.place? p.after p.bytes wire _ reads.1 reads.2.1
+        let ⟨file,input,after,lines,raw⟩ ← o.place? p.after p.bytes wire _ reads.1 reads.2.1 true true
         return ⟨file,by simpa only [input,after] using reads.2.2.1,
           by simpa only [input,after] using reads.2.2.2,by simpa only [input] using lines,
-          by simpa only [input,after,raw] using versions⟩
+          by simpa only [input,after,raw] using joint.1,
+          by simpa only [input,after,raw] using joint.2⟩
       else none
     else none
   else none
 
-/-- Solve one spelling column per retained dependency. Each window of old
-    dependency sites supplies a representation for the whole ordered sequence. -/
+/-- Merge two ordered streams at supplied final dependency ordinals. A modifier,
+    when present, occupies the preceding row; the operand is solved at its final word. -/
+private def fillSites (operand : Nat → Nat → Option Nat) (other : List Row) (next column : Nat) :
+    List (Nat × Option Nat) → Option (List Row)
+  | [] => some other
+  | (pos,flag) :: sites => do
+    let modifier := flag.toList.map (0x6ffffdfd,·)
+    guard (next+modifier.length ≤ pos)
+    let gap := pos-next-modifier.length
+    guard (gap ≤ other.length)
+    let i ← operand pos column
+    return other.take gap ++ modifier ++ (1,i) :: (← fillSites operand (other.drop gap) (pos+1) (column+1) sites)
+
+/-- A consecutive window of original dependencies has a common displacement when
+    its preceding dependencies are erased. Existing ordinal readers can require zero. -/
 def Original.residents (o : Original src) (rule : Filter) : List (List Row) := Id.run do
-  let .needed us := rule | return []
-  let goals := o.tables.zip (filteredLines o.lines us)
+  let goals := o.tables.zip (rule.lines o.lines)
   let count := (goals.head?.map (·.2.length)).getD 0
   if count == 0 || !goals.all (fun g => g.2.length == count) then return []
   let some owners := subscribers? src o.root o.rows [o.root.named.file] | return []
   let xs := o.rows.dropLast
-  let sites := (xs.zipIdx.filter (·.1.1 == 1)).map Prod.snd
-  let roster (is : List (Nat × Nat)) := compact xs (xs.zipIdx.map fun (r,j) =>
-    if r.1 == 1 then (is.lookup j).map (1,·) else some r)
-  return (List.range (sites.length+1-count)).filterMap fun start => do
-    let chosen := (sites.drop start).take count
-    let shape := roster (chosen.map (·,0))
-    let places := (shape.zipIdx.filter (·.1.1 == 1)).map Prod.snd
-    let indices ← places.zipIdx.mapM fun (pos,k) => Addition.resident? src (o.routing ++ owners)
-      o.root.f (o.root.named.file.pos+(2*pos+1)*o.root.f.width) o.tables
-      (fun t => ((goals.lookup t).getD [])[k]?.getD .empty)
-    return roster (chosen.zip indices)
+  let sites := (xs.zipIdx.filter (·.1.1 == 1)).map fun (_,j) =>
+    (j,((xs[j-1]?).filter (·.1 == 0x6ffffdfd)).map Prod.snd)
+  let other := ((xs.zip o.rows.tail).filter fun (r,s) =>
+    r.1 != 1 && !(rule.isPath && [15,29].contains r.1) && !(r.1 == 0x6ffffdfd && s.1 == 1)).map Prod.fst
+  let operand (pos k : Nat) := Addition.resident? src (o.routing ++ owners) o.root.f
+    (o.root.named.file.pos+(2*pos+1)*o.root.f.width) o.tables (fun t => ((goals.lookup t).getD [])[k]?.getD .empty)
+  let offers (fixed : Bool) := (List.range (sites.length+1-count)).filterMap fun start => do
+    let shift := (sites.take start).foldl (fun n s => n+1+s.2.toList.length) 0
+    guard (!fixed || shift != 0)
+    let window := (sites.drop start).take count
+    fillSites operand other 0 0 (if fixed then window else window.map fun (pos,flag) => (pos-shift,flag))
+  return offers false ++ offers true
 
 def filterPlan? (src : ByteArray) (rule : Filter) : Option (FilterResult src rule) := do
   let o ← original? src
@@ -399,15 +488,21 @@ structure Grant (o : Original src) (rule : Filter) (rs : List Row) (to : Option 
   supplied : (o.requirements (o.proposal rs to).after).run.run src = .ok ds
   frame : preserves src ((o.requirements (o.proposal rs to).after).run.spans src) (o.write (o.proposal rs to).bytes)
   bounds : ∀ a ∈ (o.requirements (o.proposal rs to).after).run.spans src, a.stop ≤ src.size
-  permissions : ∃ extra, o.support? (o.proposal rs to).after (o.proposal rs to).bytes = some extra ∧
+  ordinals : ∃ old, (o.query associations o.rows).run.run src = .ok old ∧
+    (o.query associations (o.proposal rs to).after).run.run src = .ok old ∧
+    preserves src ((o.query associations (o.proposal rs to).after).run.spans src) (o.write (o.proposal rs to).bytes) ∧
+    ∀ a ∈ (o.query associations (o.proposal rs to).after).run.spans src, a.stop ≤ src.size
+  permissions : ∃ extra, o.support? (o.proposal rs to).after (o.proposal rs to).bytes true true = some extra ∧
     licensed o (o.proposal rs to).bytes extra
 
 theorem Grant.plan {o : Original src} (g : Grant o rule rs to ds) : ∃ p, filterPlan? src rule = some p := by
   obtain ⟨extra,support,bytes⟩ := g.permissions
+  obtain ⟨_,prior,supply,paid,room⟩ := g.ordinals
+  have symbols := o.agrees_of_original associations (o.proposal rs to) prior supply paid room
   have allowed := o.versionsAllow_of_original (o.proposal rs to) g.prior g.supplied g.frame g.bounds
   have available : (o.assemble? rule rs to).isSome := by
     obtain ⟨_,_,fit,len,roles,prior,supplied,_⟩ := g
-    cases to <;> simp [Original.assemble?,guard,prior,supplied,Except.toOption,roles,allowed,Original.place?,support,bytes,Option.attach] <;> simpa using And.intro fit len
+    cases to <;> simp [Original.assemble?,guard,prior,supplied,Except.toOption,roles,allowed,symbols,Original.place?,support,bytes,Option.attach] <;> simpa using And.intro fit len
   let sectionAt rs (s : Entry) := if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) else none
   let choose rs := o.assemble? rule rs none <|> o.root.sections.toList.findSome? (sectionAt rs)
   have root : (choose rs).isSome := by
@@ -425,8 +520,8 @@ theorem Grant.plan {o : Original src} (g : Grant o rule rs to ds) : ∃ p, filte
 
 def FilterSource (src : ByteArray) (rule : Filter) := ∃ o, original? src = some o ∧
   (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧ (o.survivors rule).length ≤ o.rows.dropLast.length ∧
-  o.rowsOK rule (o.filterImage rule) ∧ o.versionsAllow (o.filterImage rule) ∧ ∃ extra,
-    o.support? (o.filterImage rule).after (o.filterImage rule).bytes = some extra ∧ licensed o (o.filterImage rule).bytes extra
+  o.rowsOK rule (o.filterImage rule) ∧ o.versionsAllow (o.filterImage rule) ∧ o.agrees associations (o.filterImage rule) ∧ ∃ extra,
+    o.support? (o.filterImage rule).after (o.filterImage rule).bytes true true = some extra ∧ licensed o (o.filterImage rule).bytes extra
 
 def filter? (src : ByteArray) (rule : Filter) :=
   (filterPlan? src rule).map fun p => if p.after == p.input.rows then src else p.output
@@ -434,14 +529,14 @@ def filter? (src : ByteArray) (rule : Filter) :=
 theorem FilterSource.plan (h : FilterSource src rule) :
     ∃ p, filterPlan? src rule = some p ∧ p.raw = (p.input.filterImage rule).bytes ∧
       p.after.dropLast = p.input.survivors rule := by
-  obtain ⟨o,input,fit,len,reads,versions,extra,support,bytes⟩ := h
+  obtain ⟨o,input,fit,len,reads,versions,symbols,extra,support,bytes⟩ := h
   have one : ∃ p, o.assemble? rule (o.survivors rule) none = some p ∧ p.raw = (p.input.filterImage rule).bytes ∧
       p.after.dropLast = p.input.survivors rule := by
     have ident : redirect none = id := funext unchanged_root
-    unfold Original.filterImage at versions support bytes reads
+    unfold Original.filterImage at versions symbols support bytes reads
     have valid : (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧
         (o.survivors rule).length ≤ o.rows.dropLast.length := ⟨fit,len⟩
-    simp [Original.assemble?,ident,reads,versions,Original.place?,support,bytes,Option.attach,Original.filterImage]
+    simp [Original.assemble?,ident,reads,versions,symbols,Original.place?,support,bytes,Option.attach,Original.filterImage]
     simp only [DynamicRows.image]
     refine ⟨_,⟨by simpa using valid,rfl⟩,rfl,?_⟩
     simp
@@ -459,6 +554,7 @@ structure FilterResult.Published (p : FilterResult src rule) (out : ByteArray) :
   fresh : ∃ f : Original out, p.Readings f
   unchanged : p.after = p.input.rows → out = src
   versions : runtimeVersions? out = runtimeVersions? src
+  bindings : symbolAssociations? out = symbolAssociations? src
   frame : ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src
 
 theorem FilterResult.publishes (p : FilterResult src rule) (win : filterPlan? src rule = some p) :
@@ -469,12 +565,12 @@ theorem FilterResult.publishes (p : FilterResult src rule) (win : filterPlan? sr
   by_cases same : p.after = p.input.rows
   · have names := Option.some.inj (p.input.nameRead.symm.trans (same ▸ p.namesAfter))
     exact ⟨src,by simp [filter?,win,same],rfl,⟨p.input,reads _ rfl same.symm rfl (names.trans p.wanted)⟩,
-      fun _ => rfl,rfl,fun _ _ => rfl⟩
+      fun _ => rfl,rfl,rfl,fun _ _ => rfl⟩
   · obtain ⟨size,⟨f,root,rows,tables,names⟩,frame⟩ := p.toFilePlan.capture
     have changed : p.raw ≠ p.input.root.named.file.bytes src := by
       intro eq; exact same (Except.ok.inj ((eq ▸ p.encoded).symm.trans p.input.scan))
     exact ⟨p.output,by simp [filter?,win,same],size,⟨f,reads _ root rows tables (names.trans p.wanted)⟩,
-      fun h => (same h).elim,p.runtime_versions changed,frame⟩
+      fun h => (same h).elim,p.runtime_versions changed,p.toFilePlan.reads_of_agrees associations p.bindings changed,frame⟩
 
 theorem FilterSource.realizes (h : FilterSource src rule) : ∃ (p : FilterResult src rule) (out : ByteArray),
     filter? src rule = some out ∧ out.size = src.size ∧
