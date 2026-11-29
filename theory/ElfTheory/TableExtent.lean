@@ -1,4 +1,5 @@
 import Editor.Window
+import Editor.Frame
 import Editor.SectionSymbols
 import ElfTheory.NeededRead
 
@@ -35,25 +36,11 @@ theorem Bounds.view_eq (b : Bounds) (src : ByteArray) (n : Nat) :
 
 private abbrev away (a : Area) (w : Nat × ByteArray) := a.stop ≤ w.1 ∨ w.1+w.2.size ≤ a.pos
 
-private theorem frame (src : ByteArray) (ws : Writes) (room : fits src.size ws) :
-    (emit src ws).size = src.size ∧ ∀ a : Area, (∀ w ∈ ws, away a w) → a.bytes (emit src ws) = a.bytes src := by
-  induction ws generalizing src with
-  | nil => exact ⟨rfl,fun _ _ => rfl⟩
-  | cons w rest ih =>
-    rcases w with ⟨p,x⟩
-    simp only [fits,List.all_cons,Bool.and_eq_true,decide_eq_true_eq] at room
-    obtain ⟨pre,old,post,start,width,source,written⟩ := splitWrite src x p room.1
-    have size : (x.copySlice 0 src p x.size).size = src.size := by rw [← written,← source]; simp [width]
-    obtain ⟨last,kept⟩ := ih (x.copySlice 0 src p x.size) (by simpa only [fits,size] using room.2)
-    refine ⟨last.trans size,fun a apart => (kept a fun _ h => apart _ (List.mem_cons_of_mem _ h)).trans ?_⟩
-    rw [← written,← source]
-    exact a.bytes_replace _ _ _ _ width.symm (by simpa only [start,width] using apart (p,x) (by simp))
-
 @[simp] theorem Bounds.size_materialize (b : Bounds) (src : ByteArray) (n : Nat) :
     (b.materialize src n).size = src.size := by
   unfold materialize schedule
   split
-  · exact (frame src b.writes ‹_›).1
+  · exact OldStorage.emit_bounded_size _ _ (by simpa [fits,List.all_eq_true] using ‹fits src.size b.writes›)
   · rfl
 
 /-- The least common extent of co-origin loader and linked-section consumers.
@@ -106,9 +93,9 @@ private theorem acquired (h : acquire? src l n moved = some b) :
 
 theorem acquire_pool (h : acquire? src l n moved = some b) :
     (b.view src n).area (original l) = (original l).bytes src := by
-  obtain ⟨room,_,apart,_⟩ := acquired h
+  obtain ⟨room,bound,apart,_⟩ := acquired h
   rw [Bounds.view_eq,View.area_source]
-  simpa only [Bounds.materialize,Bounds.schedule,room,ite_true] using (frame src b.writes room).2 (original l) apart
+  simpa only [Bounds.materialize,Bounds.schedule,room,ite_true] using OldStorage.emit_apart src b.writes (original l) bound apart
 
 theorem acquire_copy (h : acquire? src l n moved = some b) :
     (b.view src n).area ⟨b.target.pos,(original l).len⟩ = (original l).bytes src := by
@@ -122,16 +109,14 @@ theorem acquire_copy (h : acquire? src l n moved = some b) :
   have bound := room
   simp only [Bounds.writes,copy,Option.toList_some,List.map_singleton,fits,List.all_append,
     List.all_cons,List.all_nil,Bool.and_true,Bool.and_eq_true,decide_eq_true_eq] at bound
-  have sz := (frame src b.declarations bound.1).1
-  obtain ⟨pre,old,post,start,_,_,written⟩ := splitWrite (emit src b.declarations) ((original l).bytes src)
-    b.target.pos (by simpa only [sz] using bound.2)
+  have sz := OldStorage.emit_bounded_size src b.declarations (by simpa [fits,List.all_eq_true] using bound.1)
   rw [Bounds.view_eq,View.area_source,Bounds.materialize,Bounds.schedule,ite_eq_left room]
   simp only [Bounds.writes,copy,Option.toList_some,List.map_singleton,emit,List.foldl_append,
     List.foldl_cons,List.foldl_nil]
   change (⟨b.target.pos,(original l).len⟩ : Area).bytes (((original l).bytes src).copySlice 0 (emit src b.declarations) _ _) = _
-  rw [← written]
-  change (pre ++ (original l).bytes src ++ post).extract b.target.pos (b.target.pos+(original l).len) = _
-  rw [← start,← sized,← ByteArray.size_append,ByteArray.extract_append_size_left]
-  exact ByteArray.extract_append_eq_right rfl (by simp)
+  have room' : b.target.pos ≤ (emit src b.declarations).size := by rw [sz]; have := bound.2; omega
+  change ((original l).bytes src |>.copySlice 0 (emit src b.declarations) b.target.pos _).extract b.target.pos (b.target.pos+(original l).len) = _
+  simpa only [sized,Nat.min_eq_left room'] using
+    (OldStorage.copy_window (emit src b.declarations) ((original l).bytes src) b.target.pos).1
 
 end ElfTheory.TableExtent

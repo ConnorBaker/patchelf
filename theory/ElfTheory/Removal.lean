@@ -162,16 +162,18 @@ theorem Original.captureRows (o : Original src anyFormat) (raw : ByteArray) (aft
   have kept : ∀ a ∈ o.routing ++ extra, a.bytes (emit src (o.write raw)) = a.bytes src := fun a m =>
     OldStorage.emit_keeps _ _ _ _ frame m (of_decide_eq_true (List.all_eq_true.mp bounds a m))
   let a := o.root.named.file
-  obtain ⟨pre,original,post,start,oldSize,source,written⟩ := splitWrite src raw a.pos (by simpa [a,width,Area.stop] using room)
-  change pre ++ raw ++ post = (emit src (o.write raw)) at written
-  have size : (emit src (o.write raw)).size = src.size := (congrArg ByteArray.size written).symm.trans (by simpa [oldSize] using congrArg ByteArray.size source)
-  have payload : a.bytes (emit src (o.write raw)) = raw := by
-    rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+raw.size) pre.size)]
+  have fit : a.pos+raw.size ≤ src.size := by simpa only [a,width,Area.stop] using room
+  obtain ⟨payload,size⟩ := OldStorage.copy_window src raw a.pos
+  simp only [Nat.min_eq_left (show a.pos ≤ src.size by omega),Nat.max_eq_left fit] at payload size
+  change (emit src (o.write raw)).size = src.size at size
+  have atRow : a.bytes (emit src (o.write raw)) = raw := by
+    change (raw.copySlice 0 src a.pos raw.size).extract a.pos (a.pos+a.len) = raw
+    simpa only [a,← width] using payload
   have dirEq := (roots src.size anyFormat).run.locality src (emit src (o.write raw)) fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
   have poolEq := (pools o.root (key o.rows)).run.locality src (emit src (o.write raw)) fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
   refine ⟨size,⟨⟨o.root,after,o.tables,lines,?_,?_,?_,namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
   · rw [size,dirEq,o.directory]
-  · simpa only [show o.root.named.file.bytes (emit src (o.write raw)) = raw from payload] using encoded
+  · simpa only [show o.root.named.file.bytes (emit src (o.write raw)) = raw from atRow] using encoded
   · rw [samePools,poolEq,o.poolRead]
 
 theorem FilePlan.capture (p : FilePlan src unmarked) :

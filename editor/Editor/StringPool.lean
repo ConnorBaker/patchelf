@@ -1,4 +1,4 @@
-import Init.Data.ByteArray.Lemmas
+import Editor.ByteWindow
 import Init.Data.List.Find
 
 namespace Editor.StringPool
@@ -138,15 +138,8 @@ theorem fillPath_reads (pre old new post : ByteArray) (free : Nat)
 /-- ByteArray.copySlice is the operation used to emit a write to a file or a pool. -/
 theorem fillPath_copy (pre old new post : ByteArray) (free : Nat) :
     (fillPath old new free).copySlice 0 (pre ++ old.push 0 ++ post) pre.size (fillPath old new free).size =
-      pre ++ fillPath old new free ++ post := by
-  rw [ByteArray.copySlice_eq_append]
-  simp only [ByteArray.size_data, Nat.sub_zero, Nat.min_self, Nat.zero_add]
-  have left : (pre ++ old.push 0 ++ post).extract 0 pre.size = pre := by
-    rw [ByteArray.append_assoc]
-    exact ByteArray.extract_append_eq_left rfl
-  have right : (pre ++ old.push 0 ++ post).extract (pre.size + (fillPath old new free).size)
-      (pre ++ old.push 0 ++ post).size = post := ByteArray.extract_append_eq_right (by simp) (by simp)
-  rw [left, right, ByteArray.extract_zero_size]
+      pre ++ fillPath old new free ++ post :=
+  ByteArray.copy_middle _ _ _ _ (by simp)
 
 theorem lookup_shift (pre rest : ByteArray) (i : Nat) :
     lookup (pre ++ rest) (pre.size+i) = lookup rest i := by

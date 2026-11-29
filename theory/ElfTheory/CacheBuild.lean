@@ -15,14 +15,6 @@ def inputs (o : Removal.Original src) : Option (List (Nat × ByteArray)) := do
   guard (others.all (· == first))
   return first
 
-/-- Source capacity for preserving the original NOTE prefix and appending a
-    record of this size on the same set of readable file pages. -/
-def offers (src : ByteArray) (ps ss : Array Entry) (pt st : Area) (prior : Entry) (recordSize : Nat) : Option (List Tail) := do
-  guard (prior.alignment == 4 && covered ps prior && prior.file.len == prior.extent)
-  let raw := prior.file.bytes src
-  guard ((scan (format src) raw 4).2 == prior.file.len && (← (mappedNotes src ps prior).toOption).all (· == raw))
-  return ps.toList.filterMap fun load => readableTail? src ps ss [⟨0,64⟩,pt,st] prior load (raw.size+recordSize) false
-
 /-- The packet fits before original EOF, is disjoint from all subsequent
     writes, and every enrolled original byte has a license. -/
 def room (src body : ByteArray) (pos : Nat) (later : Writes) (held : List Area) :=
@@ -39,56 +31,29 @@ theorem from_room (ok : room src body pos later held) :
   refine ⟨?_,fun a m => OldStorage.emit_keeps src _ held a licensed m (of_decide_eq_true (List.all_eq_true.mp oldBounds a m))⟩
   let a : Area := ⟨pos,body.size⟩
   let mid := body.copySlice 0 src pos body.size
-  obtain ⟨pre,old,post,base,_,_,cut⟩ := splitWrite src body pos bound
-  have installed : a.bytes mid = body := by
-    change (body.copySlice 0 src pos body.size).extract pos (pos+body.size) = body
-    rw [←cut,←base,ByteArray.extract_append,ByteArray.extract_append_eq_right rfl rfl]
-    simp
-  have frame : preserves mid [a] later := by
-    apply List.all_eq_true.mpr
-    intro w hw
-    obtain ⟨i,b⟩ := w
-    rcases (show pos+body.size ≤ i ∨ i+b.size ≤ pos by simpa using List.all_eq_true.mp apart (i,b) hw) with h|h <;>
-      simp [a,Area.stop,Std.Rco.HasRcoIntersection.intersection] <;> omega
-  apply (OldStorage.emit_keeps mid later [a] a frame (by simp) ?_).trans installed
-  change pos+body.size ≤ mid.size
-  simp [mid,ByteArray.copySlice_eq_append,ByteArray.size_extract]; omega
+  obtain ⟨installed,sz⟩ := OldStorage.copy_window src body pos
+  simp only [Nat.min_eq_left (show pos ≤ src.size by omega),Nat.max_eq_left bound] at installed sz
+  exact (OldStorage.emit_apart mid later a (sz.symm ▸ bound)
+    (fun w hw => by simpa [a,Area.stop] using List.all_eq_true.mp apart w hw)).trans installed
 
-def requested (original : NoteState) (desc record : ByteArray) (index : Nat) : Option NoteState := do
-  let ⟨some ⟨none,[]⟩,some (ss,ps)⟩ := original | none
-  let (bytes,worlds) ← ps[index]?
-  return ⟨some ⟨some (some desc),[desc]⟩,
-    some (ss++[record],ps.set index (bytes++record,worlds.map (·.map (·++record))))⟩
 
-/-- The producer exposes the same parseable NOTE records at both consumer
-    roots. The opaque carriers include the original bytes between records. -/
-def first (src desc : ByteArray) : Option { out : ByteArray // ∃ i, some (state out) = requested (state src) desc (encode (format src) desc) i } := do
+abbrev requested (original : NoteState) (desc record : ByteArray) (index : Nat) :=
+  ResolutionNote.requested original desc record none index
+
+def first (src desc : ByteArray) : Option (Built src desc none) := do
   let o ← Removal.original? src
   let _ ← inputs o
-  let ((pt,ps),(st,ss)) ← (readDirectory src).toOption
-  let labels ← (Section.stringTable src ss).toOption
-  let f := format src
-  guard (labels.va == 0 && (← (f.read src (labels.base+8) f.width).toOption) &&& 2 == 0 &&
-    ss.size+1 < 0xff00 && validDescriptor desc && desc.size < 2^32)
-  let r := encode f desc
-  let original := state src
-  (ps.toList.filter (·.kind == 4)).zipIdx.findSome? fun (prior,index) => do
-    let ⟨expected,source⟩ ← (requested original desc r index).attach
-    let ts ← offers src ps ss pt st prior r.size
-    ts.findSome? fun t => do
-      let body := prior.file.bytes src ++ r
-      let directory ← (registration src src.size st ss.size labels prior none t.pos t.va prior.file.len r.size).toOption
-      let later := t.writes ++ directory
-      let ws := (t.pos,body)::later
-      let targets := ws.map fun (i,b) => Area.mk i b.size
-      let held ← Removal.subscribers? src o.root o.rows targets
-      let sections := (ss.toList.filter (·.kind != 8)).map (·.file)
-      let segments := (ps.toList.filter fun p => ![1,6].contains p.kind).map (·.file)
-      guard (room src body t.pos later (held++sections++segments))
-      let out := emit src ws
-      let (_,after) ← (Section.rows out true).toOption
-      guard (LoadMapping.agrees ps after)
-      if h : state out = expected then return ⟨out,index,(congrArg some h).trans source.symm⟩ else none
+  let p ← (Packet.acquire src desc).toOption
+  guard (p.labels.va == 0)
+  (← (p.attached (· == 4) fun i t => do
+    let body := p.body i
+    let ws := (t.pos,body)::t.writes
+    let attempt := p.place none i t.pos t.va ws fun _ _ reg after => Id.run do
+      let targets := (ws++reg).map fun (i,b) => Area.mk i b.size
+      let some held := Removal.subscribers? src o.root o.rows targets | return false
+      return room src body t.pos (t.writes++reg) (held++p.spans) &&
+        (Section.rows after true).toOption.any (LoadMapping.agrees p.programs.2 ·.2)
+    return attempt.toOption.join).toOption)
 
 /-- Upstream resolves every searched name in the two named sections.
     A missing section makes BUILD a warning on an unmarked input. -/

@@ -12,6 +12,8 @@ A reader may choose its next byte range from an earlier answer, as when a symbol
 
 The observation includes the consumer, its environment and the time of the read. On an AArch64 executable, adding RUNPATH changed the interpreter name registered by glibc from empty to `puts` while the program still printed `Hello world`. One extra zero in the placement preserved the registered name. A Nix store-path reference can likewise survive a successful loader lookup or disappear while that lookup still succeeds. These cases specify which answers an edit should preserve and leave the choice of placement to the constructor. [Mapped interpreter and alternate placement](https://github.com/ConnorBaker/patchelf/blob/3d1d69001/research/denotation/formats/dynamic-interpreter-wire.md#can-the-registered-name-end-outside-the-physical-file) · [Store registration and live SONAME lookup](https://github.com/ConnorBaker/patchelf/blob/3d1d69001/theory/tests/nix_rpath_refs.py#L41-L119)
 
+Both first-BUILD commands use the same NOTE constructor. Its target gives each original carrier and page mapping an expected byte sequence, including absence of a mapping. It computes physical writes from a placement, then re-elects the directories and mapped bytes. Both `publish_first` theorems identify a carrier whose fresh readings realize the request on success. The broader equation fixes the page mask from the original program directory. For an attached packet, the selected command also proves that sufficient original room and permissions realize the bytes. Existence of a working placement for every supported source remains open. [NOTE reader](../editor/Editor/ResolutionView.lean) · [Requested readings and writes](../editor/Editor/ResolutionRegister.lean) · [Original room theorem](ElfTheory/CacheBuild.lean)
+
 From the repository root, using the Lean version in `theory/lean-toolchain`, build the programs and check their proof libraries.
 
 ```sh
@@ -28,6 +30,8 @@ python3 -B theory/tests/named_dependency.py theory/.lake/build/bin/patchelf-theo
 python3 -B theory/tests/named_dependency.py editor/.lake/build/bin/patchelf
 python3 -B theory/tests/named_dependency.py --released-name editor/.lake/build/bin/patchelf
 ```
+
+On native GNU/Linux, pass the two executables to `python3 -B theory/tests/cache_build_id.py editor/.lake/build/bin/patchelf src/patchelf`. The test builds two providers and checks the live GNU build ID, Nix cache descriptor and dependency call through a subsequent upstream SET and BUILD.
 
 On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/exported_dynamic.py editor/.lake/build/bin/patchelf` checks an exported byte across DEBUG and ADD-NEEDED. Each ordinary invocation is also exercised with `--print-needed`.
 

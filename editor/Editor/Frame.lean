@@ -1,11 +1,23 @@
 import Editor.Header
+import Editor.ByteWindow
 open Editor.Header
 namespace OldStorage
+open ByteArray
+
+/-- A file write starts at the smaller of the requested offset and EOF. -/
+theorem copy_window (src raw : ByteArray) (pos : Nat) :
+    let start := min pos src.size
+    let out := raw.copySlice 0 src pos raw.size
+    out.extract start (start+raw.size) = raw ∧ out.size = max src.size (start+raw.size) := by
+  rw [copySlice_eq_append]
+  simp only [Nat.zero_add,Nat.sub_zero,extract_zero_size]
+  have pre : (src.extract 0 pos).size = min pos src.size := by simp [size_extract]
+  exact ⟨by rw [← pre]; exact extract_middle ..,
+    by simp [size_append,size_extract]; omega⟩
+
 
 private theorem grows (b raw : ByteArray) (p : Nat) : b.size ≤ (raw.copySlice 0 b p raw.size).size := by
-  rw [ByteArray.copySlice_eq_append]
-  simp [ByteArray.size_extract]
-  omega
+  rw [(copy_window b raw p).2]; exact Nat.le_max_left ..
 
 private theorem readWrite (b raw : ByteArray) (p i : Nat) (hi : i < b.size) :
     (raw.copySlice 0 b p raw.size)[i]'(Nat.lt_of_lt_of_le hi (grows b raw p)) =
@@ -62,4 +74,20 @@ theorem emit_keeps (src : ByteArray) (ws : Writes) (spans : List Area) (a : Area
   apply (ByteArray.extract_eq_extract_iff_getElem (Nat.le_trans room hr) room).mpr
   intro j hj
   exact hx (a.pos+j) (by unfold Area.stop; omega)
+theorem emit_bounded_size (src : ByteArray) (ws : Writes)
+    (room : ∀ w ∈ ws, w.1+w.2.size ≤ src.size) : (emit src ws).size = src.size := by
+  induction ws generalizing src with
+  | nil => rfl
+  | cons w rest ih =>
+    have fit := room w (.head _)
+    have sz : (w.2.copySlice 0 src w.1 w.2.size).size = src.size := (copy_window src w.2 w.1).2.trans (by omega)
+    exact (ih _ (fun k h => sz ▸ room k (.tail _ h))).trans sz
+
+theorem emit_apart (src : ByteArray) (ws : Writes) (a : Area) (bound : a.stop ≤ src.size)
+    (apart : ∀ w ∈ ws, a.stop ≤ w.1 ∨ w.1+w.2.size ≤ a.pos) : a.bytes (emit src ws) = a.bytes src := by
+  apply emit_keeps src ws [a] a _ (by simp) bound
+  apply List.all_eq_true.mpr
+  rintro ⟨p,b⟩ h
+  rcases (show a.stop ≤ p ∨ p+b.size ≤ a.pos from apart (p,b) h) with h|h <;> simp [Std.Rco.HasRcoIntersection.intersection] <;> omega
+
 end OldStorage

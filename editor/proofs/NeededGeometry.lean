@@ -22,7 +22,7 @@ theorem dirs {src : ByteArray} (p q : Nat) (v n : ByteArray)
     readDirectory (emit src [(p,v),(q,n)]) = readDirectory src := by
   let b := v.copySlice 0 src p v.size
   obtain ⟨dir,head⟩ := oneDirectory src v p bp vp
-  have sz : b.size = src.size := by simp [b,ByteArray.copySlice_eq_append,ByteArray.size_extract];omega
+  have sz : b.size = src.size := (OldStorage.copy_window src v p).2.trans (by omega)
   exact (oneDirectory b n q (sz ▸ bq) (by simpa only [b,directoryFree,head] using np)).1.trans dir
 
 private theorem readingFetch (b : ByteArray) (a : Area) : (fetch a).run.run b = .ok (a.bytes b) := rfl

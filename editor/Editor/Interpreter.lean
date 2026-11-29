@@ -207,11 +207,6 @@ theorem changed_size_reads {src path out : ByteArray} {s : Site} {pageSize : Opt
         simp [set,selected,ht,hp,width,hr,bind,Except.bind,pure,Except.pure] at done_
         exact done_ ▸ b.property
 
-private theorem middle (pre raw post : ByteArray) :
-    (pre ++ raw ++ post).extract pre.size (pre.size+raw.size) = raw := by
-  rw [← ByteArray.size_append,ByteArray.extract_append_size_left]
-  exact ByteArray.extract_append_eq_right rfl (by simp)
-
 private theorem counted_path (path : ByteArray) : counted (path.push 0) = path := by
   apply ByteArray.ext
   simp only [counted,ByteArray.data_extract,Array.size_push,Nat.add_sub_cancel,ByteArray.data_push,
@@ -241,7 +236,7 @@ theorem changed_equal_width (src path : ByteArray) (s : Site) (t : Table) (p : E
     (by simpa [hpre,hw,Area.stop] using names)
   have g := (Section.rows_frame pre old (path.push 0) post hold.symm free' true).trans programs
   have seg : s.entry.file.bytes (pre ++ path.push 0 ++ post) = path.push 0 := by
-    simpa only [Area.bytes,Area.stop,← hpre,← hw,hold] using middle pre (path.push 0) post
+    simpa only [Area.bytes,Area.stop,← hpre,← hw,hold] using ByteArray.extract_middle pre (path.push 0) post
   have eqs := mapped
   simp only [coherent,Bool.and_eq_true,beq_iff_eq,and_assoc] at eqs
   obtain ⟨_,_,posEq,lenEq,offset,_⟩ := eqs

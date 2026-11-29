@@ -123,20 +123,6 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
   simp only [List.mapM,List.mapM.loop,reading_bind,takeOne,pureRun,ok,List.reverse_cons,
     List.reverse_nil,List.nil_append,List.cons_append]
 
-/-- Installing bytes in a bounded prefix or at EOF has the same interval reading. -/
-private theorem copy_at (file raw : ByteArray) (pos : Nat) (within : pos ≤ file.size) :
-    let out := raw.copySlice 0 file pos raw.size
-    (Header.Area.mk pos raw.size).bytes out = raw ∧ out.size = max file.size (pos+raw.size) := by
-  rw [ByteArray.copySlice_eq_append]
-  simp only [Nat.zero_add,ByteArray.extract_zero_size,ByteArray.size_data,
-    Nat.sub_zero,Nat.min_self]
-  have pre : (file.extract 0 pos).size = pos := by simp [ByteArray.size_extract, Nat.min_eq_left within]
-  constructor
-  · change ((_ ++ raw) ++ _).extract pos (pos+raw.size) = raw
-    rw [ByteArray.extract_append,ByteArray.extract_append_eq_right pre.symm (by rw [pre])]
-    simp [pre]
-  · simp [ByteArray.size_append,ByteArray.size_extract, Nat.min_eq_left within]; omega
-
 theorem installed (src raw payload : ByteArray) (pos slot : Nat) (metadata : Header.Writes)
     (room : pos+raw.size ≤ src.size) (start : slot ≤ src.size)
     (apart : pos+raw.size ≤ slot ∨ slot+payload.size ≤ pos)
@@ -144,30 +130,22 @@ theorem installed (src raw payload : ByteArray) (pos slot : Nat) (metadata : Hea
     let out := Header.emit src (metadata ++ [(slot,payload),(pos,raw)])
     (Header.Area.mk pos raw.size).bytes out = raw ∧
       (Header.Area.mk slot payload.size).bytes out = payload ∧ out.size = max src.size (slot+payload.size) := by
-  have size (b : ByteArray) (ws : Header.Writes) (h : ∀ w ∈ ws, w.1+w.2.size ≤ b.size) :
-      (Header.emit b ws).size = b.size := by
-    induction ws generalizing b with
-    | nil => rfl
-    | cons w rest ih =>
-      obtain ⟨p,x⟩ := w
-      have fit := h (p,x) (by simp)
-      have width := (copy_at b x p (by omega)).2.trans (Nat.max_eq_left fit)
-      exact (ih _ (fun k hk => width ▸ h k (by simp [hk]))).trans width
   let baseFile := Header.emit src metadata
-  have sz : baseFile.size = src.size := size src metadata bounded
+  have sz : baseFile.size = src.size := OldStorage.emit_bounded_size src metadata bounded
   let stage := payload.copySlice 0 baseFile slot payload.size
-  obtain ⟨pay,stageSize⟩ := copy_at baseFile payload slot (by omega)
+  obtain ⟨pay,stageSize⟩ := OldStorage.copy_window baseFile payload slot
+  simp only [Nat.min_eq_left (show slot ≤ baseFile.size by omega)] at pay stageSize
   change (Header.Area.mk slot payload.size).bytes stage = payload at pay
   change stage.size = _ at stageSize
   rw [sz] at stageSize
   have output : Header.emit src (metadata ++ [(slot,payload),(pos,raw)]) = Header.emit stage [(pos,raw)] := by
     simp only [Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil,baseFile,stage]
   rw [output]
-  obtain ⟨dynamic,final⟩ := copy_at stage raw pos (by omega)
+  obtain ⟨dynamic,final⟩ := OldStorage.copy_window stage raw pos
+  simp only [Nat.min_eq_left (show pos ≤ stage.size by omega)] at dynamic final
   refine ⟨dynamic,?_,final.trans (by omega)⟩
   let a := Header.Area.mk slot payload.size
-  have frame : Header.preserves stage [a] [(pos,raw)] := by
-    rcases apart with h|h <;> simp [Header.preserves,a,Header.Area.stop,Std.Rco.HasRcoIntersection.intersection] <;> omega
-  exact (OldStorage.emit_keeps _ _ [a] a frame (by simp) (by dsimp [a,Header.Area.stop]; omega)).trans pay
+  exact (OldStorage.emit_apart stage [(pos,raw)] a (by dsimp [a,Header.Area.stop]; omega)
+    (by simpa [a,Header.Area.stop,or_comm] using apart)).trans pay
 
 end ElfTheory.FirstPathSource

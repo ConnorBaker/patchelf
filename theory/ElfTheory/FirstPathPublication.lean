@@ -74,10 +74,8 @@ private theorem appended_parts (p : Plan src name)
       ← Nat.add_assoc,read] at h
     exact h
   constructor
-  · have eq : p.appended.extract pad.size (pad.size+p.payload.size) = p.payload := by
-      change ((pad ++ p.payload) ++ old).extract _ _ = _
-      rw [← ByteArray.size_append,ByteArray.extract_append_size_left]
-      exact ByteArray.extract_append_eq_right rfl ByteArray.size_append
+  · have eq : p.appended.extract pad.size (pad.size+p.payload.size) = p.payload :=
+      ByteArray.extract_middle pad p.payload old
     simpa [poolAt,start] using part pad.size p.payload (by omega) eq
   · by_cases fits : p.pos+p.payload.size ≤ p.tail.file.pos
     · simpa [Plan.tailArea,Nat.max_eq_right fits] using kept fits

@@ -77,10 +77,6 @@ private theorem join_read (f : Format) (left suffix tail : ByteArray) (xs ys : L
     rw [ByteArray.append_assoc,Named.cell_right _ _ _ _ _ start,Named.cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
   · intro j hj; simp only [cellAt] at cells; rw [Nat.zero_add,ByteArray.append_assoc,Named.cell_left _ _ _ _ (start ▸ Nat.mul_le_mul_right _ hj),cells]
 
-private theorem middle (pre a end_ : ByteArray) :
-    (pre++a++end_).extract pre.size (pre.size+a.size) = a := by
-  rw [←ByteArray.size_append,ByteArray.extract_append_size_left,ByteArray.extract_append_eq_right rfl (by simp)]
-
 private theorem prefix_frame (pre was now post : ByteArray) (s : Section.Site) (t : Section.Table)
     (width : now.size = was.size) (free : directoryFree (pre++was++post) pre.size was.size)
     (named : Section.site (pre++was++post) ".dynamic".toUTF8 = .ok s)
@@ -99,17 +95,6 @@ private theorem prefix_frame (pre was now post : ByteArray) (s : Section.Site) (
       · rw [getElem?_pos b i h,getElem?_pos b.data _ h]; rfl
       · rw [getElem?_neg b i h,getElem?_neg b.data _ h]
     simp only [format,arr,byte now 4 (by omega),byte was 4 (by omega),byte now 5 (by omega),byte was 5 (by omega)]
-
-private theorem write_middle (pre old raw post : ByteArray) (h : raw.size=old.size) :
-    raw.copySlice 0 (pre++old++post) pre.size raw.size = pre++raw++post := by
-  rw [ByteArray.copySlice_eq_append]
-  have hp : (pre++old++post).extract 0 pre.size = pre := by
-    rw [ByteArray.append_assoc,ByteArray.extract_append_eq_left rfl]
-  have hs : (pre++old++post).extract (pre.size+old.size) (pre++old++post).size = post := by
-    rw [←ByteArray.size_append,ByteArray.extract_append_eq_right rfl (by simp)]
-  change (pre++old++post).extract 0 pre.size ++ raw.extract 0 (0+raw.size) ++
-    (pre++old++post).extract (pre.size + min raw.size (raw.size-0)) (pre++old++post).size = _
-  rw [hp,Nat.zero_add,Nat.sub_zero,Nat.min_self,ByteArray.extract_zero_size,h,hs]
 
 /-- A cut in the original named, mapped DYNAMIC table. The live left prefix
     is followed by a stopped suffix and one available row. -/
@@ -160,7 +145,7 @@ theorem SourceCut.insert (q : SourceCut src) (item : WordRow) (active : item.1 �
     have total : (left++suffix++spare++tail).size = (left++v++w++tail).size := by
       simp only [ByteArray.size_append] at vw ⊢; omega
     rw [area,total]
-    simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre (left++v++w++tail) post
+    simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using ByteArray.extract_middle pre (left++v++w++tail) post
   have single : wordsIn f (row++suffix) = .ok (item::ys) := by
     simpa using join_read f row suffix .empty [item] ys (1+ys.length) (by simpa using width) span
       (by simp [width,span,Nat.add_mul,f]) (by simp) (by simpa using active)
@@ -184,12 +169,12 @@ theorem SourceCut.insert (q : SourceCut src) (item : WordRow) (active : item.1 �
     have endPos : s.entry.file.pos+(xs++ys).length*(2*f.width) = (pre++left).size+suffix.size := by
       simp [area,start,span,List.length_append,Nat.add_mul,f]; omega
     have original : src.extract (pre++left).size ((pre++left).size+suffix.size) = suffix := by
-      rw [file]; simpa only [ByteArray.append_assoc] using middle (pre++left) suffix (spare++(tail++post))
+      rw [file]; simpa only [ByteArray.append_assoc] using ByteArray.extract_middle (pre++left) suffix (spare++(tail++post))
     have payload : prefixPayload src s.entry (xs++ys) [item] xs.length = row++suffix := by
       simp only [prefixPayload,show format src = f from rfl,pos,endPos,original]; rfl
     simp only [bind,Except.bind,pure,Except.pure,payload,show format src = f from rfl,pos,SourceCut.output]
     simpa only [prefixBytes,List.foldl_cons,List.foldl_nil,ByteArray.empty_append,row,←file] using
-      congrArg (Except.ok (ε := String)) (write_middle (pre++left) (suffix++spare) (row++suffix) (tail++post) eqn)
+      congrArg (Except.ok (ε := String)) (ByteArray.copy_middle (pre++left) (suffix++spare) (row++suffix) (tail++post) eqn)
 
 theorem SourceCut.debug (q : SourceCut src) (head : q.xs = []) (absent : (q.xs++q.ys).any (·.1 == 21) = false)
     (permitted : q.permits (21,0)) :
@@ -325,11 +310,11 @@ theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page :
   have width : fresh.size = old.size := by simp [fresh,old,rawSize,wasSize]
   have frame := prefix_frame head old fresh post s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
   rw [←file] at frame
-  have body : s.entry.file.bytes src = old := by rw [area,file]; exact middle _ _ _
+  have body : s.entry.file.bytes src = old := by rw [area,file]; exact ByteArray.extract_middle _ _ _
   have afterBody : s.entry.file.bytes out = fresh := by
     change s.entry.file.bytes (head++fresh++post) = fresh
     rw [area]; change (head++fresh++post).extract _ (head.size+old.size) = _
-    rw [←width]; exact middle _ _ _
+    rw [←width]; exact ByteArray.extract_middle _ _ _
   have source : wordsIn (format src) (s.entry.file.bytes src) = .ok (xs++[(0,terminal)]) := by
     rw [fmt,body,words_of_scan f old n whole]
     simpa using scan_list f old xs terminal n 0 [] room active
@@ -343,7 +328,7 @@ theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page :
   have wrote : emit src [flagWrite f s.entry i (xs[i].2 ||| nodeflib)] = out := by
     change raw.copySlice 0 src _ raw.size = out
     rw [pos,file]; simpa only [old,fresh,out,ByteArray.append_assoc] using
-      write_middle (head++(left++tag)) was raw (tail++post) (rawSize.trans wasSize.symm)
+      ByteArray.copy_middle (head++(left++tag)) was raw (tail++post) (rawSize.trans wasSize.symm)
   have ix : (xs++[(0,terminal)])[i]! = xs[i] := by
     rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
   have update : updateFlags existing page src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by

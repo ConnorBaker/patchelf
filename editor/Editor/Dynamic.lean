@@ -974,6 +974,9 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
   guard (t.pos+pool.size < f.limit && t.va+pool.size < f.limit)
   return body :: t.writes ++ (← (poolFields v src t.pos t.va pool.size).toOption)
 
+def allocationPage (n : Nat) : E Unit :=
+  require (n.isPowerOfTwo && n ≤ 0x1000000) "unsupported allocation page size"
+
 /-- The new pool needs a readable LOAD. The active PHT also needs its
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
@@ -987,19 +990,18 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let pht : Area := ⟨row.base,ps.size*stride⟩
   let added := if newHeader.isSome then 2 else 1
   let size := pht.len+added*stride
-  let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
   require (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,f.headerSize⟩ &&
     first.info &&& 4 != 0 && (loads.zip loads.tail).all (fun (a,b) => a.va ≤ b.va) &&
     loads.all (fun p => p.file.len ≤ p.extent && p.va+p.extent < f.limit &&
-      (p.alignment ≤ 1 || (pow2 p.alignment && p.va%p.alignment == p.file.pos%p.alignment))))
+      (p.alignment ≤ 1 || (p.alignment.isPowerOfTwo && p.va%p.alignment == p.file.pos%p.alignment))))
     "unsupported LOAD order, alignment or Linux program-table size"
   let base := first.va
   let some page := Header.pageSizes.reverse.find? (Header.compatible ps) | throw "no compatible Linux page size"
   let requested := pageSize.getD page
-  require (pow2 requested && requested ≤ 0x1000000) "unsupported allocation page size"
+  allocationPage requested
   let loadAlign := if pageSize.isSome && (← f.read src 16 2) == 3 then
     ps.foldl (fun a p => max a p.alignment) requested else requested
-  require (pow2 loadAlign && loadAlign ≤ 0x1000000) "unsupported segment alignment"
+  require (loadAlign.isPowerOfTwo && loadAlign ≤ 0x1000000) "unsupported segment alignment"
   let phdrs := ps.toList.filter (·.kind == 6)
   let phtVA := match phdrs with | [ph] => ph.va | _ => base+pht.pos
   for (area,va) in [(Area.mk 0 f.headerSize,base),(pht,phtVA)] do
@@ -1011,7 +1013,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
       "original mapped header and PHT disagree"
   let strAlign := max 1 alignment
   let align := max loadAlign (max page strAlign)
-  require (pow2 strAlign && strAlign ≤ 65536 && base%align == 0) "unsupported pool alignment"
+  require (strAlign.isPowerOfTwo && strAlign ≤ 65536 && base%align == 0) "unsupported pool alignment"
   let up := fun (n a : Nat) => (n+a-1)/a*a
   let endVA := loads.foldl (fun m p => max m (p.va+p.extent)) 0
   -- Keep the package's original page worlds. The first free affine range
@@ -1075,7 +1077,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   | [ph] =>
     require (ph.base < first.base && ph.file == pht && ph.extent == pht.len &&
       ph.info &&& 4 != 0 && ps.all (fun p => p.kind != 2 || ph.base < p.base) &&
-      (ph.alignment ≤ 1 || (pow2 ph.alignment && va%ph.alignment == off%ph.alignment)))
+      (ph.alignment ≤ 1 || (ph.alignment.isPowerOfTwo && va%ph.alignment == off%ph.alignment)))
       "original PT_PHDR does not describe the active table"
     let i := ph.base-pht.pos
     table := emit table [f.putWord i (f.rowOffset true) off, f.putWord i (f.rowAddress true) va,
