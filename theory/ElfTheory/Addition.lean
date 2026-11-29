@@ -410,7 +410,7 @@ def agreedPath? (src : ByteArray) : Option ByteArray := do
     preserves absence. Mixed modes and multiple opposite tags need a different election. -/
 inductive PathAction (src : ByteArray) where
   | ordinary (changed : Bool) (absent : changed → (ResolutionNote.state src).1 = some ⟨none,[]⟩)
-  | keepNote | clear | invalidate
+  | keepNote | clear | invalidate | mode (output : ByteArray)
   deriving DecidableEq
 
 def pathAction? (src name : ByteArray) (force : Bool) : Option (PathAction src) := do
@@ -418,7 +418,10 @@ def pathAction? (src name : ByteArray) (force : Bool) : Option (PathAction src) 
   let s := pathSelection force
   let here := NeededRead.values o.rows s.tag
   let other := NeededRead.values o.rows (pathSelection (!force)).tag
-  guard (other.isEmpty || (here.isEmpty && other.length == 1))
+  unless other.isEmpty || (here.isEmpty && other.length == 1) do
+    let (changed,rows) ← PathOperation.modeRows? o name s.tag
+    unless changed do return .ordinary false (by simp)
+    if h : (!editFormat src) = false then return .mode (← PathOperation.modeFile? (h ▸ o) rows).output else none
   if other.isEmpty && !here.isEmpty then
     if ← s.fixed? o name then return .ordinary false (by simp)
   guard (editFormat src)
@@ -567,6 +570,7 @@ def addWithCache? (src : ByteArray) (ns : List ByteArray) :=
 def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
   match ← pathAction? src name force with
   | .ordinary false _ => return src
+  | .mode output => return output
   | .clear => CachedReplacement.removePaths? src
   | .invalidate => invalidated? src name force
   | .keepNote => (writePath? src name force none).map Subtype.val

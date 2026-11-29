@@ -386,4 +386,42 @@ theorem append_from_source (o : Removal.Original src)
     rw [o.selected]
     simp [Addition.pathSelection,Addition.Selection.tag,fmt,sole,other,cache,fixed,Except.toOption,Option.attach,guard]
 
+/-- Ordinary mode-only SET from original path readings, table capacity, subscribers
+    and NOTE bytes. The returned file plan re-elects both directories and all pools. -/
+theorem mixed_mode_from (o : Removal.Original src) (fmt : editFormat src = true)
+    (multiple : let here := NeededRead.values o.rows (Addition.pathSelection force).tag
+                let other := NeededRead.values o.rows (Addition.pathSelection (!force)).tag
+                ¬ (other = [] ∨ (here = [] ∧ other.length = 1)))
+    (elected : PathOperation.modeRows? o name (Addition.pathSelection force).tag = some (true,live))
+    (fit : (∀ r ∈ live, DynamicRows.Fits o.root.f r) ∧ live.length ≤ o.rows.dropLast.length)
+    (d : DynamicRows.Plan := DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows live)
+    (computed : d = DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows live := by rfl)
+    (reads : Removal.key d.after = Removal.key o.rows ∧ Removal.names o.tables d.after = some o.lines)
+    (support : o.support? d.after d.bytes false = some areas) (paid : Removal.licensed o d.bytes areas)
+    (notes : ∀ a ∈ (ResolutionNote.noteState src.size).spans src, a.stop ≤ src.size)
+    (frame : preserves src ((ResolutionNote.noteState src.size).spans src) [(o.root.named.file.pos,d.bytes)]) :
+    ∃ p : Removal.FilePlan src false, set? src name force = some p.output ∧ p.input = o ∧
+      p.after = d.after ∧ p.raw = d.bytes ∧ p.lines = o.lines ∧ ResolutionNote.state p.output = ResolutionNote.state src ∧
+      (Removal.original? p.output).map (fun f => f.tables.map (Dynamic.Named.readPath · f.rows)) =
+        some (o.tables.map (Dynamic.Named.readPath · live)) := by
+  subst d
+  let d := DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows live
+  let p : Removal.FilePlan src false := ⟨o,d.bytes,d.after,(DynamicRows.image_of_values o.scan fit.1 fit.2).2,
+    reads.1,o.lines,reads.2,areas,support,paid⟩
+  let ws : Writes := [(o.root.named.file.pos,d.bytes)]
+  obtain ⟨same,checked⟩ := CacheEdit.retained_from_trace (ws := ws) p.capture.1 notes frame
+  refine ⟨p,prior ?_,rfl,rfl,rfl,rfl,same,?_⟩
+  · unfold Addition.setPath? Addition.pathAction?
+    generalize hk : (!editFormat src) = k
+    have h : k = false := hk ▸ by simp [fmt]
+    rw [h,o.selected]
+    dsimp only [ws,d] at checked
+    simp [multiple,elected,PathOperation.modeFile?,Removal.Original.withWire,dite_eq_left fit,
+      dite_eq_left reads,Removal.Original.place?,support,paid,checked,Option.attach,p,d] <;> rfl
+  · obtain ⟨f,_,rows,tables,_⟩ := p.capture.2.1
+    rw [f.selected]
+    simp only [Option.map_some,rows,tables]
+    change some (o.tables.map (Dynamic.Named.readPath · (live ++ [(0,_)]))) = _
+    simp [Dynamic.Named.readPath,Dynamic.Named.electPath,Dynamic.pathRows]
+
 end ElfTheory.FirstPath

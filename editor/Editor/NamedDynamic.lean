@@ -198,17 +198,23 @@ def Named.soname (src : ByteArray) : E (Option ByteArray) := do
   return (← (← Named.lines 14 src).mapM id).getLast?
 
 /-- RPATH entries elect a name until the first RUNPATH. Every NEEDED must resolve. -/
-def pathRows (words : List WordRow) := words.filter fun (tag,_) => tag == 1 || tag == 15 || tag == 29
+def pathRows (words : List (Nat × α)) := words.filter fun (tag,_) => tag == 1 || tag == 15 || tag == 29
 
-def Named.readPath (pool : ByteArray) (words : List WordRow) : E ByteArray := do
+def Named.electPath [Monad m] (read : α → m β) (empty : β) (words : List (Nat × α)) : m β := do
   let mut runpath := false
-  let mut path := ByteArray.empty
+  let mut path := empty
   for (tag,i) in pathRows words do
-    if tag == 1 then discard <| queryName pool i
+    if tag == 1 then discard <| read i
     else if tag == 29 || !runpath then
-      path ← queryName pool i
+      path ← read i
       runpath := tag == 29
   return path
+
+def Named.readPath (pool : ByteArray) := Named.electPath (queryName pool) ByteArray.empty
+
+/-- Interpret the same ordered election at the original row positions. -/
+def Named.pathOccurrence (rows : List WordRow) : Option (Nat × Nat) :=
+  Named.electPath (m := Id) some none (rows.zipIdx.map fun (r,i) => (r.1,(i,r.1)))
 
 def Named.withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E α) : E (Option α) :=
   withNamedInput src (some none) fun dyn str pool => do

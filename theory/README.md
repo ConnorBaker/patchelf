@@ -31,6 +31,7 @@ python3 -B theory/tests/replacement_command.py
 python3 -B theory/tests/named_dependency.py theory/.lake/build/bin/patchelf-theory
 python3 -B theory/tests/named_dependency.py --versioned-removal theory/.lake/build/bin/patchelf-theory
 python3 -B theory/tests/ordered_removal.py theory/.lake/build/bin/patchelf-theory
+python3 -B theory/tests/mixed_path.py theory/.lake/build/bin/patchelf-theory
 python3 -B theory/tests/removal_binding.py theory/.lake/build/bin/patchelf-theory
 python3 -B theory/tests/named_dependency.py editor/.lake/build/bin/patchelf
 python3 -B theory/tests/named_dependency.py --released-name editor/.lake/build/bin/patchelf

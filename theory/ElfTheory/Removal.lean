@@ -434,6 +434,14 @@ instance (o : Original src) (rule : Filter) (p : DynamicRows.Plan) : Decidable (
 abbrev Original.proposal (o : Original src) (rs : List Row) (to : Option Nat) :=
   DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows (rs.map (redirect to))
 
+/-- The original table's bounds and numeric words suffice to serialize the supplied live rows. -/
+def Original.withWire (o : Original src) (live : List Row)
+    (use : (let p := DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows live
+            DynamicRows.scan o.root.f p.bytes = .ok p.after) → Option α) : Option α :=
+  if fit : (∀ r ∈ live, DynamicRows.Fits o.root.f r) ∧ live.length ≤ o.rows.dropLast.length then
+    use (DynamicRows.image_of_values o.scan fit.1 fit.2).2
+  else none
+
 /-- One file constructor for both operands. Original consumers determine the
     resulting names, modifier associations and intact sequence of other occurrences. -/
 def Original.assemble? (o : Original src) (rule : Filter) (rs : List Row) (to : Option Nat) : Option (FilterResult src rule) := do
@@ -442,11 +450,10 @@ def Original.assemble? (o : Original src) (rule : Filter) (rs : List Row) (to : 
   if !to.isNone then
     let old ← (o.requirements o.rows).run.run src |>.toOption
     guard (((o.requirements p.after).run.run src).toOption == some old)
-  if valid : (∀ r ∈ live, DynamicRows.Fits o.root.f r) ∧ live.length ≤ o.rows.dropLast.length then
+  o.withWire live fun wire => do
     if check : o.versionsAllow p && o.agrees associations p then
       if reads : o.rowsOK rule p then
         have joint : o.versionsAllow p ∧ o.agrees associations p := by simpa only [Bool.and_eq_true] using check
-        have wire := (DynamicRows.image_of_values o.scan valid.1 valid.2).2
         let ⟨file,input,after,lines,raw⟩ ← o.place? p.after p.bytes wire _ reads.1 reads.2.1 true true
         return ⟨file,by simpa only [input,after] using reads.2.2.1,
           by simpa only [input,after] using reads.2.2.2,by simpa only [input] using lines,
@@ -454,7 +461,6 @@ def Original.assemble? (o : Original src) (rule : Filter) (rs : List Row) (to : 
           by simpa only [input,after,raw] using joint.2⟩
       else none
     else none
-  else none
 
 /-- Merge two ordered streams at supplied final dependency ordinals. A modifier,
     when present, occupies the preceding row; the operand is solved at its final word. -/
@@ -524,7 +530,7 @@ theorem Grant.plan {o : Original src} (g : Grant o rule rs to ds) : ∃ p, filte
   have allowed := o.versionsAllow_of_original (o.proposal rs to) g.prior g.supplied g.frame g.bounds
   have available : (o.assemble? rule rs to).isSome := by
     obtain ⟨_,_,fit,len,roles,prior,supplied,_⟩ := g
-    cases to <;> simp [Original.assemble?,guard,prior,supplied,Except.toOption,roles,allowed,symbols,Original.place?,support,bytes,Option.attach] <;> simpa using And.intro fit len
+    cases to <;> simp [Original.assemble?,Original.withWire,guard,prior,supplied,Except.toOption,roles,allowed,symbols,Original.place?,support,bytes,Option.attach] <;> simpa using And.intro fit len
   let sectionAt rs (s : Entry) := if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) else none
   let choose rs := o.assemble? rule rs none <|> o.root.sections.toList.findSome? (sectionAt rs)
   have root : (choose rs).isSome := by
@@ -558,7 +564,7 @@ theorem FilterSource.plan (h : FilterSource src rule) :
     unfold Original.filterImage at versions symbols support bytes reads
     have valid : (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧
         (o.survivors rule).length ≤ o.rows.dropLast.length := ⟨fit,len⟩
-    simp [Original.assemble?,ident,reads,versions,symbols,Original.place?,support,bytes,Option.attach,Original.filterImage]
+    simp [Original.assemble?,Original.withWire,ident,reads,versions,symbols,Original.place?,support,bytes,Option.attach,Original.filterImage]
     simp only [DynamicRows.image]
     refine ⟨_,⟨by simpa using valid,rfl⟩,rfl,?_⟩
     simp

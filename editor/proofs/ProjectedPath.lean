@@ -9,7 +9,7 @@ private theorem readForced (pool path : ByteArray) (needed later : List Nat) (i 
     (found : ∀ n ∈ needed, ∃ s, StringPool.lookup pool n = .ok s)
     (after : ∀ n ∈ later, ∃ s, StringPool.lookup pool n = .ok s)
     (value : StringPool.lookup pool i = .ok path) : readPath pool rows = .ok path := by
-  unfold readPath Dynamic.Named.readPath
+  unfold readPath Dynamic.Named.readPath Dynamic.Named.electPath
   rw [order]
   clear order
   induction needed with

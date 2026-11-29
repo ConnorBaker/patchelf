@@ -60,16 +60,21 @@ def readings(file):
     return tuple(view[0] for view in names)
 
 
-def fixtures(root, runpath="$ORIGIN"):
+def linked_package(root, runpath, *link_flags):
     for name, value in (("libold.so", 31), ("box", 79)):
         run("cc", "-nostdlib", "-shared", "-fPIC", "-Wl,-soname," + name, "-x", "c", "-",
             "-o", root / name, input=f"int answer(void) {{ return {value}; }}".encode())
     source = root / "source.so"
     run("cc", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=bfd", "-Wl,--build-id=none,--hash-style=both,-rpath," + runpath,
-        "-x", "c", "-", "-L" + str(root), "-lold", "-o", source, input=b"""
+        *link_flags, "-x", "c", "-", "-L" + str(root), "-lold", "-o", source, input=b"""
         extern int answer(void); int call(void) { return answer(); }
         int alias(void) __asm__("old.so"); int alias(void) { return 46; } int x(void) { return 7; }
         """)
+    return source
+
+
+def fixtures(root, runpath="$ORIGIN"):
+    source = linked_package(root, runpath)
     pool = root / "strings"
     run("objcopy", "--dump-section", f".dynstr={pool}", source, root / "discard")
     pool.write_bytes(pool.read_bytes() + b"red\0")
