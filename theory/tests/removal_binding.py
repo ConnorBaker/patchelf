@@ -11,7 +11,7 @@ from needed_version import NEW, OLD, provider
 from needed_wire import ENV, run, tags
 
 NEEDED, SYMINFO, SYMINSZ, SYMINENT = 1, 0x6ffffeff, 0x6ffffdfe, 0x6ffffdff
-SHT_SYMINFO, NONE = 0x6ffffffc, 0xfffd
+SHT_SYMINFO, NONE, POSFLAG = 0x6ffffffc, 0xfffd, 0x6ffffdfd
 GUEST = """
 import ctypes as c, os, sys
 ld = c.CDLL(None)
@@ -43,11 +43,12 @@ def answer_ordinal(raw, syms, strs, count):
     return found
 
 
-def fixture(root, bound, runtime):
+def fixture(root, bound, runtime, second_flag=None):
     provider(root, NEW, 79, "OTHER")
     provider(root, OLD, 31, "PACKAGE_1")
     src = root / "requester.so"
     run("cc", "-s", "-nostdlib", "-shared", "-fPIC", "-Wl,--no-as-needed,-rpath,$ORIGIN",
+        *(["-Wl,--spare-dynamic-tags=8"] if second_flag is not None else []),
         "-x", "c", "-", "-L" + str(root), "-lold", "-lnew", "-o", src, input=b"""
         extern int answer(void);
         int call(void) { return answer(); }
@@ -62,7 +63,11 @@ def fixture(root, bound, runtime):
     symbols, tab, storage = ss[syms], ss[dt], ss[marker]
     table = dynamic(raw, tab[4], tab[5])
     assert [t for t, _ in table[:3]] == [NEEDED, NEEDED, 29]
-    table[:3] = [table[1], table[2], table[0]]  # answer's original provider is at ordinal 2.
+    old, new, path = table[:3]
+    if second_flag is None:
+        table[:3] = [new, path, old]
+    else:
+        table[:3] = [(POSFLAG, 4), new, (POSFLAG, 1), old, (POSFLAG, second_flag), old, path]
     count = symbols[5] // symbols[9]
     assert 4*count <= storage[5]
     answer = answer_ordinal(raw, symbols[4], ss[symbols[6]][4], count)
@@ -93,7 +98,7 @@ def binding(file, runtime):
     if runtime:
         assert all(s[1] != SHT_SYMINFO for s in ss)
         p, = (p for p in ph if p[0] == 2)
-        rows = dynamic(raw, p[2], p[5])
+        rows = dynamic(raw, mapped(p[3], p[5]), p[5])
         d = dict(rows)
         base, extent = mapped(d[SYMINFO], d[SYMINSZ]), d[SYMINSZ]
         assert d[SYMINENT] == 4 and d[11] == 24
@@ -106,11 +111,14 @@ def binding(file, runtime):
         base, extent, syms, strs = info[4], info[5], sym[4], ss[sym[6]][4]
     i = answer_ordinal(raw, syms, strs, extent // 4)
     ordinal, flags = struct.unpack_from("<HH", raw, base + 4*i)
+    def modifier(i):
+        return rows[i-1][1] if i and rows[i-1][0] == POSFLAG else None
+    modifiers = [modifier(i) for i, (tag, _) in enumerate(rows) if tag == NEEDED]
     if ordinal >= 0xff00:
-        return ordinal, flags
+        return (ordinal, flags), modifiers
     tag, index = rows[ordinal]
     assert tag == NEEDED, (ordinal, tag)
-    return string(raw, strs + index), flags
+    return (string(raw, strs + index), flags, modifier(ordinal)), modifiers
 
 
 def observable_tail(src):
@@ -131,30 +139,35 @@ def observable_tail(src):
     return [str(stop), str(operand)]
 
 
-def check(command, root, bound, runtime, watch_tail=False):
-    src = fixture(root, bound, runtime)
+def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
+    src = fixture(root, bound, runtime, second_flag)
     watch = observable_tail(src) if watch_tail else []
     if watch:
         copy = root / "copy"
         run(command, "--remove-needed", "absent.so", "--output", copy, src)
         assert copy.read_bytes() == src.read_bytes()
-    expected = (NONE, 0) if bound == NONE else (OLD.encode(), 1)
-    before = [NEW.encode(), OLD.encode()]
+    expected = (NONE, 0) if bound == NONE else (OLD.encode(), 1, 1 if second_flag is not None else None)
+    survivors = [OLD.encode()] * (2 if second_flag is not None else 1)
+    before = [NEW.encode(), *survivors]
     previous = None
     listed = []
     for file, operation, needed, path in (
         (src, [], before, b"$ORIGIN"),
-        (root / "removed", ["--remove-needed", NEW], [OLD.encode()], b"$ORIGIN"),
-        (root / "pathless", ["--remove-rpath"], [OLD.encode()], b""),
+        (root / "removed", ["--remove-needed", NEW], survivors, b"$ORIGIN"),
+        (root / "pathless", ["--remove-rpath"], survivors, b""),
     ):
         if previous:
             edit = run(command, "--print-needed", *operation, "--output", file, previous)
             assert edit.stdout.splitlines() == listed
-        if watch and previous == src:
+        if previous and (watch or second_flag is not None):
             quiet = root / "quiet"
-            assert not run(command, *operation, "--output", quiet, src).stdout
+            assert not run(command, *operation, "--output", quiet, previous).stdout
             assert quiet.read_bytes() == file.read_bytes()
-        assert tags(file)[0] == needed and binding(file, runtime) == expected
+        assert tags(file)[0] == needed
+        actual, modifiers = binding(file, runtime)
+        assert actual == expected, (file, actual, expected)
+        if second_flag is not None:
+            assert modifiers == ([4] if file == src else []) + [1, second_flag]
         assert run(command, "--print-rpath", file).stdout == path + b"\n"
         rel, = (r.split()[0] for r in run("readelf", "-rW", file).stdout.splitlines()
                 if b"JUMP_SLOT" in r and b"answer@PACKAGE_1" in r)
@@ -166,7 +179,7 @@ def check(command, root, bound, runtime, watch_tail=False):
             else:
                 missing = subprocess.run(guest, env=ENV, capture_output=True)
                 assert missing.returncode and b"libold.so: cannot open" in missing.stderr
-        if watch and file == src:
+        if (watch or second_flag is not None) and file == src:
             (root / NEW).rename(root / "withdrawn-provider")
             for mode in (os.RTLD_LAZY, os.RTLD_NOW):
                 original = subprocess.run([sys.executable, "-c", GUEST, src, str(mode), rel, *watch],
@@ -181,3 +194,7 @@ if __name__ == "__main__":
             check(Path(sys.argv[1]).resolve(), Path(tmp), bound, runtime)
     with TemporaryDirectory() as tmp:
         check(Path(sys.argv[1]).resolve(), Path(tmp), 2, True, watch_tail=True)
+    # For answer bound to ordinal 3, the first of two identical names has POSFLAG 1.
+    for bound, runtime, second in ((3, False, 2), (3, True, 2), (3, False, 1), (NONE, False, 2)):
+        with TemporaryDirectory() as tmp:
+            check(Path(sys.argv[1]).resolve(), Path(tmp), bound, runtime, second_flag=second)

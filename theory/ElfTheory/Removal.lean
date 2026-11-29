@@ -169,11 +169,12 @@ def Original.query (o : Original src) (r : DirectoryReading α) := r src.size o.
 structure Association where
   flags : Nat
   target : Nat ⊕ (Nat × ByteArray)
+  positional : Option Nat
 deriving DecidableEq
 
 /-- Interpret a symbol's fixed ordinal and flags in its own dependency directory.
     Reserved entries have no directory or string operand. -/
-private def infoTable (f : Format) (limit : Nat) (table : Area) (row : Nat → Reading Row)
+private def infoTable (f : Format) (limit : Nat) (table : Area) (row : Nat → Reading (Nat × Reading Nat))
     (pool : Reading ByteArray) (sectionView := false) : Reading (List Association) := do
   unless table.len ≥ 4 && table.len ≤ limit && table.len % 4 == 0 && table.stop ≤ f.limit do throw "invalid syminfo extent"
   unless (← field f table.pos 2) == 1 do throw "unsupported syminfo version"
@@ -181,14 +182,19 @@ private def infoTable (f : Format) (limit : Nat) (table : Area) (row : Nat → R
     let atWord := table.pos+4*(j+1)
     let i ← field f atWord 2
     let flags ← field f (atWord+2) 2
-    if i ≥ 0xff00 || (i == 0 && flags == 0) then return ⟨flags,.inl i⟩
-    let (tag,index) ← row i
+    if i ≥ 0xff00 || (i == 0 && flags == 0) then return ⟨flags,.inl i,none⟩
+    let (tag,operand) ← row i
+    let index ← operand
     let expected := if flags &&& 2 != 0 then some 0x6000000f else if flags &&& 64 != 0 then some 0x6000000d
       else if flags &&& 25 != 0 then some 1 else none
     unless expected.all (· == tag) && (sectionView || expected.isSome) do throw "unsupported syminfo association"
     let named := [1,14,15,29,0x6ffffefa,0x6ffffefb,0x7ffffffe,0x6ffffefc,0x6000000d,0x6000000f,0x7fffffff,0x7ffffffd]
     let name ← if named.contains tag then do liftExcept (Editor.StringPool.lookup (← pool) index) else pure .empty
-    return ⟨flags,.inr (expected.getD 0,name)⟩
+    let positional ← if tag == 1 && i > 0 then do
+      let (prior,value) ← row (i-1)
+      if prior == 0x6ffffdfd then some <$> value else pure none
+      else pure none
+    return ⟨flags,.inr (expected.getD 0,name),positional⟩
 
 /-- The section reader's sh_info selects its own DYNAMIC, and its sh_link selects
     the symbol table whose strings elfdump reads. The runtime table has its own VA. -/
@@ -196,6 +202,7 @@ def associations : DirectoryReading (List (Nat × List Association)) := fun size
   let f := roots.f
   let sec := fun (i : Nat) => single (roots.sections[i]?).toList
   let stride := fun (s : Entry) => field f (s.base+f.pick 36 56) f.width
+  let stopped := fun (i : Nat) => rows[i]?.map fun (tag,val) => (tag, (pure val : Reading Nat))
   let nominal ← (roots.sections.toList.filter (·.kind == 0x6ffffffc)).mapM fun s => do
     let syms ← sec s.info
     let strs ← sec syms.info
@@ -205,8 +212,10 @@ def associations : DirectoryReading (List (Nat × List Association)) := fun size
     let directory := fun i => do
       let d ← sec (← field f (s.base+f.rowInfo false+4) 4)
       unless d.kind == 6 && (← stride d) == 2*f.width && (i+1)*(2*f.width) ≤ d.file.len do throw "invalid syminfo directory row"
+      if d.file.pos == roots.named.file.pos then
+        if let some found := stopped i then return found
       let pos := d.file.pos+i*(2*f.width)
-      return (← field f pos f.width,← field f (pos+f.width) f.width)
+      return (← field f pos f.width,field f (pos+f.width) f.width)
     return (s.base,← infoTable f size s.file directory (fetch strs.file) true)
   let vs := NeededRead.values rows
   if [0x6ffffeff,0x6ffffdfe,0x6ffffdff].all (fun t => (vs t).isEmpty) then return nominal
@@ -215,7 +224,7 @@ def associations : DirectoryReading (List (Nat × List Association)) := fun size
   let ent ← single (vs 0x6ffffdff)
   unless ent == 4 do throw "unsupported runtime syminfo entry size"
   let strs := pure (tables.getLastD .empty)
-  let indexed := fun (i : Nat) => single (rows[i]?).toList
+  let indexed := fun (i : Nat) => single (stopped i).toList
   let run := (infoTable f size ⟨va,sz⟩ indexed strs).run
   return nominal ++ (← roots.pages.mapM fun q => return (q,← atLoad size roots.programs q run))
 
