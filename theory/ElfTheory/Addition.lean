@@ -21,37 +21,43 @@ private def intern (name : ByteArray) : StateT ByteArray Option Nat := fun pool 
 
 /-- Project the requested spellings onto the existing table binding. The new tail
     may be written only where all originally enlisted object and name reads agree. -/
-private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List ByteArray) (moved : Bool) (tag : Nat) : Option Writes := do
+private def stage? (src : ByteArray) (names : List ByteArray) (moved retiring : Bool) : Option (Writes × List Area) := do
   let ⟨l,el⟩ ← (VersionOwners.Runtime.route src).attach
   let ⟨roles,er⟩ ← (VersionOwners.observeWith (some l) (·.name src)).attach
   let base := TableExtent.original l
   let (_,packed) ← (names.mapM intern).run (base.bytes src)
-  if packed.size == base.len then return []
+  if packed.size == base.len then return ([],[])
   let i : TableReplacement.Input src := ⟨l,el,roles,by simpa only [VersionOwners.Runtime.observe, VersionOwners.observeAt,el] using er,packed.size⟩
   let p ← i.prepare? moved
   let file := p.fields.materialize src i.length
   let ws := [(p.fields.target.pos+base.len,packed.extract base.len packed.size)]
   let uses := (PoolUses.located [] file.size p.layout).run
-  let keep := p.layout.frame ++ ((PoolUses.queryWith p.sites file.size p.layout).spans file) ++
-    uses.spans file
+  let keep := if retiring then p.layout.frame ++ p.held else
+    p.layout.frame ++ (PoolUses.queryWith p.sites file.size p.layout).spans file ++ uses.spans file
   guard (p.fields.target.stop ≤ file.size && preserves file ([base, p.copy] ++ keep) ws)
-  let staged := p.fields.schedule src ++ ws
-  unless tag == 29 || tag == 15 do return staged
-  let [(k,idx)] := orig.rows.filter (fun r => r.1 == 15 || r.1 == 29) | return staged
-  let some old := Indirect.spelling (base.bytes src) idx | return staged
-  if old == names.headD .empty then return staged
-  let sites := [base.pos+idx,p.fields.target.pos+idx].eraseDups.map (Area.mk · (old.size+1))
-  let siblings ← PathFitting.otherNames? file p.layout (if k == 29 then .runpath else .rpath) idx
+  return (p.fields.schedule src ++ ws,keep)
+
+/-- A changed singleton path releases only the part of its old spelling which
+    no remaining reader or newly selected spelling needs. -/
+private def retirement? (src file : ByteArray) (orig : Removal.Original src) (bound : Removal.Original file)
+    (name : ByteArray) (winner k idx : Nat) (keep : List Area) : Option Writes := do
+  let base := (← VersionOwners.Runtime.route src).pool
+  let l ← VersionOwners.Runtime.route file
+  let old ← Indirect.spelling (base.bytes src) idx
+  if old == name then return []
+  let active := l.pool.pos+idx
+  let sites := [base.pos+idx,active].eraseDups.map (Area.mk · (old.size+1))
+  let siblings ← PathFitting.otherNames? file l (if k == 29 then .runpath else .rpath) idx
   let physical {b : ByteArray} (o : Removal.Original b) : Option (List Area) := do
     return (← Removal.subscribers? b o.root o.rows sites) ++ (← ((ResolutionNote.carrierAreas b.size).run.run b).toOption)
-  let held := keep ++ p.layout.refs.map (·.word) ++ siblings ++ (← physical orig) ++ (← physical (← Removal.original? file))
-  let active := p.fields.target.pos+idx
+  let uses := (PoolUses.located [] file.size l).run
   let (names,_) ← (uses.run file).toOption
-  let wires := siblings ++ names.map (fun (pos,n) => Area.mk pos (n.size+1))
+  let assigned := [bound.root.strings,bound.root.linked,l.pool].map (fun a => Area.mk (a.pos+winner) (name.size+1))
+  let held := assigned ++ keep ++ l.frame ++ uses.spans file ++ l.refs.map (·.word) ++ siblings ++ (← physical orig) ++ (← physical bound)
+  let wires := assigned ++ siblings ++ names.map (fun (pos,n) => Area.mk pos (n.size+1))
   let free := wires.foldl (init := old.size) fun n a =>
     if a.stop == active+old.size+1 then min n (a.pos-active) else n
-  return staged ++ sites.map (fun a =>
-    (a.pos,PathFitting.retireBody a.pos held old (if a.pos == active then old.size else free)))
+  return sites.map (fun a => (a.pos,PathFitting.retireBody a.pos held old (if a.pos == active then old.size else free)))
 
 inductive Selection where | needed | soname | rpath | runpath
   deriving DecidableEq
@@ -206,15 +212,38 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
   let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values (which.rows rows) tag).map Sum.inl)
   let solve := fun {file : ByteArray} (o : Removal.Original file) =>
     assign src held orig.root.f (which.word orig) o.tables 0 (goals o.rows)
-  let binding : Writes → Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := fun ws => do
+  let Grant := ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows))
+  let binding : Writes → Option Grant := fun ws => do
     let o ← Removal.original? (emit src ws)
     return ⟨ws,o,← solve o⟩
-  let ⟨stage,o,indices,answers⟩ ← match how with
+  let granted : Option Grant := match how with
     | .fitting => do
       let [n] := ns | none
       let slot ← PathFitting.acquire? src orig (← opposite) n
       binding slot.writes
-    | _ => (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src orig ns (how == .relocated) tag).bind binding)
+    | _ => do
+      let oldPath := if which.isPath then match orig.rows.filter (fun r => r.1 == 15 || r.1 == 29) with
+        | [r] => some r | _ => none else none
+      let direct := solve orig
+      let pair : Option (Grant × List Area) := (direct.map (fun is => (⟨[],orig,is⟩,[]))) <|> do
+        let (ws,keep) ← stage? src ns (how == .relocated) oldPath.isSome
+        return (← binding ws,keep)
+      let (g,keep) ← pair
+      let clean : Option Grant := do
+        let some (k,idx) := oldPath | return g
+        let [name] := ns | return g
+        let [winner] := g.2.2.val | return g
+        if direct.isSome && how == .relocated then return g
+        let edits ← retirement? src _ orig g.2.1 name winner k idx keep
+        if edits.isEmpty then return g
+        let total := g.1 ++ edits
+        let fresh ← Removal.original? (emit src total)
+        let indices := g.2.2.val
+        if h : ∀ t ∈ fresh.tables, indices.mapM (Indirect.spelling t) = some ((goals fresh.rows).map (meaning t)) then
+          return ⟨total,fresh,⟨indices,h⟩⟩
+        else none
+      clean <|> (if direct.isSome then some g else none)
+  let ⟨stage,o,indices,answers⟩ ← granted
   let file := emit src stage
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧

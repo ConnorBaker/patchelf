@@ -1,4 +1,4 @@
-"""AArch64 GNU BFD / glibc: renaming a dependency preserves the original reads through a relocated pointer."""
+"""AArch64 GNU BFD / glibc: path and dependency edits retain the original reads through a relocated pointer."""
 import os
 import struct
 import subprocess
@@ -17,17 +17,18 @@ assert slot.value == answer
 """
 
 
-def requester(root, offset, *, suffix=False):
+def requester(root, offset, *, suffix=False, expected="ibold.so", linker=()):
     src = root / f"watch-{offset}.so"
     run("cc", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=bfd",
         "-Wl,--build-id=none,--hash-style=both,--spare-dynamic-tags=5", f"-DAT={offset}", f"-DSUFFIX={int(suffix)}",
+        f'-DEXPECTED="{expected}"', *linker,
         "-x", "c", "-", "-L" + str(root), "-lold", "-o", src, input=b"""
         extern int answer(void);
         extern const unsigned char __ehdr_start[] __attribute__((visibility("hidden")));
         static const unsigned char * volatile slot = __ehdr_start + AT;
         #if SUFFIX
         int watch(void) {
-            static const unsigned char expected[] = "ibold.so";
+            static const unsigned char expected[] = EXPECTED;
             const unsigned char *p = slot;
             for (unsigned i = 0; i < sizeof expected; ++i)
                 if (p[i] != expected[i]) return 0;
@@ -57,20 +58,25 @@ def load_size_field(file):
     return field
 
 
-def check_file(tool, file, owner, value, byte):
+def check_file(tool, file, owner, value, byte, *, path=None):
     assert readings(file) == (owner.encode(),) * 3
     assert run(tool, "--print-needed", file).stdout == owner.encode() + b"\n"
     assert b"File: " + owner.encode() + b" " in run("readelf", "-VW", file).stdout
     jump, = (row.split()[0] for row in run("readelf", "-rW", file).stdout.splitlines()
              if b"JUMP_SLOT" in row and b"answer@PACKAGE_1" in row)
-    env = ENV | {"LD_LIBRARY_PATH": str(file.parent)}
+    env = ENV if path is not None else ENV | {"LD_LIBRARY_PATH": str(file.parent)}
+    providers = file.parent if path is None else file.parent / path.removeprefix("$ORIGIN/")
+    if path is not None:
+        before = file.read_bytes()
+        assert run(tool, "--print-rpath", file).stdout == path.encode() + b"\n"
+        assert file.read_bytes() == before
     for mode in (os.RTLD_LAZY, os.RTLD_NOW):
         guest = [sys.executable, "-c", GUEST, file, str(mode), jump]
         result = subprocess.run(guest, capture_output=True, check=True, env=env)
         actual = tuple(map(int, result.stdout.split()))
         assert actual == (value, 46, 7, byte), (file.name, mode, actual, byte)
-        private = file.parent / owner
-        away = private.rename(file.parent / "withdrawn")
+        private = providers / owner
+        away = private.rename(providers / "withdrawn")
         try:
             missing = subprocess.run(guest, capture_output=True, env=env)
             assert missing.returncode and (owner + ": cannot open").encode() in missing.stderr, missing
@@ -78,20 +84,55 @@ def check_file(tool, file, owner, value, byte):
             away.rename(private)
 
 
-def replace(tool, src, old, new):
+def edit(tool, src, old, printing, *operation):
     dest = src.parent / "replacement.so"
     results = []
-    for flags in ([], ["--print-needed"]):
+    for flags in ([], [printing]):
         dest.write_bytes(b"prior destination")
-        result = subprocess.run([tool, *flags, "--replace-needed", old, new, "--output", dest, src],
+        result = subprocess.run([tool, *flags, *operation, "--output", dest, src],
                                 capture_output=True, env=ENV)
         if result.returncode:
             assert dest.read_bytes() == b"prior destination", result
         assert result.stdout == (old.encode() + b"\n" if flags else b"")
         results.append((result.returncode, dest.read_bytes()))
-    assert [code for code, _ in results] == [0, 0], (src.name, old, new)
+    assert [code for code, _ in results] == [0, 0], (src.name, operation)
     assert results[0] == results[1]
     return dest
+
+
+def replace(tool, src, old, new):
+    return edit(tool, src, old, "--print-needed", "--replace-needed", old, new)
+
+
+def dynamic_fields(file):
+    raw = file.read_bytes()
+    segment, = (p for p in directory(raw)[0] if p[0] == 2)
+    return dict(dynamic(raw, segment[2], segment[5]))
+
+
+def check_paths(tool, root):
+    old = "$ORIGIN/old-provider"
+    resident = "$ORIGIN/resident-new-provider-location"
+    longer = "$ORIGIN/another-long-nonresident-provider-location"
+    values = {old: 31, resident: 55, longer: 79}
+    for name, value in values.items():
+        private = root / name.removeprefix("$ORIGIN/")
+        private.mkdir()
+        provider(private, OLD, value, "PACKAGE_1")
+    linker = ["-L" + str(root / old.removeprefix("$ORIGIN/")),
+              "-Wl,--enable-new-dtags,-rpath," + old + ",-soname," + resident]
+    for suffix in ("old-provider", "r"):
+        def link(offset):
+            return requester(root, offset, suffix=True, expected=suffix, linker=linker)
+        tags = dynamic_fields(link(0))
+        src = link(tags[5] + tags[29] + len(old) - len(suffix))
+        check_file(tool, src, OLD, values[old], 1, path=old)
+        for pair in [(resident, longer), (longer, resident)]:
+            file, path = src, old
+            for i, new in enumerate(pair):
+                file = edit(tool, file, path, "--print-rpath", "--set-rpath", new).rename(root / f"path-{i}.so")
+                check_file(tool, file, OLD, values[new], 1, path=new)
+                path = new
 
 
 def check_edits(tool, src, watched, first, second):
@@ -112,13 +153,12 @@ def check(tool, root):
         check_edits(tool, src, byte, (LONG, 79), ("b", 31))
 
     # The original pointer starts one byte into the runtime NEEDED spelling.
-    seed = requester(root, 0, suffix=True).read_bytes()
-    segment, = (p for p in directory(seed)[0] if p[0] == 2)
-    tags = dict(dynamic(seed, segment[2], segment[5]))
+    tags = dynamic_fields(requester(root, 0, suffix=True))
     src = requester(root, tags[5] + tags[1] + 1, suffix=True)
     for name, value in (("liXold.so", 55), ("Xibold.so", 61)):
         provider(root, name, value, "PACKAGE_1")
         check_edits(tool, src, 1, (name, value), (LONG, 79))
+    check_paths(tool, root)
 
 
 if __name__ == "__main__":

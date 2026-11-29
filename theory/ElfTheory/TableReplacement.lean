@@ -65,7 +65,10 @@ private abbrev Plan.view (p : Plan src) := p.fields.view src p.length
 abbrev Plan.sites (p : Plan src) := targets p.fields p.original
 abbrev Plan.copy (p : Plan src) : Area := ⟨p.fields.target.pos,(TableExtent.original p.original).len⟩
 private abbrev Plan.prefixes (p : Plan src) := [TableExtent.original p.original,p.copy]
-private abbrev Plan.frame (p : Plan src) := spans (origin p.original) p.prefixes p.sites p.view p.layout
+/-- Both the ordinary pool readers and subscribers elected against the original
+    virtual pool must agree before changing the projected bytes. -/
+abbrev Plan.held (p : Plan src) (prefixes : List Area := []) := spans (origin p.original) prefixes p.sites p.view p.layout
+private abbrev Plan.frame (p : Plan src) := p.held p.prefixes
 private abbrev Plan.layoutWithFrame (p : Plan src) := {p.layout with frame := p.frame ++ p.layout.frame}
 private abbrev Plan.window (p : Plan src) : Area := ⟨(TableExtent.original p.original).len,p.length-(TableExtent.original p.original).len⟩
 
@@ -193,7 +196,7 @@ private theorem solve_preserves (p : Plan src) (output : p.solve op = some out) 
   have oldRoles : VersionOwners.Runtime.observe file = some p.roles := by
     exact (VersionOwners.Runtime.observeView_source file).symm.trans ((congrArg VersionOwners.Runtime.observeView projection).symm.trans p.rolesOnExtent)
   have eq := Option.some.inj (roles.symm.trans oldRoles)
-  have same := readings_stable (origin p.original) p.prefixes p.sites p.layout file out size (by simpa only [Plan.frame,projection] using frame)
+  have same := readings_stable (origin p.original) p.prefixes p.sites p.layout file out size (by simpa only [Plan.frame,Plan.held,projection] using frame)
   cases Option.some.inj (output.symm.trans done)
   refine ⟨size.trans (p.fields.size_materialize ..),p.rolesBefore,?_,?_,?_,final,?_⟩
   · simpa [eq] using changed
