@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write NameSet Command Command.inputs Command.output Command.debug Command.printSoname Command.printPath Command.printInterpreter Command.printNeeded debugLine options fileEdit readInput from Main
+open private CLI processWords writeFileResult Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write Word.write.eq_1 NameSet Command Command.inputs Command.output Command.debug Command.printSoname Command.printPath Command.printInterpreter Command.printNeeded debugLine options fileEdit readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -72,9 +72,7 @@ theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG" 
   simp [readFileMode,readMode,-bind_pure_comp,bindIO,pureIO,quiet,read]
 
 @[simp] def storeEdit (file : String) (debug : Bool) (remaining : IO (Option ByteArray)) : IO UInt32 := do
-  if let some out ← remaining then
-    if debug then debugLine (s!"writing {file}").toUTF8
-    writeOutput file out
+  writeFileResult (Word.text file) none debug .empty (← remaining)
   return 0
 
 @[simp] def withEdit (file : String) (edit : Bool → ByteArray → IO (Option ByteArray)) : IO UInt32 := do
@@ -127,25 +125,26 @@ theorem atRead (edit : Bool → ByteArray → IO (Option ByteArray))
 theorem publishWrite (remaining : IO (Option ByteArray))
     (step : remaining w = .ok (some out) t) : publication file remaining w = writeResult file out t := by
   apply writeResult_of
-  simp [-bind_pure_comp,bindIO,step,pureIO]
+  simp [-bind_pure_comp,bindIO,step,pureIO,Word.write]
 
 private def debugging (c : Command) (debug : Bool) : Command :=
   { CommandView.mk c with debug }.toCommand
 
 private def oneAction (file : String) (c : Command) : IO UInt32 := do
   let (debug,src) ← readMode file (!(Command.printInterpreter c || Command.printPath c || Command.printSoname c || Command.printNeeded c))
-  storeEdit file debug (fileEdit src (debugging c debug))
+  writeFileResult (Word.text file) (Command.output c) debug src (← fileEdit src (debugging c debug))
+  return 0
 
 private theorem one (args : List String) (nonempty : args.isEmpty = false) (file : String) (c : Command)
     (opts : textOptions start args = pure (some c)) (inputs : Command.inputs c = #[Word.text file])
-    (debug : Command.debug c = false) (output : Command.output c = none) :
+    (debug : Command.debug c = false) :
     main args = fileErrors (oneAction file c) := by
   have processed : processWords (args.map Word.text) = (liftM (oneAction file c) : CLI _) := by
     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_none] at opts
     cases c
-    dsimp only at inputs output debug
-    cases inputs; cases output; cases debug
-    simp [processWords,nonempty,opts,oneAction,readMode,debugging,Word.write,Word.bytes,
+    dsimp only at inputs debug
+    cases inputs; cases debug
+    simp [processWords,nonempty,opts,oneAction,readMode,debugging,Word.bytes,-writeFileResult,
       ← Array.forIn_toList,List.forIn_cons,bind_assoc,readInput]
     iterate 3 congr 1
     funext level
@@ -164,7 +163,7 @@ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (fi
     {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking removing : Bool}
     (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing)))) :
     main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing) := by
-  rw [one _ nonempty file _ opts rfl rfl rfl]
+  rw [one _ nonempty file _ opts rfl rfl]
   rfl
 
 theorem singleQuiet (args : List String) (nonempty : args.isEmpty = false) (file : String) (c : Command)
@@ -173,10 +172,10 @@ theorem singleQuiet (args : List String) (nonempty : args.isEmpty = false) (file
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
     (read : Editor.SearchPath.readFile file env = .ok src wr) :
     mainBytes (args.map String.toUTF8) w = publication file (fileEdit src c) wr := by
-  rw [mainBytes_text,one _ nonempty file _ opts inputs debug output]
+  rw [mainBytes_text,one _ nonempty file _ opts inputs debug]
   cases c
-  dsimp only at debug
-  cases debug
+  dsimp only at debug output
+  cases debug; cases output
   simp [fileErrors,oneAction,debugging,publication,readMode,catchIO,bindIO,pureIO,-bind_pure_comp,quiet,read]
 abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
@@ -214,3 +213,5 @@ def CommandLaw.joined (x : ExceptT ByteArray IO α) : EIO (Sum IO.Error ByteArra
 theorem CommandLaw.literal_joined (b : ByteArray) (h : b[0]? ≠ some 64) :
     joined (argument (Word.ofBytes b)) = (pure b : EIO (Sum IO.Error ByteArray) _) := by
   rw [argument_literal b h]; rfl
+
+attribute [simp] Word.write.eq_1

@@ -55,11 +55,9 @@ theorem firstPathCommand (file : String) (src path : ByteArray) (force print deb
   have h₁ := lookupAbsent names 15 legacy
   have h₂ := lookupAbsent names 29 runpath
   have agreed : ∀ p, (names.lookup 29 <|> names.lookup 15) = some p → Dynamic.printPath? src = .ok (some p) := by simp [h₁,h₂]
-  have projected (c : Command) : change src c = (·.getD src) <$> fileEdit src c := by
-    cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
   have eq : fileEdit src (firstCommand file true force print debug page path) = fileEdit src (firstCommand file false force print debug page path) := by
     simpa [h₁,h₂,SearchPath.append,show ByteArray.empty.isEmpty = true from rfl] using appendPathCommand file src path force print debug page (prepareInput input agreed).2 agreed
-  exact (projected _).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _).symm)
+  exact congrArg (fun act => (·.getD src) <$> act) eq
 
 private def emptyCommand (file : String) (keep add : Bool) :=
   fileCommand (some file) false none (keepOld := keep)

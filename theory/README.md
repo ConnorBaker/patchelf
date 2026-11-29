@@ -36,6 +36,8 @@ python3 -B theory/tests/named_dependency.py --released-name editor/.lake/build/b
 
 On native GNU/Linux, pass the two executables to `python3 -B theory/tests/cache_build_id.py editor/.lake/build/bin/patchelf src/patchelf`. The test builds two providers and checks the live GNU build ID, Nix cache descriptor and dependency call through a subsequent upstream SET and BUILD.
 
+On GNU/Linux with GNU objcopy, `python3 -B theory/tests/copy_admission.py editor/.lake/build/bin/patchelf src/patchelf` checks explicit output against the upstream executable on a split-debug file and on a running ELF with a damaged section directory.
+
 On Linux with glibc and a native ELF64 little-endian C compiler, `python3 -B theory/tests/interpreter_identity.py editor/.lake/build/bin/patchelf` checks a repeated interpreter SET. The command prints the configured name, Linux opens a private loader symlink, and the guest queries glibc’s registered name before and after a stack edit.
 
 On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/exported_dynamic.py editor/.lake/build/bin/patchelf` checks an exported byte across DEBUG and ADD-NEEDED. Each ordinary invocation is also exercised with `--print-needed`.
