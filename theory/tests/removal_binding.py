@@ -7,33 +7,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from named_dependency import directory, dynamic, string
-from needed_version import NEW, OLD, provider
+from needed_version import NEW, OLD, VERSIONED_BINDING, provider
 from needed_wire import ENV, run, tags
 
 NEEDED, SYMINFO, SYMINSZ, SYMINENT = 1, 0x6ffffeff, 0x6ffffdfe, 0x6ffffdff
 SHT_SYMINFO, NONE, POSFLAG = 0x6ffffffc, 0xfffd, 0x6ffffdfd
-GUEST = """
-import ctypes as c, os, sys
-ld = c.CDLL(None)
-ld.dlopen.argtypes = [c.c_char_p, c.c_int]
-ld.dlopen.restype = c.c_void_p
-ld.dlvsym.argtypes = [c.c_void_p, c.c_char_p, c.c_char_p]
-ld.dlvsym.restype = c.c_void_p
-ld.dlerror.restype = c.c_char_p
-h = ld.dlopen(os.fsencode(sys.argv[1]), int(sys.argv[2]))
-if not h:
-    raise OSError(ld.dlerror().decode())
-answer = ld.dlvsym(h, b'answer', b'PACKAGE_1')
-link = c.c_void_p()
-assert answer and ld.dlinfo(c.c_void_p(h), 2, c.byref(link)) == 0
-base = c.c_size_t.from_address(link.value).value
+GUEST = VERSIONED_BINDING + """
 if len(sys.argv) > 4:
     dynamic = (c.c_void_p * 3).from_address(link.value)[2]
     tail = (c.c_uint64 * 2).from_address(dynamic + int(sys.argv[4]))
     assert tuple(tail) == (1, int(sys.argv[5]))
-slot = c.c_void_p.from_address(base + int(sys.argv[3], 16))
-assert (slot.value == answer) == (int(sys.argv[2]) == os.RTLD_NOW)
-assert c.CDLL(None, handle=h).call() == 31 and slot.value == answer
+assert library.call() == 31 and slot.value == answer
 """
 
 

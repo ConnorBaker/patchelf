@@ -273,12 +273,11 @@ private def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat 
 
 /-- A base-relative pointer into DT_STRTAB can denote any suffix, including
     the empty suffix at a terminator. All other referents enroll one byte. -/
-private def Image.relativeReferent (v : Image) (worlds : List Nat) (va : Nat) : E Area := do
-  let i := va-v.strtab.va
-  if va < v.strtab.va || i ≥ v.pool.size then return ⟨va,1⟩
-  let len := (← StringPool.lookup v.pool i).size+1
-  require (effectiveRead v.ps worlds (v.strtab.file.pos+i) va len) "ambiguous relocated string"
-  return ⟨va,len⟩
+private def Image.relativeReferent (v : Image) (worlds : List Nat) (va : Nat) : E Area :=
+  Linkage.relativeTarget ⟨v.strtab.va,v.pool.size⟩ va fun i => do
+    let n := (← StringPool.lookup v.pool i).size+1
+    require (effectiveRead v.ps worlds (v.strtab.file.pos+i) va n) "ambiguous relocated string"
+    return n
 
 private def Image.ppc32ABI (v : Image) (b : ByteArray) : Bool :=
   let f := Header.format b

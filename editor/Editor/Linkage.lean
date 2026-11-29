@@ -15,6 +15,12 @@ private abbrev E := Except String
 def unique (xs : List α) (why : String) : E α :=
   match xs with | [x] => .ok x | _ => .error why
 
+/-- A relative pointer in the active string table subscribes to its suffix through NUL.
+    Outside that table the pointer itself supplies no extent beyond the first byte. -/
+def relativeTarget [Monad m] (pool : Area) (va : Nat) (wireSize : Nat → m Nat) : m Area := do
+  if va < pool.pos || pool.stop ≤ va then return ⟨va,1⟩
+  return ⟨va,← wireSize (va-pool.pos)⟩
+
 def mapped (ps : Array Entry) (target : Area) : E (Entry × Nat) := do
   let p ← unique (ps.toList.filter fun p => p.kind == 1 &&
     target.overlaps ⟨p.va,p.extent⟩) "missing or ambiguous runtime LOAD"

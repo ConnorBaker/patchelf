@@ -1,7 +1,7 @@
 import Editor.Window
 import Editor.Frame
 import Editor.SectionSymbols
-import ElfTheory.NeededRead
+import ElfTheory.PoolUses
 
 namespace ElfTheory.TableExtent
 open Editor.Header
@@ -62,8 +62,22 @@ private def room? (src : ByteArray) (l : NeededRead.Layout) (n : Nat) (moved : B
   guard (dynamic.file.covers d && sh.covers s && !s.overlaps d && !header.overlaps s &&
     !ph.overlaps s && [header,ph,sh].all (!·.overlaps d))
   let tail ← ps.toList.findSome? fun load => do
-    readableTail? src ps ss [header,ph,sh] {pool with file := original l, extent := (original l).len}
-      load n (!moved) (sameFlags := moved) (withinLoad := !moved)
+    let offer := fun minimum => readableTail? src ps ss [header,ph,sh]
+      {pool with file := original l, extent := (original l).len}
+      load n (!moved) minimum (sameFlags := moved) (withinLoad := !moved)
+    let first ← offer 0
+    if !moved || first.writes.isEmpty then return first
+    let words := first.writes.map fun (p,b) => Area.mk p b.size
+    let (_,obs) ← ((PoolUses.queryWith words src.size l).run src).toOption
+    let sections := ss.toList.filterMap fun t => if t.kind == 8 then none else some t.file
+    let segments := ps.toList.filterMap fun t => if [1,6].contains t.kind then none else some t.file
+    let mask := f.observedWordMask words (sections ++ segments ++ obs.flatMap (fun o => o.2.map Prod.fst))
+    let agrees := extentMatches load mask n
+    if agrees first.pos then return first
+    let align := max 1 pool.alignment
+    let atIndex := fun i => first.pos+(i+1)*align
+    let i ← (0...(min 4096 (src.size-first.pos-n)/align)).iter.find? (fun i => agrees (atIndex i))
+    offer (atIndex i)
   guard (!moved || (dynamic.file.covers ⟨l.poolPointerWord,8⟩ &&
     decide ([header,ph,sh,dynamic.file].Pairwise (fun a b => a.overlaps b = false))))
   let held := [header,ph,sh] ++ ps.toList.filterMap fun p => if [1,6].contains p.kind then none else some p.file

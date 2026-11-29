@@ -218,6 +218,15 @@ def preserves (src : ByteArray) (spans : List Area) (ws : Writes) : Bool :=
     let ⟨lo,hi⟩ := intersection (pos...(pos+raw.size)) (a.pos...a.stop)
     lo ≥ hi || src.extract lo hi == raw.extract (lo-pos) (hi-pos)
 
+/-- Original observed bytes of equal-width extent fields, by numeric significance. -/
+def Format.observedWordMask (f : Format) (words reads : List Area) : Nat :=
+  (List.range f.width).foldl (init := 0) fun m i =>
+    let j := if f.big then f.width-1-i else i
+    if words.any (fun w => reads.any (·.covers ⟨w.pos+j,1⟩)) then m ||| (255 <<< (8*i)) else m
+
+def extentMatches (p : Entry) (mask len pos : Nat) :=
+  ((pos+len-p.file.pos) &&& mask) == (p.file.len &&& mask)
+
 structure Tail where
   pos : Nat
   va : Nat

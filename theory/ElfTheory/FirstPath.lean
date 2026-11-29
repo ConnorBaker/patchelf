@@ -259,13 +259,9 @@ def extentMask (o : Removal.Original src true) (p : Entry) (extra : List Area) :
   let some held := held? src o g.programs words extra | return 0
   let segments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
   let sections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
-  let reads := held ++ segments ++ sections
-  return (List.range g.f.width).foldl (init := 0) fun m i =>
-    let j := if g.f.big then g.f.width-1-i else i
-    if words.any (fun w => reads.any (·.covers ⟨w.pos+j,1⟩)) then m ||| (255 <<< (8*i)) else m
+  return g.f.observedWordMask words (held ++ segments ++ sections)
 
-def matchesExtent (p : Entry) (mask len pos : Nat) :=
-  ((pos+len-p.file.pos) &&& mask) == (p.file.len &&& mask)
+abbrev matchesExtent := Editor.Header.extentMatches
 
 /-- Old EOF supply remains first across the entire directory. The in-file
     supply charges the occupied intervals and the original mapped subscribers. -/

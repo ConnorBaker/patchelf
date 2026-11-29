@@ -2,6 +2,7 @@ import ElfTheory.VersionOwners
 import ElfTheory.RelocationTargets
 import ElfTheory.LoadMapping
 import Editor.SymbolHash
+import Editor.Linkage
 
 namespace ElfTheory.PoolUses
 open Editor.Header Acquisition
@@ -58,7 +59,7 @@ private def indexedAt (i : Nat) : Editor.SymbolHash.Index → Bool
 
 /-- Check active hash and relocation consumers against the declared symbol
     roster. A relocation can demand an ordinal omitted by both hash and section counts. -/
-private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ → Reading σ) (size : Nat) (f : Format) (ps ss : Array Entry) (sym : Option Entry)
+private def symbolFold {σ : Type} (initial : σ) (step : Bool → Nat → Nat → σ → Reading σ) (size : Nat) (f : Format) (ps ss : Array Entry) (sym : Option Entry)
     (vals : Nat → List Nat) (names : Array ByteArray) : Reading (σ × Array Object) := do
   let mut acc := initial
   let mut indices := #[]
@@ -93,7 +94,7 @@ private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ →
         let ty := a.pos+i*width+f.width+(if f.big then f.pick 3 4 else 0)
         if (← field f ty (f.pick 1 4)) != 0 then
           imported := imported.insert index
-      acc ← step ordinal index acc
+      acc ← step (ptr == 7) ordinal index acc
   let some table := sym | return (acc,#[])
   if (vals 0x6ffffff0).isEmpty then return (acc,#[])
   let base ← unique (vals 0x6ffffff0)
@@ -111,12 +112,30 @@ private def symbolFold {σ : Type} (initial : σ) (step : Nat → Nat → σ →
     versions := versions.push (← versionWord f size ps pages base i)
   return (acc,versions)
 
-private def symbolDomain := symbolFold () (fun _ _ _ => pure ())
+private def symbolDomain := symbolFold () (fun _ _ _ _ => pure ())
 
 private def demanded (f : Format) (s : Entry) (glob : Nat) (p index : Nat) (prior : Bool) : Reading Bool := do
   if prior || glob == 0 || index == 0 then return prior
   if (← field f (p-4) 4) != glob then return false
   return (← field f (s.file.pos+24*index+6) 2) != 0
+
+private def relocationUse (f : Format) (machine : Nat) (s : Entry) (ps : Array Entry)
+    (size : Nat) (pool : Area) (observed : Bool) (targets : List Area) (explicit : Bool) (p index : Nat)
+    (prior : Bool × Array Object) : Reading (Bool × Array Object) := do
+  if index != 0 then
+    return (← demanded f s (RelocationTargets.globTag machine) p index prior.1,prior.2)
+  unless explicit && [62,183].contains machine do return prior
+  unless (← field f (p-4) 4) == (if machine == 62 then 8 else 1027) do return prior
+  let va ← field f (p+4) 8
+  let a ← Editor.Dynamic.Linkage.relativeTarget pool va fun i => do
+    let a ← mapped ps pool.pos pool.len
+    return (← spelling f a i).2.size+1
+  let spans := fileReaders ps [a]
+  unless spans.any (fun b => targets.any b.overlaps) do return prior
+  let some pieces := LoadMapping.originalAreas? size ps (pageSizes.filter (compatible ps)) [a]
+    | throw "relative target lacks readable page backing"
+  let bytes ← pieces.mapM fun b => return (b,← fetch b)
+  return (prior.1,if observed then prior.2.push (a,bytes) else prior.2)
 
 /-- File-backed pieces of a declared, nonempty ELF object whose original mapping
     can observe a write. The unchanged PHT elects the same initial mappings on output. -/
@@ -201,7 +220,7 @@ abbrev Observation := List ByteArray × List Object
 /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
     tables must match the nominal mapped roots. Symbol names are read for every
     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
-def located (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading (List Spelling × List Object) := do
+def locatedFrom (origin : Option Area) (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading (List Spelling × List Object) := do
   let head ← fetch ⟨0,64⟩
   let f := format head
   let machine ← liftExcept (f.read head 18 2)
@@ -254,8 +273,10 @@ def located (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout)
         let bound := if s.kind == 11 then l.dynamicPool else pool.file
         let names ← symbolNames f bound rows
         if s.kind == 11 then
-          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals (names.map Prod.snd)
-          objects := objects ++ versions
+          let ((lookup,pointers),versions) ← symbolFold (false,#[])
+            (relocationUse f machine s ps size (origin.getD ⟨l.poolVA,l.pool.len⟩) (!additionalTargets.isEmpty)
+              (if origin.isSome then additionalTargets else targets)) size f ps ss (some s) vals (names.map Prod.snd)
+          objects := objects ++ versions ++ pointers
           if lookup then
             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
             for (address,spans) in claims do
@@ -279,8 +300,12 @@ def located (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout)
     else if s.info == poolIndex && s.base != ds.base then throw "uninterpreted section linked to the dynamic pool"
   return (result.toList,objects.toList)
 
-def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
-  ((located additionalTargets size l).map (fun (ns,objects) => (ns.map Prod.snd,objects))).run
+abbrev located := locatedFrom none
+
+def queryFrom (origin : Option Area) (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
+  ((locatedFrom origin additionalTargets size l).map (fun (ns,objects) => (ns.map Prod.snd,objects))).run
+
+abbrev queryWith := queryFrom none
 
 abbrev query := queryWith []
 

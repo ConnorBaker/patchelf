@@ -18,6 +18,28 @@ from needed_wire import THEORY, run, tags
 OLD, NEW = 'libold.so', 'libnew.so'
 
 
+# Run in a fresh process so glibc receives the requested lazy or immediate mode.
+VERSIONED_BINDING = """
+import ctypes as c, os, sys
+ld = c.CDLL(None)
+ld.dlopen.argtypes = [c.c_char_p, c.c_int]
+ld.dlopen.restype = c.c_void_p
+ld.dlvsym.argtypes = [c.c_void_p, c.c_char_p, c.c_char_p]
+ld.dlvsym.restype = c.c_void_p
+ld.dlerror.restype = c.c_char_p
+h = ld.dlopen(os.fsencode(sys.argv[1]), int(sys.argv[2]))
+if not h:
+    raise OSError(ld.dlerror().decode())
+answer = ld.dlvsym(h, b'answer', b'PACKAGE_1')
+link = c.c_void_p()
+assert answer and ld.dlinfo(c.c_void_p(h), 2, c.byref(link)) == 0
+base = c.c_size_t.from_address(link.value).value
+slot = c.c_void_p.from_address(base + int(sys.argv[3], 16))
+assert (slot.value == answer) == (int(sys.argv[2]) == os.RTLD_NOW)
+library = c.CDLL(None, handle=h)
+"""
+
+
 def upstream(work):
     source = THEORY.parent / 'src' / 'patchelf.cc'
     run('c++', '-std=c++17', '-DPAGESIZE=4096', '-DPACKAGE_STRING="upstream"',

@@ -11,12 +11,12 @@ deriving instance DecidableEq, ReflBEq, LawfulBEq for Area
 attribute [local instance 5] instDecidableEqOfLawfulBEq
 
 /-- Ordinary ELF users and the objects that can observe either size word or the new tail. -/
-def readings (targets : List Area) (v : View) (l : NeededRead.Layout) : Option Readings := do
+def readings (targets : List Area) (v : View) (l : NeededRead.Layout) (origin : Area := ⟨l.poolVA,l.pool.len⟩) : Option Readings := do
   return (← ((PoolUses.query v.size l).run v).toOption,
-    ← ((PoolUses.queryWith targets v.size l).run v).toOption)
+    ← ((PoolUses.queryFrom (some origin) targets v.size l).run v).toOption)
 
-private def spans (prefixes : List Area) (targets : List Area) (v : View) (l : NeededRead.Layout) :=
-  prefixes ++ (PoolUses.query v.size l).spans v ++ (PoolUses.queryWith targets v.size l).spans v
+private def spans (origin : Area) (prefixes : List Area) (targets : List Area) (v : View) (l : NeededRead.Layout) :=
+  prefixes ++ (PoolUses.query v.size l).spans v ++ (PoolUses.queryFrom (some origin) targets v.size l).spans v
 
 private def targets (p : TableExtent.Bounds) (old : NeededRead.Layout) :=
   TableExtent.original old :: old.refs.map (·.word) ++ p.sites
@@ -35,6 +35,8 @@ def acquire? (src : ByteArray) (op : Operation) : Option (Input src) := do
   let fresh := roles.filterMap fun (role,x) => let y := op role x; if x == y then none else some y
   return ⟨original,selected,roles,by simpa only [VersionOwners.Runtime.observe, VersionOwners.observeAt,selected] using rolesBefore,(TableExtent.original original).len + Indirect.suffixBytes fresh⟩
 
+private abbrev origin (l : NeededRead.Layout) : Area := ⟨l.poolVA,l.pool.len⟩
+
 structure Plan (src : ByteArray) extends Input src where
   moved : Bool
   fields : TableExtent.Bounds
@@ -44,8 +46,8 @@ structure Plan (src : ByteArray) extends Input src where
   target : layout.pool = fields.target
   rolesOnExtent : VersionOwners.Runtime.observeView (fields.view src length) = some roles
   aux : Readings
-  auxBefore : readings (targets fields original) src original = some aux
-  auxOnExtent : readings (targets fields original) (fields.view src length) layout = some aux
+  auxBefore : readings (targets fields original) src original (origin original) = some aux
+  auxOnExtent : readings (targets fields original) (fields.view src length) layout (origin original) = some aux
 
 /-- Compare original consumers under one proposed binding before solving any name demand. -/
 def Input.prepare? (i : Input src) (moved : Bool) : Option (Plan src) := do
@@ -53,8 +55,8 @@ def Input.prepare? (i : Input src) (moved : Bool) : Option (Plan src) := do
   let v := fields.view src i.length
   let ⟨layout,elected⟩ ← (VersionOwners.Runtime.routeView v).attach
   let sites := targets fields i.original
-  let ⟨aux,auxBefore⟩ ← (readings sites src i.original).attach
-  if h : layout.pool = fields.target ∧ VersionOwners.observeWith (some layout) (·.nameView v) = some i.roles ∧ readings sites v layout = some aux then
+  let ⟨aux,auxBefore⟩ ← (readings sites src i.original (origin i.original)).attach
+  if h : layout.pool = fields.target ∧ VersionOwners.observeWith (some layout) (·.nameView v) = some i.roles ∧ readings sites v layout (origin i.original) = some aux then
     have roles : VersionOwners.Runtime.observeView v = some i.roles := by simpa only [VersionOwners.Runtime.observeView, VersionOwners.observeViewAt,elected] using h.2.1
     return ⟨i,moved,fields,found,layout,elected,h.1,roles,aux,auxBefore,h.2.2⟩
   else none
@@ -63,7 +65,7 @@ private abbrev Plan.view (p : Plan src) := p.fields.view src p.length
 abbrev Plan.sites (p : Plan src) := targets p.fields p.original
 abbrev Plan.copy (p : Plan src) : Area := ⟨p.fields.target.pos,(TableExtent.original p.original).len⟩
 private abbrev Plan.prefixes (p : Plan src) := [TableExtent.original p.original,p.copy]
-private abbrev Plan.frame (p : Plan src) := spans p.prefixes p.sites p.view p.layout
+private abbrev Plan.frame (p : Plan src) := spans (origin p.original) p.prefixes p.sites p.view p.layout
 private abbrev Plan.layoutWithFrame (p : Plan src) := {p.layout with frame := p.frame ++ p.layout.frame}
 private abbrev Plan.window (p : Plan src) : Area := ⟨(TableExtent.original p.original).len,p.length-(TableExtent.original p.original).len⟩
 
@@ -163,22 +165,22 @@ private theorem capacity_iff (p : Plan src) : Capacity p op ↔ (p.solve op).isS
   simp only [Capacity,Plan.alternatives,show p.view = View.source _ from p.fields.view_eq ..,eq,Family.Source]
   rfl
 
-private theorem readings_stable (prefixes : List Area) (sites : List Area) (l : NeededRead.Layout)
+private theorem readings_stable (root : Area) (prefixes : List Area) (sites : List Area) (l : NeededRead.Layout)
     (a b : ByteArray) (size : b.size = a.size)
-    (agree : ∀ s ∈ spans prefixes sites a l, s.bytes b = s.bytes a) : readings sites b l = readings sites a l := by
+    (agree : ∀ s ∈ spans root prefixes sites a l, s.bytes b = s.bytes a) : readings sites b l root = readings sites a l root := by
   have basic := (PoolUses.query a.size l).locality a b fun s m => agree s (List.mem_append_left _ (List.mem_append_right _ m))
-  have full := (PoolUses.queryWith sites a.size l).locality a b fun s m => agree s (List.mem_append_right _ m)
+  have full := (PoolUses.queryFrom (some root) sites a.size l).locality a b fun s m => agree s (List.mem_append_right _ m)
   simp only [readings,show (View.source b).size = a.size from size,
     show (View.source a).size = a.size from rfl,basic,full]
 
-def observe (sites : List Area) (src : ByteArray) :=
-  (VersionOwners.Runtime.route src).bind (readings sites src)
+def observe (sites : List Area) (src : ByteArray) (root : Option Area := none) :=
+  (VersionOwners.Runtime.route src).bind fun l => readings sites src l (root.getD (origin l))
 
 /-- Whichever binding is selected, both original and destination prefixes retain all old indices. -/
 def Preserves (p : Plan src) (op : Operation) (out : ByteArray) :=
   out.size = src.size ∧ VersionOwners.Runtime.observe src = some p.roles ∧
   VersionOwners.Runtime.observe out = some (p.roles.map fun (r,x) => (r,op r x)) ∧
-  observe p.sites src = some p.aux ∧ observe p.sites out = some p.aux ∧
+  observe p.sites src (some (origin p.original)) = some p.aux ∧ observe p.sites out (some (origin p.original)) = some p.aux ∧
   VersionOwners.Runtime.route out = some p.layout ∧ ∀ a ∈ p.prefixes, a.bytes out = (TableExtent.original p.original).bytes src
 
 set_option maxHeartbeats 800000 in
@@ -191,13 +193,13 @@ private theorem solve_preserves (p : Plan src) (output : p.solve op = some out) 
   have oldRoles : VersionOwners.Runtime.observe file = some p.roles := by
     exact (VersionOwners.Runtime.observeView_source file).symm.trans ((congrArg VersionOwners.Runtime.observeView projection).symm.trans p.rolesOnExtent)
   have eq := Option.some.inj (roles.symm.trans oldRoles)
-  have same := readings_stable p.prefixes p.sites p.layout file out size (by simpa only [Plan.frame,projection] using frame)
+  have same := readings_stable (origin p.original) p.prefixes p.sites p.layout file out size (by simpa only [Plan.frame,projection] using frame)
   cases Option.some.inj (output.symm.trans done)
   refine ⟨size.trans (p.fields.size_materialize ..),p.rolesBefore,?_,?_,?_,final,?_⟩
   · simpa [eq] using changed
   · rw [observe,p.selected]; exact p.auxBefore
-  · rw [observe,VersionOwners.Runtime.route,final]; change readings p.sites out p.layout = some p.aux
-    rw [same]; exact (congrArg (fun v => readings p.sites v p.layout) projection).symm.trans p.auxOnExtent
+  · rw [observe,VersionOwners.Runtime.route,final]; change readings p.sites out p.layout (origin p.original) = some p.aux
+    rw [same]; exact (congrArg (fun v => readings p.sites v p.layout (origin p.original)) projection).symm.trans p.auxOnExtent
   · intro a mem
     have old : p.view.area a = (TableExtent.original p.original).bytes src := by
       simp only [Plan.prefixes,List.mem_cons,List.not_mem_nil,or_false] at mem
@@ -217,7 +219,7 @@ theorem grow_realizes (h : Source src op) : ∃ (p : Plan src) (out : ByteArray)
   obtain ⟨p,_,published⟩ := Option.bind_eq_some_iff.mp done
   exact ⟨p,out,by simpa [grow?,original] using chosen,solve_preserves p published⟩
 
-private theorem ordinary {ns : Readings} (h : observe sites src = some ns) :
+private theorem ordinary {ns : Readings} (h : observe sites src root = some ns) :
     Replacement.observe PoolUses.query src = some ns.1 := by
   simp [observe,readings,Replacement.observe,View.source_size,Option.bind_eq_some_iff] at *
   grind
