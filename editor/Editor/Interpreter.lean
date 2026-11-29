@@ -175,18 +175,17 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
     resizedAt staged path s ph l pos va free storage claimed (after.1 :: symbolHeld ++ (after.2.toList.filter (·.kind != 1)).map (·.file)) []
   catch _ => throw "no private LOAD-backed interpreter range"
 
-/-- Set the pathname jointly for the named section, the Linux kernel and the mapped
-    loader name. An equal private field needs no table changes; other shapes use resize. -/
+/-- A repeated configured name retains the file when its Linux pathname decodes.
+    A changed name is set for the section, the kernel and the mapped loader. -/
 def set (src path : ByteArray) (pageSize : Option Nat := none) (keepOld := false) : E ByteArray := do
   let s ← site src
+  if s.entry.file.len == path.size+1 && counted (s.entry.file.bytes src) == path then
+    let _ ← runtime src
+    if path.data.contains 0 then throw "inconsistent Linux interpreter pathname" else return src
   let t ← rows src true
   let p ← firstInterp t
   if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize keepOld).val
   unless coherent s t p do throw "inconsistent interpreter section, program, or LOAD mapping"
-  let old := s.entry.file.bytes src
-  if counted old = path then
-    if (← kernelPath old) == path then return src
-    throw "inconsistent Linux interpreter pathname"
   if keepOld || !available src s t path then return (← resize src path s t p pageSize keepOld).val
   let raw := path.push 0
   return raw.copySlice 0 src s.entry.file.pos raw.size
@@ -195,17 +194,16 @@ def set (src path : ByteArray) (pageSize : Option Nat := none) (keepOld := false
 theorem changed_size_reads {src path out : ByteArray} {s : Site} {pageSize : Option Nat}
     (selected : site src = .ok s) (width : s.entry.file.len ≠ path.size+1)
     (done_ : set src path pageSize = .ok out) : Reads out path := by
-  cases ht : rows src true with
-  | error => simp [set,selected,ht,bind,Except.bind] at done_
-  | ok t =>
-    cases hp : firstInterp t with
-    | error => simp [set,selected,ht,hp,bind,Except.bind] at done_
-    | ok p =>
-      cases hr : resize src path s t p pageSize with
-      | error => simp [set,selected,ht,hp,width,hr,bind,Except.bind] at done_
-      | ok b =>
-        simp [set,selected,ht,hp,width,hr,bind,Except.bind,pure,Except.pure] at done_
-        exact done_ ▸ b.property
+  simp [set,selected,width,bind,Except.bind,pure,Except.pure] at done_
+  repeat' split at done_ <;> try contradiction
+  rename_i published _
+  exact (Except.ok.inj done_) ▸ published.property
+
+/-- A configured name with a valid nominal kernel string leaves every byte alone. -/
+theorem same_valid {s : Site} (selected : site src = .ok s) (width : s.entry.file.len = path.size+1)
+    (same : counted (s.entry.file.bytes src) = path) (clean : 0 ∉ path.data)
+    (decoded : runtime src = .ok opened) : set src path page keep = .ok src := by
+  simp [set,selected,width,same,clean,decoded,bind,Except.bind,pure,Except.pure]
 
 private theorem counted_path (path : ByteArray) : counted (path.push 0) = path := by
   apply ByteArray.ext
