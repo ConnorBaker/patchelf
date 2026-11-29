@@ -154,7 +154,7 @@ theorem remove_from (o : Removal.Original src true) (rule : Removal.Filter)
     simp [filterSchedule?,names,owners,other,kept,beforeNeed,afterNeed,beforeInfo,afterInfo,choice,writes,hws,guard]
   have joined : CacheEdit.invalidateWith? src (filterSchedule? src · rule) CacheEdit.residualErase? true =
       some (emit src (erase ++ ws)) := by
-    simp [CacheEdit.invalidateWith?,o.selected,erased,originalNotes,f.selected,chosen,sites,frame,guard]
+    simp [CacheEdit.invalidateWith?,CacheEdit.invalidateAt?,o.selected,erased,originalNotes,f.selected,chosen,sites,frame,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
     rfl
   refine ⟨?_,CacheEdit.invalidateWith_notes joined,fun a m => OldStorage.emit_keeps src _ _ a frame m (bound a m),p.after,?_,?_⟩

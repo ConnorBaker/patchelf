@@ -586,15 +586,59 @@ def invalidated? (src name : ByteArray) (force : Bool) :=
   invalidateWith? src fun mid => (pathSchedule? mid name force (direct? mid name force)).map
     fun ws => ⟨ws.val,ws.property.notes⟩
 
-def dependencySchedule? (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
+def answers? (o : Removal.Original src) (p : Plan mid ns) : Bool :=
+  o.accepts Removal.associations p.rows && o.accepts Removal.versionRequirements p.rows
+
+theorem answers_read (o : Removal.Original src) (p : Plan mid ns) (valid : answers? o p) :
+    Removal.symbolAssociations? p.rows.output = Removal.symbolAssociations? src ∧
+    Removal.runtimeVersions? p.rows.output = Removal.runtimeVersions? src := by
+  simp only [answers?,Bool.and_eq_true] at valid
+  exact ⟨o.accepts_reads _ p.rows valid.1,o.accepts_reads _ p.rows valid.2⟩
+
+def dependencySchedule? (o : Removal.Original src) (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
   let p ← prepare? mid ns
+  guard (answers? o p)
   let ws := p.input.writes
   CacheEdit.retained? mid ws
 
 def addWithCache? (src : ByteArray) (ns : List ByteArray) :=
   if ns.isEmpty || (ResolutionNote.inspect src).toOption.all (fun v => v.named.isNone && v.runtime.isEmpty) then
     add? src ns
-  else invalidateWith? src (dependencySchedule? · ns)
+  else do
+    let o ← Removal.original? src
+    CacheEdit.invalidateAt? o (dependencySchedule? o · ns) (CacheEdit.residualFor? o true)
+
+/-- Every successful marked ADD keeps the original version and syminfo answers
+on the bytes which the ordinary command publishes. -/
+theorem marked_answers (active : ns.isEmpty = false)
+    (marked : (ResolutionNote.inspect src).toOption.all (fun v => v.named.isNone && v.runtime.isEmpty) = false)
+    (success : addWithCache? src ns = some out) :
+    Removal.symbolAssociations? out = Removal.symbolAssociations? src ∧
+      Removal.runtimeVersions? out = Removal.runtimeVersions? src := by
+  have route : (Removal.original? src).bind (fun o =>
+      CacheEdit.invalidateAt? o (dependencySchedule? o · ns) (CacheEdit.residualFor? o true)) = some out := by
+    simpa [addWithCache?,active,marked] using success
+  obtain ⟨o,_,joined⟩ := Option.bind_eq_some_iff.mp route
+  unfold CacheEdit.invalidateAt? at joined
+  simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at joined
+  obtain ⟨⟨erase,_⟩,_,⟨_,_,⟨_,_,⟨_,_,⟨_,_,⟨w,sched,⟨_,_,⟨_,_,published⟩⟩⟩⟩⟩⟩⟩⟩ := joined
+  unfold dependencySchedule? at sched
+  simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at sched
+  obtain ⟨p,_,_,pay,kept⟩ := sched
+  have allowed : answers? o p := by
+    by_cases h : answers? o p = true
+    · exact h
+    · simp [guard,h] at pay
+  have wire : w.val = p.input.writes := by
+    unfold CacheEdit.retained? at kept
+    split at kept
+    · exact (congrArg Subtype.val (Option.some.inj kept)).symm
+    · exact False.elim (Option.some_ne_none _ kept.symm)
+  have actual : emit src (erase ++ w.val) = out := Option.some.inj published
+  have combined : emit src (erase ++ p.input.writes) = p.rows.output := by
+    simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
+  rw [← actual,wire,combined]
+  exact answers_read o p allowed
 
 def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
   match ← pathAction? src name force with
@@ -682,7 +726,7 @@ theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
     simp [OccurrenceErase.remaining,meaning]
   have notes := next.notes.trans (by simpa only [View.schedule_eq] using residual)
   refine ⟨?_,notes ▸ target,fun a m => joined ▸ OldStorage.emit_keeps src _ _ a frame m (bound a m),?_⟩
-  · simp [setPath?,gate,invalidated?,invalidateWith?,o.selected,plan,target,residual,f.selected,
+  · simp [setPath?,gate,invalidated?,invalidateWith?,CacheEdit.invalidateAt?,o.selected,plan,target,residual,f.selected,
       picked,held,frame,joined,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
     rfl
@@ -720,13 +764,15 @@ theorem addWithCache_prior (first : add? src ns = some out) : addWithCache? src 
     preserve the residual NOTE observation. Its dependency readings come from the row inverse. -/
 theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
     (inspected : ResolutionNote.inspect src = .ok cache) (present : ¬ (cache.named = none ∧ cache.runtime = []))
-    (erase : Writes) (plan : (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption = some (erase,ignored))
+    (erase : Writes) (plan : CacheEdit.residualFor? o true = some (erase,ignored))
     (target : OccurrenceErase.remaining src = some (ResolutionNote.state (View.schedule src erase)))
     (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
     (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
     (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
     (capacity : Source (emit src erase) ns)
     (resources : ∀ p : Plan (emit src erase) ns, prepare? (emit src erase) ns = some p →
+      o.supplies Removal.associations p.rows (erase ++ p.input.writes) ∧
+      o.supplies Removal.versionRequirements p.rows (erase ++ p.input.writes) ∧
       ResolutionNote.state (View.schedule (emit src erase) p.input.writes) = ResolutionNote.state (emit src erase) ∧
       ∃ areas, Removal.subscribers? src o.root o.rows (targets (erase ++ p.input.writes)) = some areas ∧
         (∀ a ∈ areas, a.stop ≤ src.size) ∧ preserves src areas (erase ++ p.input.writes)) :
@@ -734,18 +780,23 @@ theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
       Removal.observe out = some (r,o.lines.map (ordered ns ++ ·)) ∧
       OccurrenceErase.remaining src = some (ResolutionNote.state out) ∧
       Removal.subscribers? src o.root o.rows (targets (erase ++ ws)) = some areas ∧
-      ∀ a ∈ areas, a.bytes out = a.bytes src := by
+      (∀ a ∈ areas, a.bytes out = a.bytes src) ∧
+      Removal.symbolAssociations? out = Removal.symbolAssociations? src ∧ Removal.runtimeVersions? out = Removal.runtimeVersions? src := by
   obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
-  obtain ⟨agree,areas,sites,bound,paid⟩ := resources p hp
-  have combined : invalidateWith? src (dependencySchedule? · ns) = some (emit src (erase ++ p.input.writes)) := by
-    simp [invalidateWith?,dependencySchedule?,CacheEdit.retained?,o.selected,plan,target,f.selected,hp,agree,sites,paid,guard]
-    rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
-    rfl
+  obtain ⟨indices,needs,agree,areas,sites,bound,paid⟩ := resources p hp
   have equal : emit src (erase ++ p.input.writes) = p.rows.output := by
     simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
+  have allowed : answers? o p := by
+    simp only [answers?,Bool.and_eq_true]
+    exact
+    ⟨o.accepts_of_source _ _ _ equal indices,o.accepts_of_source _ _ _ equal needs⟩
+  have combined : CacheEdit.invalidateAt? o (dependencySchedule? o · ns) (CacheEdit.residualFor? o true) = some (emit src (erase ++ p.input.writes)) := by
+    simp [CacheEdit.invalidateAt?,dependencySchedule?,allowed,CacheEdit.retained?,plan,target,f.selected,hp,agree,sites,paid,guard]
+    rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
+    rfl
   have same : p.input.original = f := Option.some.inj (p.input.original.selected.symm.trans f.selected)
-  refine ⟨_,areas,p.input.writes,p.rows.after,?_,rfl,?_,invalidateWith_notes combined,sites,?_⟩
-  · simp [addWithCache?,active,inspected,Except.toOption,present,combined]
+  refine ⟨_,areas,p.input.writes,p.rows.after,?_,rfl,?_,CacheEdit.invalidateAt_notes combined,sites,?_,equal ▸ answers_read o p allowed⟩
+  · simp [addWithCache?,active,inspected,Except.toOption,present,o.selected,combined]
   · rw [equal,p.rows.realizes.2.2.1,p.lines,same,← lines]
     rfl
   · exact fun a m => OldStorage.emit_keeps src _ _ a paid m (bound a m)

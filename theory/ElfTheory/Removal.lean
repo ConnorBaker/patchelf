@@ -395,19 +395,48 @@ structure FilterResult (src : ByteArray) (rule : Filter) extends FilePlan src tr
   versionFit : input.versionsAllow ⟨after,raw⟩
   bindings : input.agrees associations ⟨after,raw⟩
 
+/-- Compare one original reading with the one the chosen publication will return. -/
+def Original.accepts [BEq α] (o : Original src m) (r : DirectoryReading α)
+    (p : FilePlan file u pos n) : Bool :=
+  ((o.query r o.rows).run.run src).toOption.any fun a =>
+    ((p.input.query r p.after).run.run p.output).toOption == some a
+
+def Original.supplies [BEq α] (o : Original src m) (r : DirectoryReading α)
+    (p : FilePlan file u pos n) (ws : Writes) : Bool :=
+  let q := (p.input.query r p.after).run
+  ((o.query r o.rows).run.run src).toOption.any fun old =>
+    (q.run src).toOption == some old && preserves src (q.spans src) ws && (q.spans src).all (·.stop ≤ src.size)
+
+theorem Original.accepts_of_source [BEq α] [LawfulBEq α] (o : Original src m) (r : DirectoryReading α)
+    (p : FilePlan file u pos n) (ws : Writes) (writes : emit src ws = p.output)
+    (grant : o.supplies r p ws) : o.accepts r p := by
+  let q := (p.input.query r p.after).run
+  cases h : (o.query r o.rows).run.run src with
+  | error e => simp [Original.supplies,h,Except.toOption] at grant
+  | ok v =>
+    simp only [Original.supplies,h,Except.toOption,Option.any_some,Bool.and_eq_true,
+      List.all_eq_true,decide_eq_true_eq] at grant
+    have stable := q.locality src (emit src ws) fun a m =>
+      OldStorage.emit_keeps _ _ _ _ grant.1.2 m (grant.2 a m)
+    rw [writes] at stable
+    simpa [Original.accepts,h,Except.toOption,← stable, q] using grant.1.1
+
+theorem Original.accepts_reads [BEq α] [LawfulBEq α] (o : Original src m) (r : DirectoryReading α)
+    (p : FilePlan file u pos n) (valid : o.accepts r p) :
+    readDirectory? p.output r n = readDirectory? src r m := by
+  obtain ⟨size,⟨fresh,roots,rows,tables,_⟩,_⟩ := p.capture
+  have q : fresh.query r fresh.rows = p.input.query r p.after := by
+    simp only [Original.query,roots,rows,tables,size]
+  cases old : (o.query r o.rows).run.run src with
+  | error e => simp [accepts,old,Except.toOption] at valid
+  | ok a => simpa [accepts,readDirectory?,o.selected,fresh.selected,old,q,Except.toOption] using valid
+
 theorem FilePlan.reads_of_agrees [BEq α] [LawfulBEq α] (p : FilePlan src unmarked positioned anyFormat) (r : DirectoryReading α)
     (allowed : p.input.agrees r ⟨p.after,p.raw⟩)
     (changed : p.raw ≠ p.input.root.named.file.bytes src) : readDirectory? p.output r anyFormat = readDirectory? src r anyFormat := by
-  obtain ⟨size,⟨fresh,roots,rows,tables,_⟩,_⟩ := p.capture
-  have same : fresh.query r fresh.rows = p.input.query r p.after := by
-    simp only [Original.query,roots,rows,tables,size]
-  simp only [Original.agrees,beq_eq_false_iff_ne.mpr changed,Bool.false_or,View.schedule_eq] at allowed
-  change ((p.input.query r p.input.rows).run.run src).toOption.any
-    (fun old => ((p.input.query r p.after).run.run p.output).toOption == some old) = true at allowed
-  unfold readDirectory?
-  rw [fresh.selected,p.input.selected]
-  cases h : (p.input.query r p.input.rows).run.run src <;>
-    simp_all [Except.toOption,Option.any,beq_iff_eq]
+  apply p.input.accepts_reads r p
+  simpa only [Original.agrees,beq_eq_false_iff_ne.mpr changed,Bool.false_or,View.schedule_eq,
+    Original.accepts,FilePlan.output,Original.write] using allowed
 
 theorem FilterResult.runtime_versions (p : FilterResult src rule)
     (changed : p.raw ≠ p.input.root.named.file.bytes src) : runtimeVersions? p.output true = runtimeVersions? src true :=

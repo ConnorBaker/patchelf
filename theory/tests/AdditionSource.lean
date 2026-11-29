@@ -91,7 +91,7 @@ private theorem ok {x : Except String α} (h : x.toOption = some y) : x = .ok y 
 private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool × PLift (∃ out, Addition.addWithCache? src ns = some out ∧
     OccurrenceErase.remaining src = some (ResolutionNote.state out))) := do
   let o ← Removal.original? src
-  let ⟨(e,_),er⟩ ← ((ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption).attach
+  let ⟨(e,_),er⟩ ← (CacheEdit.residualFor? o true).attach
   let mid := emit src e
   let f ← Removal.original? mid
   let cap ← fromFile mid ns
@@ -104,7 +104,8 @@ private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool 
     if agrees : target = ResolutionNote.state (View.schedule src e) then
       if link : o.rows = f.rows ∧ o.tables = f.tables ∧ o.lines = f.lines ∧ o.root.named.file = f.root.named.file ∧
           o.root.runtime.va = f.root.runtime.va ∧ LoadMapping.agrees o.root.programs f.root.programs then
-        if paid : ResolutionNote.state (View.schedule mid p.input.writes) = ResolutionNote.state mid ∧
+        if paid : (o.supplies Removal.associations p.rows ws ∧ o.supplies Removal.versionRequirements p.rows ws ∧
+            ResolutionNote.state (View.schedule mid p.input.writes) = ResolutionNote.state mid) ∧
             (∀ a ∈ areas, a.stop ≤ src.size) ∧ preserves src areas ws then
           let rawNotes := (ResolutionNote.noteState mid.size).spans mid
           return (preserves mid rawNotes p.input.writes, ⟨by
@@ -112,7 +113,7 @@ private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool 
               link.1 link.2.1 link.2.2.1 link.2.2.2.1 link.2.2.2.2.1 link.2.2.2.2.2 cap.down (by
                 intro q selected
                 cases Option.some.inj (win.symm.trans selected)
-                exact ⟨paid.1,areas,sites,paid.2⟩)
+                exact ⟨paid.1.1,paid.1.2.1,paid.1.2.2,areas,sites,paid.2⟩)
             obtain ⟨out,_,_,_,chosen,_,_,notes,_⟩ := cert
             exact ⟨out,chosen,notes⟩⟩)
         else none

@@ -27,11 +27,12 @@ def answer_ordinal(raw, syms, strs, count):
     return found
 
 
-def fixture(root, bound, runtime, second_flag=None):
+def fixture(root, bound, runtime, second_flag=None, version="PACKAGE_1", build_id=False):
     provider(root, NEW, 79, "OTHER")
-    provider(root, OLD, 31, "PACKAGE_1")
+    provider(root, OLD, 31, version)
     src = root / "requester.so"
     run("cc", "-s", "-nostdlib", "-shared", "-fPIC", "-Wl,--no-as-needed,-rpath,$ORIGIN",
+        *(["-Wl,--build-id=sha1"] if build_id else []),
         *(["-Wl,--spare-dynamic-tags=8"] if second_flag is not None else []),
         "-x", "c", "-", "-L" + str(root), "-lold", "-lnew", "-o", src, input=b"""
         extern int answer(void);
@@ -172,7 +173,71 @@ def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
         previous, listed = file, needed
 
 
+def cached_add(command, root):
+    source = fixture(root, 0, False, version="N", build_id=True)
+    raw = bytearray(source.read_bytes())
+    programs, sections, *_, labels = directory(raw)
+    def section(name):
+        return next(s for s in sections if string(raw, labels+s[0]) == name)
+    dyn = section(b".dynamic")[4]
+    raw[dyn:dyn+16], raw[dyn+32:dyn+48] = raw[dyn+32:dyn+48], raw[dyn:dyn+16]
+    source.write_bytes(raw)
+    built = root / "marked.so"
+    run(command, "--build-resolution-cache", "--output", built, source)
+    raw = bytearray(built.read_bytes())
+    programs, sections, *_, labels = directory(raw)
+    cache = section(b".note.nixos.ldcache")
+    build_note = section(b".note.gnu.build-id")
+    need = section(b".gnu.version_r")[4]
+    head = build_note[4]+16
+    stop = cache[4]+cache[5]
+    assert raw[stop-4:stop] == b"N\0\0\0" and head+16 <= build_note[4]+build_note[5]
+    d = section(b".dynamic")
+    row, = (i for i, (k, _) in enumerate(dynamic(raw, d[4], d[5])) if k == 0x6ffffffe)
+    load, = (p for p in programs if p[0] == 1 and p[2] == 0)
+    assert load[3] == 0 and load[5] == load[6] == stop
+    ph = struct.unpack_from("<Q", raw, 32)[0] + programs.index(load)*struct.unpack_from("<H", raw, 54)[0]
+    aux = need+struct.unpack_from("<I", raw, need+8)[0]
+    raw[head:head+16] = raw[need:need+16]
+    struct.pack_into("<Q", raw, d[4]+16*row+8, head)
+    slot, = (l.split()[0] for l in run("readelf", "-rW", built).stdout.splitlines() if b"JUMP_SLOT" in l and b"answer@N" in l)
+    guest = GUEST.replace("PACKAGE_1", "N")
+    def observe(file, marked, names):
+        b = file.read_bytes()
+        _, ss, *_, labels = directory(b)
+        assert any(string(b, labels+s[0]) == b".note.nixos.ldcache" for s in ss) == marked
+        assert tags(file)[0] == names and binding(file, False)[0] == (b"libold.so", 1, None)
+        live = run(sys.executable, "-B", str(Path(__file__).with_name("cache_build_id.py")), "--live", file).stdout.split()
+        assert live[0] == b"31" and (live[2] != b"-") == marked
+        for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+            run(sys.executable, "-c", guest, file, str(mode), slot)
+        return live[1]  # Original mapped GNU build ID.
+    for at in (stop-4, stop):
+        # One DT_VERNEED auxiliary hash uses the cache's last 'N'. Its neighbor
+        # starts just outside that cache. The named GNU version section stays intact.
+        data = bytearray(raw)
+        data[at:at+16] = raw[aux:aux+16]
+        struct.pack_into("<I", data, head+8, at-head)
+        struct.pack_into("<QQ", data, ph+32, at+16, at+16)
+        source.write_bytes(data)
+        needs = [OLD.encode(), NEW.encode()]
+        build_id = observe(source, True, needs)
+        previous = None
+        for printed in (False, True):
+            output = root / "added.so"
+            result = run(command, *(["--print-needed"] if printed else []), "--add-needed", OLD, "--output", output, source)
+            assert result.stdout == (b"libold.so\nlibnew.so\n" if printed else b"")
+            assert observe(output, False, [OLD.encode(), *needs]) == build_id
+            current = output.read_bytes()
+            assert previous is None or current == previous
+            previous = current
+        run(command, "--build-resolution-cache", "--output", built, output)
+        assert observe(built, True, [OLD.encode(), *needs]) == build_id
+
+
 if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        cached_add(Path(sys.argv[1]).resolve(), Path(tmp))
     for bound, runtime in ((2, False), (NONE, False), (2, True)):
         with TemporaryDirectory() as tmp:
             check(Path(sys.argv[1]).resolve(), Path(tmp), bound, runtime)

@@ -29,10 +29,9 @@ theorem retained_from_trace {mid : ByteArray} {ws : Writes}
 
 abbrev erase? (src : ByteArray) := (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption
 
-def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (RetainedSchedule mid))
-    (eraseWith : ByteArray → Option (Writes × List Area) := erase?) (anyFormat := false) : Option ByteArray := do
-  let o ← Removal.original? src anyFormat
-  let (erase,_) ← eraseWith src
+def invalidateAt? (o : Removal.Original src anyFormat) (schedule : (mid : ByteArray) → Option (RetainedSchedule mid))
+    (erased : Option (Writes × List Area)) : Option ByteArray := do
+  let (erase,_) ← erased
   let mid := emit src erase
   let target ← OccurrenceErase.remaining src
   guard (ResolutionNote.state (View.schedule src erase) = target)
@@ -46,12 +45,17 @@ def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (
   guard (spans.all (·.stop ≤ src.size) && preserves src spans ws)
   return emit src ws
 
-theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedSchedule mid)}
-    (selected : invalidateWith? src schedule eraseWith anyFormat = some out) :
+def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (RetainedSchedule mid))
+    (eraseWith : ByteArray → Option (Writes × List Area) := erase?) (anyFormat := false) : Option ByteArray := do
+  let o ← Removal.original? src anyFormat
+  invalidateAt? o schedule (eraseWith src)
+
+theorem invalidateAt_notes {o : Removal.Original src anyFormat} {schedule : (mid : ByteArray) → Option (RetainedSchedule mid)}
+    (selected : invalidateAt? o schedule erased = some out) :
     OccurrenceErase.remaining src = some (ResolutionNote.state out) := by
-  unfold invalidateWith? at selected
+  unfold invalidateAt? at selected
   simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at selected
-  obtain ⟨_,_,⟨⟨e,_⟩,_,⟨t,orig,⟨_,he,⟨_,_,⟨_,_,⟨ws,_,⟨_,_,⟨_,_,ho⟩⟩⟩⟩⟩⟩⟩⟩⟩ := selected
+  obtain ⟨⟨e,_⟩,_,⟨t,orig,⟨_,he,⟨_,_,⟨_,_,⟨ws,_,⟨_,_,⟨_,_,ho⟩⟩⟩⟩⟩⟩⟩⟩ := selected
   have eq : ResolutionNote.state (View.schedule src e) = t := by
     by_cases bad : ResolutionNote.state (View.schedule src e) = t
     · exact bad
@@ -61,13 +65,20 @@ theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedS
     ws.property.trans (by simpa only [View.schedule_eq] using eq)
   simpa only [emit,List.foldl_append] using orig.trans (congrArg some after.symm)
 
+theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedSchedule mid)}
+    (selected : invalidateWith? src schedule eraseWith anyFormat = some out) :
+    OccurrenceErase.remaining src = some (ResolutionNote.state out) := by
+  obtain ⟨_,_,chosen⟩ := Option.bind_eq_some_iff.mp selected
+  exact invalidateAt_notes chosen
+
 /-- The elected residual fixes each surviving PT_NOTE width. On the prefix domain,
     retaining both origins and shortening the nominal and memory bounds realizes it. -/
-def residualErase? (src : ByteArray) : Option (Writes × List Area) := do
+def residualFor? (o : Removal.Original src) (typed : Bool) : Option (Writes × List Area) := do
   let (ws,held) ← erase? src
   let b ← OccurrenceErase.observe? src
-  let o ← Removal.original? src
   let areas ← Removal.subscribers? src o.root o.rows (targets ws)
+  let areas := if typed then areas ++ (o.requirements o.rows).run.spans src ++
+    (o.query Removal.associations o.rows).run.spans src else areas
   let named := b.named.file
   let ws := ws.map fun (pos,raw) =>
     if pos != named.pos || raw.size != named.len then (pos,raw) else
@@ -89,5 +100,7 @@ def residualErase? (src : ByteArray) : Option (Writes × List Area) := do
   let foreign := (b.sectionTable.2.toList.filter (fun s => s.kind != 8 && s.base != b.named.base)).map (·.file)
   guard (preserves src foreign widths)
   return (ws ++ widths,held)
+
+def residualErase? (src : ByteArray) := do residualFor? (← Removal.original? src) false
 
 end ElfTheory.CacheEdit
