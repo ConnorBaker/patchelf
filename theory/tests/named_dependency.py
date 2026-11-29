@@ -11,11 +11,21 @@ from needed_wire import ENV, run, tags
 
 
 def directory(data):
-    assert data[:6] == b"\x7fELF\x02\x01"  # ELF64 little endian
-    phoff, shoff = struct.unpack_from("<QQ", data, 32)
-    phsize, phnum, shsize, shnum, names = struct.unpack_from("<5H", data, 54)
-    programs = [struct.unpack_from("<II6Q", data, phoff + i * phsize) for i in range(phnum)]
-    sections = [struct.unpack_from("<II4QII2Q", data, shoff + i * shsize) for i in range(shnum)]
+    assert data[:4] == b"\x7fELF" and data[5] == 1
+    if data[4] == 1:  # Normalize ELF32 program headers to ELF64 field order.
+        phoff, shoff = struct.unpack_from("<II", data, 28)
+        phsize, phnum, shsize, shnum, names = struct.unpack_from("<5H", data, 42)
+        programs = [(t, flags, off, va, pa, fs, ms, align)
+                    for t, off, va, pa, fs, ms, flags, align in
+                    (struct.unpack_from("<8I", data, phoff + i * phsize) for i in range(phnum))]
+        section_format = "<10I"
+    else:
+        assert data[4] == 2
+        phoff, shoff = struct.unpack_from("<QQ", data, 32)
+        phsize, phnum, shsize, shnum, names = struct.unpack_from("<5H", data, 54)
+        programs = [struct.unpack_from("<II6Q", data, phoff + i * phsize) for i in range(phnum)]
+        section_format = "<II4QII2Q"
+    sections = [struct.unpack_from(section_format, data, shoff + i * shsize) for i in range(shnum)]
     return programs, sections, shoff, shsize, sections[names][4]
 
 
@@ -25,7 +35,7 @@ def string(data, pos):
 
 def dynamic(data, offset, size):
     fields = []
-    for tag, value in struct.iter_unpack("<QQ", data[offset:offset + size]):
+    for tag, value in struct.iter_unpack("<II" if data[4] == 1 else "<QQ", data[offset:offset + size]):
         if tag == 0:
             return fields
         fields.append((tag, value))
@@ -35,10 +45,16 @@ def dynamic(data, offset, size):
 def needed_names(file):
     data = file.read_bytes()
     programs, sections, _, _, labels = directory(data)
-    named, = (s for s in sections if string(data, labels + s[0]) == b".dynstr")
+    def named_section(name):
+        section, = (s for s in sections if string(data, labels + s[0]) == name)
+        return section
+
+    named = named_section(b".dynstr")
+    named_table = named_section(b".dynamic")
     table, = (s for s in sections if s[1] == 6)  # SHT_DYNAMIC
     linked = sections[table[6]]
-    named_fields = dynamic(data, table[4], table[5])
+    named_fields = dynamic(data, named_table[4], named_table[5])
+    linked_fields = dynamic(data, table[4], table[5])
     segment, = (p for p in programs if p[0] == 2)  # PT_DYNAMIC
     loader_fields = dynamic(data, segment[2], segment[5])
     address, = (v for t, v in loader_fields if t == 5)
@@ -50,7 +66,7 @@ def needed_names(file):
         pool = data[offset:offset + size]
         return [string(pool, index) for tag, index in fields if tag == 1]
 
-    return (needed(named[4], named[5], named_fields), needed(linked[4], linked[5], named_fields),
+    return (needed(named[4], named[5], named_fields), needed(linked[4], linked[5], linked_fields),
             needed(origin, bound, loader_fields))
 
 

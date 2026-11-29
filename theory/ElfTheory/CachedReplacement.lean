@@ -69,10 +69,10 @@ def edit? (src : ByteArray) (sub : substitution) :=
 def filterSchedule? (src mid : ByteArray) (rule : Removal.Filter) : Option (CacheEdit.RetainedSchedule mid) := do
   let names ← roles src
   let aux ← subscribers src
-  let needs ← Removal.runtimeVersions? src
-  let indices ← Removal.symbolAssociations? src
-  guard (roles mid == some names && subscribers mid == some aux && Removal.runtimeVersions? mid == some needs &&
-    Removal.symbolAssociations? mid == some indices)
+  let needs ← Removal.runtimeVersions? src true
+  let indices ← Removal.symbolAssociations? src true
+  guard (roles mid == some names && subscribers mid == some aux && Removal.runtimeVersions? mid true == some needs &&
+    Removal.symbolAssociations? mid true == some indices)
   let p ← Removal.filterPlan? mid rule
   CacheEdit.retained? mid [(p.input.root.named.file.pos,p.raw)]
 
@@ -85,9 +85,9 @@ def remove? (src : ByteArray) (rule : Removal.Filter) : Option ByteArray := do
     | .paths => Removal.filter? src .paths <|> Removal.pathless? src
   | some _ =>
     if let .needed us := rule then
-      let o ← Removal.original? src
+      let o ← Removal.original? src true
       if !o.lines.any (·.any us.contains) then return src
-    CacheEdit.invalidateWith? src (fun mid => filterSchedule? src mid rule) CacheEdit.residualErase?
+    CacheEdit.invalidateWith? src (fun mid => filterSchedule? src mid rule) CacheEdit.residualErase? true
 
 abbrev removePaths? (src : ByteArray) := remove? src .paths
 
@@ -103,10 +103,10 @@ private theorem remove_winner (p : FilterResult src rule) (win : filterPlan? src
   exact ⟨out,by cases rule <;> simp [remove?,Removal.edit?,ResolutionNote.elected_of_inspect free,Except.toOption,hit],done⟩
 
 open Removal in
-theorem remove_from_grant (o : Original src) (g : Grant o rule rs to ds)
+theorem remove_from_grant (o : Original src true) (g : Grant o rule rs to ds)
     (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩) :
     ∃ p out, filterPlan? src rule = some p ∧ p.input = o ∧ remove? src rule = some out ∧
-      p.Published out ∧ runtimeVersions? out = some ds := by
+      p.Published out ∧ runtimeVersions? out true = some ds := by
   obtain ⟨p,win⟩ := g.plan
   obtain ⟨out,hit,done⟩ := remove_winner p win free
   exact ⟨p,out,win,Option.some.inj (p.input.selected.symm.trans o.selected),hit,done,
@@ -114,25 +114,25 @@ theorem remove_from_grant (o : Original src) (g : Grant o rule rs to ds)
 
 open Removal in
 theorem remove_uncached_versions (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩)
-    (h : FilterSource src rule) : ∃ out, remove? src rule = some out ∧ runtimeVersions? out = runtimeVersions? src := by
+    (h : FilterSource src rule) : ∃ out, remove? src rule = some out ∧ runtimeVersions? out true = runtimeVersions? src true := by
   obtain ⟨p,win,_⟩ := h.plan
   obtain ⟨out,hit,done⟩ := remove_winner p win free
   exact ⟨out,hit,done.versions⟩
 
 /-- Filtering needs the original rows, their concrete encoded image, and a frame for
     both writes. Each elected runtime record can refer to the named descriptor. -/
-theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
+theorem remove_from (o : Removal.Original src true) (rule : Removal.Filter)
     (read : ResolutionNote.elected src = .ok ⟨some (some desc),active⟩)
     (changes : match rule with | .needed ns => o.lines.any (·.any ns.contains) = true | .paths => True)
     (erase : Writes) (erased : CacheEdit.residualErase? src = some (erase,ignored))
     (originalNotes : OccurrenceErase.remaining src = some (ResolutionNote.state (View.schedule src erase)))
-    (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
+    (f : Removal.Original (emit src erase) true) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
     (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
-    (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
+    (runtime : o.root.runtime.va = f.root.runtime.va) (format : o.root.f = f.root.f) (machine : o.root.machine = f.root.machine) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
     (names : roles src = some ns) (owners : roles (emit src erase) = some ns)
     (other : subscribers src = some aux) (kept : subscribers (emit src erase) = some aux)
-    (beforeInfo : Removal.symbolAssociations? src = some indices) (afterInfo : Removal.symbolAssociations? (emit src erase) = some indices)
-    (beforeNeed : Removal.runtimeVersions? src = some needs) (afterNeed : Removal.runtimeVersions? (emit src erase) = some needs)
+    (beforeInfo : Removal.symbolAssociations? src true = some indices) (afterInfo : Removal.symbolAssociations? (emit src erase) true = some indices)
+    (beforeNeed : Removal.runtimeVersions? src true = some needs) (afterNeed : Removal.runtimeVersions? (emit src erase) true = some needs)
     (cap : Removal.FilterSource (emit src erase) rule)
     (ws : Writes) (image : ws = [(f.root.named.file.pos,(f.filterImage rule).bytes)])
     (noteFrame : let mid := emit src erase; let trace := (ResolutionNote.noteState mid.size).spans mid
@@ -142,7 +142,7 @@ theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
     let out := emit src (erase ++ ws)
     remove? src rule = some out ∧ OccurrenceErase.remaining src = some (ResolutionNote.state out) ∧
     (∀ a ∈ areas, a.bytes out = a.bytes src) ∧
-    ∃ rs, Removal.observe out = some (rs,rule.lines o.lines) ∧
+    ∃ rs, Removal.observe out true = some (rs,rule.lines o.lines) ∧
       rs.dropLast = o.survivors rule := by
   obtain ⟨p,choice,raw,order⟩ := cap.plan
   have same := Option.some.inj (p.input.selected.symm.trans f.selected)
@@ -152,7 +152,7 @@ theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
   obtain ⟨h,hws⟩ := CacheEdit.retained_from_trace (emitted ▸ p.capture.1) noteFrame.1 noteFrame.2
   have chosen : filterSchedule? src (emit src erase) rule = some ⟨ws,h⟩ := by
     simp [filterSchedule?,names,owners,other,kept,beforeNeed,afterNeed,beforeInfo,afterInfo,choice,writes,hws,guard]
-  have joined : CacheEdit.invalidateWith? src (filterSchedule? src · rule) CacheEdit.residualErase? =
+  have joined : CacheEdit.invalidateWith? src (filterSchedule? src · rule) CacheEdit.residualErase? true =
       some (emit src (erase ++ ws)) := by
     simp [CacheEdit.invalidateWith?,o.selected,erased,originalNotes,f.selected,chosen,sites,frame,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
@@ -167,7 +167,12 @@ theorem remove_from (o : Removal.Original src) (rule : Removal.Filter)
       simpa [remove?,read,Except.toOption,o.selected,live] using joined
   · have both : emit src (erase ++ ws) = p.output := (List.foldl_append ..).trans emitted
     rw [both,p.realizes.2.2.1,p.wanted,same,lines]
-  · simpa only [same,Removal.Original.survivors,rows,tables] using order
+  · rw [same] at order
+    rw [order]
+    unfold Removal.Original.survivors
+    have address : o.root.addressed = f.root.addressed := by
+      simp only [Removal.Roots.addressed,format,machine,runtime]
+    rw [address,rows,tables]
 
 /-- Any prior public choice retaining the original note interpretation still wins. -/
 theorem uncached (free : ResolutionNote.marked src = false)

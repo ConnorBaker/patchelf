@@ -30,13 +30,13 @@ theorem retained_from_trace {mid : ByteArray} {ws : Writes}
 abbrev erase? (src : ByteArray) := (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption
 
 def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (RetainedSchedule mid))
-    (eraseWith : ByteArray → Option (Writes × List Area) := erase?) : Option ByteArray := do
-  let o ← Removal.original? src
+    (eraseWith : ByteArray → Option (Writes × List Area) := erase?) (anyFormat := false) : Option ByteArray := do
+  let o ← Removal.original? src anyFormat
   let (erase,_) ← eraseWith src
   let mid := emit src erase
   let target ← OccurrenceErase.remaining src
   guard (ResolutionNote.state (View.schedule src erase) = target)
-  let f ← Removal.original? mid
+  let f ← Removal.original? mid anyFormat
   guard (o.rows == f.rows && o.tables == f.tables && o.lines == f.lines &&
     o.root.named.file == f.root.named.file && o.root.runtime.va == f.root.runtime.va &&
     LoadMapping.agrees o.root.programs f.root.programs)
@@ -47,7 +47,7 @@ def invalidateWith? (src : ByteArray) (schedule : (mid : ByteArray) → Option (
   return emit src ws
 
 theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedSchedule mid)}
-    (selected : invalidateWith? src schedule eraseWith = some out) :
+    (selected : invalidateWith? src schedule eraseWith anyFormat = some out) :
     OccurrenceErase.remaining src = some (ResolutionNote.state out) := by
   unfold invalidateWith? at selected
   simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at selected

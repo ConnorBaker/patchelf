@@ -1,6 +1,7 @@
 import Editor.Linkage
 import ElfTheory.LoadMapping
-import ElfTheory.Removal
+import ElfTheory.RemovalNames
+import ElfTheory.PoolUses
 
 namespace ElfTheory.FirstPathO32
 open Editor Editor.Header Dynamic.Linkage
@@ -30,8 +31,8 @@ private def jumps? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Ro
 
 /-- Original cells whose initial values the GOT, lazy PLT, debugger and
     declared-object readers require through the proposed LOAD extension. -/
-def protect? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps : Array Entry)
-    (targets : List Area) : Option (List Area) := do
+def support? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps : Array Entry)
+    (targets : List Area) : Option (List Area × List Area) := do
   guard (g.machine == 8 && g.pages.contains 4096 && g.pages.all (compatible ps))
   let value := fun t => unique (NeededRead.values rows t) "missing or duplicate dynamic table tag"
   let symVA ← (value 6).toOption
@@ -50,6 +51,9 @@ def protect? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps
   let writes ← LoadMapping.originalFiles? src g.programs g.pages got.destinations 6
   let inputs := g.named.file :: (g.sections.toList.filter (fun s => s.kind != 1 && s.kind != 8)).map (·.file)
   guard (writes.all fun w => (jumpBytes ++ inputs).all (!w.overlaps ·))
-  return (symFile :: jumpBytes ++ reads ++ writes).eraseDups
+  return ((symFile :: jumpBytes ++ reads ++ writes).eraseDups,got.destinations)
+
+def protect? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps : Array Entry) (targets : List Area) :=
+  Prod.fst <$> support? src g rows ps targets
 
 end ElfTheory.FirstPathO32

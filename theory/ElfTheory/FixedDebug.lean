@@ -1,4 +1,4 @@
-import ElfTheory.FirstPathO32
+import ElfTheory.Removal
 
 namespace ElfTheory.FixedDebug
 open Editor Header ElfTheory

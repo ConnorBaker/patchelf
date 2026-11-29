@@ -3,7 +3,21 @@ import ElfTheory.DynamicRows
 import ElfTheory.Spelling
 
 namespace ElfTheory.Removal
-open Editor.Dynamic
+open Editor Editor.Header Editor.Dynamic
+abbrev Row := WordRow
+
+structure Roots where
+  f : Format
+  machine : Nat
+  programs : Array Entry
+  sections : Array Entry
+  runtime : Entry
+  named : Entry
+  strings : Area
+  linked : Area
+  pages : List Nat
+  contained : named.file.pos = runtime.file.pos ∧ named.file.len ≤ runtime.file.len
+
 
 def key (rs : List WordRow) := rs.filter fun r => r.1 == 5 || r.1 == 10
 
