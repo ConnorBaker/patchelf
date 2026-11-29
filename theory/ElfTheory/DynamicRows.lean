@@ -67,20 +67,6 @@ theorem write_reads (f : Format) (table : ByteArray) (live : List WordRow) (term
     simpa [write,after,s] using cell
   · simpa [write,after,s] using reads live.length (by simp [after])
 
-private def choose (keep : WordRow → Option Bool) (xs : List WordRow) :=
-  xs.filterMapM fun r => (keep r).map fun yes => if yes then some r else none
-
-private theorem choose_spec (keep : WordRow → Option Bool) (xs : List WordRow) :
-    choose keep xs = if xs.all (fun r => (keep r).isSome) then
-      some (xs.filter fun r => keep r == some true) else none := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    simp only [choose] at ih ⊢
-    cases h : keep x with
-    | none => simp [List.filterMapM_cons,h]
-    | some b => cases b <;> cases tail : xs.all (fun r => (keep r).isSome) <;> simp [List.filterMapM_cons,h,ih,tail] <;> simp [h,tail]
-
 abbrev accepts (xs : List WordRow) (keep : WordRow → Option Bool) :=
   xs.dropLast.all fun r => (keep r).isSome
 
@@ -91,42 +77,36 @@ def image (f : Format) (table : ByteArray) (xs active : List WordRow) : Plan :=
   let after := active ++ [ending xs active.length]
   ⟨after,write f table after⟩
 
-def select? (f : Format) (table : ByteArray) (keep : WordRow → Option Bool) (xs : List WordRow) :=
-  (choose keep xs.dropLast).map (image f table xs)
+abbrev Fits (f : Format) (r : WordRow) :=
+  r.1 ≠ 0 ∧ r.1 < 256^f.width ∧ r.2 < 256^f.width
 
-theorem select_of_accepts {table : ByteArray} (total : accepts xs keep = true) :
-    select? f table keep xs = some (image f table xs (xs.dropLast.filter (fun r => keep r == some true))) := by
-  simp only [select?,choose_spec,ite_eq_left total,Option.map_some]
+theorem fits_of_source {table : ByteArray} (read : scan f table = .ok xs) (m : r ∈ xs.dropLast) : Fits f r := by
+  obtain ⟨live,term,rfl,_,active,original⟩ := scanned read
+  simp only [List.dropLast_concat] at m
+  obtain ⟨i,h,rfl⟩ := List.mem_iff_getElem.mp (List.mem_append_left [(0,term)] m)
+  exact ⟨active _ m,Named.cellAt_bounded (original i h)⟩
 
-theorem select_iff {table : ByteArray} : (select? f table keep xs).isSome ↔ accepts xs keep = true := by
-  unfold accepts
-  cases h : xs.dropLast.all (fun r => (keep r).isSome) <;> simp [select?,choose_spec,h]
+theorem image_of_values {table : ByteArray} {rs : List WordRow} (read : scan f table = .ok xs)
+    (fits : ∀ r ∈ rs, Fits f r) (len : rs.length ≤ xs.dropLast.length) :
+    let p := image f table xs rs
+    p.bytes.size = table.size ∧ scan f p.bytes = .ok p.after := by
+  obtain ⟨live,term,rfl,room,_,original⟩ := scanned read
+  simp only [List.dropLast_concat] at len
+  let xs := live ++ [(0,term)]
+  have fit : rs.length < xs.length := by simpa [xs] using Nat.lt_succ_of_le len
+  have bound := (Named.cellAt_bounded (original rs.length fit)).2
+  apply write_reads f table rs ((xs[rs.length]?.getD (0,0)).2)
+    (fun r m => (fits r m).1) (Nat.lt_of_le_of_lt len room)
+  intro r mem
+  obtain m | stop := List.mem_append.mp mem
+  · exact (fits r m).2
+  · obtain rfl := List.mem_singleton.mp stop
+    exact ⟨Nat.pow_pos (by decide),by simpa [fit] using bound⟩
 
-theorem select_reads {table : ByteArray} (read : scan f table = .ok xs) (h : select? f table keep xs = some p) :
-    scan f p.bytes = .ok p.after ∧ p.bytes.size = table.size ∧
-    p.after.dropLast = xs.dropLast.filter (fun r => keep r == some true) := by
-  obtain ⟨active,term,shape,room,live,original⟩ := scanned read
-  subst xs
-  simp only [select?,List.dropLast_concat,choose_spec] at h
-  split at h <;> simp at h
-  subst p
-  let xs := active ++ [(0,term)]
-  let kept := active.filter (fun r => keep r == some true)
-  let stop := ending xs kept.length
-  have bound (r : WordRow) (mem : r ∈ xs) : r.1 < 256^f.width ∧ r.2 < 256^f.width := by
-    obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp mem
-    exact Named.cellAt_bounded (eq ▸ original i hi)
-  have termFits : stop.2 < 256^f.width := by
-    have inside : kept.length < xs.length := by simpa [xs,kept] using Nat.lt_succ_of_le (List.length_filter_le (fun r => keep r == some true) active)
-    simpa [stop,ending,inside] using (bound xs[kept.length] (List.getElem_mem ..)).2
-  obtain ⟨size,reads⟩ := write_reads f table kept stop.2
-    (fun r hr => live r (List.mem_filter.mp hr).1)
-    (Nat.lt_of_le_of_lt (List.length_filter_le ..) room) (by
-      intro r hr
-      obtain mem | last := List.mem_append.mp hr
-      · exact bound _ (List.mem_append_left _ (List.mem_filter.mp mem).1)
-      · obtain rfl := List.mem_singleton.mp last
-        exact ⟨Nat.pow_pos (by decide),termFits⟩)
-  exact ⟨reads,size,by simp [image]⟩
+theorem image_of_source {table : ByteArray} {rs : List WordRow} (read : scan f table = .ok xs)
+    (members : ∀ r ∈ rs, r ∈ xs.dropLast) (len : rs.length ≤ xs.dropLast.length) :
+    let p := image f table xs rs
+    p.bytes.size = table.size ∧ scan f p.bytes = .ok p.after :=
+  image_of_values read (fun r h => fits_of_source read (members r h)) len
 
 end ElfTheory.DynamicRows

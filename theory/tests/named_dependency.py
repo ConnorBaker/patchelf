@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from needed_wire import ENV, run
+from needed_version import NEW, OLD, build, provider
+from needed_wire import ENV, run, tags
 
 
 def directory(data):
@@ -31,7 +32,7 @@ def dynamic(data, offset, size):
     raise AssertionError("unterminated DYNAMIC")
 
 
-def readings(file):
+def needed_names(file):
     data = file.read_bytes()
     programs, sections, _, _, labels = directory(data)
     named, = (s for s in sections if string(data, labels + s[0]) == b".dynstr")
@@ -46,11 +47,17 @@ def readings(file):
     origin = load[2] + address - load[3]
 
     def needed(offset, size, fields):
-        index, = (v for t, v in fields if t == 1)
-        return string(data[offset:offset + size], index)
+        pool = data[offset:offset + size]
+        return [string(pool, index) for tag, index in fields if tag == 1]
 
     return (needed(named[4], named[5], named_fields), needed(linked[4], linked[5], named_fields),
             needed(origin, bound, loader_fields))
+
+
+def readings(file):
+    names = needed_names(file)
+    assert all(len(view) == 1 for view in names)
+    return tuple(view[0] for view in names)
 
 
 def fixtures(root, runpath="$ORIGIN"):
@@ -230,10 +237,90 @@ print(c.c_ubyte.from_address(info[1] + address).value)"""
     assert missing.returncode != 0 and b"x: cannot open shared object file" in missing.stderr
 
 
+def versioned_removal(editor, root):
+    """The mapped version-name index aliases the first DYNAMIC tag or has separate backing."""
+    seed = build(root, version="call").read_bytes()
+    provider(root, NEW, 79, "UNRELATED")  # Only libold.so can supply answer@call.
+    programs, sections, *_ = directory(seed)
+    dyn, = [s for s in sections if s[1] == 6]
+    sym, = [s for s in sections if s[1] == 11]
+    need, = [s[4] for s in sections if s[1] == 0x6ffffffe]
+    strings, length = sections[dyn[6]][4:6]
+    old_pool = seed[strings:strings + length]
+    table = dyn[4]
+    i, = [i for i, p in enumerate(programs) if p[0] == 1 and p[2] == table]
+    _, _, off, va, pa, size, mem, _ = programs[i]
+    ph = struct.unpack_from("<Q", seed, 32)[0] + i * struct.unpack_from("<H", seed, 54)[0]
+    original = dynamic(seed, table, dyn[5])
+    assert [tag for tag, _ in original[:2]] == [1, 29]
+    assert off >= 96 and not any(seed[off-96:off]) and 16 * (len(original) + 2) <= dyn[5]
+    names = [NEW.encode(), OLD.encode(), b"$ORIGIN", b"call", b"answer"]
+    src, dst, following = (root / name for name in ("client.so", "published.so", "following.so"))
+
+    def call(file):
+        guest = "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).call())"
+        env = ENV | {"LD_LIBRARY_PATH": str(root)}
+        return subprocess.check_output([sys.executable, "-c", guest, file], env=env)
+
+    def observe(file, needed, path):
+        assert tags(file)[0] == needed
+        data = file.read_bytes()
+        segment, = [p for p in directory(data)[0] if p[0] == 2]
+        assert [t for t, _ in dynamic(data, segment[2], segment[5]) if t in (15, 29)] == path
+        assert call(file) == b"31\n"
+
+    for path_first in (False, True):
+        # The active first tag is also a valid vna_name index, 29 or 1.
+        ordered = names if path_first else names[3:] + names[:3]
+        pool = b"\0" + b"\0".join(ordered) + b"\0"
+        def index(name):
+            return pool.index(name + b"\0")
+        assert len(pool) == len(old_pool) and index(b"call") == (29 if path_first else 1)
+        wire = bytearray(seed)
+        wire[strings:strings + length] = pool
+        for word in range(sym[4], sym[4] + sym[5], sym[9]):
+            old_index, = struct.unpack_from("<I", seed, word)
+            struct.pack_into("<I", wire, word, index(string(old_pool, old_index)) if old_index else 0)
+        # Extend the data LOAD over checked padding. Build a mapped Verneed with two
+        # equivalent Vernaux records. Only the second record shares its index with a tag.
+        struct.pack_into("<5Q", wire, ph + 8, off - 96, va - 96, pa - 96, size + 96, mem + 96)
+        head = table - 80
+        struct.pack_into("<I", wire, need + 4, index(OLD.encode()))
+        struct.pack_into("<I", wire, need + 24, index(b"call"))
+        wire[head:head+16] = wire[need:need+16]
+        for aux in (table - 32, table - 8):
+            wire[aux:aux+16] = wire[need+16:need+32]
+        needed, search = (1, index(NEW.encode())), (29, index(b"$ORIGIN"))
+        rows = [search, needed] if path_first else [needed, search]
+        rows += [(1, index(OLD.encode()))] + original[2:] + [(0, 0)]
+        for n, (tag, val) in enumerate(rows):
+            struct.pack_into("<QQ", wire, table + 16*n, tag, va - 80 if tag == 0x6ffffffe else val)
+
+        remove_lib, remove_path = ["--remove-needed", NEW], ["--remove-rpath"]
+        first, second = (remove_path, remove_lib) if path_first else (remove_lib, remove_path)
+        before = [NEW.encode(), OLD.encode()]
+        kept = before if path_first else [OLD.encode()]
+        for aux_offset in (48, 72):
+            struct.pack_into("<I", wire, head + 8, aux_offset)
+            src.write_bytes(wire)
+            observe(src, before, [29])
+            dst.unlink(missing_ok=True)
+            following.unlink(missing_ok=True)
+            result = run(editor, "--print-rpath", "--print-needed", *first, "--output", dst, src)
+            assert result.stdout.splitlines() == [b"$ORIGIN", *before]
+            observe(dst, kept, [] if path_first else [29])
+            result = run(editor, "--print-needed", *second, "--output", following, dst)
+            assert result.stdout.splitlines() == kept
+            observe(following, [OLD.encode()], [])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", type=Path)
-    parser.add_argument("--released-name", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--released-name", dest="test", action="store_const", const=released_name)
+    modes.add_argument("--versioned-removal", dest="test", action="store_const", const=versioned_removal)
+    parser.set_defaults(test=check)
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
-        (released_name if args.released_name else check)(args.command.resolve(), Path(tmp))
+        args.test(args.command.resolve(), Path(tmp))

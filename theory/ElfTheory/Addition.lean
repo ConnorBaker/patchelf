@@ -116,32 +116,6 @@ def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
   let slots := (live.zipIdx.filter fun (r,_) => r.1 == s.tag).map Prod.snd
   fun j => o.root.named.file.pos + (2*(slots[j]?.getD (live.length+(j-slots.length)))+1)*o.root.f.width
 
-private def encoded (name : ByteArray) : Option ByteArray :=
-  if 0 ∈ name.data then none else some (name.push 0)
-
-private def hasSpelling (t : ByteArray) (wire : Option ByteArray) (i : Nat) :=
-  wire.any fun bytes => t.extract i (i+bytes.size) == bytes
-
-private theorem matches_iff : hasSpelling t (encoded n) i ↔ Indirect.spelling t i = some n := by
-  rw [Spelling.table_iff]
-  by_cases h : 0 ∈ n.data <;> simp [hasSpelling,encoded,h]
-
-/-- Which representations of this resident operand respect its original subscribers? -/
-def wordFits (src : ByteArray) (held : List Area) (f : Format) (pos i : Nat) :=
-  i < f.limit && pos+f.width ≤ src.size && preserves src held [f.putWord pos 0 i]
-
-def resident? (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
-  let limit := (tables.headD .empty).size
-  let views := tables.map fun t => (t,encoded (want t))
-  ((f.read src pos f.width).toOption.toList ++ List.range limit).find? fun i =>
-    i < limit && views.all (fun (t,wire) => hasSpelling t wire i) && wordFits src held f pos i
-
-theorem resident_iff : (resident? src held f pos tables want).isSome ↔
-    ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held f pos i := by
-  simp only [resident?,List.find?_isSome,List.mem_append,List.mem_range,Bool.and_eq_true,
-    decide_eq_true_eq,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff]
-  grind
-
 /-- A retained source index or a requested literal. The file entry requires each
     original selected index to decode in every participating bounded pool. -/
 abbrev Goal := Nat ⊕ ByteArray
@@ -158,9 +132,7 @@ def assign (src : ByteArray) (held : List Area) (f : Format) (word : Nat → Nat
     let ⟨i,hit⟩ ← (resident? src held f (word j) ts (meaning · g)).attach
     let ⟨is,rest⟩ ← assign src held f word ts (j+1) gs
     return ⟨i :: is,by
-      have ok := List.find?_some hit
-      simp only [Bool.and_eq_true,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff] at ok
-      intro t m; simp [List.mapM_cons,ok.1.2 t m,rest t m]⟩
+      intro t m; simp [List.mapM_cons,resident_reads hit t m,rest t m]⟩
 
 /-- Source witnesses suffice to obtain indices with their per-table meanings.
     The file entry supplies the row addresses and licenses their joint serialization. -/

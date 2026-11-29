@@ -1,9 +1,11 @@
 import ElfTheory.DynamicRows
+import ElfTheory.LoadMapping
 import ElfTheory.RemovalNames
 import ElfTheory.PoolUses
 import ElfTheory.RelocationTargets
 import Editor.DynamicStartup
 import Editor.Frame
+import Editor.Window
 import Editor.ResolutionView
 
 namespace ElfTheory.Removal
@@ -126,6 +128,73 @@ def Original.support? (o : Original src) (after : List Row) (raw : ByteArray) (u
 
 private abbrev Original.write (o : Original src anyFormat) (raw : ByteArray) : Writes := [(o.root.named.file.pos,raw)]
 
+/-- Interpret a virtual-address reading at the original effective LOADs. Each field
+    must be file-backed in every enrolled page world, including reads across records. -/
+private def atLoad (size : Nat) (ps : Array Entry) (page : Nat) : Query (Except String α) → Reading α
+  | .done r => liftExcept r
+  | .bytes a k => do
+    let some pieces := LoadMapping.originalAreas? size ps [page] [a] | throw "unbacked runtime version field"
+    let b ← pieces.foldlM (fun b p => (b ++ ·) <$> fetch p) ByteArray.empty
+    atLoad size ps page (k b)
+
+inductive VersionDemand where
+  | owner (provider : ByteArray)
+  | version (name : ByteArray) (hash : Nat) (weak : Bool) (other : Nat)
+deriving DecidableEq
+
+/-- Ordered owners and auxiliary requirements. GNU ld.so follows the successor
+    links. The bounded domain also requires those links to agree with the counts. -/
+def Original.requirements (o : Original src) (rows : List Row) : Reading (List (Nat × List VersionDemand)) := do
+  let vs := NeededRead.values rows
+  if (vs 0x6ffffffe).isEmpty then return []
+  let va ← single (vs 0x6ffffffe)
+  let count ← single (vs 0x6fffffff)
+  unless count ≤ src.size / 16 do throw "invalid runtime version count"
+  let f := o.root.f
+  let pool := o.tables.getLastD .empty
+  let demand : Reading (List VersionDemand) := do
+    let words ← Editor.Versions.wordQuery f f.limit va (f.limit-va) count false
+    words.mapM fun (owner,word,index) => do
+      let name ← liftExcept (Editor.StringPool.lookup pool index)
+      if owner then return .owner name
+      return .version name (← field f (word-8) 4) ((← field f (word-4) 2) &&& 2 != 0)
+        (← field f (word-2) 2)
+  o.root.pages.mapM fun page => return (page,← atLoad src.size o.root.programs page demand.run)
+
+def runtimeVersions? (src : ByteArray) := do
+  let o ← original? src
+  (o.requirements o.rows).run.run src |>.toOption
+
+/-- The original query and the query following the chosen rows see the same
+    version requirements. Equivalent spellings may use different indices. -/
+def Original.versionsAllow (o : Original src) (p : DynamicRows.Plan) : Bool :=
+  p.bytes == o.root.named.file.bytes src || ((o.requirements o.rows).run.run src).toOption.any fun old =>
+    ((o.requirements p.after).run.run (View.schedule src (o.write p.bytes))).toOption == some old
+
+theorem Original.requirements_sameRoots (o : Original src) (new : List Row)
+    (addr : NeededRead.values new 0x6ffffffe = NeededRead.values o.rows 0x6ffffffe)
+    (count : NeededRead.values new 0x6fffffff = NeededRead.values o.rows 0x6fffffff) :
+    o.requirements new = o.requirements o.rows := by
+  simp only [Original.requirements,addr,count]
+
+/-- Equivalent GNU roots may follow different original bytes. Only the second
+    query's reached fields must survive the write for it to transport. -/
+theorem Original.versionsAllow_of_original (o : Original src) (p : DynamicRows.Plan)
+    (old : (o.requirements o.rows).run.run src = .ok ds)
+    (new : (o.requirements p.after).run.run src = .ok ds)
+    (paid : preserves src ((o.requirements p.after).run.spans src) (o.write p.bytes))
+    (bounds : ∀ a ∈ (o.requirements p.after).run.spans src, a.stop ≤ src.size) : o.versionsAllow p = true := by
+  have kept := (o.requirements p.after).run.locality src (emit src (o.write p.bytes)) fun a h =>
+    OldStorage.emit_keeps _ _ _ _ paid h (bounds a h)
+  simp [Original.versionsAllow,View.schedule_eq,old,kept.trans new,Except.toOption]
+
+theorem Original.versionsAllow_of_frame (o : Original src) (p : DynamicRows.Plan)
+    (sameRoots : o.requirements p.after = o.requirements o.rows)
+    (read : (o.requirements o.rows).run.run src = .ok old)
+    (paid : preserves src ((o.requirements o.rows).run.spans src) (o.write p.bytes))
+    (bound : ∀ a ∈ (o.requirements o.rows).run.spans src, a.stop ≤ src.size) : o.versionsAllow p = true :=
+  o.versionsAllow_of_original p read (sameRoots ▸ read) (sameRoots ▸ paid) (sameRoots ▸ bound)
+
 def licensed (o : Original src anyFormat) (raw : ByteArray) (extra : List Area) : Bool :=
   let held := o.routing ++ extra
   raw.size == o.root.named.file.len && o.root.named.file.stop ≤ src.size &&
@@ -203,38 +272,44 @@ def Filter.lines (rule : Filter) (ns : List (List ByteArray)) :=
   | .needed us => filteredLines ns us
   | .paths => ns
 
-private theorem Filter.names {f : Format} {old new : List Row} {b c : ByteArray} {ts ns : List _} (rule : Filter)
-    (start : DynamicRows.scan f b = .ok old) (finish : DynamicRows.scan f c = .ok new)
-    (names : Removal.names ts old = some ns) (votes : DynamicRows.accepts old (rule.vote ts))
-    (rows : new.dropLast = old.dropLast.filter (fun r => rule.vote ts r == some true)) :
-    key new = key old ∧ Removal.names ts new = some (rule.lines ns) := by
-  cases rule with
-  | needed us => exact selected_names start finish names votes rows
-  | paths =>
-    obtain ⟨xs,t,rfl,_⟩ := Dynamic.scanned start
-    obtain ⟨ys,u,rfl,_⟩ := Dynamic.scanned finish
-    simp only [List.dropLast_concat] at rows
-    subst ys
-    have kept : NeededRead.values (xs.filter (fun r => Filter.paths.vote ts r == some true)) 1 = NeededRead.values xs 1 := by
-      unfold NeededRead.values
-      rw [List.filterMap_filter]
-      congr 1
-      funext r
-      by_cases tag : r.1 = 1 <;> simp [vote,tag]
-    constructor
-    · simp only [key,List.filter_append,List.filter_filter]
-      congr 1
-      apply congrArg (List.filter · xs)
-      funext r
-      by_cases tag : r.1 = 5 ∨ r.1 = 10
-      · rcases tag with h | h <;> simp [h,Filter.vote]
-      · simp_all
-    · simp [NeededRead.values] at kept
-      simpa [Removal.names,roleNames,Filter.lines,NeededRead.values,kept] using names
+abbrev Filter.isPath : Filter → Bool | .paths => true | _ => false
+
+def Filter.originalMarked (rule : Filter) (ts : List ByteArray) (rows : List Row) : Option (List (List (Option Nat × ByteArray))) := do
+  let old ← markedNames ts rows
+  return match rule with
+    | .needed us => old.map fun g => List.filter (fun (_,n) => !us.contains n) g
+    | .paths => old
+
+def Original.survivors (o : Original src) (rule : Filter) :=
+  let xs := o.rows.dropLast
+  compact xs (xs.map fun r => if rule.vote o.tables r == some true then some r else none)
+
+def Original.filterImage (o : Original src) (rule : Filter) :=
+  DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows (o.survivors rule)
 
 structure FilterResult (src : ByteArray) (rule : Filter) extends FilePlan src where
-  filtered : after.dropLast = input.rows.dropLast.filter (fun r => rule.vote input.tables r == some true)
+  retained : otherRows false after = otherRows rule.isPath input.rows
+  flags : markedNames input.tables after = rule.originalMarked input.tables input.rows
   wanted : lines = rule.lines input.lines
+  versionFit : input.versionsAllow ⟨after,raw⟩
+
+theorem FilePlan.runtime_versions_of_allow (p : FilePlan src unmarked)
+    (allowed : p.input.versionsAllow ⟨p.after,p.raw⟩)
+    (changed : p.raw ≠ p.input.root.named.file.bytes src) : runtimeVersions? p.output = runtimeVersions? src := by
+  obtain ⟨size,⟨fresh,roots,rows,tables,_⟩,_⟩ := p.capture
+  have same : fresh.requirements fresh.rows = p.input.requirements p.after := by
+    simp only [Original.requirements,roots,rows,tables,size]
+  simp only [Original.versionsAllow,beq_eq_false_iff_ne.mpr changed,Bool.false_or,View.schedule_eq] at allowed
+  change ((p.input.requirements p.input.rows).run.run src).toOption.any
+    (fun old => ((p.input.requirements p.after).run.run p.output).toOption == some old) = true at allowed
+  unfold runtimeVersions?
+  rw [fresh.selected,p.input.selected]
+  cases h : (p.input.requirements p.input.rows).run.run src <;>
+    simp_all [Except.toOption,Option.any,beq_iff_eq]
+
+theorem FilterResult.runtime_versions (p : FilterResult src rule)
+    (changed : p.raw ≠ p.input.root.named.file.bytes src) : runtimeVersions? p.output = runtimeVersions? src :=
+  p.toFilePlan.runtime_versions_of_allow p.versionFit changed
 
 abbrev Result (src : ByteArray) (unwanted : List ByteArray) := FilterResult src (.needed unwanted)
 
@@ -248,49 +323,168 @@ def Original.place? (o : Original src) (after : List Row) (raw : ByteArray)
     return ⟨⟨o,raw,after,encoded,keys,desired,reads,extra,allowed,checked⟩,rfl,rfl,rfl,rfl⟩
   else none
 
+@[simp] private theorem unchanged_root (r : Row) : redirect none r = r := by
+  obtain ⟨t,x⟩ := r; simp [redirect]
+
+/-- These are equations on the proposed rows and original string tables, before any file is written. -/
+def Original.rowsOK (o : Original src) (rule : Filter) (p : DynamicRows.Plan) : Prop :=
+  key p.after = key o.rows ∧ names o.tables p.after = some (rule.lines o.lines) ∧
+    otherRows false p.after = otherRows rule.isPath o.rows ∧
+    markedNames o.tables p.after = rule.originalMarked o.tables o.rows
+
+instance (o : Original src) (rule : Filter) (p : DynamicRows.Plan) : Decidable (o.rowsOK rule p) := by
+  unfold Original.rowsOK; infer_instance
+
+abbrev Original.proposal (o : Original src) (rs : List Row) (to : Option Nat) :=
+  DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows (rs.map (redirect to))
+
+/-- One file constructor for both operands. Original consumers determine the
+    resulting names, modifier associations and intact sequence of other occurrences. -/
+def Original.assemble? (o : Original src) (rule : Filter) (rs : List Row) (to : Option Nat) : Option (FilterResult src rule) := do
+  let live := rs.map (redirect to)
+  let p := DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows live
+  if !to.isNone then
+    let old ← (o.requirements o.rows).run.run src |>.toOption
+    guard (((o.requirements p.after).run.run src).toOption == some old)
+  if valid : (∀ r ∈ live, DynamicRows.Fits o.root.f r) ∧ live.length ≤ o.rows.dropLast.length then
+    if versions : o.versionsAllow p then
+      if reads : o.rowsOK rule p then
+        have wire := (DynamicRows.image_of_values o.scan valid.1 valid.2).2
+        let ⟨file,input,after,lines,raw⟩ ← o.place? p.after p.bytes wire _ reads.1 reads.2.1
+        return ⟨file,by simpa only [input,after] using reads.2.2.1,
+          by simpa only [input,after] using reads.2.2.2,by simpa only [input] using lines,
+          by simpa only [input,after,raw] using versions⟩
+      else none
+    else none
+  else none
+
+/-- Solve one spelling column per retained dependency. Each window of old
+    dependency sites supplies a representation for the whole ordered sequence. -/
+def Original.residents (o : Original src) (rule : Filter) : List (List Row) := Id.run do
+  let .needed us := rule | return []
+  let goals := o.tables.zip (filteredLines o.lines us)
+  let count := (goals.head?.map (·.2.length)).getD 0
+  if count == 0 || !goals.all (fun g => g.2.length == count) then return []
+  let some owners := subscribers? src o.root o.rows [o.root.named.file] | return []
+  let xs := o.rows.dropLast
+  let sites := (xs.zipIdx.filter (·.1.1 == 1)).map Prod.snd
+  let roster (is : List (Nat × Nat)) := compact xs (xs.zipIdx.map fun (r,j) =>
+    if r.1 == 1 then (is.lookup j).map (1,·) else some r)
+  return (List.range (sites.length+1-count)).filterMap fun start => do
+    let chosen := (sites.drop start).take count
+    let shape := roster (chosen.map (·,0))
+    let places := (shape.zipIdx.filter (·.1.1 == 1)).map Prod.snd
+    let indices ← places.zipIdx.mapM fun (pos,k) => Addition.resident? src (o.routing ++ owners)
+      o.root.f (o.root.named.file.pos+(2*pos+1)*o.root.f.width) o.tables
+      (fun t => ((goals.lookup t).getD [])[k]?.getD .empty)
+    return roster (chosen.zip indices)
+
 def filterPlan? (src : ByteArray) (rule : Filter) : Option (FilterResult src rule) := do
   let o ← original? src
-  let ⟨p,built⟩ ← (DynamicRows.select? o.root.f (o.root.named.file.bytes src) (rule.vote o.tables) o.rows).attach
-  have ⟨encoded,_,filtered⟩ := DynamicRows.select_reads o.scan built
-  have total := (DynamicRows.select_iff (f := o.root.f) (table := o.root.named.file.bytes src)
-    (keep := rule.vote o.tables) (xs := o.rows)).mp (Option.isSome_of_eq_some built)
-  have facts := rule.names o.scan encoded o.nameRead total filtered
-  let ⟨file,input,after,lines,_⟩ ← o.place? p.after p.bytes encoded (rule.lines o.lines) facts.1 facts.2
-  return ⟨file,by simpa only [input,after] using filtered,by simpa only [input] using lines⟩
+  let choose (rs : List Row) := o.assemble? rule rs none <|> o.root.sections.toList.findSome? fun s =>
+    if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) else none
+  choose (o.survivors rule) <|> (o.residents rule).findSome? choose
 
-def Original.filterImage (o : Original src) (rule : Filter) :=
-  DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows
-    (o.rows.dropLast.filter fun r => rule.vote o.tables r == some true)
+/-- Original resources for one represented order and optional GNU version root.
+    Named rows, modifier associations and version demands use the original pools.
+    Neither the dispatcher nor the resulting file is an input. -/
+structure Grant (o : Original src) (rule : Filter) (rs : List Row) (to : Option Nat)
+    (ds : List (Nat × List VersionDemand)) : Prop where
+  order : rs = o.survivors rule ∨ rs ∈ o.residents rule
+  root : to = none ∨ ∃ s ∈ o.root.sections.toList, s.kind == 0x6ffffffe ∧ to = some s.va
+  fits : ∀ r ∈ rs.map (redirect to), DynamicRows.Fits o.root.f r
+  room : rs.length ≤ o.rows.dropLast.length
+  rows : o.rowsOK rule (o.proposal rs to)
+  prior : (o.requirements o.rows).run.run src = .ok ds
+  supplied : (o.requirements (o.proposal rs to).after).run.run src = .ok ds
+  frame : preserves src ((o.requirements (o.proposal rs to).after).run.spans src) (o.write (o.proposal rs to).bytes)
+  bounds : ∀ a ∈ (o.requirements (o.proposal rs to).after).run.spans src, a.stop ≤ src.size
+  permissions : ∃ extra, o.support? (o.proposal rs to).after (o.proposal rs to).bytes = some extra ∧
+    licensed o (o.proposal rs to).bytes extra
 
-/-- The original names agree on each retain/remove decision, and the resulting
-    row bytes agree with every protected original extent and startup effect. -/
+theorem Grant.plan {o : Original src} (g : Grant o rule rs to ds) : ∃ p, filterPlan? src rule = some p := by
+  obtain ⟨extra,support,bytes⟩ := g.permissions
+  have allowed := o.versionsAllow_of_original (o.proposal rs to) g.prior g.supplied g.frame g.bounds
+  have available : (o.assemble? rule rs to).isSome := by
+    obtain ⟨_,_,fit,len,roles,prior,supplied,_⟩ := g
+    cases to <;> simp [Original.assemble?,guard,prior,supplied,Except.toOption,roles,allowed,Original.place?,support,bytes,Option.attach] <;> simpa using And.intro fit len
+  let sectionAt rs (s : Entry) := if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) else none
+  let choose rs := o.assemble? rule rs none <|> o.root.sections.toList.findSome? (sectionAt rs)
+  have root : (choose rs).isSome := by
+    simp only [choose,Option.orElse_eq_orElse,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true,List.findSome?_isSome_iff]
+    rcases g.root with rfl|⟨s,hs,kind,rfl⟩
+    · exact Or.inl available
+    · exact Or.inr ⟨s,hs,by simpa [sectionAt,beq_iff_eq.mp kind] using available⟩
+  apply Option.isSome_iff_exists.mp
+  simp only [filterPlan?,o.selected,Option.bind_eq_bind,Option.bind]
+  change (choose (o.survivors rule) <|> (o.residents rule).findSome? choose).isSome
+  simp only [Option.orElse_eq_orElse,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true,List.findSome?_isSome_iff]
+  rcases g.order with rfl|m
+  · exact Or.inl root
+  · exact Or.inr ⟨rs,m,root⟩
+
 def FilterSource (src : ByteArray) (rule : Filter) := ∃ o, original? src = some o ∧
-  DynamicRows.accepts o.rows (rule.vote o.tables) ∧ ∃ extra,
+  (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧ (o.survivors rule).length ≤ o.rows.dropLast.length ∧
+  o.rowsOK rule (o.filterImage rule) ∧ o.versionsAllow (o.filterImage rule) ∧ ∃ extra,
     o.support? (o.filterImage rule).after (o.filterImage rule).bytes = some extra ∧ licensed o (o.filterImage rule).bytes extra
 
 def filter? (src : ByteArray) (rule : Filter) :=
   (filterPlan? src rule).map fun p => if p.after == p.input.rows then src else p.output
 
 theorem FilterSource.plan (h : FilterSource src rule) :
-    ∃ p, filterPlan? src rule = some p ∧ p.raw = (p.input.filterImage rule).bytes := by
-  obtain ⟨o,input,votes,extra,support,bytes⟩ := h
-  have table : DynamicRows.select? _ (o.root.named.file.bytes src) _ _ = some (o.filterImage rule) :=
-    DynamicRows.select_of_accepts votes
-  simp [filterPlan?,Original.place?,input,table,support,bytes,Option.attach]
+    ∃ p, filterPlan? src rule = some p ∧ p.raw = (p.input.filterImage rule).bytes ∧
+      p.after.dropLast = p.input.survivors rule := by
+  obtain ⟨o,input,fit,len,reads,versions,extra,support,bytes⟩ := h
+  have one : ∃ p, o.assemble? rule (o.survivors rule) none = some p ∧ p.raw = (p.input.filterImage rule).bytes ∧
+      p.after.dropLast = p.input.survivors rule := by
+    have ident : redirect none = id := funext unchanged_root
+    unfold Original.filterImage at versions support bytes reads
+    have valid : (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧
+        (o.survivors rule).length ≤ o.rows.dropLast.length := ⟨fit,len⟩
+    simp [Original.assemble?,ident,reads,versions,Original.place?,support,bytes,Option.attach,Original.filterImage]
+    simp only [DynamicRows.image]
+    refine ⟨_,⟨by simpa using valid,rfl⟩,rfl,?_⟩
+    simp
+  obtain ⟨p,done,raw,after⟩ := one
+  exact ⟨p,by simp [filterPlan?,input,done],raw,after⟩
+
+def FilterResult.Readings (p : FilterResult src rule) (f : Original out) : Prop :=
+  original? out = some f ∧ f.root = p.input.root ∧ f.rows = p.after ∧ f.tables = p.input.tables ∧
+    f.lines = rule.lines p.input.lines ∧ otherRows false f.rows = otherRows rule.isPath p.input.rows ∧
+    markedNames f.tables f.rows = rule.originalMarked p.input.tables p.input.rows
+
+/-- Observations of the actual winning file, including the identity branch. -/
+structure FilterResult.Published (p : FilterResult src rule) (out : ByteArray) : Prop where
+  size : out.size = src.size
+  fresh : ∃ f : Original out, p.Readings f
+  unchanged : p.after = p.input.rows → out = src
+  versions : runtimeVersions? out = runtimeVersions? src
+  frame : ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src
+
+theorem FilterResult.publishes (p : FilterResult src rule) (win : filterPlan? src rule = some p) :
+    ∃ out, filter? src rule = some out ∧ p.Published out := by
+  have reads {out} (f : Original out) (root : f.root = p.input.root) (rows : f.rows = p.after)
+      (tables : f.tables = p.input.tables) (names : f.lines = rule.lines p.input.lines) : p.Readings f :=
+    ⟨f.selected,root,rows,tables,names,by simpa only [rows] using p.retained,by simpa only [tables,rows] using p.flags⟩
+  by_cases same : p.after = p.input.rows
+  · have names := Option.some.inj (p.input.nameRead.symm.trans (same ▸ p.namesAfter))
+    exact ⟨src,by simp [filter?,win,same],rfl,⟨p.input,reads _ rfl same.symm rfl (names.trans p.wanted)⟩,
+      fun _ => rfl,rfl,fun _ _ => rfl⟩
+  · obtain ⟨size,⟨f,root,rows,tables,names⟩,frame⟩ := p.toFilePlan.capture
+    have changed : p.raw ≠ p.input.root.named.file.bytes src := by
+      intro eq; exact same (Except.ok.inj ((eq ▸ p.encoded).symm.trans p.input.scan))
+    exact ⟨p.output,by simp [filter?,win,same],size,⟨f,reads _ root rows tables (names.trans p.wanted)⟩,
+      fun h => (same h).elim,p.runtime_versions changed,frame⟩
 
 theorem FilterSource.realizes (h : FilterSource src rule) : ∃ (p : FilterResult src rule) (out : ByteArray),
     filter? src rule = some out ∧ out.size = src.size ∧
     observe src = some (p.input.rows,p.input.lines) ∧ observe out = some (p.after,rule.lines p.input.lines) ∧
-    p.after.dropLast = p.input.rows.dropLast.filter (fun r => rule.vote p.input.tables r == some true) ∧
+    p.after.dropLast = p.input.survivors rule ∧
     (p.after = p.input.rows → out = src) ∧ ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src := by
-  obtain ⟨p,selected,_⟩ := h.plan
-  obtain ⟨size,old,new,frame⟩ := p.toFilePlan.realizes
-  by_cases unchanged : p.after = p.input.rows
-  · have lines := Option.some.inj (p.input.nameRead.symm.trans (unchanged ▸ p.namesAfter))
-    exact ⟨p,src,by simp [filter?,selected,unchanged],rfl,old,by simpa only [unchanged,← p.wanted,← lines] using old,
-      p.filtered,fun _ => rfl,fun _ _ => rfl⟩
-  · exact ⟨p,p.output,by simp [filter?,selected,unchanged],size,old,by simpa only [← p.wanted] using new,
-      p.filtered,fun h => (unchanged h).elim,frame⟩
+  obtain ⟨p,selected,_,order⟩ := h.plan
+  obtain ⟨out,win,done⟩ := p.publishes selected
+  obtain ⟨f,_,_,rows,_,names,_⟩ := done.fresh
+  exact ⟨p,out,win,done.size,p.input.observed,by simpa only [rows,names] using f.observed,order,done.unchanged,done.frame⟩
 
 abbrev Original.image (o : Original src) (unwanted : List ByteArray) := o.filterImage (.needed unwanted)
 abbrev Source (src : ByteArray) (unwanted : List ByteArray) := FilterSource src (.needed unwanted)

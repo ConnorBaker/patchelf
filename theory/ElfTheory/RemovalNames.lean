@@ -1,5 +1,6 @@
 import ElfTheory.NeededRead
 import ElfTheory.DynamicRows
+import ElfTheory.Spelling
 
 namespace ElfTheory.Removal
 open Editor.Dynamic
@@ -23,30 +24,23 @@ def keep (tables unwanted : List ByteArray) (r : WordRow) : Option Bool := do
 abbrev filteredLines (ns : List (List ByteArray)) (unwanted : List ByteArray) :=
   ns.map (·.filter fun s => !unwanted.contains s)
 
-private theorem agreed {ts us : List ByteArray} (member : t ∈ ts)
-    (ok : (keep ts us (1,i)).isSome) : keep ts us (1,i) = vote us i t := by
-  cases ts with
-  | nil => simp at member
-  | cons head tail =>
-    cases h : vote us i head with
-    | none => simp [keep,h] at ok
-    | some b =>
-      by_cases all : tail.all (fun p => vote us i p == some b)
-      · simp only [List.mem_cons] at member
-        rcases member with rfl | m
-        · simp [-List.all_eq_true,keep,h,all]
-        · simp [-List.all_eq_true,keep,h,all,beq_iff_eq.mp (List.all_eq_true.mp all t m)]
-      · simp [-List.all_eq_true,keep,h,all] at ok
+/-- A modifier belongs to its immediate successor, including the terminal row. -/
+def tagged (rs : List WordRow) : List (WordRow × Option Nat) :=
+  (rs.zip (none :: rs.map (fun r => if r.1 == 0x6ffffdfd then some r.2 else none))).filter (·.1.1 != 0x6ffffdfd)
 
-private theorem key_filter (ts us : List ByteArray) (rs : List WordRow) :
-    key (rs.filter fun r => keep ts us r == some true) = key rs := by
-  unfold key
-  rw [List.filter_filter]
-  congr 1
-  funext r
-  by_cases h : r.1 = 1
-  · simp [h]
-  · simp [keep,h]
+def markedNames (ts : List ByteArray) (rs : List WordRow) :=
+  ts.mapM fun t => ((tagged rs).filter (·.1.1 == 1)).mapM fun (r,flag) => return (flag,← Indirect.spelling t r.2)
+
+def otherRows (paths : Bool) (rs : List WordRow) :=
+  ((tagged rs).filter fun (r,_) => r.1 != 1 && !(paths && (r.1 == 15 || r.1 == 29))).map fun (r,flag) =>
+    (r.1,if r.1 == 0 || r.1 == 0x6ffffffe then 0 else r.2,flag)
+
+def compact (old : List WordRow) (votes : List (Option WordRow)) :=
+  ((old.zip votes).zip (votes.tail ++ [some (0,0)])).filterMap fun ((r,keep),next) =>
+    if r.1 == 0x6ffffdfd && next.isNone then none else keep
+
+def redirect (to : Option Nat) (r : WordRow) :=
+  if r.1 == 0x6ffffffe then (r.1,to.getD r.2) else r
 
 private theorem mapM_cons_some {f : α → Option β} {x xs ys}
     (h : (x :: xs).mapM f = some ys) : ∃ y, f x = some y ∧ ∃ zs, xs.mapM f = some zs ∧ y::zs = ys := by
@@ -61,48 +55,40 @@ theorem mapM_image {f : α → Option β} {g : α → Option γ} {op : β → γ
     obtain ⟨y,read,zs,rest,rfl⟩ := mapM_cons_some source
     simp [point x (by simp) y read,ih rest (fun a m => point a (by simp [m]))]
 
-private theorem one_table (tables unwanted : List ByteArray) (member : t ∈ tables) (rs : List WordRow)
-    (ok : ∀ r ∈ rs, (keep tables unwanted r).isSome)
-    (old : (NeededRead.values rs 1).mapM (Indirect.spelling t) = some ns) :
-    (NeededRead.values (rs.filter fun r => keep tables unwanted r == some true) 1).mapM (Indirect.spelling t) =
-      some (ns.filter fun n => !unwanted.contains n) := by
-  induction rs generalizing ns with
-  | nil => simp [NeededRead.values] at old; subst ns; rfl
-  | cons r rs ih =>
-    obtain ⟨tag,i⟩ := r
-    by_cases isNeed : tag = 1
-    · subst tag
-      have voteEq := agreed (us := unwanted) member (ok (1,i) (by simp))
-      obtain ⟨n,read,rest,tail,rfl⟩ := mapM_cons_some (x := i) (xs := NeededRead.values rs 1)
-        (f := Indirect.spelling t) (by simpa [NeededRead.values] using old)
-      have recurse := ih (fun _ m => ok _ (by simp [m])) tail
-      simp [vote,read] at voteEq
-      simp [NeededRead.values] at recurse
-      by_cases remove : n ∈ unwanted <;> simp [remove,voteEq,NeededRead.values,read,recurse]
-    · have recurse := ih (fun _ m => ok _ (by simp [m])) (ns := ns)
-      have keepIt : keep tables unwanted (tag,i) = some true := by simp [keep,isNeed]
-      simpa [NeededRead.values,List.filter_cons,List.filterMap_cons,keepIt,isNeed] using recurse (by simpa [NeededRead.values,List.filterMap_cons,isNeed] using old)
-
-/-- Successful votes move filtering through every participating bounded name reader. -/
-theorem filtered_names {ts us : List ByteArray} {rs : List WordRow}
-    (total : ∀ r ∈ rs, (keep ts us r).isSome) (old : names ts rs = some ns) :
-    key (rs.filter fun r => keep ts us r == some true) = key rs ∧
-    names ts (rs.filter fun r => keep ts us r == some true) = some (filteredLines ns us) := by
-  exact ⟨key_filter ..,mapM_image old (fun t m _ => one_table ts us m rs total)⟩
-
-/-- The value carried by the terminating DT_NULL may change without changing either projection. -/
-theorem selected_names {f : Editor.Header.Format} {before after : List WordRow} {src dst : ByteArray}
-    {ts us : List ByteArray} {ns : List (List ByteArray)}
-    (start : DynamicRows.scan f src = .ok before) (finish : DynamicRows.scan f dst = .ok after)
-    (old : names ts before = some ns) (total : DynamicRows.accepts before (keep ts us) = true)
-    (filtered : after.dropLast = before.dropLast.filter (fun r => keep ts us r == some true)) :
-    key after = key before ∧ names ts after = some (filteredLines ns us) := by
-  obtain ⟨xs,term,rfl,_⟩ := scanned start
-  obtain ⟨ys,stop,rfl,_⟩ := scanned finish
-  simp only [List.dropLast_concat] at filtered
-  subst ys
-  simp only [DynamicRows.accepts,List.dropLast_concat,List.all_eq_true] at total
-  have meaning := filtered_names total (ns := ns) (by simpa [names,roleNames,NeededRead.values] using old)
-  simpa [key,names,roleNames,NeededRead.values] using meaning
-
 end ElfTheory.Removal
+
+namespace ElfTheory.Addition
+open Editor Editor.Header
+private def encoded (name : ByteArray) : Option ByteArray :=
+  if 0 ∈ name.data then none else some (name.push 0)
+
+private def hasSpelling (t : ByteArray) (wire : Option ByteArray) (i : Nat) :=
+  wire.any fun bytes => t.extract i (i+bytes.size) == bytes
+
+private theorem matches_iff : hasSpelling t (encoded n) i ↔ Indirect.spelling t i = some n := by
+  rw [Spelling.table_iff]
+  by_cases h : 0 ∈ n.data <;> simp [hasSpelling,encoded,h]
+
+/-- Which representations of this resident operand respect its original subscribers? -/
+def wordFits (src : ByteArray) (held : List Area) (f : Format) (pos i : Nat) :=
+  i < f.limit && pos+f.width ≤ src.size && preserves src held [f.putWord pos 0 i]
+
+def resident? (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
+  let limit := (tables.headD .empty).size
+  let views := tables.map fun t => (t,encoded (want t))
+  ((f.read src pos f.width).toOption.toList ++ List.range limit).find? fun i =>
+    i < limit && views.all (fun (t,wire) => hasSpelling t wire i) && wordFits src held f pos i
+
+theorem resident_iff : (resident? src held f pos tables want).isSome ↔
+    ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held f pos i := by
+  simp only [resident?,List.find?_isSome,List.mem_append,List.mem_range,Bool.and_eq_true,
+    decide_eq_true_eq,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff]
+  grind
+
+theorem resident_reads (hit : resident? src held f pos ts want = some i) :
+    ∀ t ∈ ts, Indirect.spelling t i = some (want t) := by
+  have ok := List.find?_some hit
+  simp only [Bool.and_eq_true,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff] at ok
+  exact ok.1.2
+
+end ElfTheory.Addition

@@ -34,9 +34,9 @@ def provider(work, name, value, version):
     assert ('answer@@' + version).encode() in run('readelf', '--dyn-syms', '-W', work / name).stdout
 
 
-def build(work):
+def build(work, version="PACKAGE_1"):
     for name, answer in [(OLD, 31), (NEW, 79)]:
-        provider(work, name, answer, 'PACKAGE_1')
+        provider(work, name, answer, version)
     src = work / 'original.so'
     # The exported alias supplies a resident libnew.so spelling in DT_STRTAB.
     run('cc', '-shared', '-fPIC', '-nostdlib', '-Wl,-rpath,$ORIGIN', '-x', 'c', '-',
