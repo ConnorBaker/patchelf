@@ -65,7 +65,7 @@ def mipsGOT (b : ByteArray) (ps ss : Array Entry) (dyn sym : Entry) (worlds tags
   let g ← words ps worlds got (4*entries)
   require ((← f.read b g 4) == 0 && (← f.read b (g+4) 4) == 0x80000000) "requires GNU primary GOT"
   let absolute ← if tags.contains 0x70000016 then some <$> value 0x70000016 else pure none
-  let offsets := relative.map fun (operand,delta) => (dyn.va + (operand-4-dyn.file.pos) + delta)%f.limit
+  let offsets := relative.map fun (operand,delta) => (ElfTheory.FixedDebug.shift f true (.ofNat _ (dyn.va + (operand-4-dyn.file.pos))) (0x70000035,delta)).2
   let primary : Area := ⟨got,4*entries⟩
   let mut writes := [primary]
   for va in (absolute.toList ++ offsets).eraseDups do

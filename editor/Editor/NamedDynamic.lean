@@ -246,3 +246,16 @@ def Named.dynamicSymbol (f : Header.Format) (ss : Array Entry) (table root : Ent
   dynamicName names.file (← Acquisition.field f row 4)
 
 end Editor.Dynamic
+
+namespace ElfTheory.FixedDebug
+open Editor.Header
+
+/-- Change the origin of an address-relative operand in its ELF word width. -/
+def shift (f : Format) (mips : Bool) (δ : BitVec (8*f.width)) (r : Nat × Nat) :=
+  if mips && r.1 == 0x70000035 then (r.1,(BitVec.ofNat _ r.2 + δ).toNat) else r
+
+/-- Interpret each row at the address where its consumer reads it. -/
+def meaning (f : Format) (mips : Bool) (va : Nat) (rows : List (Nat × Nat)) :=
+  rows.mapIdx fun i => shift f mips (.ofNat _ (va+2*f.width*i))
+
+end ElfTheory.FixedDebug

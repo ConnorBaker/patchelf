@@ -3,16 +3,8 @@ import ElfTheory.FirstPathO32
 namespace ElfTheory.FixedDebug
 open Editor Header ElfTheory
 
-/-- Change the origin of an address-relative operand in its ELF word width. -/
-def shift (f : Format) (mips : Bool) (δ : BitVec (8*f.width)) (r : Nat × Nat) :=
-  if mips && r.1 == 0x70000035 then (r.1,(BitVec.ofNat _ r.2 + δ).toNat) else r
-
 def prepend (f : Format) (mips : Bool) (old : List (Nat × Nat)) :=
   (21,0) :: old.map (shift f mips (-.ofNat _ (2*f.width)))
-
-/-- Interpret each row at the address where its consumer reads it. -/
-def meaning (f : Format) (mips : Bool) (va : Nat) (rows : List (Nat × Nat)) :=
-  rows.mapIdx fun i => shift f mips (.ofNat _ (va+2*f.width*i))
 
 /-- Select the stopped numeric tape without demanding any string pool. -/
 def numeric (src : ByteArray) : Except String (List Removal.Row) := do

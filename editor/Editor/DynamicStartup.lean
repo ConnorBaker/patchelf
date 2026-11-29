@@ -10,7 +10,7 @@ inductive Value where
 
 /-- Last canonical tag determines glibc's adjusted operands. musl also publishes
     the debugger pointer in earlier DEBUG rows of its main executable. -/
-def values (rows : List (Nat × Nat)) (adjust : Bool) (machine : Nat) : Array Value := Id.run do
+def values (rows : List (Nat × Nat)) (adjust : Bool) (machine : Nat) (externalDebug := false) : Array Value := Id.run do
   let mut seen := []
   let mut values := #[]
   for (tag,operand) in rows.reverse do
@@ -21,7 +21,7 @@ def values (rows : List (Nat × Nat)) (adjust : Bool) (machine : Nat) : Array Va
       | 17 => [3,40].contains machine
       | _ => false
     let mut effect := Value.raw
-    if tag == 21 || (adjust && ptr) then
+    if (tag == 21 && !externalDebug) || (adjust && ptr) then
       let last := !seen.contains tag
       if last then seen := tag :: seen
       if tag == 21 then effect := .debugger last
@@ -33,8 +33,8 @@ def values (rows : List (Nat × Nat)) (adjust : Bool) (machine : Nat) : Array Va
     whose origin is fixed. Both predicates take a byte offset from that origin.
     The caller supplies the enrolled readers and effective writable mappings. -/
 def permission (old new : List (Nat × Nat)) (runtime : Option Header.Entry) (machine width : Nat)
-    (privateSlot writable : Nat → Bool) : Except String Unit := do
-  let effects := fun rs => runtime.elim #[] fun p => values rs (p.info &&& 2 != 0 && ![8,243].contains machine) machine
+    (privateSlot writable : Nat → Bool) (externalDebug := false) : Except String Unit := do
+  let effects := fun rs => runtime.elim #[] fun p => values rs (p.info &&& 2 != 0 && ![8,243].contains machine) machine externalDebug
   let before := effects old
   let after := effects new
   for i in [:max before.size after.size] do

@@ -1398,6 +1398,20 @@ private def Image.values (v : Image) : E (List EntryValue) :=
 
 def entryValues (src : ByteArray) : E (List EntryValue) := do (← image src).values
 
+/-- Interpret or encode the same source row at the ordinal it occupies. The
+    name is a separate pool reading; the origin acts only on the relative tag. -/
+private def Image.addressed (v : Image) (src : ByteArray) (encode : Bool) (es : List EntryValue) :=
+  let f := Header.format src
+  if !v.has 0x70000035 || (f.read src 18 2).toOption != some 8 then es else
+    es.mapIdx fun i e =>
+      let a := BitVec.ofNat (8*f.width) (v.dynamic.va+2*f.width*i)
+      let r := ElfTheory.FixedDebug.shift f true (if encode then -a else a) (e.1,e.2.1)
+      (e.1,r.2,e.2.2)
+
+private def Image.meanings (v : Image) (src : ByteArray) := v.addressed src false <$> v.values
+
+def entryMeanings (src : ByteArray) : E (List EntryValue) := do (← image src).meanings src
+
 private def keep (paths : Bool) (needed : List ByteArray) (tag : Nat) (name : Option ByteArray) :=
   !(paths && (tag == 15 || tag == 29) || tag == 1 && name.any needed.contains)
 
@@ -1417,10 +1431,10 @@ def keepName (paths : Bool) (needed : List ByteArray) (reading : Role × ByteArr
   | (.dynamic tag,name) => keep paths needed tag (some name)
   | _ => true
 
-/-- Active entries are a stable subsequence, including every retained numeric word.
+/-- Active entries are a stable subsequence, including every retained value interpreted at its row address.
     Version filenames and symbols remain observable independently of direct NEEDED rows. -/
 def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Prop :=
-  (∃ old, entryValues src = .ok old ∧ entryValues out = .ok (removeEntries paths needed old)) ∧
+  (∃ old, entryMeanings src = .ok old ∧ entryMeanings out = .ok (removeEntries paths needed old)) ∧
   (∃ old, observe src = .ok old ∧ observe out = .ok (old.filter (keepName paths needed)))
 
 /-- These are the only bytes needed to prepend rows and transport the original
@@ -1429,24 +1443,29 @@ def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : B
   added.foldl (fun b (tag,value) => b ++ f.encode tag f.width ++ f.encode value f.width) .empty ++ old
 
 private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
-    (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
-  require (!old.any (fun row => row.1 == 0x70000035))
-    "position-relative DYNAMIC entry requires transport"
+    (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) (deletion := false) : E Unit := do
   let f := Header.format src
+  let machine ← f.read src 18 2
+  let mips := deletion && machine == 8 && Linkage.o32 src (old.map Prod.fst)
+  let cells := fun (rs : List WordRow) =>
+    (ElfTheory.FixedDebug.meaning f true dyn.va rs).filter (fun r => r.1 == 0x70000016 || r.1 == 0x70000035)
+  require (!old.any (·.1 == 0x70000035) || (mips && cells old == cells new))
+    "position-relative DYNAMIC entry requires transport"
   let a := dyn.file
   let worlds := worlds?.getD (sourcePages ps none)
-  let some memory := protectedMemory src ps ss (some dyn) none (some worlds) | throw "uninspected DYNAMIC readers"
+  let some memory := memorySupport src ps ss (some dyn) none (some worlds) | throw "uninspected DYNAMIC readers"
   let owner ← backing ps dyn
-  let spans := Header.fileReaders ps memory ++
+  let spans := Header.fileReaders ps memory.ranges ++
     (ps.toList.filter (fun p => p.kind == 1 && p.base != owner.base)).map (·.file) ++
     (ss.toList.filter (fun s => s.base != dyn.base && s.kind != 8)).map (·.file) ++
     (ps.toList.filter (fun p => ![1,2,0x6474e552].contains p.kind)).map (·.file)
   let privateSlot := fun off => spans.all (fun r => !r.overlaps ⟨a.pos+off,f.width⟩)
   let runtime ← programFor ps dyn
-  let machine ← f.read src 18 2
   let writable := fun off => worlds.contains 4096 && worlds.all (fun page =>
     Header.filePagesWith ps page (fun flags => flags &&& 2 != 0) (a.pos+off) (dyn.va+off) f.width)
-  DynamicStartup.permission old new runtime machine f.width privateSlot writable
+  let external := mips && old.any (·.1 == 0x70000016) && cells old == cells new &&
+    (cells old).all (fun r => memory.destinations.contains ⟨r.2,4⟩)
+  DynamicStartup.permission old new runtime machine f.width privateSlot writable external
   require (Header.preserves src spans writes) reason
 
 /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
@@ -1499,24 +1518,24 @@ private def compactFiltered (v : Image) (src : ByteArray) (count : Nat) (filtere
     "chained positional flags require explicit ownership"
   let f := Header.format src
   let terminal ← cellAt f (v.dynamic.file.bytes src) count
-  let kept := filtered.map fun (tag,value,_) => (tag,value)
+  let kept := (v.addressed src true filtered).map fun (tag,value,_) => (tag,value)
   let raw := compactBytes f kept terminal.2 count
   let out := raw.copySlice 0 src v.dynamic.file.pos raw.size
   let ⟨fresh,hf⟩ ← witness (image out)
   keepDynamicObjects v fresh src out
   rowPermission src v.ps v.ss v.dynamic (v.active.map fun r => (r.tag,r.value)) kept [(v.dynamic.file.pos,raw)]
-    (some (sourcePages v.ps (some (v.strtab,v.load.info)))) "relocation or retained reader refers to compacted DYNAMIC storage"
+    (some (sourcePages v.ps (some (v.strtab,v.load.info)))) "relocation or retained reader refers to compacted DYNAMIC storage" true
   return ⟨out,fresh,hf⟩
 
 def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
     E { out // Removed src out paths needed } := do
   let ⟨v,hv⟩ ← witness (image src)
-  let ⟨es,he⟩ ← witness v.values
+  let ⟨es,he⟩ ← witness (v.meanings src)
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
   let filtered := removeEntries paths needed es
-  have input : entryValues src = .ok es := by rw [entryValues,hv]; exact he
-  let finish (out : ByteArray) {numeric ns} (entries : entryValues out = .ok numeric) (names : observe out = .ok ns) :
+  have input : entryMeanings src = .ok es := by rw [entryMeanings,hv]; exact he
+  let finish (out : ByteArray) {numeric ns} (entries : entryMeanings out = .ok numeric) (names : observe out = .ok ns) :
       E { out // Removed src out paths needed } := do
     if h : numeric = filtered ∧ ns = old.filter (keepName paths needed) then
       return ⟨out,⟨es,input,entries.trans (congrArg Except.ok h.1)⟩,old,observedAt hv hr,h.2 ▸ names⟩
@@ -1527,9 +1546,9 @@ def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
   require (!cacheMarker src) "cache-bearing ELF requires invalidation"
   require (hasProgram v.ps) "requires one PT_DYNAMIC"
   let ⟨out,fresh,hf⟩ ← compactFiltered v src es.length filtered
-  let ⟨es',he'⟩ ← witness fresh.values
+  let ⟨es',he'⟩ ← witness (fresh.meanings out)
   let ⟨refs',hr'⟩ ← witness (fresh.references out)
-  finish out (by rw [entryValues,hf]; exact he') (observedAt hf hr')
+  finish out (by rw [entryMeanings,hf]; exact he') (observedAt hf hr')
 
 def remove (src : ByteArray) (paths : Bool) (needed : List ByteArray) : E ByteArray :=
   Subtype.val <$> removeChecked src paths needed
@@ -1540,13 +1559,13 @@ theorem remove_reads {src out paths needed} (success : remove src paths needed =
 
 /-- An absent deletion is a byte identity on the original file. NEEDED absence
     suffices even on marked sources; path removal retains its cache policy. -/
-theorem remove_absent {src paths needed es ns}
-    (entries : entryValues src = .ok es) (names : observe src = .ok ns)
+theorem remove_absent_meanings {src paths needed es ns}
+    (entries : entryMeanings src = .ok es) (names : observe src = .ok ns)
     (unchanged : ∀ e ∈ es, keepEntry paths needed e)
     (retained : ∀ n ∈ ns, keepName paths needed n)
     (cache : paths = false ∨ cacheMarker src = false) :
     remove src paths needed = .ok src := by
-  cases hi : image src <;> simp only [entryValues,observe,hi,bind,Except.bind,reduceCtorEq] at entries names
+  cases hi : image src <;> simp only [entryMeanings,observe,hi,bind,Except.bind,reduceCtorEq] at entries names
   rename_i v
   cases hr : v.references src <;> simp only [hr,pure,Except.pure,reduceCtorEq,Except.ok.injEq] at names
   subst ns
@@ -1555,23 +1574,70 @@ theorem remove_absent {src paths needed es ns}
     removeEntries,List.filter_eq_self.mpr retained,hc,require,bind,Except.bind,pure,Except.pure]
   rfl
 
-private theorem removed_keep (p n es) : (removeEntries p n es).all (keepEntry p n) := by
-  dsimp only [removeEntries]
-  split <;> rename_i h
-  · exact h
-  apply List.all_eq_true.mpr
-  intro e member
-  obtain ⟨⟨a,next⟩,h,rfl⟩ := List.mem_map.mp member
-  have kept := (List.mem_filter.mp h).2
-  simp only [Bool.and_eq_true] at kept
-  exact kept.1
+private theorem removed_member {p n es e} (mem : e ∈ removeEntries p n es) : e ∈ es ∧ keepEntry p n e := by
+  dsimp only [removeEntries] at mem
+  split at mem
+  · rename_i all; exact ⟨mem,List.all_eq_true.mp all _ mem⟩
+  · obtain ⟨⟨a,b⟩,h,rfl⟩ := List.mem_map.mp mem
+    obtain ⟨h,k⟩ := List.mem_filter.mp h
+    simp only [Bool.and_eq_true] at k
+    exact ⟨(List.of_mem_zip h).1,k.1⟩
+
+private theorem Image.addressed_all (v : Image) (src : ByteArray) (es : List EntryValue)
+    (P : Nat → Option ByteArray → Prop) :
+    (∀ e ∈ v.addressed src false es, P e.1 e.2.2) ↔ ∀ e ∈ es, P e.1 e.2.2 := by
+  simp only [Image.addressed,Bool.false_eq_true,ite_false]
+  split
+  · rfl
+  · simp only [List.forall_mem_iff_forall_getElem,List.length_mapIdx,List.getElem_mapIdx]
+
+private theorem Image.addressed_id (v : Image) (src : ByteArray) (es : List EntryValue)
+    (plain : ∀ e ∈ es, e.1 ≠ 0x70000035) : v.addressed src false es = es := by
+  simp only [Image.addressed,Bool.false_eq_true,ite_false]
+  split
+  · rfl
+  · apply List.ext_getElem (by simp)
+    intro i _ b
+    simp [ElfTheory.FixedDebug.shift,plain _ (List.getElem_mem b)]
+
+/-- A reader of unaddressed words recovers the exact original numeric contract. -/
+theorem entryMeanings_plain {es : List EntryValue} (plain : ∀ e ∈ es, e.1 ≠ 0x70000035) :
+    entryMeanings src = .ok es ↔ entryValues src = .ok es := by
+  cases hi : image src <;> simp only [entryMeanings,entryValues,hi,bind,Except.bind,reduceCtorEq]
+  rename_i v
+  cases hv : v.values <;> simp only [Image.meanings,hv,Functor.map,Except.map,reduceCtorEq,Except.ok.injEq]
+  rename_i rs
+  constructor
+  · rintro rfl
+    exact (v.addressed_id src rs ((v.addressed_all src rs (fun t _ => t ≠ 0x70000035)).mp plain)).symm
+  · rintro rfl; exact v.addressed_id src rs plain
+
+theorem remove_absent {src paths needed es ns}
+    (entries : entryValues src = .ok es) (names : observe src = .ok ns)
+    (unchanged : ∀ e ∈ es, keepEntry paths needed e)
+    (retained : ∀ n ∈ ns, keepName paths needed n)
+    (cache : paths = false ∨ cacheMarker src = false) :
+    remove src paths needed = .ok src := by
+  cases hi : image src <;> simp only [entryValues,hi,bind,Except.bind,reduceCtorEq] at entries
+  rename_i v
+  apply remove_absent_meanings (es := v.addressed src false es) _ names _ retained cache
+  · simp only [entryMeanings,hi,bind,Except.bind,Image.meanings,entries]; rfl
+  · exact (v.addressed_all src es (fun t n => keep paths needed t n)).mpr unchanged
+
+/-- On an original without a slot-relative row, every retained raw word is unchanged. -/
+theorem remove_plain {src out p n es} (success : remove src p n = .ok out)
+    (before : entryValues src = .ok es) (plain : ∀ e ∈ es, e.1 ≠ 0x70000035) :
+    entryValues out = .ok (removeEntries p n es) := by
+  obtain ⟨⟨rs,old,after⟩,_⟩ := remove_reads success
+  cases Except.ok.inj (old.symm.trans ((entryMeanings_plain plain).mpr before))
+  exact (entryMeanings_plain (fun e h => plain e (removed_member h).1)).mp after
 
 /-- After a successful removal there are no selected occurrences left. A second
     removal returns the first file exactly, under the path-cache policy. -/
 theorem remove_repeat {src out p n} (first : remove src p n = .ok out)
     (cache : p = false ∨ cacheMarker out = false) : remove out p n = .ok out := by
   obtain ⟨⟨es,_,he⟩,ns,_,hn⟩ := remove_reads first
-  exact remove_absent he hn (List.all_eq_true.mp (removed_keep p n es))
+  exact remove_absent_meanings he hn (fun _ h => (removed_member h).2)
     (fun _ inList => (List.mem_filter.mp inList).2) cache
 
 end Editor.Dynamic
