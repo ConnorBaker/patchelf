@@ -27,6 +27,10 @@ answer = ld.dlvsym(h, b'answer', b'PACKAGE_1')
 link = c.c_void_p()
 assert answer and ld.dlinfo(c.c_void_p(h), 2, c.byref(link)) == 0
 base = c.c_size_t.from_address(link.value).value
+if len(sys.argv) > 4:
+    dynamic = (c.c_void_p * 3).from_address(link.value)[2]
+    tail = (c.c_uint64 * 2).from_address(dynamic + int(sys.argv[4]))
+    assert tuple(tail) == (1, int(sys.argv[5]))
 slot = c.c_void_p.from_address(base + int(sys.argv[3], 16))
 assert (slot.value == answer) == (int(sys.argv[2]) == os.RTLD_NOW)
 assert c.CDLL(None, handle=h).call() == 31 and slot.value == answer
@@ -109,8 +113,31 @@ def binding(file, runtime):
     return string(raw, strs + index), flags
 
 
-def check(command, root, bound, runtime):
+def observable_tail(src):
+    raw = bytearray(src.read_bytes())
+    ph, sections, table, stride, _ = directory(raw)
+    index, section = next((i, s) for i, s in enumerate(sections) if s[1] == 6)
+    segment, = (p for p in ph if p[0] == 2)
+    assert (section[4], section[5]) == (segment[2], segment[5])
+    rows = dynamic(raw, section[4], section[5])
+    stop = 16 * (len(rows) + 1)
+    assert stop + 16 <= section[5]
+    strings = sections[section[6]][4]
+    operand, = (v for tag, v in rows if tag == NEEDED and string(raw, strings + v) == NEW.encode())
+    # The section ends with DT_NULL. The larger segment retains a separately observed pair.
+    struct.pack_into("<Q", raw, table + index * stride + 32, stop)
+    struct.pack_into("<QQ", raw, section[4] + stop, NEEDED, operand)
+    src.write_bytes(raw)
+    return [str(stop), str(operand)]
+
+
+def check(command, root, bound, runtime, watch_tail=False):
     src = fixture(root, bound, runtime)
+    watch = observable_tail(src) if watch_tail else []
+    if watch:
+        copy = root / "copy"
+        run(command, "--remove-needed", "absent.so", "--output", copy, src)
+        assert copy.read_bytes() == src.read_bytes()
     expected = (NONE, 0) if bound == NONE else (OLD.encode(), 1)
     before = [NEW.encode(), OLD.encode()]
     previous = None
@@ -123,18 +150,28 @@ def check(command, root, bound, runtime):
         if previous:
             edit = run(command, "--print-needed", *operation, "--output", file, previous)
             assert edit.stdout.splitlines() == listed
+        if watch and previous == src:
+            quiet = root / "quiet"
+            assert not run(command, *operation, "--output", quiet, src).stdout
+            assert quiet.read_bytes() == file.read_bytes()
         assert tags(file)[0] == needed and binding(file, runtime) == expected
         assert run(command, "--print-rpath", file).stdout == path + b"\n"
         rel, = (r.split()[0] for r in run("readelf", "-rW", file).stdout.splitlines()
                 if b"JUMP_SLOT" in r and b"answer@PACKAGE_1" in r)
         for mode in (os.RTLD_LAZY, os.RTLD_NOW):
-            guest = [sys.executable, "-c", GUEST, file, str(mode), rel]
+            guest = [sys.executable, "-c", GUEST, file, str(mode), rel, *watch]
             subprocess.run(guest, env=ENV | {"LD_LIBRARY_PATH": str(root)}, check=True)
             if path:
                 run(*guest)  # $ORIGIN suffices without the explicit provider directory.
             else:
                 missing = subprocess.run(guest, env=ENV, capture_output=True)
                 assert missing.returncode and b"libold.so: cannot open" in missing.stderr
+        if watch and file == src:
+            (root / NEW).rename(root / "withdrawn-provider")
+            for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+                original = subprocess.run([sys.executable, "-c", GUEST, src, str(mode), rel, *watch],
+                                          env=ENV, capture_output=True)
+                assert original.returncode and b"libnew.so: cannot open" in original.stderr
         previous, listed = file, needed
 
 
@@ -142,3 +179,5 @@ if __name__ == "__main__":
     for bound, runtime in ((2, False), (NONE, False), (2, True)):
         with TemporaryDirectory() as tmp:
             check(Path(sys.argv[1]).resolve(), Path(tmp), bound, runtime)
+    with TemporaryDirectory() as tmp:
+        check(Path(sys.argv[1]).resolve(), Path(tmp), 2, True, watch_tail=True)

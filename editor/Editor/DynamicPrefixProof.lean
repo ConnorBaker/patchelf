@@ -3,30 +3,6 @@ import Editor.DynamicWire
 open Editor Header
 namespace Editor.Dynamic
 
-private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc extra got : List WordRow)
-    (ok : scanWords f a n i acc = .ok got) (room : n ≤ m)
-    (cells : ∀ k < n, cellAt f b (j+k) = cellAt f a (i+k)) :
-    scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
-  induction n generalizing m i j acc got with
-  | zero => simp [scanWords_zero] at ok
-  | succ n ih =>
-    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
-    have first := cells 0 (by omega)
-    simp only [cellAt,Nat.add_zero] at first
-    rw [scanWords_succ,first]; rw [scanWords_succ] at ok
-    cases c : Named.cellAt f a i with
-    | error e => simp [c,bind,Except.bind] at ok
-    | ok r =>
-      simp only [c,bind,Except.bind] at ok ⊢
-      split at ok
-      · rename_i h
-        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
-        subst got; simp
-      · rename_i h
-        simp only [h]
-        apply ih _ _ _ (r::acc) _ ok (by omega)
-        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
-
 theorem word_bound (f : Format) : 2^32 ≤ 256^f.width := by
   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> decide
 
@@ -73,7 +49,6 @@ private theorem join_read (f : Format) (left suffix tail : ByteArray) (xs ys : L
     simp only [Nat.zero_add,List.append_nil]
     apply (by simpa using scan_frame f suffix (left++suffix++tail) ys.length (n-xs.length) 0 xs.length [] xs.reverse ys stopped (by omega) : _)
     intro k hk
-    simp only [cellAt]
     rw [ByteArray.append_assoc,Named.cell_right _ _ _ _ _ start,Named.cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
   · intro j hj; simp only [cellAt] at cells; rw [Nat.zero_add,ByteArray.append_assoc,Named.cell_left _ _ _ _ (start ▸ Nat.mul_le_mul_right _ hj),cells]
 

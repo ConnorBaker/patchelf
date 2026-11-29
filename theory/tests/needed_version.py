@@ -62,6 +62,27 @@ def inspect(file):
                 preload_old=call({'LD_PRELOAD': str(file.parent / OLD)}))
 
 
+def check_added(command, work):
+    src = build(work)
+    out = work / 'added.so'
+    result = run(command, '--print-needed', '--add-needed', NEW, '--output', out, src)
+    assert result.stdout.splitlines() == [OLD.encode()]
+    for old_version, new_version, value in [
+        ('PACKAGE_1', 'PACKAGE_1', '79'),
+        ('PACKAGE_1', 'OTHER', '31'),
+        ('OTHER', 'PACKAGE_1', None),
+    ]:
+        provider(work, OLD, 31, old_version)
+        provider(work, NEW, 79, new_version)
+        observed = inspect(out)
+        assert (observed['needed'], observed['owner']) == ([NEW, OLD], OLD)
+        call = observed['normal']
+        if value is None:
+            assert call['exit'] and 'PACKAGE_1' in call['diagnostic'] and OLD in call['diagnostic']
+        else:
+            assert (call['exit'], call['value']) == (0, value)
+
+
 def check(work):
     src = build(work)
     baseline = inspect(src)
@@ -91,4 +112,7 @@ def check(work):
 
 if __name__ == '__main__':
     with TemporaryDirectory(prefix='elf-needed-version-') as tmp:
-        print(json.dumps(check(Path(tmp)), indent=2))
+        if len(sys.argv) == 2:
+            check_added(Path(sys.argv[1]).resolve(), Path(tmp))
+        else:
+            print(json.dumps(check(Path(tmp)), indent=2))

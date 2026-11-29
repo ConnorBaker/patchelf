@@ -59,6 +59,30 @@ theorem scanWords_succ : scanWords f bytes (n+1) i acc strict = (do
     if r.1 == 0 then return (r::acc).reverse
     scanWords f bytes n (i+1) (r::acc) strict) := rfl
 
+theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc extra got : List WordRow)
+    (ok : scanWords f a n i acc = .ok got) (room : n ≤ m)
+    (cells : ∀ k < n, Named.cellAt f b (j+k) = Named.cellAt f a (i+k)) :
+    scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
+  induction n generalizing m i j acc got with
+  | zero => simp [scanWords_zero] at ok
+  | succ n ih =>
+    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
+    have first := cells 0 (by omega)
+    simp only [Nat.add_zero] at first
+    rw [scanWords_succ,first]; rw [scanWords_succ] at ok
+    cases c : Named.cellAt f a i with
+    | error e => simp [c,bind,Except.bind] at ok
+    | ok r =>
+      simp only [c,bind,Except.bind] at ok ⊢
+      split at ok
+      · rename_i h
+        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
+        subst got; simp
+      · rename_i h
+        simp only [h]
+        apply ih _ _ _ (r::acc) _ ok (by omega)
+        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
+
 theorem scan_skip (f : Format) (b : ByteArray) (xs : List WordRow) (n i : Nat) (acc : List WordRow)
     (live : ∀ r ∈ xs, r.1 ≠ 0)
     (cells : ∀ j (hj : j < xs.length), Named.cellAt f b (i+j) = .ok xs[j]) (strict : Bool := true) :

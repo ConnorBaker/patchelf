@@ -6,6 +6,18 @@ open Editor.Header Editor.Dynamic
 abbrev scan (f : Format) (table : ByteArray) :=
   scanWords f table (table.size / (2*f.width)) 0 []
 
+theorem scan_append_of_ok {f : Format} {body tail : ByteArray} {rs : List WordRow}
+    (stopped : scan f body = .ok rs) : scan f (body ++ tail) = .ok rs := by
+  simpa [scan] using scan_frame f body (body++tail) _ ((body++tail).size/(2*f.width)) 0 0 [] [] rs
+    stopped (Nat.div_le_div_right (by simp)) (fun i hi => by
+      simpa only [Nat.zero_add] using Named.cell_left f body tail i (Nat.mul_le_of_le_div _ _ _ hi))
+
+theorem scan_contained {f : Format} {src : ByteArray} {pos small large : Nat} (bound : small ≤ large)
+    (stopped : scan f (src.extract pos (pos+small)) = .ok rs) :
+    scan f (src.extract pos (pos+large)) = .ok rs := by
+  rw [ByteArray.extract_eq_extract_append_extract (pos+small) (by omega) (by omega)]
+  exact scan_append_of_ok stopped
+
 structure Plan where
   after : List WordRow
   bytes : ByteArray

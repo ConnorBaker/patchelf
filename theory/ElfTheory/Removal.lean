@@ -22,6 +22,7 @@ structure Roots where
   strings : Area
   linked : Area
   pages : List Nat
+  contained : named.file.pos = runtime.file.pos ∧ named.file.len ≤ runtime.file.len
 
 private def single : List α → Reading α
   | [x] => pure x
@@ -41,10 +42,13 @@ def roots (size : Nat) (anyFormat := false) : Reading Roots := do
   let some linked := ss[named.info]? | throw "unavailable sh_link"
   let rt ← single (ps.toList.filter (·.kind == 2))
   let pages := pageSizes.filter (compatible ps)
-  unless named.kind == 6 && strings.kind == 3 && linked.kind == 3 && named.file == rt.file &&
-      named.va == rt.va && rt.file.pos % f.width == 0 && rt.file.len % (2*f.width) == 0 && rt.file.len ≤ rt.extent &&
-      (← NeededRead.mapped ps rt.va rt.file.len pages) == rt.file do throw "named and loaded DYNAMIC disagree"
-  return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.file,linked.file,pages⟩
+  let backing ← NeededRead.mapped ps rt.va rt.file.len pages
+  let valid := named.kind == 6 && strings.kind == 3 && linked.kind == 3 &&
+    named.va == rt.va && rt.file.pos % f.width == 0 && named.file.len % (2*f.width) == 0 &&
+    rt.file.len ≤ rt.extent && backing == rt.file
+  if h : valid ∧ named.file.pos = rt.file.pos ∧ named.file.len ≤ rt.file.len then
+    return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.file,linked.file,pages,h.2⟩
+  throw "named and loaded DYNAMIC disagree"
 
 /-- A representation-independent identity witness. An empty-valued PATH row
     still counts as present, and both original DYNAMIC selectors must agree. -/
@@ -89,6 +93,15 @@ def observe (src : ByteArray) : Option Observation :=
 
 theorem Original.selected (o : Original src anyFormat) : original? src anyFormat = some o := by
   cases o with | mk root rows tables lines hr hs hp hn => simp [original?,Option.attach,hr,hs,hp,hn,Except.toOption]
+
+/-- Re-elect the segment on this file and read up to its first DT_NULL. -/
+def runtimeRows (src : ByteArray) (anyFormat := false) : Except String (List Row) := do
+  let g ← (roots src.size anyFormat).run.run src
+  DynamicRows.scan g.f (g.runtime.file.bytes src)
+
+theorem Original.runtime_rows (o : Original src anyFormat) : runtimeRows src anyFormat = .ok o.rows := by
+  simp only [runtimeRows,o.directory,bind,Except.bind]
+  exact DynamicRows.scan_contained o.root.contained.2 (by simpa only [Area.bytes,Area.stop,o.root.contained.1] using o.scan)
 
 theorem Original.observed (o : Original src) : observe src = some (o.rows,o.lines) := by
   rw [observe,o.selected]; rfl
@@ -556,6 +569,11 @@ structure FilterResult.Published (p : FilterResult src rule) (out : ByteArray) :
   versions : runtimeVersions? out = runtimeVersions? src
   bindings : symbolAssociations? out = symbolAssociations? src
   frame : ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src
+
+theorem FilterResult.Published.runtime_rows {p : FilterResult src rule} (h : p.Published out) :
+    runtimeRows src = .ok p.input.rows ∧ runtimeRows out = .ok p.after := by
+  obtain ⟨f,_,_,rows,_⟩ := h.fresh
+  exact ⟨p.input.runtime_rows,f.runtime_rows.trans (congrArg Except.ok rows)⟩
 
 theorem FilterResult.publishes (p : FilterResult src rule) (win : filterPlan? src rule = some p) :
     ∃ out, filter? src rule = some out ∧ p.Published out := by
