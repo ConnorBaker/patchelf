@@ -56,6 +56,66 @@ def original(root, keep):
     return split
 
 
+def refuses(command, src, out, name):
+    out.write_bytes(b"previous")
+    result = subprocess.run([command, "--remove-needed", name, "--output", out, src], env=ENV, capture_output=True)
+    assert result.returncode == 1 and result.stdout == b"" and out.read_bytes() == b"previous", result
+
+
+def flagged_and_partial(command, src, out, before, after, call):
+    data = src.read_bytes()
+    _, sections, shoff, stride, labels = directory(data)
+    table, = (s for s in sections if s[1] == 6)
+    start, size = table[4:6]
+    rows = dynamic(data, start, size)
+    first, second = (i for i, row in enumerate(rows) if row[0] == 1)
+    variant = src.with_name("variant.so")
+    flag = 0x6ffffdfd  # DT_POSFLAG_1 with operand DF_P1_LAZYLOAD (1).
+
+    def check_roles(file, names, flags):
+        assert needed_names(file) == names
+        raw = file.read_bytes()
+        programs, sections, *_ = directory(raw)
+        declared, = (s for s in sections if s[1] == 6)
+        loaded, = (p for p in programs if p[0] == 2)
+        for pos, extent in (declared[4:6], (loaded[2], loaded[5])):
+            active = dynamic(raw, pos, extent)
+            prior = [(0, 0)] + active
+            seen = [a[1] if a[0] == flag else None for a, b in zip(prior, active) if b[0] == 1]
+            assert seen == flags, (file, seen, flags)
+
+    for sites in ((second,), (first, second)):
+        marked = rows.copy()
+        for i in reversed(sites):
+            marked.insert(i, (flag, 1))
+        wire = b"".join(struct.pack("<QQ", *row) for row in marked + [(0, 0)])
+        end = start + len(wire)
+        assert len(wire) <= size and data[start+16*len(rows):end] == bytes(16*(len(sites)+1))
+        variant.write_bytes(data[:start] + wire + data[end:])
+        check_roles(variant, before, [1 if first in sites else None, 1])
+        call(variant, b"79")
+        if first not in sites:  # Only the loaded survivor originally had LAZYLOAD.
+            refuses(command, variant, out, "x")
+        else:
+            run(command, "--remove-needed", "x", "--output", out, variant)
+            check_roles(out, after, [1])
+            call(out, b"31")
+
+    # End only the named pool immediately after p's NUL. The loader still sees both dependencies.
+    named, = (i for i, s in enumerate(sections) if string(data, labels + s[0]) == b".dynstr")
+    bound = rows[first][1] + len(before[0][0]) + 1
+    assert bound <= rows[second][1] < sections[named][5]
+    partial = bytearray(data)
+    struct.pack_into("<Q", partial, shoff + named*stride + 32, bound)
+    variant.write_bytes(partial)
+    result = subprocess.run([command, "--print-needed", variant], env=ENV, capture_output=True)
+    assert result.returncode == 1 and result.stdout == b"p\n" and result.stderr, result
+    for name in ("x", "p"):
+        refuses(command, variant, out, name)
+    assert variant.read_bytes() == partial
+    call(variant, b"79")
+
+
 def check(command, root, keep):
     src = original(root, keep)
     tail = [b"k"] if keep else []
@@ -73,10 +133,10 @@ def check(command, root, keep):
 
     call(src, b"79")
     out = root / "out"
-    out.write_bytes(b"previous")
+    if not keep:
+        flagged_and_partial(command, src, out, before, after, call)
     # Removing p would require different survivor counts in one physical table.
-    bad = subprocess.run([command, "--remove-needed", "p", "--output", out, src], env=ENV, capture_output=True)
-    assert bad.returncode == 1 and out.read_bytes() == b"previous", bad
+    refuses(command, src, out, "p")
     assert run(command, "--print-needed", src).stdout.splitlines() == before[0]
     edit = run(command, "--print-needed", "--remove-needed", "x", "--output", out, src)
     assert edit.stdout.splitlines() == before[0] and needed_names(src) == before
