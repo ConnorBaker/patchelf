@@ -185,7 +185,15 @@ def main : List String → IO UInt32
     | none => return 1
   | file :: words => do
     let src ← IO.FS.readBinFile file
-    let some witness := fromFile src (words.map String.toUTF8) | return 1
-    have _ := Addition.from_source witness.down
-    return 0
+    let ns := words.map String.toUTF8
+    let some witness := fromFile src ns | return 1
+    let some ⟨p,chosen⟩ := (Addition.prepare? src ns).attach | return 1
+    if h : ns.isEmpty || (p.input.original.supplies Removal.associations p.rows p.input.writes &&
+        p.input.original.supplies Removal.versionRequirements p.rows p.input.writes) then
+      have _ := Addition.from_source witness.down (by
+        intro q winner active
+        cases Option.some.inj (chosen.symm.trans winner)
+        simpa only [active,Bool.false_or,Bool.and_eq_true] using h)
+      return 0
+    return 1
   | _ => return 2

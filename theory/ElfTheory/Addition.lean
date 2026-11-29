@@ -350,8 +350,29 @@ private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
 def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
   [.fitting,.inPlace,.relocated].findSome? fun how => (input? src requests how which).bind qualify?
 
+def answers? (o : Removal.Original src) (p : Plan mid ns) : Bool :=
+  o.accepts Removal.associations p.rows && o.accepts Removal.versionRequirements p.rows
+
+theorem answers_read (o : Removal.Original src) (p : Plan mid ns) (valid : answers? o p) :
+    Removal.symbolAssociations? p.rows.output = Removal.symbolAssociations? src ∧
+    Removal.runtimeVersions? p.rows.output = Removal.runtimeVersions? src := by
+  simp only [answers?,Bool.and_eq_true] at valid
+  exact ⟨o.accepts_reads _ p.rows valid.1,o.accepts_reads _ p.rows valid.2⟩
+
+/-- Qualify the same proposed publication against the input to the whole operation. -/
+def checkedPlan? (mid : ByteArray) (ns : List ByteArray) (source : Plan mid ns → Removal.Original src)
+    (skip := false) :=
+  (prepare? mid ns).filter fun p => skip || answers? (source p) p
+
 def add? (src : ByteArray) (requests : List ByteArray) :=
-  (prepare? src requests).map (fun p => p.rows.output)
+  (checkedPlan? src requests (·.input.original) requests.isEmpty).map (·.rows.output)
+
+theorem Plan.answers_of_source (p : Plan mid ns) (o : Removal.Original src) (ws : Writes)
+    (writes : emit src ws = p.rows.output)
+    (assoc : o.supplies Removal.associations p.rows ws)
+    (ver : o.supplies Removal.versionRequirements p.rows ws) : answers? o p := by
+  simp only [answers?,Bool.and_eq_true]
+  exact ⟨o.accepts_of_source _ _ _ writes assoc,o.accepts_of_source _ _ _ writes ver⟩
 
 /-- Original qualifying resources: one table binding and encoded row sequence, old
     subscribers through the complete writes, and a licensed fixed-size row publication. -/
@@ -367,7 +388,10 @@ theorem feasible (h : Source src requests which) : (prepare? src requests which)
       simp [bound,qualify?,found,framed.2,Removal.Original.place?,support,room,Option.attach]
       exact framed.1⟩
 
-theorem from_source (h : Source src requests) : ∃ (p : Plan src requests) (out : ByteArray),
+theorem from_source (h : Source src requests)
+    (readers : ∀ p : Plan src requests, prepare? src requests = some p → requests.isEmpty = false →
+      p.input.original.supplies Removal.associations p.rows p.input.writes ∧
+      p.input.original.supplies Removal.versionRequirements p.rows p.input.writes) : ∃ (p : Plan src requests) (out : ByteArray),
     prepare? src requests = some p ∧ add? src requests = some out ∧ out.size = src.size ∧
     Removal.observe src = some (p.input.original.rows,p.input.original.lines) ∧
     Removal.observe out = some (p.rows.after,p.input.original.lines.map (ordered requests ++ ·)) ∧
@@ -376,7 +400,14 @@ theorem from_source (h : Source src requests) : ∃ (p : Plan src requests) (out
   obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible h)
   refine ⟨p,?_⟩
   have effect := p.rows.realizes
-  refine ⟨_,hp,by simp [add?,hp],effect.1.trans p.input.sized,p.input.original.observed,?_,?_,?_⟩
+  have granted : requests.isEmpty || answers? p.input.original p := by
+    cases empty : requests.isEmpty with
+    | true => rfl
+    | false =>
+      obtain ⟨sym,ver⟩ := readers p hp empty
+      exact p.answers_of_source _ _ (by simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]) sym ver
+  have checked : checkedPlan? src requests (·.input.original) requests.isEmpty = some p := Option.filter_eq_some_iff.mpr ⟨hp,granted⟩
+  refine ⟨_,hp,by simp [add?,checked],effect.1.trans p.input.sized,p.input.original.observed,?_,?_,?_⟩
   · exact effect.2.2.1.trans (congrArg (fun ls => some (p.rows.after,ls)) p.lines)
   · rw [effect.1]
     have same := (Removal.roots (emit src p.input.stage).size).run.locality _ p.rows.output fun a m =>
@@ -586,18 +617,8 @@ def invalidated? (src name : ByteArray) (force : Bool) :=
   invalidateWith? src fun mid => (pathSchedule? mid name force (direct? mid name force)).map
     fun ws => ⟨ws.val,ws.property.notes⟩
 
-def answers? (o : Removal.Original src) (p : Plan mid ns) : Bool :=
-  o.accepts Removal.associations p.rows && o.accepts Removal.versionRequirements p.rows
-
-theorem answers_read (o : Removal.Original src) (p : Plan mid ns) (valid : answers? o p) :
-    Removal.symbolAssociations? p.rows.output = Removal.symbolAssociations? src ∧
-    Removal.runtimeVersions? p.rows.output = Removal.runtimeVersions? src := by
-  simp only [answers?,Bool.and_eq_true] at valid
-  exact ⟨o.accepts_reads _ p.rows valid.1,o.accepts_reads _ p.rows valid.2⟩
-
 def dependencySchedule? (o : Removal.Original src) (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
-  let p ← prepare? mid ns
-  guard (answers? o p)
+  let p ← checkedPlan? mid ns (fun _ => o)
   let ws := p.input.writes
   CacheEdit.retained? mid ws
 
@@ -624,11 +645,8 @@ theorem marked_answers (active : ns.isEmpty = false)
   obtain ⟨⟨erase,_⟩,_,⟨_,_,⟨_,_,⟨_,_,⟨_,_,⟨w,sched,⟨_,_,⟨_,_,published⟩⟩⟩⟩⟩⟩⟩⟩ := joined
   unfold dependencySchedule? at sched
   simp only [Option.bind_eq_bind,Option.bind_eq_some_iff] at sched
-  obtain ⟨p,_,_,pay,kept⟩ := sched
-  have allowed : answers? o p := by
-    by_cases h : answers? o p = true
-    · exact h
-    · simp [guard,h] at pay
+  obtain ⟨p,selected,kept⟩ := sched
+  have allowed : answers? o p := (Option.filter_eq_some_iff.mp selected).2
   have wire : w.val = p.input.writes := by
     unfold CacheEdit.retained? at kept
     split at kept
@@ -639,6 +657,17 @@ theorem marked_answers (active : ns.isEmpty = false)
     simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
   rw [← actual,wire,combined]
   exact answers_read o p allowed
+
+/-- Both publication routes preserve the original answers for every active ADD. -/
+theorem add_answers (active : ns.isEmpty = false) (success : addWithCache? src ns = some out) :
+    Removal.symbolAssociations? out = Removal.symbolAssociations? src ∧
+      Removal.runtimeVersions? out = Removal.runtimeVersions? src := by
+  cases clear : (ResolutionNote.inspect src).toOption.all (fun v => v.named.isNone && v.runtime.isEmpty) with
+  | false => exact marked_answers active clear success
+  | true =>
+    have published : add? src ns = some out := by simpa [addWithCache?,active,clear] using success
+    obtain ⟨p,chosen,rfl⟩ := Option.map_eq_some_iff.mp published
+    exact answers_read p.input.original p (by simpa [active] using (Option.filter_eq_some_iff.mp chosen).2)
 
 def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
   match ← pathAction? src name force with
@@ -749,7 +778,7 @@ private theorem marked_startup {s : Removal.Original src} (read : ResolutionNote
 
 theorem addWithCache_prior (first : add? src ns = some out) : addWithCache? src ns = some out := by
   cases h : prepare? src ns with
-  | none => simp [add?,h] at first
+  | none => simp [add?,checkedPlan?,h] at first
   | some p =>
     cases read : ResolutionNote.inspect src with
     | error e => simpa [addWithCache?,read,Except.toOption] using first
@@ -786,12 +815,10 @@ theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
   obtain ⟨indices,needs,agree,areas,sites,bound,paid⟩ := resources p hp
   have equal : emit src (erase ++ p.input.writes) = p.rows.output := by
     simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
-  have allowed : answers? o p := by
-    simp only [answers?,Bool.and_eq_true]
-    exact
-    ⟨o.accepts_of_source _ _ _ equal indices,o.accepts_of_source _ _ _ equal needs⟩
+  have allowed := p.answers_of_source o _ equal indices needs
+  have checked : checkedPlan? (emit src erase) ns (fun _ => o) = some p := Option.filter_eq_some_iff.mpr ⟨hp,allowed⟩
   have combined : CacheEdit.invalidateAt? o (dependencySchedule? o · ns) (CacheEdit.residualFor? o true) = some (emit src (erase ++ p.input.writes)) := by
-    simp [CacheEdit.invalidateAt?,dependencySchedule?,allowed,CacheEdit.retained?,plan,target,f.selected,hp,agree,sites,paid,guard]
+    simp [CacheEdit.invalidateAt?,dependencySchedule?,checked,CacheEdit.retained?,plan,target,f.selected,agree,sites,paid,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]
     rfl
   have same : p.input.original = f := Option.some.inj (p.input.original.selected.symm.trans f.selected)

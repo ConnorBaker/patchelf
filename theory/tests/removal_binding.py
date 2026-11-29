@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from named_dependency import directory, dynamic, string
+from named_dependency import directory, dynamic, needed_names, string
 from needed_version import NEW, OLD, VERSIONED_BINDING, provider
 from needed_wire import ENV, run, tags
 
@@ -124,8 +124,33 @@ def observable_tail(src):
     return [str(stop), str(operand)]
 
 
+def unmarked_add(command, root, source, required, version="PACKAGE_1"):
+    before = tags(source)[0]
+    expected = binding(source, False)[0]
+    for added in (OLD, NEW):
+        target = root / "added"
+        target.write_bytes(b"prior destination")
+        result = subprocess.run([command, "--print-needed", "--add-needed", added, "--output",
+                                 target, source], env=ENV, capture_output=True)
+        assert result.stdout.splitlines() == before
+        if result.returncode:
+            assert added not in required and target.read_bytes() == b"prior destination"
+            continue
+        assert all(names == [added.encode(), *before] for names in needed_names(target))
+        quiet = root / "quiet-added"
+        assert not run(command, "--add-needed", added, "--output", quiet, source).stdout
+        assert quiet.read_bytes() == target.read_bytes()
+        assert binding(target, False)[0] == expected
+        slot, = (line.split()[0] for line in run("readelf", "-rW", target).stdout.splitlines()
+                 if b"JUMP_SLOT" in line and ("answer@" + version).encode() in line)
+        for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+            run(sys.executable, "-c", GUEST.replace("PACKAGE_1", version), target, str(mode), slot)
+
+
 def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
     src = fixture(root, bound, runtime, second_flag)
+    if not runtime and second_flag is None:
+        unmarked_add(command, root, src, [OLD, NEW] if bound == NONE else [])
     watch = observable_tail(src) if watch_tail else []
     if watch:
         copy = root / "copy"
@@ -182,6 +207,7 @@ def cached_add(command, root):
     dyn = section(b".dynamic")[4]
     raw[dyn:dyn+16], raw[dyn+32:dyn+48] = raw[dyn+32:dyn+48], raw[dyn:dyn+16]
     source.write_bytes(raw)
+    unmarked_add(command, root, source, [OLD], "N")
     built = root / "marked.so"
     run(command, "--build-resolution-cache", "--output", built, source)
     raw = bytearray(built.read_bytes())
