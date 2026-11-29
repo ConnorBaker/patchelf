@@ -1,5 +1,6 @@
 import ElfTheory.FirstPath
 import Editor.SearchPath
+import Std.Data.Iterators.Lemmas.Producers.Range
 
 namespace ElfTheory.FirstPath
 open Editor Editor.Header Acquisition
@@ -186,6 +187,25 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
 def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} := do
   let ⟨g,dir⟩ ← ((directory p).run (stage p)).toOption.attach
   if available : p.capacity g then return ⟨(),p.from_original g (ok_of_some dir) available⟩ else none
+
+/-- A bounded aligned successor is the selected EOF offer when its original size bytes
+    and LOAD geometry agree and every earlier successor fails one of those readings. -/
+theorem position_from_resources (o : Removal.Original src true) (pool p : Entry) (extra : List Area)
+    {size idx floor j : Nat}
+    (base : ExtendedLoad.start? src o.root.programs idx (max pool.alignment 1) size = some floor)
+    (row : o.root.programs[idx]? = some p)
+    (miss : matchesExtent p (extentMask o p extra) size floor = false)
+    (room : j < (src.size+2*o.root.pages.foldl max 0-floor)/(max pool.alignment 1))
+    (hit : let pos := floor+(j+1)*max pool.alignment 1
+           matchesExtent p (extentMask o p extra) size pos ∧ (ExtendedLoad.offer? src o.root.programs idx pos size).isSome)
+    (prior : ∀ i < j, let pos := floor+(i+1)*max pool.alignment 1
+                      !(matchesExtent p (extentMask o p extra) size pos &&
+                        (ExtendedLoad.offer? src o.root.programs idx pos size).isSome)) :
+    position? o pool size idx extra false = some (floor+(j+1)*max pool.alignment 1) := by
+  simp only [position?, Bool.false_eq_true, ↓reduceIte, base, row, miss, bind, Option.bind]
+  rw [← Std.Iter.find?_toList, Std.Rco.toList_iter, ← List.range_eq_toList_rco]
+  rw [List.find?_range_eq_some.mpr ⟨Bool.and_eq_true_iff.mpr hit,List.mem_range.mpr room,prior⟩]
+  rfl
 
 /-- A source-certified LOAD guarantees the ordinary setter publishes. An earlier
     admissible LOAD may supply another representation of the same readings. -/

@@ -42,6 +42,8 @@ On GNU/Linux with GNU objcopy, `python3 -B theory/tests/copy_admission.py editor
 
 On Linux with glibc and a native ELF64 little-endian C compiler, `python3 -B theory/tests/interpreter_identity.py editor/.lake/build/bin/patchelf` checks a repeated interpreter SET. The command prints the configured name, Linux opens a private loader symlink, and the guest queries glibc’s registered name before and after a stack edit.
 
+On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/first_path_extent.py theory/.lake/build/bin/patchelf-theory` checks first RUNPATH and dependency replacement while a running program reads a byte of its LOAD size. It exercises both binding modes and withdraws the renamed provider.
+
 On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/exported_dynamic.py editor/.lake/build/bin/patchelf` checks an exported byte across DEBUG and ADD-NEEDED. Each ordinary invocation is also exercised with `--print-needed`.
 
 For an installation containing Conda's zstd and libzstd, `python3 -B theory/tests/conda_zstd.py --prefix "$CONDA_PREFIX"` edits a private copy, moves it and checks compression, decompression and provider withdrawal.

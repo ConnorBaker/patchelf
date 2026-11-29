@@ -141,6 +141,13 @@ private def directories? (src : ByteArray) := do
     return Area.mk t.pos (t.stride*t.count)
   return Area.mk 0 (format src).headerSize :: tables
 
+private def held? (src : ByteArray) (o : Removal.Original src true) (ps : Array Entry) (targets extra : List Area) := do
+  let g := o.root
+  let file ← LoadMapping.originalFiles? src g.programs g.pages extra
+  let readers ← if g.machine == 8 then FirstPathO32.protect? src g o.rows ps targets
+    else Removal.subscribers? src g o.rows targets
+  return file ++ readers
+
 /-- Construct the two directory changes, the new occurrence and the transported
     section symbols together, charging the original readers for all the writes. -/
 def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
@@ -171,19 +178,17 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let head := loc.writes ++ fields ++ [f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
   let writes := head ++ syms
   let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
-  let explicit ← LoadMapping.originalFiles? src g.programs g.pages extra
   let targets := regions writes ++ [g.named.file,⟨p.installAt,pos-src.size+width+(if pos+width ≤ tail.file.pos then 0 else tail.file.len)⟩]
   let mips := g.machine == 8
-  let enrolled ← if mips then FirstPathO32.protect? src g o.rows loc.programs targets
-    else Removal.subscribers? src g o.rows targets
-  let rowReads ← Removal.licensesStartup? src g o.rows p.after (explicit ++ enrolled)
+  let held ← held? src o loc.programs targets extra
+  let rowReads ← Removal.licensesStartup? src g o.rows p.after held
     (processorTag := fun t => mips && Dynamic.Linkage.o32Tag t)
   let foreignSections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
   guard (preserves src (foreignSections ++ foreignSegments) head &&
     preserves src rowReads [(g.named.file.pos,p.raw)] &&
     (regions writes ++ [g.named.file]).Pairwise (fun x y => !x.overlaps y) &&
     (regions writes).all (·.stop ≤ src.size))
-  let p := {p with held := explicit ++ enrolled}
+  let p := {p with held := held}
   return p
 
 /-- Every original pathname reader must have been absent before assigning the stop. -/
@@ -246,11 +251,36 @@ private def gap? (src : ByteArray) (o : Removal.Original src true) (pool : Entry
   guard (pos+size ≤ src.size && (src.extract pos (pos+size)).data.all (· == 0))
   return pos
 
+/-- Original file and memory size bytes by significance. If enrollment fails, zero
+    elects the incumbent position; the complete binder independently requires its readers. -/
+def extentMask (o : Removal.Original src true) (p : Entry) (extra : List Area) : Nat := Id.run do
+  let g := o.root
+  let words := [g.f.rowSize true,g.f.memorySize].map fun n => Area.mk (p.base+n) g.f.width
+  let some held := held? src o g.programs words extra | return 0
+  let segments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
+  let sections := g.sections.toList.filterMap fun s => if s.kind == 8 then none else some s.file
+  let reads := held ++ segments ++ sections
+  return (List.range g.f.width).foldl (init := 0) fun m i =>
+    let j := if g.f.big then g.f.width-1-i else i
+    if words.any (fun w => reads.any (·.covers ⟨w.pos+j,1⟩)) then m ||| (255 <<< (8*i)) else m
+
+def matchesExtent (p : Entry) (mask len pos : Nat) :=
+  ((pos+len-p.file.pos) &&& mask) == (p.file.len &&& mask)
+
 /-- Old EOF supply remains first across the entire directory. The in-file
     supply charges the occupied intervals and the original mapped subscribers. -/
 def position? (o : Removal.Original src true) (pool : Entry) (size idx : Nat)
-    (extra : List Area) (inFile : Bool) :=
-  if inFile then gap? src o pool size idx extra else ExtendedLoad.start? src o.root.programs idx pool.alignment size
+    (extra : List Area) (inFile : Bool) : Option Nat := do
+  if inFile then return ← gap? src o pool size idx extra
+  let g := o.root
+  let align := max pool.alignment 1
+  let floor ← ExtendedLoad.start? src g.programs idx align size
+  let p ← g.programs[idx]?
+  let agrees := matchesExtent p (extentMask o p extra) size
+  if agrees floor then return floor
+  let atIndex := fun i => floor+(i+1)*align
+  let accept := fun i => agrees (atIndex i) && (ExtendedLoad.offer? src g.programs idx (atIndex i) size).isSome
+  return atIndex (← (0...((src.size+2*g.pages.foldl max 0-floor)/align)).iter.find? accept)
 
 def candidate? (o : Removal.Original src true) (pool : Entry) (name : ByteArray)
     (extra : List Area) (idx : Nat) (inFile := false) : Option (Result src name) := do
