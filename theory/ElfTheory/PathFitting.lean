@@ -52,20 +52,24 @@ theorem Slot.keeps (s : Slot src name) (a : Area) (member : a ∈ s.keep) (bound
     a.bytes (emit src s.writes) = a.bytes src := OldStorage.emit_keeps _ _ _ _ s.frame member bound
 
 /-- The changing reader releases its old body except for independently owned bytes. -/
-def retireBody (pos : Nat) (held : List Area) (old : ByteArray) : ByteArray :=
-  (⟨old.data.mapIdx fun k b => if held.any (fun a => a.pos ≤ pos+k && pos+k < a.stop) then b else 88⟩ : ByteArray).push 0
+def retireBody (pos : Nat) (held : List Area) (old : ByteArray) (free := old.size) : ByteArray :=
+  (⟨old.data.mapIdx fun k b => if held.any (fun a => a.pos ≤ pos+k && pos+k < a.stop) then b
+    else if k < free then 88 else 0⟩ : ByteArray).push 0
 
-/-- At every non-X original character, preserving it is equivalent to another
-    observation owning that position. The old terminator is supplied separately. -/
-
-theorem retained_iff (h : k < old.size) (nonX : old[k] ≠ 88) :
-    (retireBody pos held old)[k]! = old[k] ↔ ∃ a ∈ held, a.pos ≤ pos+k ∧ pos+k < a.stop := by
+theorem retire_at (h : k < old.size) :
+    (retireBody pos held old free)[k]! =
+      (if held.any (fun a => a.pos ≤ pos+k && pos+k < a.stop) then old[k] else if k < free then 88 else 0) := by
   unfold retireBody
   rw [ByteArray.getElem!_push_lt _ _ _ (by change k < (_ : Array UInt8).size; simpa only [Array.size_mapIdx,ByteArray.size_data] using h)]
   rw [getElem!_pos _ _ (by change k < (_ : Array UInt8).size; simpa only [Array.size_mapIdx,ByteArray.size_data] using h)]
-  simp only [ByteArray.getElem_eq_getElem_data,Array.getElem_mapIdx,List.any_eq_true,
-    Bool.and_eq_true,decide_eq_true_eq]
-  split <;> simp_all [ByteArray.getElem_eq_getElem_data,eq_comm]
+  simp only [ByteArray.getElem_eq_getElem_data,Array.getElem_mapIdx]
+
+/-- At a non-X character on the active wire only a local owner preserves it. -/
+theorem retained_iff (h : k < old.size) (nonX : old[k] ≠ 88) :
+    (retireBody pos held old)[k]! = old[k] ↔ ∃ a ∈ held, a.pos ≤ pos+k ∧ pos+k < a.stop := by
+  rw [retire_at h]
+  simp only [h,ite_true,List.any_eq_true,Bool.and_eq_true,decide_eq_true_eq]
+  split <;> simp_all [eq_comm]
 
 /-- Physical spellings attached to other elected rows on this binding. -/
 def otherNames? (src : ByteArray) (l : NeededRead.Layout) (role : NeededRead.Role) (idx : Nat) :=

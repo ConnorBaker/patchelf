@@ -9,8 +9,10 @@ open NeededRead (mapped)
 
 /-- Acquire precisely the selected suffix, including its first NUL, so another
     live name may begin anywhere inside a string proposed for retirement. -/
-private def spelling (f : Format) (pool : Area) (index : Nat) : Reading ByteArray :=
-  go (pool.len - index) (pool.pos + index) .empty
+abbrev Spelling := Nat × ByteArray
+
+private def spelling (f : Format) (pool : Area) (index : Nat) : Reading Spelling := do
+  return (pool.pos+index,← go (pool.len - index) (pool.pos + index) .empty)
 where
   go : Nat → Nat → ByteArray → Reading ByteArray
     | 0, _, _ => throw "unterminated retained name"
@@ -24,7 +26,7 @@ private def unique (xs : List α) : Reading α :=
 
 /-- Extra dynamic string operands and the roots used to match mapped and linked tables.
     The principal name operation already interprets NEEDED and both path tags. -/
-private def dynamic (f : Format) (area pool : Area) : Reading (List ByteArray × List (Nat × Nat)) := do
+private def dynamic (f : Format) (area pool : Area) : Reading (List Spelling × List (Nat × Nat)) := do
   let mut names := #[]
   let mut roots := #[]
   for i in [:area.len/16] do
@@ -172,7 +174,7 @@ def objectsAt (root : Option Entry) (untyped : Bool) (targets : List Area) (size
       let (rows,subscriptions) ← symbolObjects root untyped f ps ss targets s
       if runtime.map (·.base) == some s.base then
         let pool ← mapped ps (← unique (vals 5)) (← unique (vals 10))
-        objects := objects ++ (← symbolDomain size f ps ss runtime vals (← symbolNames f pool rows)).2
+        objects := objects ++ (← symbolDomain size f ps ss runtime vals ((← symbolNames f pool rows).map Prod.snd)).2
       objects := objects ++ subscriptions
   return objects.toList
 
@@ -181,7 +183,7 @@ abbrev objectsFor := objectsWith true
 
 /-- Compose a visible dynamic definition's address with the elected string-table
     reader. The terminator supplies the extent even for a zero-sized NOTYPE symbol. -/
-private def exportedSpelling (f : Format) (pool : Entry) (runtime : Area) (poolIndex row : Nat) : Reading (Option ByteArray) := do
+private def exportedSpelling (f : Format) (pool : Entry) (runtime : Area) (poolIndex row : Nat) : Reading (Option Spelling) := do
   let info ← field f (row+4) 1
   let visibility := (← field f (row+5) 1) % 4
   unless [1,2,10].contains (info/16) && [0,1,2].contains (info%16) && [0,3].contains visibility do return none
@@ -199,7 +201,7 @@ abbrev Observation := List ByteArray × List Object
 /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
     tables must match the nominal mapped roots. Symbol names are read for every
     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
-private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
+def located (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading (List Spelling × List Object) := do
   let head ← fetch ⟨0,64⟩
   let f := format head
   let machine ← liftExcept (f.read head 18 2)
@@ -252,7 +254,7 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
         let bound := if s.kind == 11 then l.dynamicPool else pool.file
         let names ← symbolNames f bound rows
         if s.kind == 11 then
-          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals names
+          let (lookup,versions) ← symbolFold false (demanded f s (RelocationTargets.globTag machine)) size f ps ss (some s) vals (names.map Prod.snd)
           objects := objects ++ versions
           if lookup then
             let (_,claims) ← RelocationTargets.reading size f machine ps roots d
@@ -278,7 +280,7 @@ private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead
   return (result.toList,objects.toList)
 
 def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
-  (reading additionalTargets size l).run
+  ((located additionalTargets size l).map (fun (ns,objects) => (ns.map Prod.snd,objects))).run
 
 abbrev query := queryWith []
 

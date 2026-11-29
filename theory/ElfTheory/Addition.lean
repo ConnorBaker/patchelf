@@ -31,8 +31,9 @@ private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List
   let p ← i.prepare? moved
   let file := p.fields.materialize src i.length
   let ws := [(p.fields.target.pos+base.len,packed.extract base.len packed.size)]
+  let uses := (PoolUses.located [] file.size p.layout).run
   let keep := p.layout.frame ++ ((PoolUses.queryWith p.sites file.size p.layout).spans file) ++
-    ((PoolUses.query file.size p.layout).spans file)
+    uses.spans file
   guard (p.fields.target.stop ≤ file.size && preserves file ([base, p.copy] ++ keep) ws)
   let staged := p.fields.schedule src ++ ws
   unless tag == 29 || tag == 15 do return staged
@@ -44,7 +45,13 @@ private def stage? (src : ByteArray) (orig : Removal.Original src) (names : List
   let physical {b : ByteArray} (o : Removal.Original b) : Option (List Area) := do
     return (← Removal.subscribers? b o.root o.rows sites) ++ (← ((ResolutionNote.carrierAreas b.size).run.run b).toOption)
   let held := keep ++ p.layout.refs.map (·.word) ++ siblings ++ (← physical orig) ++ (← physical (← Removal.original? file))
-  return staged ++ sites.map (fun a => (a.pos,PathFitting.retireBody a.pos held old))
+  let active := p.fields.target.pos+idx
+  let (names,_) ← (uses.run file).toOption
+  let wires := siblings ++ names.map (fun (pos,n) => Area.mk pos (n.size+1))
+  let free := wires.foldl (init := old.size) fun n a =>
+    if a.stop == active+old.size+1 then min n (a.pos-active) else n
+  return staged ++ sites.map (fun a =>
+    (a.pos,PathFitting.retireBody a.pos held old (if a.pos == active then old.size else free)))
 
 inductive Selection where | needed | soname | rpath | runpath
   deriving DecidableEq
