@@ -55,29 +55,24 @@ theorem write_prepend {f : Format} {table : ByteArray} {rows : List Removal.Row}
   obtain ⟨active,term,rfl,_,live,cells⟩ := Dynamic.scanned source
   let set := shift f mips (-BitVec.ofNat _ (2*f.width))
   have tag (r : Removal.Row) : (set r).1 = r.1 := by simp [set,shift]; split <;> rfl
-  have bound (r : Removal.Row) (hr : r ∈ active ++ [(0,term)]) :
-      r.1 < 256^f.width ∧ r.2 < 256^f.width := by
-    obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp hr
-    exact Dynamic.Named.cellAt_bounded (eq ▸ cells i hi)
   let added : List Removal.Row := (21,0) :: active.map set
   have zero := null_operand f mips (-BitVec.ofNat _ (2*f.width)) term
   have same : prepend f mips (active ++ [(0,term)]) = added ++ [(0,term)] := by simp [prepend,added,set,zero]
   rw [same]
-  apply DynamicRows.write_reads f table added term
-  · simp only [added,List.forall_mem_cons,List.forall_mem_map,tag]
-    exact ⟨by decide,live⟩
-  · simp [added] at room ⊢; omega
-  · simp only [added,List.forall_mem_append,List.forall_mem_cons,List.forall_mem_map,List.not_mem_nil,
-      false_implies,implies_true,and_true,tag]
-    have small : 21 < 256^f.width := by cases f with | mk w b => cases w <;> simp [Format.width,Format.pick]
-    refine ⟨⟨⟨small,by omega⟩,?_⟩,bound (0,term) (by simp)⟩
-    intro p mem
-    obtain ⟨ht,hv⟩ := bound p (List.mem_append_left _ mem)
-    refine ⟨ht,?_⟩
+  apply DynamicRows.write_live f table added term (by simp [added] at room ⊢; omega) _ (by
+    have h := cells active.length (by simp)
+    exact (Dynamic.Named.cellAt_bounded (by simpa using h)).2)
+  intro r hr
+  rcases List.mem_cons.mp hr with rfl | mapped
+  · have small : 21 < 256^f.width := by rcases f with ⟨wide,big⟩; cases wide <;> simp [Format.width,Format.pick]
+    exact ⟨by decide,small,by omega⟩
+  · obtain ⟨p,mem,rfl⟩ := List.mem_map.mp mapped
+    have h := DynamicRows.fits_of_source source (by simpa using mem)
+    refine ⟨by simpa only [tag] using h.1,by simpa only [tag] using h.2.1,?_⟩
     by_cases rel : mips && p.1 == 0x70000035
     · simp only [set,shift,rel,ite_true]
       exact (show 2^(8*f.width) = 256^f.width by rw [Nat.pow_mul]) ▸ BitVec.isLt _
-    · simpa [set,shift,rel] using hv
+    · simpa [set,shift,rel] using h.2.2
 
 /-- Both directory electors, every stopped row, all three original NEEDED readers,
     complete NOTE state and the byte ranges charged to original subscribers. -/

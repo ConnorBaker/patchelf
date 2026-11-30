@@ -1439,11 +1439,6 @@ def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Pro
   (∃ old, entryMeanings src = .ok old ∧ entryMeanings out = .ok (removeEntries paths needed old)) ∧
   (∃ old, observe src = .ok old ∧ observe out = .ok (old.filter (keepName paths needed)))
 
-/-- These are the only bytes needed to prepend rows and transport the original
-    terminator. Subsequent, inactive storage is left as it was. -/
-def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
-  added.foldl (fun b (tag,value) => b ++ f.encode tag f.width ++ f.encode value f.width) .empty ++ old
-
 private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) (deletion := false) : E Unit := do
   let f := Header.format src
@@ -1489,13 +1484,6 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     up to the original NULL. The old terminal itself is outside the write. -/
 def compactBytes (f : Header.Format) (kept : List WordRow) (terminal count : Nat) :=
   prefixBytes f (kept++[(0,terminal)]) ⟨Array.replicate ((count-kept.length-1)*(2*f.width)) 0⟩
-
-private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
-    (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
-  unfold prefixBytes
-  rw [ByteArray.size_append,← List.foldl_hom ByteArray.size (g₂ := fun n (_ : WordRow) => n+2*f.width)
-    (by intro b ⟨tag,value⟩; simp [encode_size]; omega),List.foldl_add_const]
-  simp [Nat.mul_comm]
 
 theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List WordRow) (terminal : Nat)
     (bound : base+count*(2*(Header.format src).width) ≤ src.size) (changed : kept.length < count)

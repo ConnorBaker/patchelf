@@ -16,6 +16,26 @@ theorem wire_pair (f : Format) (a b : Nat) :
   all_goals simp [Format.encode,le,Array.getElem_reverse,
     Nat.shiftRight_eq_div_pow,Nat.toUInt8,UInt8.toNat_ofNat'] <;> omega
 
+private theorem prefix_cons (f : Format) (r : WordRow) (rs : List WordRow) (tail : ByteArray) :
+    prefixBytes f (r::rs) tail = (f.encode r.1 f.width ++ f.encode r.2 f.width) ++ prefixBytes f rs tail := by
+  let put (b : ByteArray) (p : WordRow) := b ++ f.encode p.1 f.width ++ f.encode p.2 f.width
+  have h := List.foldl_hom (put .empty r ++ ·) (g₁ := put) (g₂ := put) (init := .empty) (l := rs)
+    (fun b p => by simp [put,ByteArray.append_assoc])
+  simpa [prefixBytes,put,ByteArray.append_assoc] using congrArg (· ++ tail) h
+
+theorem prefix_cell (f : Format) (rs : List WordRow) (tail : ByteArray) (i : Nat) (h : i < rs.length) :
+    Named.cellAt f (prefixBytes f rs tail) i = .ok (rs[i].1 % 256^f.width, rs[i].2 % 256^f.width) := by
+  induction rs generalizing i with
+  | nil => simp at h
+  | cons r rs ih =>
+    rw [prefix_cons]
+    let head := f.encode r.1 f.width ++ f.encode r.2 f.width
+    have width : head.size = 2*f.width := by simp [head,encode_size,Nat.two_mul]
+    cases i with
+    | zero => rw [Named.cell_left f head _ 0 (by simp [width])]; exact wire_pair f r.1 r.2
+    | succ i =>
+      simpa [Nat.add_comm 1 i] using (Named.cell_right f head _ 1 i (by simpa using width)).trans (ih i (by simpa using h))
+
 private theorem word_bounded (b : ByteArray) (pos width : Nat) (big : Bool)
     {v : Nat} (h : word b pos width big = .ok v) : v < 256^width := by
   have radix (digit : Nat → UInt8) (n : Nat) :

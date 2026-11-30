@@ -22,37 +22,9 @@ structure Plan where
   after : List WordRow
   bytes : ByteArray
 
-private def wire (f : Format) (r : WordRow) := f.encode r.1 f.width ++ f.encode r.2 f.width
-
-private def serialize (f : Format) (rows : List WordRow) (tail : ByteArray) :=
-  rows.foldl (fun acc r => acc ++ wire f r) .empty ++ tail
-
-private theorem append_fold (xs : List α) (image : α → ByteArray) (acc suffix : ByteArray) :
-    xs.foldl (fun acc x => acc ++ image x) acc ++ suffix = acc ++ xs.foldr (fun x a => image x ++ a) suffix := by
-  induction xs generalizing acc with
-  | nil => rfl
-  | cons x xs ih => simp only [List.foldl_cons,List.foldr_cons,ih,ByteArray.append_assoc]
-
-private theorem serialize_reads (f : Format) (rows : List WordRow) (tail : ByteArray)
-    (fits : ∀ r ∈ rows, r.1 < 256^f.width ∧ r.2 < 256^f.width) :
-    (serialize f rows tail).size = rows.length*(2*f.width)+tail.size ∧
-    ∀ i (h : i < rows.length), Named.cellAt f (serialize f rows tail) i = .ok rows[i] := by
-  induction rows with
-  | nil => simp [serialize]
-  | cons r rs ih =>
-    have width : (wire f r).size = 2*f.width := by simp [wire,encode_size,Nat.two_mul]
-    have ⟨tag,val⟩ := fits r (by simp)
-    obtain ⟨sz,rest⟩ := ih fun x hx => fits x (by simp [hx])
-    rw [show serialize f (r::rs) tail = wire f r ++ serialize f rs tail by simp [serialize,append_fold]]
-    refine ⟨by simp [width,sz,Nat.add_mul,Nat.add_comm,Nat.add_left_comm],?_⟩
-    intro i hi
-    cases i with
-    | zero => rw [Named.cell_left _ _ _ 0 (by simp [width])]; simpa [wire,Nat.mod_eq_of_lt tag,Nat.mod_eq_of_lt val] using wire_pair f r.1 r.2
-    | succ j => simpa [Nat.add_comm 1 j] using (Named.cell_right f (wire f r) _ 1 j (by simpa using width)).trans (rest j (by simpa using hi))
-
 /-- Encode the requested rows, retaining all original bytes after the new stop. -/
 def write (f : Format) (table : ByteArray) (rows : List WordRow) :=
-  serialize f rows (table.extract (rows.length*(2*f.width)) table.size)
+  prefixBytes f rows (table.extract (rows.length*(2*f.width)) table.size)
 
 theorem write_reads (f : Format) (table : ByteArray) (live : List WordRow) (term : Nat)
     (active : ∀ r ∈ live, r.1 ≠ 0) (room : live.length < table.size / (2*f.width))
@@ -63,10 +35,12 @@ theorem write_reads (f : Format) (table : ByteArray) (live : List WordRow) (term
   let s := 2*f.width
   have pos : 0 < s := by cases f with | mk wide big => cases wide <;> simp [s,Format.width,Format.pick]
   have bound : after.length*s ≤ table.size := (Nat.le_div_iff_mul_le pos).mp (by simpa [after] using Nat.succ_le_of_lt room)
-  obtain ⟨sz,reads⟩ := serialize_reads f after (table.extract (after.length*s) table.size) fits
+  have reads (i) (hi : i < after.length) : Named.cellAt f (write f table after) i = .ok after[i] := by
+    obtain ⟨a,b⟩ := fits after[i] (List.getElem_mem ..)
+    simpa [write,s,Nat.mod_eq_of_lt a,Nat.mod_eq_of_lt b] using prefix_cell f after (table.extract (after.length*s) table.size) i hi
   have finalSize : (write f table after).size = table.size := by
     unfold write
-    rw [sz]
+    rw [prefix_size]
     simp only [ByteArray.size_extract,Nat.min_self]
     exact Nat.add_sub_of_le bound
   refine ⟨finalSize,?_⟩
@@ -79,6 +53,17 @@ theorem write_reads (f : Format) (table : ByteArray) (live : List WordRow) (term
     simpa [write,after,s] using cell
   · simpa [write,after,s] using reads live.length (by simp [after])
 
+abbrev Fits (f : Format) (r : WordRow) :=
+  r.1 ≠ 0 ∧ r.1 < 256^f.width ∧ r.2 < 256^f.width
+
+theorem write_live (f : Format) (table : ByteArray) (live : List WordRow) (term : Nat)
+    (room : live.length < table.size / (2*f.width)) (fits : ∀ r ∈ live, Fits f r) (stop : term < 256^f.width) :
+    let after := live ++ [(0,term)]
+    (write f table after).size = table.size ∧ scan f (write f table after) = .ok after :=
+  write_reads f table live term (fun r h => (fits r h).1) room (by
+    simp only [List.forall_mem_append,List.forall_mem_singleton]
+    exact ⟨fun r h => (fits r h).2,Nat.pow_pos (by decide),stop⟩)
+
 abbrev accepts (xs : List WordRow) (keep : WordRow → Option Bool) :=
   xs.dropLast.all fun r => (keep r).isSome
 
@@ -88,9 +73,6 @@ private def ending (xs : List WordRow) (i : Nat) : WordRow := (0,(xs[i]?.getD (0
 def image (f : Format) (table : ByteArray) (xs active : List WordRow) : Plan :=
   let after := active ++ [ending xs active.length]
   ⟨after,write f table after⟩
-
-abbrev Fits (f : Format) (r : WordRow) :=
-  r.1 ≠ 0 ∧ r.1 < 256^f.width ∧ r.2 < 256^f.width
 
 theorem fits_of_source {table : ByteArray} (read : scan f table = .ok xs) (m : r ∈ xs.dropLast) : Fits f r := by
   obtain ⟨live,term,rfl,_,active,original⟩ := scanned read
@@ -107,13 +89,7 @@ theorem image_of_values {table : ByteArray} {rs : List WordRow} (read : scan f t
   let xs := live ++ [(0,term)]
   have fit : rs.length < xs.length := by simpa [xs] using Nat.lt_succ_of_le len
   have bound := (Named.cellAt_bounded (original rs.length fit)).2
-  apply write_reads f table rs ((xs[rs.length]?.getD (0,0)).2)
-    (fun r m => (fits r m).1) (Nat.lt_of_le_of_lt len room)
-  intro r mem
-  obtain m | stop := List.mem_append.mp mem
-  · exact (fits r m).2
-  · obtain rfl := List.mem_singleton.mp stop
-    exact ⟨Nat.pow_pos (by decide),by simpa [fit] using bound⟩
+  exact write_live f table rs ((xs[rs.length]?.getD (0,0)).2) (Nat.lt_of_le_of_lt len room) fits (by simpa [fit] using bound)
 
 theorem image_of_source {table : ByteArray} {rs : List WordRow} (read : scan f table = .ok xs)
     (members : ∀ r ∈ rs, r ∈ xs.dropLast) (len : rs.length ≤ xs.dropLast.length) :

@@ -168,23 +168,6 @@ theorem SourceCut.debug (q : SourceCut src) (head : q.xs = []) (absent : (q.xs++
     Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
   rfl
 
-/-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/
-private theorem selected_cell (f : Format) (left slot tail : ByteArray) (n j : Nat)
-    (before : left.size = n*(2*f.width)) (size : slot.size = 2*f.width) :
-    cellAt f (left++slot++tail) j = if j < n then cellAt f left j
-      else if j = n then cellAt f slot 0 else cellAt f tail (j-(n+1)) := by
-  simp only [cellAt]
-  by_cases lt : j < n
-  · rw [ite_eq_left lt,ByteArray.append_assoc,Named.cell_left _ _ _ _ (before ▸ Nat.mul_le_mul_right _ lt)]
-  · rw [ite_eq_right lt]
-    by_cases eq : j = n
-    · subst j
-      rw [ite_eq_left rfl,ByteArray.append_assoc,←Nat.add_zero n,Named.cell_right _ _ _ _ _ before,Named.cell_left]
-      simpa only [Nat.zero_add,Nat.one_mul] using Nat.le_of_eq size.symm
-    · have len : (left++slot).size = (n+1)*(2*f.width) := by simp [before,size,Nat.succ_mul]
-      rw [ite_eq_right eq,show j = (n+1)+(j-(n+1)) by omega,Named.cell_right _ _ _ _ _ len]
-      congr 1; omega
-
 /-- Change a complete live row without changing the first stop or the other rows. -/
 theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step : WordRow → WordRow)
     (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
@@ -197,30 +180,32 @@ theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step :
     wordsIn f (left++new++tail) = .ok (xs.modify i step ++ [(0,terminal)]) := by
   have neighbors (j : Nat) (h : j ≠ i) :
       cellAt f (left++new++tail) j = cellAt f (left++old++tail) j := by
-    simp only [selected_cell f left new tail i j start newSize,
-      selected_cell f left old tail i j start oldSize,h,ite_false]
+    rcases Nat.lt_or_gt_of_ne h with before | after
+    · have bound : (j+1)*(2*f.width) ≤ left.size := start ▸ Nat.mul_le_mul_right _ before
+      simp only [cellAt,ByteArray.append_assoc,Named.cell_left _ left _ j bound]
+    · obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le after
+      have read (b : ByteArray) (sz : b.size = 2*f.width) :=
+        Named.cell_right f (left++b) tail (i+1) k (by simp [start,sz,Nat.add_mul])
+      simpa only [cellAt,hk] using (read new newSize).trans (read old oldSize).symm
+  have middle : cellAt f (left++new++tail) i = .ok (step xs[i]) := by
+    simpa only [cellAt,ByteArray.append_assoc,Nat.add_zero] using
+      (Named.cell_right f left (new++tail) i 0 start).trans ((Named.cell_left f new tail 0 (by simp [newSize])).trans wire)
   have size : (left++new++tail).size = n*(2*f.width) := by simpa [ByteArray.size_append,oldSize,newSize] using whole
   rw [words_of_scan _ _ _ size]
   change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
   apply scan_list
   · simpa using room
-  · intro r hr
-    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
+  · rw [List.forall_mem_iff_forall_getElem]
+    intro j h
     rw [List.getElem_modify]
-    split
-    · rename_i h; subst j; exact live
-    · exact active _ (List.getElem_mem ..)
+    split <;> first | subst_vars; exact live | exact active _ (List.getElem_mem ..)
   · intro j hj
-    change cellAt _ _ _ = _
-    rw [Nat.zero_add,List.getElem_modify]
+    simp only [Nat.zero_add,List.getElem_modify]
     split
-    · rename_i h; subst j
-      simpa only [selected_cell f left new tail i i start newSize,Nat.lt_irrefl,ite_false,ite_true] using wire
-    · rw [neighbors j (by omega)]
+    · subst_vars; exact middle
+    · rw [← cellAt,neighbors j (by omega)]
       exact cells j (by simpa using hj)
-  · change cellAt _ _ _ = _
-    simp only [Nat.zero_add,List.length_modify]
-    rw [neighbors _ (by omega),stop]
+  · simpa only [cellAt,Nat.zero_add,List.length_modify] using (neighbors xs.length (by omega)).trans stop
 
 /-- Original row bytes suffice for the whole stopped table after replacing one numeric operand. -/
 theorem changedValueTable (f : Format) (left tag was raw tail : ByteArray)

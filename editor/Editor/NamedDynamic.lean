@@ -34,6 +34,23 @@ def Named.cellAt (f : Header.Format) (bytes : ByteArray) (i : Nat) : E WordRow :
 theorem encode_size (f : Header.Format) (x w : Nat) : (f.encode x w).size = w := by
   simp [Header.Format.encode,Header.le]; split <;> simp [ByteArray.size]
 
+/-- Encode each tag and operand at the file's word width and byte order, then append the supplied suffix. -/
+def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
+  added.foldl (fun b r => b ++ f.encode r.1 f.width ++ f.encode r.2 f.width) .empty ++ old
+
+theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
+    (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
+  unfold prefixBytes
+  rw [ByteArray.size_append,← List.foldl_hom ByteArray.size (g₂ := fun n (_ : WordRow) => n+2*f.width)
+    (by intro b ⟨tag,value⟩; simp [encode_size]; omega),List.foldl_add_const]
+  simp [Nat.mul_comm]
+
+/-- Every interval of the supplied suffix retains its bytes, including a partial last row. -/
+theorem prefix_tail (f : Format) (rs : List WordRow) (tail : ByteArray) (i j : Nat) :
+    (prefixBytes f rs tail).extract (rs.length*(2*f.width)+i) (rs.length*(2*f.width)+j) = tail.extract i j := by
+  rw [show prefixBytes f rs tail = prefixBytes f rs .empty ++ tail by simp [prefixBytes]]
+  exact ByteArray.extract_append_size_add' (by simp [prefix_size])
+
 theorem Named.cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
     Named.cellAt f (a++b) i = Named.cellAt f a i := by
   simp only [Named.cellAt]

@@ -39,19 +39,13 @@ theorem row_bytes {f : Header.Format} {raw : ByteArray} {rows : List Removal.Row
   obtain ⟨xs,t,rfl,_,_,_⟩ := scanned read
   have fits (r : Removal.Row) (h : r ∈ xs) := DynamicRows.fits_of_source read (by simpa using h)
   have tag : role.tag < 256^f.width := by rcases f with ⟨w,b⟩; cases w <;> cases b <;> cases role <;> decide
-  apply DynamicRows.write_reads
-  · intro r hr
-    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
-    rcases hr with ⟨⟨k,v⟩,mem,rfl⟩ | rfl
-    · exact (fits (k,v) mem).1
-    · exact (by cases role <;> decide : role.tag ≠ 0)
-  · simpa [active] using room
-  · intro r hr
-    simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
-    rcases hr with (⟨⟨k,v⟩,mem,rfl⟩ | rfl) | rfl
-    · exact ⟨(fits _ mem).2.1,by unfold rebind; split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact (fits _ mem).2.2⟩
-    · exact ⟨tag,bounds.2.2⟩
-    · exact ⟨Nat.pow_pos (by decide),(Named.cellAt_bounded next).2⟩
+  apply DynamicRows.write_live _ _ _ _ (by simpa [active] using room) _ (Named.cellAt_bounded next).2
+  intro r hr
+  simp only [active,List.dropLast_concat,List.mem_append,List.mem_map,List.mem_singleton] at hr
+  rcases hr with ⟨⟨k,v⟩,mem,rfl⟩ | rfl
+  · have h := fits (k,v) mem
+    exact ⟨h.1,h.2.1,by unfold rebind; split <;> first | exact bounds.1 | split <;> first | exact bounds.2.1 | exact h.2.2⟩
+  · exact ⟨(by cases role <;> decide : role.tag ≠ 0),tag,bounds.2.2⟩
 
 
 def extend (b : ByteArray) (index : Nat) (name : ByteArray) :=
