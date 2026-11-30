@@ -1,13 +1,32 @@
 """First SONAME on an AArch64 Linux DSO built by GNU ld.bfd, exercised with glibc."""
+import os
 import struct
 import subprocess
 import sys
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from conda_zstd import paths
 from named_dependency import directory, dynamic, fixtures, names_for_tag, readings, string
 from needed_wire import ENV, run, tags
+
+
+# Pass the requested binding mode directly to glibc before calling through the requester.
+SPLIT_GUEST = """
+import ctypes as c, os, sys
+ld = c.CDLL(None)
+ld.dlopen.argtypes = [c.c_char_p, c.c_int]
+ld.dlopen.restype = c.c_void_p
+ld.dlerror.restype = c.c_char_p
+file, mode, alias = sys.argv[1:]
+handle = ld.dlopen(os.fsencode(file), int(mode))
+if not handle:
+    raise OSError(ld.dlerror().decode())
+if alias:
+    assert ld.dlopen(os.fsencode(alias), int(mode) | os.RTLD_NOLOAD) == handle
+print(c.CDLL(None, handle=handle).call())
+"""
 
 
 def split_first_names(tool, root):
@@ -21,28 +40,56 @@ def split_first_names(tool, root):
     needed = (b"qibold.so", b"libold.so", b"libold.so")
     assert readings(src) == needed
     assert all(names_for_tag(src, tag) == ([], [], []) for tag in (14, 15, 29))
-    guest = [sys.executable, "-c", "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).call())"]
-    env = ENV | {"LD_LIBRARY_PATH": str(root)}
-    clients = [src]
-    for option, tag in (("soname", 14), ("rpath", 29)):
+    fresh = "absent-independent-name.so"
+    assert fresh.encode() + b"\0" not in src.read_bytes()
+    suffix = "independent-name.so"
+    clients = [(src, "", "")]
+
+    def edit(file, out, *roles):
+        flags = [arg for role, value in roles for arg in ("--set-" + role, value)]
+        quiet = root / "quiet-output"
+        assert run(tool, *flags, "--output", quiet, file).stdout == b""
+        printed = run(tool, "--print-needed", *flags, "--output", out, file)
+        assert printed.stdout == b"qibold.so\n" and readings(out) == needed
+        assert quiet.read_bytes() == out.read_bytes()
+        names = dict(roles)
+        for role, tag in (("soname", 14), ("rpath", 29)):
+            expected = [names[role].encode()] if role in names else []
+            assert names_for_tag(out, tag) == (expected,) * 3
+            if expected:
+                assert run(tool, "--print-" + role, out).stdout == expected[0] + b"\n"
+        clients.append((out, names.get("soname", ""), names.get("rpath", "")))
+        return out
+
+    for role, sequence in product(("soname", "rpath"), (("old.so", "x"), (fresh, suffix))):
         file = src
-        for name in ("old.so", "x"):
-            out = root / (option + "-" + name)
-            quiet = out.with_suffix(".quiet")
-            assert run(tool, "--set-" + option, name, "--output", quiet, file).stdout == b""
-            edit = run(tool, "--print-needed", "--set-" + option, name, "--output", out, file)
-            assert quiet.read_bytes() == out.read_bytes()
-            assert edit.stdout == b"qibold.so\n" and readings(out) == needed
-            assert names_for_tag(out, tag) == ([name.encode()],) * 3
-            assert run(tool, "--print-" + option, out).stdout == name.encode() + b"\n"
-            clients.append(out)
-            file = out
-    for client in clients:
-        assert subprocess.check_output([*guest, client], env=env) == b"31\n"
-    (root / "libold.so").unlink()
-    for client in clients:
-        missing = subprocess.run([*guest, client], env=env, capture_output=True)
-        assert missing.returncode and b"libold.so" in missing.stderr, (client, missing)
+        for name in sequence:
+            file = edit(file, root / (role + "-" + name), (role, name))
+    for name in ("qibold.so", "libold.so"):
+        edit(src, root / ("rpath-" + name), ("rpath", name))
+    roles = (("soname", fresh), ("rpath", suffix))
+    joint = edit(src, root / "joint", *roles)
+    reversed_argv = edit(src, root / "reversed-argv", *reversed(roles))
+    assert joint.read_bytes() == reversed_argv.read_bytes()
+
+    # Relative RUNPATHs resolve in the launch directory, separate from the provider.
+    launch = root / "launch"
+    launch.mkdir()
+    for path in {path for _, _, path in clients if path}:
+        (launch / path).mkdir()
+        (launch / path / "libold.so").symlink_to(root / "libold.so")
+    for present in (True, False):
+        if not present:
+            (root / "libold.so").unlink()
+        for client, alias, path in clients:
+            env = ENV if path else ENV | {"LD_LIBRARY_PATH": str(root)}
+            for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+                cmd = [sys.executable, "-c", SPLIT_GUEST, client, str(mode), alias]
+                proc = subprocess.run(cmd, cwd=launch, env=env, capture_output=True)
+                if present:
+                    assert (proc.returncode, proc.stdout) == (0, b"31\n"), (client, proc.stderr)
+                else:
+                    assert proc.returncode and b"libold.so" in proc.stderr, (client, proc)
 
 
 def retained_path_boundary(tool, src, alias):

@@ -5,188 +5,60 @@ import Std.Data.Iterators.Lemmas.Producers.Range
 namespace ElfTheory.FirstPath
 open Editor Editor.Header Acquisition
 
-private abbrev stage (p : Plan src name role) := emit src (p.metadata ++ [(p.installAt,p.appended)])
-private abbrev extent (p : Plan src name role) := max src.size (p.installAt+p.appended.size)
-private abbrev table (p : Plan src name role) := p.original.root.named.file
-private abbrev poolAt (p : Plan src name role) : Area := ⟨p.pos,p.payload.size⟩
-private abbrev lastWrites (p : Plan src name role) : Writes := [(table p |>.pos,p.raw)]
-private abbrev directory (p : Plan src name role) := (Removal.roots (extent p) true).run
-private abbrev mapping (p : Plan src name role) (g : Removal.Roots) :=
-  (NeededRead.mapped g.programs p.va p.payload.size g.pages).run
-private abbrev notes (p : Plan src name role) := ResolutionNote.noteState (extent p)
-private abbrev sectionDir (p : Plan src name role) := (ResolutionNote.sectionDirectory (extent p)).run
-private def labelRoots (r : ByteArray × Array Entry × Area) := (r.2.2,r.2.1.toList.map (·.nameIndex))
-private def frame (p : Plan src name role) (g : Removal.Roots) := (directory p).spans (stage p) ++
-  (mapping p g).spans (stage p) ++ (notes p).spans (stage p) ++ (sectionDir p).spans (stage p)
+private abbrev stage (p : Plan src name role) := emit src p.funding
+private abbrev words (p : Plan src name role) := [(p.original.root.named.file.pos,p.raw)]
+private abbrev tabs (p : Plan src name role) := p.original.tables.map (FirstPathSource.extend · (indexFor p.original p.pool) name)
+private def trace (p : Plan src name role) (g : Removal.Roots) :=
+  let b := stage p
+  (Removal.roots b.size true).run.spans b ++ (Removal.pools g (Removal.key p.after)).run.spans b ++
+    (labelDirectory b.size).run.spans b ++ [p.tailArea] ++ (ResolutionNote.noteState b.size).spans b
 
-/-- Check the original resources and changed directories before installing the
-    DYNAMIC row. The bounds license the exact reader spans. -/
-def Plan.capacity (p : Plan src name role) (g : Removal.Roots) :=
-  let o := p.original
-  let a := table p
-  let f := o.root.f
-  let old := p.pool.file.bytes src
-  0 ∉ name.data ∧ a.stop ≤ src.size ∧ p.pool.file.stop ≤ src.size ∧ p.tail.file.stop ≤ src.size ∧
-    (p.tail.file.pos < p.pos+p.payload.size ∨ preserves src [p.tail.file] p.writes) ∧
-    (p.labels = p.pool ∨ p.tail = p.labels ∨ (p.labels.file.stop ≤ src.size ∧ preserves src [p.labels.file] p.writes)) ∧
-    (decoded (o.root.sections.toList.map (·.nameIndex)) (p.labels.file.bytes src)).toOption = some p.names ∧
-    (a.stop ≤ p.installAt ∨ p.installAt+p.appended.size ≤ a.pos) ∧ p.metadata.all (fun w => w.1+w.2.size ≤ src.size) ∧
-    o.rows.length < (a.bytes src).size/(2*f.width) ∧
-    (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
-    p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ p.pool.file.len < 256^f.width ∧
-    o.tables = [old,old,old] ∧ NeededRead.values o.rows role.tag = [] ∧
-    NeededRead.values o.rows 5 = [p.pool.va] ∧ NeededRead.values o.rows 10 = [p.pool.file.len] ∧
-    g.programs = p.programs ∧ g.sections = p.sections ∧
-    g.f.wide = f.wide ∧ g.f.big = f.big ∧ g.named.file = a ∧
-    g.runtime.va = o.root.runtime.va ∧ g.strings = poolAt p ∧ g.linked = poolAt p ∧
-    ((mapping p g).run (stage p)).toOption = some (poolAt p) ∧
-    ((sectionDir p).run (stage p)).toOption.map labelRoots = some (p.labelArea,o.root.sections.toList.map (·.nameIndex)) ∧
-    (notes p).run (stage p) = ResolutionNote.state src ∧
-    (frame p g).all (·.stop ≤ (stage p).size) ∧ preserves (stage p) (frame p g) (lastWrites p)
+/-- Supplies elected from the metadata and payload writes before installing the DYNAMIC tape. -/
+def Plan.resources (p : Plan src name role) (g : Removal.Roots) := Id.run do
+  let b := stage p
+  return (Removal.roots b.size true).run.run b = .ok g ∧
+    (Removal.pools g (Removal.key p.after)).run.run b = .ok (tabs p) ∧
+    ((labelDirectory b.size).run.run b).toOption = some p.names ∧ p.tailArea.bytes b = p.tail.file.bytes src ∧
+    (ResolutionNote.noteState b.size).run b = ResolutionNote.state src ∧
+    (trace p g).all (·.stop ≤ b.size) ∧ preserves b (trace p g) (words p) ∧
+    p.ready g b.size
 
-instance (p : Plan src name role) (g : Removal.Roots) : Decidable (p.capacity g) := by
-  unfold Plan.capacity
+theorem Plan.certificate_from_resources (p : Plan src name role) (g : Removal.Roots) (ready : p.resources g) :
+    p.certificate?.isSome := by
+  obtain ⟨root,pools,labels,tail,note,bounds,keep,paid⟩ := ready
+  have eq : p.output = emit (stage p) (words p) := by simp only [Plan.output,Plan.writes,stage,words,emit,List.foldl_append]
+  have framed (a : Area) (m : a ∈ trace p g) : a.bytes p.output = a.bytes (stage p) := by
+    rw [eq]
+    exact OldStorage.emit_keeps _ _ _ _ keep m (of_decide_eq_true <| List.all_eq_true.mp bounds a m)
+  have project {α} (q : Query α) (m : q.spans (stage p) ⊆ trace p g) :=
+    q.locality (stage p) p.output fun a h => framed a (m h)
+  have d := project (Removal.roots (stage p).size true).run (by intro a h; simp [trace,h])
+  have t := project (Removal.pools g (Removal.key p.after)).run (by intro a h; simp [trace,h])
+  have l := project (labelDirectory (stage p).size).run (by intro a h; simp [trace,h])
+  have n := project (ResolutionNote.noteState (stage p).size) (by intro a h; simp [trace,h])
+  have last := framed p.tailArea (by simp [trace])
+  have full : (View.schedule src p.funding).write (p.original.root.named.file.pos,p.raw) = View.source p.output := by
+    simp only [View.schedule_eq,View.write_source,Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil]
+  let final := (View.schedule src p.funding).write (p.original.root.named.file.pos,p.raw)
+  let sz := (View.schedule src p.funding).size
+  have size : sz = (stage p).size := by simp only [sz,View.schedule_eq,View.source_size,stage]
+  have root' : ((Removal.roots sz true).run.run final).toOption = some g := by
+    rw [size,show final = View.source p.output from full,d,root]; rfl
+  have pools' : ((Removal.pools g (Removal.key p.after)).run.run final).toOption = some (tabs p) := by
+    rw [show final = View.source p.output from full,t,pools]; rfl
+  have l' : ((labelDirectory sz).run.run final).toOption = some p.names := by rw [size,show final = View.source p.output from full,l,labels]
+  have last' : final.area p.tailArea = p.tail.file.bytes src := by rw [show final = View.source p.output from full,View.area_source,last,tail]
+  have n' : (ResolutionNote.noteState sz).run final = ResolutionNote.state src := by rw [size,show final = View.source p.output from full,n,note]
+  unfold Plan.certificate?
+  have step {α β : Type} {o : Option α} {a : α} {f : α → Option β} (h : o = some a) (h' : (f a).isSome) :
+      (o >>= f).isSome := by rw [h]; exact h'
+  apply step ((Option.attach_eq_some_iff (x:=⟨g,root'⟩)).mpr root')
+  apply step ((Option.attach_eq_some_iff (x:=⟨tabs p,pools'⟩)).mpr pools')
   dsimp only
-  repeat' refine @instDecidableAnd _ _ ?_ ?_
-  all_goals infer_instance
-
-private theorem ok_of_some {r : Except String α} (h : r.toOption = some x) : r = .ok x := by
-  cases r <;> simp_all [Except.toOption]
-
-private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.big) : a = b := by
-  cases a; cases b; simp_all
-
-private theorem appended_parts (p : Plan src name role)
-    (full : (p.tail.file.bytes src).size = p.tail.file.len)
-    (kept : p.pos+p.payload.size ≤ p.tail.file.pos → p.tail.file.bytes out = p.tail.file.bytes src)
-    (installed : (Area.mk p.installAt p.appended.size).bytes out = p.appended) :
-    (poolAt p).bytes out = p.payload ∧ p.tailArea.bytes out = p.tail.file.bytes src := by
-  let pad := (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)))
-  let old := p.tailData
-  have start : p.installAt+pad.size = p.pos := by
-    have : pad.size = p.pos-src.size := Array.size_replicate
-    unfold Plan.installAt; omega
-  have len : p.appended.size = pad.size+p.payload.size+old.size := by
-    simp only [Plan.appended,ByteArray.size_append,pad,old]
-  have part (i : Nat) (b : ByteArray) (fits : i+b.size ≤ p.appended.size)
-      (read : p.appended.extract i (i+b.size) = b) : (Area.mk (p.installAt+i) b.size).bytes out = b := by
-    have h := congrArg (fun a : ByteArray => a.extract i (i+b.size)) installed
-    simp only [Area.bytes,Area.stop,ByteArray.extract_extract,Nat.min_eq_left (show p.installAt+i+b.size ≤ p.installAt+p.appended.size by omega),
-      ← Nat.add_assoc,read] at h
-    exact h
-  constructor
-  · have eq : p.appended.extract pad.size (pad.size+p.payload.size) = p.payload :=
-      ByteArray.extract_middle pad p.payload old
-    simpa [poolAt,start] using part pad.size p.payload (by omega) eq
-  · by_cases fits : p.pos+p.payload.size ≤ p.tail.file.pos
-    · simpa [Plan.tailArea,Nat.max_eq_right fits] using kept fits
-    have before : p.tail.file.pos ≤ p.pos+p.payload.size := Nat.le_of_lt (Nat.lt_of_not_ge fits)
-    have source : old = p.tail.file.bytes src := by simp [old,Plan.tailData,fits]
-    have eq : p.appended.extract (pad.size+p.payload.size) (pad.size+p.payload.size+old.size) = old :=
-      ByteArray.extract_append_eq_right ByteArray.size_append.symm (by rw [ByteArray.size_append])
-    simpa only [← Nat.add_assoc,start,Plan.tailArea,Nat.max_eq_left before,source,← full] using part _ old (by omega) eq
-
-private theorem decoded_retained {indices : List Nat} {pool : ByteArray}
-    (old : decoded indices pool = .ok xs) (tail : ByteArray) : decoded indices (pool ++ tail) = .ok xs := by
-  induction indices generalizing xs with
-  | nil => exact old
-  | cons i is ih =>
-    simp only [decoded,List.mapM_cons] at old ⊢
-    cases h : StringPool.lookup pool i with
-    | error e => rw [h] at old; contradiction
-    | ok b =>
-      rw [h] at old
-      rw [StringPool.retained _ tail h]
-      cases rest : is.mapM (StringPool.lookup pool) with
-      | error e => rw [rest] at old; contradiction
-      | ok bs =>
-        rw [rest] at old
-        rw [show is.mapM (StringPool.lookup (pool ++ tail)) = .ok bs from ih rest]
-        exact old
-
-private theorem labelDirectory_read {file : ByteArray} {size : Nat}
-    (roots : ((ResolutionNote.sectionDirectory size).run.run file).toOption.map labelRoots = some (a,indices)) :
-    (labelDirectory size).run.run file = decoded indices (a.bytes file) := by
-  unfold labelDirectory
-  rw [FirstPathSource.reading_bind]
-  obtain ⟨⟨_,ss,r⟩,hr,eq⟩ := Option.map_eq_some_iff.mp roots
-  rw [ok_of_some hr]
-  cases eq
-  change ((fetch r >>= fun b => (liftExcept (decoded (ss.toList.map (·.nameIndex)) b) : Reading _)).run.run file) = _
-  rw [FirstPathSource.reading_bind]
-  change ((liftExcept (decoded (ss.toList.map (·.nameIndex)) (r.bytes file)) : Reading _).run.run file) = _
-  cases decoded (ss.toList.map (·.nameIndex)) (r.bytes file) <;> rfl
-
-/-- Read the physical scalar serialization, appended spelling, section-linked
-    pools and mapped pool from the actual output. The directory and NOTE reads
-    are acquired after installing the transported sections and before replacing DYNAMIC. -/
-theorem Plan.from_original (p : Plan src name role) (g : Removal.Roots)
-    (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
-  obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdTail,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
-    oldTables,absent,oneVa,oneLen,programs,tailRoot,wide,big,tableSame,runtime,strings,linked,
-    mapped,labelRootsRead,state,inFile,retained⟩ := available
-  obtain ⟨xs,term,shape,_⟩ := Dynamic.scanned p.original.scan
-  have eqFmt := format_eq wide big
-  have srcSize (r : Area) (h : r.stop ≤ src.size) : (r.bytes src).size = r.len := by
-    unfold Area.stop at h; simp [Area.bytes,Area.stop,ByteArray.size_extract,Nat.min_eq_left h]
-  have ⟨width,scan⟩ := FirstPathSource.row_bytes p.original.scan spare (ok_of_some next) ⟨vaBound,sizeBound,indexBound⟩ role
-  change p.raw.size = ((table p).bytes src).size at width
-  change DynamicRows.scan p.original.root.f p.raw = .ok p.after at scan
-  rw [srcSize _ dynRoom] at width
-  obtain ⟨tableBytes,suffix,outSize⟩ := FirstPathSource.installed src p.raw p.appended (table p).pos p.installAt p.metadata
-    (by simpa only [width,Area.stop] using dynRoom) (Nat.min_le_left ..) (by simpa [width,Area.stop] using forward)
-    (by simpa [List.all_eq_true] using metabound)
-  change (Area.mk (table p).pos p.raw.size).bytes p.output = p.raw at tableBytes
-  rw [width] at tableBytes
-  have rows : DynamicRows.scan g.f (g.named.file.bytes p.output) = .ok p.after := by
-    rw [eqFmt,tableSame,show (table p).bytes p.output = p.raw from tableBytes,scan]
-  have output : p.output = emit (stage p) (lastWrites p) := by
-    simp only [Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil,stage,lastWrites]
-  have keeps (a : Area) (h : a ∈ frame p g) : a.bytes p.output = a.bytes (stage p) := by
-    rw [output]; exact OldStorage.emit_keeps _ _ _ _ retained h (of_decide_eq_true (List.all_eq_true.mp inFile a h))
-  have ⟨pay,tailBytes⟩ := appended_parts p (srcSize _ tailRoom) (fun h =>
-    OldStorage.emit_keeps _ _ _ _ (holdTail.resolve_left (Nat.not_lt_of_ge h)) (by simp) tailRoom) suffix
-  change p.tailArea.bytes p.output = p.tail.file.bytes src at tailBytes
-  have labelRead : ((labelDirectory p.output.size).run.run p.output).toOption = some p.names := by
-    rw [show p.output.size = extent p from outSize]
-    have dirRoots := ((sectionDir p).locality (stage p) p.output fun a h => keeps a (by simp [frame,h]))
-    have roots : ((sectionDir p).run p.output).toOption.map labelRoots = _ := dirRoots ▸ labelRootsRead
-    rw [labelDirectory_read roots]
-    by_cases shared : p.labels = p.pool
-    · rw [Plan.labelArea,ite_eq_left shared]
-      change (decoded _ ((poolAt p).bytes p.output)).toOption = _
-      change (poolAt p).bytes p.output = p.payload at pay
-      rw [pay]
-      rw [shared] at oldNames
-      exact congrArg Except.toOption (decoded_retained (ok_of_some oldNames) (name.push 0))
-    · rw [Plan.labelArea,ite_eq_right shared]
-      by_cases moved : p.tail = p.labels
-      · rw [ite_eq_left moved,tailBytes,moved]
-        exact oldNames
-      · obtain ⟨room,licensed⟩ := (holdLabels.resolve_left shared).resolve_left moved
-        rw [ite_eq_right moved,show p.labels.file.bytes p.output = p.labels.file.bytes src from
-          OldStorage.emit_keeps _ _ _ _ licensed (by simp) room]
-        exact oldNames
-  have routes := FirstPathSource.pools (role:=role) (g:=g) p.original.rows shape p.pool.file.len p.term oneVa oneLen
-    strings linked (a:=poolAt p)
-    (((mapping p g).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans (ok_of_some mapped)) rfl pay
-  have oldWidth := srcSize _ poolRoom
-  have ⟨lines,newPath⟩ := FirstPathSource.names (role:=role) p.original.scan (oldTables ▸ p.original.nameRead) absent clean p.va p.payload.size p.term
-  rw [oldWidth] at lines newPath
-  have root : (Removal.roots p.output.size true).run.run p.output = .ok g := by
-    rw [show p.output.size = extent p from outSize]
-    exact ((directory p).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans dir
-  have note : ResolutionNote.state p.output = ResolutionNote.state src := by
-    change (ResolutionNote.noteState p.output.size).run p.output = _
-    rw [show p.output.size = extent p from outSize]
-    exact ((notes p).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans state
-  exact ⟨⟨g,p.after,[p.payload,p.payload,p.payload],p.original.lines,root,rows,routes,lines⟩,
-    programs,labelRead,tailRoot,tailBytes,congrArg Area.pos tableSame,congrArg Area.len tableSame,runtime,rfl,rfl,rfl,newPath,note⟩
-
-/-- Executable original-source qualification. Reading the final file is a consequence. -/
-def Plan.certificate? (p : Plan src name role) : Option {_u : Unit // p.Published} := do
-  let ⟨g,dir⟩ ← ((directory p).run (stage p)).toOption.attach
-  if available : p.capacity g then return ⟨(),p.from_original g (ok_of_some dir) available⟩ else none
+  split
+  · rfl
+  · rename_i no
+    exact False.elim (no ⟨by change p.ready g sz; rwa [size],l',last',rfl,n'⟩)
 
 /-- A bounded aligned successor is the selected EOF offer when its original size bytes
     and LOAD geometry agree and every earlier successor fails one of those readings. -/
@@ -210,27 +82,26 @@ theorem position_from_resources (o : Removal.Original src true) (pool p : Entry)
 /-- A source-certified LOAD guarantees the ordinary setter publishes. An earlier
     admissible LOAD may supply another representation of the same readings. -/
 theorem named_from_original {o : Removal.Original src true} {pool : Entry}
-    {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name role}
+    {loc : ExtendedLoad.Offer src o.root.programs idx pos (indexFor o pool+name.size+1)} {p : Plan src name role}
     (original : original? src name role = some (o,pool)) (inside : idx < o.root.programs.size)
-    (start : position? o pool (pool.file.len+name.size+1) idx [] inFile = some pos)
-    (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
+    (start : position? o pool (indexFor o pool+name.size+1) idx [] inFile = some pos)
+    (geometry : ExtendedLoad.offer? src o.root.programs idx pos (indexFor o pool+name.size+1) = some loc)
     (bound : bind? src name o pool loc [] role = some p)
-    (paid : p.permitted) (source : p.certificate?.isSome)
+    (paid : p.permitted) (g : Removal.Roots) (source : p.resources g)
     (priorMiss : earlier src name role = none) :
     ∃ q : Plan src name role, named? src name role = some q.output ∧ q.permitted ∧ q.Published := by
-  obtain ⟨s,_⟩ := Option.isSome_iff_exists.mp source
-  exact named_from original inside (candidate_from start geometry bound paid s.property) priorMiss
+  exact named_from original inside (candidate_from start geometry bound paid (p.certificate_from_resources g source)) priorMiss
 
 theorem set_from_original {o : Removal.Original src true} {pool : Entry}
-    {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
+    {loc : ExtendedLoad.Offer src o.root.programs idx pos (indexFor o pool+name.size+1)} {p : Plan src name}
     (original : original? src name = some (o,pool)) (inside : idx < o.root.programs.size)
-    (start : position? o pool (pool.file.len+name.size+1) idx [] inFile = some pos)
-    (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
+    (start : position? o pool (indexFor o pool+name.size+1) idx [] inFile = some pos)
+    (geometry : ExtendedLoad.offer? src o.root.programs idx pos (indexFor o pool+name.size+1) = some loc)
     (bound : bind? src name o pool loc [] = some p)
-    (paid : p.permitted) (source : p.certificate?.isSome)
+    (paid : p.permitted) (g : Removal.Roots) (source : p.resources g)
     (priorMiss : Addition.setPath? src name false = none) :
     ∃ q : Plan src name, set? src name false = some q.output ∧ q.permitted ∧ q.Published := by
-  obtain ⟨p,chosen,licensed⟩ := named_from_original original inside start geometry bound paid source priorMiss
+  obtain ⟨p,chosen,licensed⟩ := named_from_original original inside start geometry bound paid g source priorMiss
   exact ⟨p,by simp [set?,chosen],licensed⟩
 
 /-- The selected extension preserves each originally backed virtual subread,
