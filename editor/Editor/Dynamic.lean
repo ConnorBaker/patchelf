@@ -667,7 +667,7 @@ private def Image.separateStrings (v : Image) (src : ByteArray) : E (Option Entr
   let some str ← scope.lookup? ".dynstr".toUTF8 | return none
   require (dyn.file == v.dynamic.file) "named and linked DYNAMIC rows differ"
   if str.base == v.strtab.base then return none
-  withNamedInput src none fun _ _ _ => do
+  withNamedSections src dyn str fun _ _ _ => do
     require (str.kind == 3 && !str.file.overlaps v.strtab.file) "overlapping named string tables"
     return some str
 

@@ -291,7 +291,7 @@ def withProgramTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat
 /-- One field schema describes the representation of each observed row component.
     A byte reader uses its offset and width; a field correspondence may also use
     its projection from the interpreted row. -/
-def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
+def entryOf (f : Format) (fileSize : Option Nat) (program : Bool) (base : Nat)
     (field : Nat → Nat → (Entry → Nat) → Except String Nat) : Except String Entry := do
   let kind ← field (if program then 0 else 4) 4 (·.kind)
   let pos ← field (f.rowOffset program) f.width (·.file.pos)
@@ -300,15 +300,15 @@ def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
   let extent ← if program then field f.memorySize f.width (·.extent) else pure size
   let info ← field (f.rowInfo program) 4 (·.info)
   let align ← field (f.rowAlignment program) f.width (·.alignment)
-  unless (!program && kind == 8) || pos+size ≤ fileSize do throw "ELF extent exceeds file"
+  unless (!program && kind == 8) || fileSize.all (pos+size ≤ ·) do throw "ELF extent exceeds file"
   let name ← if program then pure 0 else field 0 4 (·.nameIndex)
   return ⟨base,kind,⟨pos,size⟩,va,extent,info,align,name⟩
 
-def readEntry (f : Format) (fileSize : Nat) (program : Bool) (base : Nat) (bytes : ByteArray)
+def readEntry (f : Format) (fileSize : Option Nat) (program : Bool) (base : Nat) (bytes : ByteArray)
     (rowStart : Nat := 0) : Except String Entry :=
   entryOf f fileSize program base fun off width _ => f.read bytes (rowStart+off) width
 
-def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
+def entries (f : Format) (fileSize : Option Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
     Except String (Area × Array Entry) := do
   let mut rows := #[]
   for i in [:spec.count] do
@@ -316,19 +316,19 @@ def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (b
     rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
   return (⟨spec.pos,spec.stride*spec.count⟩,rows)
 
-def table (b : View) (head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+def table (b : View) (head : ByteArray) (program : Bool) (bound := some b.size) : Except String (Area × Array Entry) := do
   let f := format head
   let t ← tableSpec head program
   unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
     throw "unsupported ELF table"
-  entries f b.size program t (b.read t.pos (t.pos+t.stride*t.count))
+  entries f bound program t (b.read t.pos (t.pos+t.stride*t.count))
 
 private def checkedDirectory (editing : Bool) (head : ByteArray) (read : Bool → Except String (Area × Array Entry)) := do
   check head
   if editing && !editFormat head then throw "dynamic editing requires little-endian ELF64"
   return (← read true, ← read false)
 
-private def openDirectory (b : View) (editing : Bool) := checkedDirectory editing (b.read 0 64) (table b (b.read 0 64))
+private def openDirectory (b : View) (editing : Bool) := checkedDirectory editing (b.read 0 64) (fun p => table b (b.read 0 64) p)
 
 def readDirectory (b : View) := openDirectory b false
 def directory (b : View) := openDirectory b true

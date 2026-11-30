@@ -59,9 +59,9 @@ def first (src desc : ByteArray) : Option (Built src desc none) := do
     A missing section makes BUILD a warning on an unmarked input. -/
 def names (src : ByteArray) : E (Option (List (Nat × ByteArray))) := do
   let scope ← Section.scope src
-  let some _ ← scope.lookup? ".dynamic".toUTF8 | return none
-  let some _ ← scope.lookup? ".dynstr".toUTF8 | return none
-  Dynamic.withNamedInput src none fun dyn _ pool => do
+  let some dyn ← scope.lookup? ".dynamic".toUTF8 | return none
+  let some str ← scope.lookup? ".dynstr".toUTF8 | return none
+  Dynamic.withNamedSections src dyn str fun dyn _ pool => do
     let rows ← Dynamic.queryWords (format src) (dyn.file.bytes src)
     return some (← (Dynamic.pathRows rows).mapM fun (tag,i) => do return (tag,← Dynamic.queryName pool i))
 

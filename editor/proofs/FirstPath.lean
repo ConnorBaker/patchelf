@@ -22,7 +22,7 @@ private def firstCommand (file : String) (add force print debug : Bool) (page : 
 private theorem prepareInput (h : Dynamic.pathNames? src allow first = .ok (some ns))
     (agrees : ∀ p, (ns.lookup 29 <|> ns.lookup 15) = some p → Dynamic.printPath? src = .ok (some p)) :
     Dynamic.pathNames? src true false true = .ok (some ns) ∧ Dynamic.pathNames? src true = .ok (some ns) := by
-  unfold Dynamic.pathNames? Dynamic.printPath? Dynamic.Named.path? withPath Dynamic.Named.withPath withNamedInput at *
+  unfold Dynamic.pathNames? Dynamic.printPath? Dynamic.Named.path? withPath Dynamic.Named.withPath withNamedInput Dynamic.withNamedSections at *
   simp only [bind, Except.bind, pure, Except.pure] at *
   repeat' first | split at h <;> simp_all | contradiction
   cases hI : image src <;> simp_all [require, pure, Except.pure, throw]

@@ -45,7 +45,7 @@ private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64)
 
 def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   let v := View.schedule src ws
-  let ⟨scope,scopeAt⟩ ← acquire (Section.scope v)
+  let ⟨scope,scopeAt⟩ ← acquire (Section.scope v none)
   let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
   let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
   let pool := v.read str.file.pos str.file.stop
@@ -57,6 +57,6 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
     by simp only [fmt,v,View.schedule_eq]; exact format_head _,fun noBits use => by
     simp only [v,View.schedule_eq] at scopeAt
     simp only [pool,fmt,v,View.schedule_eq,View.source] at db sb endByte aligned hrows ⊢
-    simp [-ByteArray.size_extract,withNamedInput,scopeAt,hd,data,ht,Area.bytes,db,sb,aligned,endByte,format_head (emit src ws),hrows,
+    simp [-ByteArray.size_extract,withNamedInput,withNamedSections,scopeAt,hd,data,ht,Area.bytes,db,sb,aligned,endByte,format_head (emit src ws),hrows,
       require,bind,Except.bind,pure,Except.pure]⟩
 end Fit.Named

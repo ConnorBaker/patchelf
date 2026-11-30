@@ -7,11 +7,11 @@ open Header (Area Entry)
 abbrev Table := Area × Array Entry
 abbrev E := Except String
 
-/-- Each query acquires its own table. A section-only file need not supply a PHT. -/
-def rows (src : Header.View) (program : Bool) : E Table := do
+/-- Read one directory. The optional bound also checks every file-backed payload. -/
+def rows (src : Header.View) (program : Bool) (bound := some src.size) : E Table := do
   let head := src.read 0 64
   Header.check head
-  Header.table src head program
+  Header.table src head program bound
 
 abbrev Scope := Array Entry × ByteArray
 
@@ -40,9 +40,11 @@ def stringTable (head : ByteArray) (sections : Array Entry) : E Entry := do
 
 /-- Use an SHT already selected on this file without reading its headers again. -/
 def inSections (src : Header.View) (ss : Array Entry) : E Scope := do
-  return (ss,src.area (← stringTable (src.read 0 64) ss).file)
+  let labels := (← stringTable (src.read 0 64) ss).file
+  unless labels.stop ≤ src.size do throw "ELF extent exceeds file"
+  return (ss,src.area labels)
 
-def scope (src : Header.View) : E Scope := do inSections src (← rows src false).2
+def scope (src : Header.View) (bound := some src.size) : E Scope := do inSections src (← rows src false bound).2
 
 def named? (src name : ByteArray) : E (Option Entry) := do (← scope src).lookup? name
 def namedEntry (src name : ByteArray) : E Entry := do (← scope src).lookup name

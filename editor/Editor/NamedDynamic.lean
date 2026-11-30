@@ -154,14 +154,9 @@ abbrev namedScope := Section.scope
 def namedIn (scope : Section.Scope) (s : String) :=
   scope.lookup s.toUTF8 fun _ => s!"cannot find section '{s}'. The input file is most likely statically linked"
 
-def withNamedInput (src : ByteArray) (noBits : Option α)
+def withNamedSections (src : ByteArray) (entry str : Entry)
     (read : Entry → Entry → ByteArray → E α) : E α := do
-  let scope ← namedScope src
-  let entry ← namedIn scope ".dynamic"
-  if entry.kind == 8 then
-    if let some result := noBits then return result
   let dyn := entry.file
-  let str ← namedIn scope ".dynstr"
   let strings := str.file
   require (strings.stop ≤ src.size) "data offset extends past file end"
   let pool := strings.bytes src
@@ -170,6 +165,15 @@ def withNamedInput (src : ByteArray) (noBits : Option α)
   require (dyn.stop ≤ src.size) "data offset extends past file end"
   require (dyn.pos % f.width == 0) "section content is not naturally aligned"
   read entry str pool
+
+def withNamedInput (src : ByteArray) (noBits : Option α)
+    (read : Entry → Entry → ByteArray → E α) : E α := do
+  let scope ← Section.scope src none
+  let entry ← namedIn scope ".dynamic"
+  if entry.kind == 8 then
+    if let some result := noBits then return result
+  let str ← namedIn scope ".dynstr"
+  withNamedSections src entry str read
 
 def Named.neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) :=
   withNamedInput src none fun dyn _ pool => pure (Header.format src,dyn.file.bytes src,pool)
