@@ -15,6 +15,25 @@ def Delivered (src out : ByteArray) (req : Request) : Prop :=
     ∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧
       (image out >>= (Image.dynamicObjects · out)) = .ok os
 
+/-- Resolve the proposed references and initialized objects through the windows supplied by the original file. -/
+def readWrites (src : ByteArray) (ws : Writes) (v fresh : Image) (want : Observations) :
+    Option {r : List Reference × List (Nat × Nat × ByteArray) //
+      Image.references fresh (emit src ws) = .ok r.1 ∧ readings r.1 = want ∧
+      Image.dynamicObjects v src = .ok r.2 ∧ Image.dynamicObjects fresh (emit src ws) = .ok r.2 ∧
+      keepDynamicObjects v fresh src (emit src ws) = .ok ()} := do
+  let view := View.schedule src ws
+  let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
+  have ho : Image.operands fresh (emit src ws) = .ok ops := by
+    simpa only [view,View.schedule_eq,View.run_source,View.source_size,Image.operands] using hops
+  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt (Image.pool fresh) ops want ho rfl
+  let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
+  let ⟨seen⟩ ← verified ((view.run (Image.objectValues fresh).run).toOption = some os)
+  have obj : Image.dynamicObjects fresh (emit src ws) = .ok os := by
+    simpa only [view,View.schedule_eq,View.run_source,Image.dynamicObjects] using okOfSome seen
+  have keeps : keepDynamicObjects v fresh src (emit src ws) = .ok () := by
+    simp [keepDynamicObjects,oldObj,obj,require,bind,Except.bind,pure,Except.pure]
+  return ⟨(selected,os),reread,wanted,oldObj,obj,keeps⟩
+
 /-- Interpret the elected numeric, original-pool and placement writes in order.
     A moved pool with retired text may select another assignment in the ordinary editor. -/
 def withWrites (src : ByteArray) (req : Request)
@@ -29,22 +48,7 @@ def withWrites (src : ByteArray) (req : Request)
   let ⟨fresh,geom⟩ ← predicted src ws
   let ⟨fixed⟩ ← verified ((!retired.isEmpty && !move.isEmpty) = false ∨
     (expected v fresh src (emit src ws) rs req support.2 retired).all (fun pair => held (emit src ws) pair.1))
-  let view := View.schedule src ws
-  let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
-  have ho : Image.operands fresh (emit src ws) = .ok ops := by
-    simpa only [view,View.schedule_eq,View.run_source,View.source_size,Image.operands] using hops
-  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt (Image.pool fresh) ops ((readings rs).map req) ho rfl
-  let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
-  let ⟨after,hafter⟩ ← acquire (view.run (Image.objectValues fresh).run)
-  have freshObj : Image.dynamicObjects fresh (emit src ws) = .ok after := by
-    simpa only [view,View.schedule_eq,View.run_source,Image.dynamicObjects] using hafter
-  let ⟨same⟩ ← verified (after = os)
-  have obj : Image.dynamicObjects fresh (emit src ws) = .ok os := freshObj.trans (congrArg Except.ok same)
-  have keeps : keepDynamicObjects v fresh src (emit src ws) = .ok () := by
-    unfold keepDynamicObjects
-    split
-    · rfl
-    · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
+  let ⟨(_,os),reread,wanted,oldObj,obj,keeps⟩ ← readWrites src ws v fresh ((readings rs).map req)
   let win (im : Image) (i n : Nat) := Fit.projected src ws ⟨(Image.strtab im).file.pos+i,n⟩
   let ⟨stored⟩ ← verified (∀ x ∈ retired, win v x.1 x.2.size = x.2 ∧ win fresh x.1 x.2.size = x.2)
   have each : ∀ w ∈ windows v fresh (emit src ws) retired, w.2.1 = w.1 ∧ w.2.2 = w.1 := by
