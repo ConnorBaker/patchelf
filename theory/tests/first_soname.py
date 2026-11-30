@@ -6,8 +6,43 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from conda_zstd import paths
-from named_dependency import directory, dynamic
+from named_dependency import directory, dynamic, fixtures, names_for_tag, readings, string
 from needed_wire import ENV, run, tags
+
+
+def split_first_names(tool, root):
+    _, src = fixtures(root, runpath=None)
+    data = bytearray(src.read_bytes())
+    _, sections, _, _, labels = directory(data)
+    named, = (s for s in sections if string(data, labels + s[0]) == b".dynstr")
+    # The shared NEEDED index keeps the same resident "old.so" suffix in all three views.
+    data[data.index(b"libold.so\0", named[4], named[4] + named[5])] = ord("q")
+    src.write_bytes(data)
+    needed = (b"qibold.so", b"libold.so", b"libold.so")
+    assert readings(src) == needed
+    assert all(names_for_tag(src, tag) == ([], [], []) for tag in (14, 15, 29))
+    guest = [sys.executable, "-c", "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).call())"]
+    env = ENV | {"LD_LIBRARY_PATH": str(root)}
+    clients = [src]
+    for option, tag in (("soname", 14), ("rpath", 29)):
+        file = src
+        for name in ("old.so", "x"):
+            out = root / (option + "-" + name)
+            quiet = out.with_suffix(".quiet")
+            assert run(tool, "--set-" + option, name, "--output", quiet, file).stdout == b""
+            edit = run(tool, "--print-needed", "--set-" + option, name, "--output", out, file)
+            assert quiet.read_bytes() == out.read_bytes()
+            assert edit.stdout == b"qibold.so\n" and readings(out) == needed
+            assert names_for_tag(out, tag) == ([name.encode()],) * 3
+            assert run(tool, "--print-" + option, out).stdout == name.encode() + b"\n"
+            clients.append(out)
+            file = out
+    for client in clients:
+        assert subprocess.check_output([*guest, client], env=env) == b"31\n"
+    (root / "libold.so").unlink()
+    for client in clients:
+        missing = subprocess.run([*guest, client], env=env, capture_output=True)
+        assert missing.returncode and b"libold.so" in missing.stderr, (client, missing)
 
 
 def retained_path_boundary(tool, src, alias):
@@ -86,6 +121,9 @@ def check(tool, root, path):
 
 
 if __name__ == "__main__":
+    tool = Path(sys.argv[1]).resolve()
     for retained in ("", "kept.so"):
         with TemporaryDirectory(prefix="first-soname-") as work:
-            check(Path(sys.argv[1]).resolve(), Path(work), retained)
+            check(tool, Path(work), retained)
+    with TemporaryDirectory(prefix="first-name-split-") as work:
+        split_first_names(tool, Path(work))

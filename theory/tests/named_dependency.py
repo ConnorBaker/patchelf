@@ -42,7 +42,7 @@ def dynamic(data, offset, size):
     raise AssertionError("unterminated DYNAMIC")
 
 
-def needed_names(file):
+def names_for_tag(file, wanted):
     data = file.read_bytes()
     programs, sections, _, _, labels = directory(data)
     def named_section(name):
@@ -62,12 +62,16 @@ def needed_names(file):
     load, = (p for p in programs if p[0] == 1 and p[3] <= address and address + bound <= p[3] + p[5])
     origin = load[2] + address - load[3]
 
-    def needed(offset, size, fields):
+    def names(offset, size, fields):
         pool = data[offset:offset + size]
-        return [string(pool, index) for tag, index in fields if tag == 1]
+        return [string(pool, index) for tag, index in fields if tag == wanted]
 
-    return (needed(named[4], named[5], named_fields), needed(linked[4], linked[5], linked_fields),
-            needed(origin, bound, loader_fields))
+    return (names(named[4], named[5], named_fields), names(linked[4], linked[5], linked_fields),
+            names(origin, bound, loader_fields))
+
+
+def needed_names(file):
+    return names_for_tag(file, 1)
 
 
 def readings(file):
@@ -81,7 +85,8 @@ def linked_package(root, runpath, *link_flags):
         run("cc", "-nostdlib", "-shared", "-fPIC", "-Wl,-soname," + name, "-x", "c", "-",
             "-o", root / name, input=f"int answer(void) {{ return {value}; }}".encode())
     source = root / "source.so"
-    run("cc", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=bfd", "-Wl,--build-id=none,--hash-style=both,-rpath," + runpath,
+    run("cc", "-nostdlib", "-shared", "-fPIC", "-fuse-ld=bfd", "-Wl,--build-id=none,--hash-style=both",
+        *(["-Wl,-rpath," + runpath] if runpath is not None else []),
         *link_flags, "-x", "c", "-", "-L" + str(root), "-lold", "-o", source, input=b"""
         extern int answer(void); int call(void) { return answer(); }
         int alias(void) __asm__("old.so"); int alias(void) { return 46; } int x(void) { return 7; }
