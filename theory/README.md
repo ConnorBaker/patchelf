@@ -24,6 +24,8 @@ From the repository root, using the Lean version in `theory/lean-toolchain`, bui
 (cd editor && lake build patchelf && sh proofs/check)
 ```
 
+To exercise the sufficient source condition on an ELF file, run `lake env lean --run tests/AdditionSource.lean --first-soname NAME FILE` from `theory/`. Use `--first-runpath` for a path. Exit 0 certifies a permitted ordinary growing edit from the supplied file. Exit 1 means the growth qualification did not apply. An earlier fitting writer may still accept the request. [Source client](tests/AdditionSource.lean#L140-L165) · [Ordinary choice theorem](ElfTheory/FirstPathPublication.lean#L84-L105)
+
 On a native little-endian ELF64 GNU/Linux host with Python, GCC, GNU ld and binutils, run the package tests. The comparison uses the checkout's own C++ source. The two research implementations both solve the split-table example. A static filename still spells `red` when its old location is reused for the requested dependency `box`. The general assignment theorem covers supplied storage permissions on a fixed layout. Establishing those permissions and the winning layout from an arbitrary original file remains open.
 
 ```sh
@@ -49,7 +51,7 @@ On Linux with glibc and a native ELF64 little-endian C compiler, `python3 -B the
 
 With a native upstream patchelf built from this checkout, `sh theory/tests/first_path_followup.sh theory/.lake/build/bin/patchelf-theory src/patchelf` sets the first RUNPATH on the shipped MIPSel fixture and uses upstream to rename its dependency. It checks the original print and reopens the output from each command. It can run on the build host without executing MIPS code. [Reason for the continuation](../LEAN-ELF.md#what-must-a-first-runpath-preserve)
 
-On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/first_soname.py theory/.lake/build/bin/patchelf-theory` inserts a first SONAME, links and runs a relocated client, withdraws the alias, and checks an invalid RUNPATH index against its valid neighbor.
+On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/first_soname.py theory/.lake/build/bin/patchelf-theory` inserts a first SONAME, links and runs a relocated client, withdraws the alias, and checks an invalid RUNPATH index against its valid neighbor. It also sets the first SONAME and RUNPATH on a library with separate named and loaded string tables, then checks the three ELF readers, the SONAME handle and the private provider under lazy and immediate binding.
 
 On AArch64 Linux with glibc and GNU ld.bfd, `python3 -B theory/tests/first_path_extent.py theory/.lake/build/bin/patchelf-theory` checks first RUNPATH and dependency replacement while a running program reads a byte of its LOAD size. It exercises both binding modes and withdraws the renamed provider. On the same host, `python3 -B theory/tests/relative_dependency.py theory/.lake/build/bin/patchelf-theory` exercises a GNU-linked library’s volatile pointer through two renames. It also changes an existing RUNPATH in both orders while a C function rereads its original suffix through the terminating NUL. A third set of private providers distinguishes the two path choices. The preceding selected executable `4db2648a719e` failed when growth preceded resident reuse. Pinned upstream’s default clobber also changes the original C string on the dependency fixture. [Compared commands](../LEAN-ELF.md#current-design-decisions)
 

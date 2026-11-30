@@ -137,7 +137,33 @@ private def appendSource (src arg : ByteArray) : Option (Nat × List Area) := do
     return (areas.length,trace.eraseDups.filter (fun a => !preserves src [a] i.writes))
   else none
 
+/-- Check the sufficient grant before writing the final DYNAMIC row. -/
+private def firstNameSource (src name : ByteArray) (role : FirstPathSource.Role) : Option Unit := do
+  let ⟨(o,pool),selected⟩ ← (FirstPath.original? src name role).attach
+  if prior : FirstPath.earlier src name role = none then
+    let width := FirstPath.indexFor o pool + name.size + 1
+    [false,true].findSome? fun inFile =>
+      (List.range o.root.programs.size).attach.findSome? fun ⟨i,member⟩ => do
+        let ⟨pos,start⟩ ← (FirstPath.position? o pool width i [] inFile).attach
+        let ⟨loc,geom⟩ ← (ExtendedLoad.offer? src o.root.programs i pos width).attach
+        let ⟨p,bound⟩ ← (FirstPath.bind? src name o pool loc [] role).attach
+        let base := emit src p.funding
+        let ⟨g,read⟩ ← ((Removal.roots base.size true).run.run base).toOption.attach
+        letI : Decidable (p.resources g) := by
+          dsimp only [FirstPath.Plan.resources,Id.run]
+          rw [ok read,eq_self, true_and]
+          repeat' refine @instDecidableAnd _ _ ?_ ?_
+          all_goals first | infer_instance | exact decidable_of_iff (_ = some _) ⟨ok,congrArg Except.toOption⟩
+        if grant : p.permitted ∧ p.resources g then
+          have _ := FirstPath.named_from_original selected (List.mem_range.mp member) start geom bound grant.1 g grant.2 prior
+          return ()
+        else none
+  else none
+
 def main : List String → IO UInt32
+  | [mode@"--first-runpath",name,file] | [mode@"--first-soname",name,file] => do
+    let role := if mode == "--first-soname" then FirstPathSource.Role.soname else .path
+    return if (firstNameSource (← IO.FS.readBinFile file) name.toUTF8 role).isSome then 0 else 1
   | ["--append",file,arg] => do
     let some (n,raw) := appendSource (← IO.FS.readBinFile file) arg.toUTF8 | return 1
     IO.println s!"original relocation areas={n}; changed original NOTE trace spans={raw.map (fun a => (a.pos,a.len))}"
