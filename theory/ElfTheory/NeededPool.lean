@@ -10,18 +10,27 @@ abbrev Bytes := Request Nat UInt8
 abbrev Choices := List Bytes
 abbrev Slot := Nat × Nat
 
-/-- Try one finite conjunction per reader, checking shared bytes before visiting
-    the next reader. The full product of alternatives need never be allocated. -/
-private def visit : List Choices → Bytes → Option Bytes
-  | [], q => if Consistent q then some q else none
-  | g :: gs, q => g.findSome? fun a => if Consistent (a ++ q) then visit gs (a ++ q) else none
+/-- A solution chooses a compatible contribution from every group of readings.
+    Its changed bytes are funded by their original requests or by the initial frame. -/
+private def Covers (gs : List Choices) (q r : Bytes) : Prop :=
+  Consistent r ∧ q ⊆ r ∧ (∀ g ∈ gs, ∃ a ∈ g, a ⊆ r) ∧
+    (∀ d ∈ r, d ∈ q ∨ ∃ g ∈ gs, ∃ a ∈ g, d ∈ a)
+
+private theorem Covers.cons (a : Bytes) (ha : a ∈ g) (rest : Covers gs (a ++ q) r) :
+    Covers (g :: gs) q r := by
+  simp only [Covers,List.append_subset,List.mem_cons,List.mem_append] at rest ⊢
+  grind
+
+private def visit : (gs : List Choices) → (q : Bytes) → Consistent q → Option {r // Covers gs q r}
+  | [], q, ok => some ⟨q,ok,List.Subset.refl _,by simp,by simp⟩
+  | g :: gs, q, _ => g.attach.findSome? fun ⟨a,ha⟩ =>
+    if ok : Consistent (a ++ q) then (visit gs (a ++ q) ok).map fun r => ⟨r.val,Covers.cons _ ha r.property⟩ else none
 
 /-- An independently impossible reading rules out the entire conjunction. -/
 def select? (gs : List Choices) (q : Bytes) :=
-  if [] ∈ gs then none else visit gs q
+  if [] ∈ gs then none else if ok : Consistent q then (visit gs q ok).map Subtype.val else none
 
-/-- A common finite resource on the original coordinates for every reading.
-    Neither an emitted file nor nominated string offsets are inputs. -/
+/-- A common finite resource on the original coordinates for every reading. -/
 def Compatible (gs : List Choices) (q : Bytes := []) : Prop :=
   ∃ ds : Bytes, Consistent ds ∧ q ⊆ ds ∧ ∀ g ∈ gs, ∃ a ∈ g, a ⊆ ds
 
@@ -30,60 +39,34 @@ private theorem checked {q ds : Bytes} (sub : q ⊆ ds) (ok : Consistent ds) : C
 
 theorem choose_of_compatible (h : Compatible gs q) : ∃ r, select? gs q = some r := by
   have nonempty : [] ∉ gs := fun bad => by obtain ⟨_,_,_,all⟩ := h; simpa using all [] bad
-  rw [select?,ite_eq_right nonempty]
-  clear nonempty
+  apply Option.isSome_iff_exists.mp
   obtain ⟨ds,ok,incl,all⟩ := h
+  rw [select?,ite_eq_right nonempty,dite_eq_left (checked incl ok),Option.isSome_map]
+  clear nonempty
   induction gs generalizing q with
-  | nil => exact ⟨q,by simp [visit,checked incl ok]⟩
+  | nil => rfl
   | cons g gs ih =>
     obtain ⟨a,mem,sub⟩ := all g (.head _)
     have next : a ++ q ⊆ ds := List.append_subset.mpr ⟨sub,incl⟩
-    obtain ⟨r,hr⟩ := ih next (fun k mk => all k (.tail _ mk))
-    apply Option.isSome_iff_exists.mp
-    simp only [visit,List.findSome?_isSome_iff]
-    exact ⟨a,mem,by simp [checked next ok,hr]⟩
+    apply List.findSome?_isSome_iff.mpr
+    exact ⟨⟨a,mem⟩,List.mem_attach ..,by simpa [checked next ok] using ih next (fun k mk => all k (.tail _ mk))⟩
 
 private theorem compatible_of_model (hs : Satisfies q f) (all : ∀ g ∈ gs, Models g f) : Compatible gs q := by
-  induction gs generalizing q with
-  | nil => exact ⟨q,consistent_of_satisfies hs,List.Subset.refl _,by simp⟩
-  | cons g gs ih =>
-    obtain ⟨a,mem,sa⟩ := all g (.head _)
-    have sat : Satisfies (a ++ q) f := fun d hd => (List.mem_append.mp hd).elim (sa d) (hs d)
-    obtain ⟨ds,ok,inc,rest⟩ := ih sat (fun k h => all k (.tail _ h))
-    obtain ⟨ha,hq⟩ := List.append_subset.mp inc
-    refine ⟨_,ok,hq,?_⟩
-    intro k h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact ⟨a,mem,ha⟩
-    · exact rest k h
+  let ds := gs.flatten.flatten.filter fun d => d.1.read f == d.2
+  refine ⟨q ++ ds,consistent_of_satisfies (file := f) (List.forall_mem_append.mpr ⟨hs,?_⟩),List.subset_append_left ..,?_⟩
+  · intro d hd
+    exact beq_iff_eq.mp (List.mem_filter.mp hd).2
+  · intro g hg
+    obtain ⟨a,ha,sa⟩ := all g hg
+    exact ⟨a,ha,fun {d} hd => List.mem_append_right _ (List.mem_filter.mpr
+      ⟨List.mem_flatten.mpr ⟨a,List.mem_flatten.mpr ⟨g,hg,ha⟩,hd⟩,by simpa using sa d hd⟩)⟩
 
-private theorem selected {gs : List Choices} {q r : Bytes} (h : select? gs q = some r) :
-    Consistent r ∧ q ⊆ r ∧ (∀ g ∈ gs, ∃ a ∈ g, a ⊆ r) ∧
-      (∀ d ∈ r, d ∈ q ∨ ∃ g ∈ gs, ∃ a ∈ g, d ∈ a) := by
+private theorem selected {gs : List Choices} {q r : Bytes} (h : select? gs q = some r) : Covers gs q r := by
   unfold select? at h
   split at h <;> try contradiction
-  rename_i possible
-  clear possible
-  induction gs generalizing q with
-  | nil =>
-    simp only [visit] at h
-    split at h <;> simp_all
-  | cons g gs ih =>
-    obtain ⟨a,ha,found⟩ := List.exists_of_findSome?_eq_some h
-    split at found <;> try contradiction
-    obtain ⟨ok,sub,groups,source⟩ := ih found
-    have both := List.append_subset.mp sub
-    refine ⟨ok,both.2,?_,?_⟩
-    · intro k hk
-      rcases List.mem_cons.mp hk with rfl | hk
-      · exact ⟨a,ha,both.1⟩
-      · exact groups k hk
-    · intro d hd
-      rcases source d hd with h | ⟨k,hk,x,hx,mem⟩
-      · rcases List.mem_append.mp h with h | h
-        · exact .inr ⟨_,.head _,_,ha,h⟩
-        · exact .inl h
-      · exact .inr ⟨_,.tail _ hk,_,hx,mem⟩
+  split at h <;> try contradiction
+  obtain ⟨x,_,rfl⟩ := Option.map_eq_some_iff.mp h
+  exact x.property
 
 abbrev Layout := NeededRead.Layout
 abbrev Name := ByteArray
