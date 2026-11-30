@@ -3,7 +3,7 @@ import Editor.NamedDynamic
 namespace Editor.Dynamic
 open Header (Area Entry)
 
-/-- All protected virtual byte ranges and the subset the dynamic linker writes. -/
+/-- Protected virtual inputs and possible destination extents during loader setup. -/
 structure MemorySupport where
   ranges : List Area := []
   destinations : List Area := []
@@ -11,6 +11,27 @@ structure MemorySupport where
 
 namespace Linkage
 private abbrev E := Except String
+
+/-- The width of the *destination*, which may differ from the ELF word. The
+    SPARC32 lazy binding may change an entire three-word procedure entry.
+    The editor observes those bytes without decoding or rewriting code. -/
+def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat := do
+  if !f.wide then
+    if machine == 18 && kind == 21 then return 12
+    require ((machine == 18 && kind == 20) || (machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
+      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127) || (machine == 42 && [163,164].contains kind)) "unsupported ELF32 relocation"
+    return 4
+  if machine == 50 && kind == 129 then return 16
+  if machine == 0x9026 && kind == 26 then return 8
+  require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
+  if kind == 5 || kind == 1024 then return symSize
+  if kind == 36 || kind == 1031 then return 16
+  if [14,15].contains kind then return 1
+  if [12,13,259,262].contains kind then return 2
+  if [2,3,4,9,10,11,19,20,21,22,23,26,32,34,35,41,42,258,261].contains kind then return 4
+  if [1,6,7,8,16,17,18,24,25,27,28,29,30,31,33,37,38,257,260,
+      1025,1026,1027,1028,1029,1030,1032].contains kind then return 8
+  throw "unknown relocation target width"
 
 def unique (xs : List α) (why : String) : E α :=
   match xs with | [x] => .ok x | _ => .error why
@@ -29,6 +50,41 @@ def mapped (ps : Array Entry) (target : Area) : E (Entry × Nat) := do
 
 def visibleWith (mask : Nat) (ps : Array Entry) (worlds : List Nat) (off va len : Nat) : Bool :=
   worlds.contains 4096 && worlds.all (fun q => Header.filePagesWith ps q (fun flags => flags &&& mask == mask) off va len)
+
+/-- DT_RELR adds the load bias to each selected word. Its initial contents and
+    resulting referent are read from the supplied interpretation of the original. -/
+def packedReads (f : Header.Format) (ps : Array Entry) (worlds : List Nat) (machine : Nat)
+    (has : Nat → Bool) (value : Nat → E Nat) (referent : Nat → Acquisition.Reading Area) :
+    Acquisition.Reading (Option (Area × Area) × MemorySupport) := do
+  if ![35,36,37].any has then return (none,default)
+  let table := Area.mk (← value 36) (← value 35)
+  let w := f.width
+  require ((← value 37) == w && table.len%w == 0) "invalid RELR stride"
+  if table.len == 0 then return (none,default)
+  let origin := fun (a : Area) => do
+    let (_,off) ← mapped ps a
+    require (visibleWith 4 ps worlds off a.pos a.len) "ambiguous RELR bytes"
+    return off
+  let start ← origin table
+  let mut reads := [table]
+  let mut destinations := []
+  let mut next := 0
+  for i in [:table.len/w] do
+    let entry ← Acquisition.field f (start+i*w) w
+    let bitmap := entry.testBit 0
+    require (if bitmap then i != 0 else entry%w == 0 && entry ≥ next) "unqualified RELR address"
+    let base := if bitmap then next else entry
+    let slots := if bitmap then 8*w-1 else 1
+    for j in [:slots] do
+      if bitmap && !entry.testBit (j+1) then continue
+      let dest : Area := ⟨base+j*w,w⟩
+      require (dest.stop ≤ f.limit && !dest.overlaps table) "overlapping RELR table or address overflow"
+      let initial ← Acquisition.field f (← origin dest) w
+      destinations := dest :: destinations
+      reads := dest :: (← referent initial) :: reads
+      if machine == 40 then reads := ⟨initial/2*2,1⟩ :: reads
+    next := base+slots*w
+  return (some (table,⟨start,table.len⟩),⟨reads,destinations⟩)
 
 def backing (ps : Array Entry) (sec : Entry) : E Entry := do
   let (p,off) ← mapped ps ⟨sec.va,sec.file.len⟩

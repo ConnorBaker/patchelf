@@ -86,7 +86,7 @@ def acquire? (src : ByteArray) (o : Removal.Original src) (tag : Nat) (name : By
   let [idx] := NeededRead.values o.rows tag | none
   guard ((NeededRead.values o.rows (if tag == 15 then 29 else 15)).isEmpty)
   let l ← VersionOwners.Runtime.route src
-  guard (o.root.strings == l.pool && o.root.linked == l.pool && l.linkedNamesLen == l.pool.len)
+  guard (o.root.strings == some l.pool && o.root.linked == l.pool && l.linkedNamesLen == l.pool.len)
   let ⟨old,oldName⟩ ← (Indirect.spelling (l.pool.bytes src) idx).attach
   let pos := l.pool.pos + idx
   let area := Area.mk pos (old.size+1)

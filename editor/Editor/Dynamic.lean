@@ -250,27 +250,6 @@ private def Image.hashQuery (v : Image) (f : Header.Format) (sym : Entry) (count
 private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : Nat) (visible : Nat → Nat → Nat → Bool) :=
   (v.hashQuery (Header.format b) sym count visible).run.run b
 
-/-- The width of the *destination*, which may differ from the ELF word. The
-    SPARC32 lazy binding may change an entire three-word procedure entry.
-    The editor observes those bytes without decoding or rewriting code. -/
-private def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat := do
-  if !f.wide then
-    if machine == 18 && kind == 21 then return 12
-    require ((machine == 18 && kind == 20) || (machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
-      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127) || (machine == 42 && [163,164].contains kind)) "unsupported ELF32 relocation"
-    return 4
-  if machine == 50 && kind == 129 then return 16
-  if machine == 0x9026 && kind == 26 then return 8
-  require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
-  if kind == 5 || kind == 1024 then return symSize
-  if kind == 36 || kind == 1031 then return 16
-  if [14,15].contains kind then return 1
-  if [12,13,259,262].contains kind then return 2
-  if [2,3,4,9,10,11,19,20,21,22,23,26,32,34,35,41,42,258,261].contains kind then return 4
-  if [1,6,7,8,16,17,18,24,25,27,28,29,30,31,33,37,38,257,260,
-      1025,1026,1027,1028,1029,1030,1032].contains kind then return 8
-  throw "unknown relocation target width"
-
 /-- A base-relative pointer into DT_STRTAB can denote any suffix, including
     the empty suffix at a terminator. All other referents enroll one byte. -/
 private def Image.relativeReferent (v : Image) (worlds : List Nat) (va : Nat) : E Area :=
@@ -388,7 +367,7 @@ private def Image.relocationQuery (v : Image) (head : ByteArray) (count : Nat) (
         let dest ← field f atRel w
         let sym ← origin ((← v.value 6)+stride*index) stride
         let symbol ← field f (sym+f.pick 4 8) w
-        let width ← if classic && [1,22].contains kind then pure w else relocWidth f machine kind (← field f (sym+f.pick 8 16) w)
+        let width ← if classic && [1,22].contains kind then pure w else Linkage.relocWidth f machine kind (← field f (sym+f.pick 8 16) w)
         if !f.wide && machine == 40 then require (dest%4 == 0) "unaligned ARM relocation slot"
         require ((if f.wide || machine == 22 || machine == 20 || sh || sparc then rela else !rela)) "unsupported relocation format"
         let mut addend := 0
@@ -812,38 +791,6 @@ private def uninspectedRelocTag (machine t : Nat) :=
 private def uninspectedRelocSection (machine k : Nat) :=
   (machine == 183 && k == 0x70000004) || [0x40000014,0x60000001,0x60000002,0x6fffff00,0x6ffffffa].contains k
 
-/-- RELR adds the load bias to the word at each selected address. Retain its
-    file-backed initial value and the observation at the resulting pointer. -/
-private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat) (table : Area) : E MemorySupport := do
-  let f := Header.format src
-  let w := f.width
-  if table.len == 0 then return default
-  let origin := fun (a : Area) => do
-    let (_,off) ← mapped v.ps a
-    require (effectiveRead v.ps worlds off a.pos a.len) "ambiguous RELR bytes"
-    return off
-  let start ← origin table
-  let arm := (← f.read src 18 2) == 40
-  let mut reads := [table]
-  let mut destinations := []
-  let mut next := 0
-  for i in [:table.len/w] do
-    let entry ← f.read src (start+i*w) w
-    let bitmap := entry.testBit 0
-    require (if bitmap then i != 0 else entry%w == 0 && entry ≥ next) "unqualified RELR address"
-    let base := if bitmap then next else entry
-    let slots := if bitmap then 8*w-1 else 1
-    for j in [:slots] do
-      if bitmap && !entry.testBit (j+1) then continue
-      let dest : Area := ⟨base+j*w,w⟩
-      require (dest.stop ≤ f.limit && !dest.overlaps table) "overlapping RELR table or address overflow"
-      let initial ← f.read src (← origin dest) w
-      destinations := dest :: destinations
-      reads := dest :: (← v.relativeReferent worlds initial) :: reads
-      if arm then reads := ⟨initial/2*2,1⟩ :: reads
-    next := base+slots*w
-  return ⟨reads,destinations⟩
-
 /-- GNU --emit-relocs retains link-editor REL/RELA records in nonallocated
     sections linked to the static symbol table. DT_* roots are inspected independently. -/
 private def linkEditorRelocs (src : ByteArray) (ss : Array Entry) (s : Entry) : Bool :=
@@ -893,12 +840,9 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
     if v.has ptr then
       let k ← if ptr == 23 then (fun t => if t == 7 then 4 else 9) <$> v.value 20 else pure kind
       tables := (k, Area.mk (← v.value ptr) (← v.value size)) :: tables
-  let mut packed : MemorySupport := default
-  if [35,36,37].any v.has then
-    let a := Area.mk (← v.value 36) (← v.value 35)
-    require ((← v.value 37) == f.width && a.len%f.width == 0) "invalid RELR stride"
-    packed ← v.relativeReads src worlds a
-    tables := (19,a) :: tables
+  let (rt,packed) ← (Linkage.packedReads f v.ps worlds machine v.has v.value
+    (fun va => liftExcept (v.relativeReferent worlds va))).run.run src
+  if let some (a,_) := rt then tables := (19,a) :: tables
   for s in v.ss do
     if s.file.len == 0 || linkEditorRelocs src v.ss s then continue
     if [4,9,19].contains s.kind then
@@ -1390,63 +1334,11 @@ theorem edit_then_reads {src mid out first second p q}
   obtain rfl := Except.ok.inj (beforeSecond.symm.trans afterFirst)
   exact ⟨xs, original, by simpa [List.map_map] using final⟩
 
-/-- Numeric dynamic entries carry the string needed to interpret the NEEDED selector. -/
-abbrev EntryValue := Nat × Nat × Option ByteArray
-
-private def Image.values (v : Image) : E (List EntryValue) :=
-  v.active.mapM fun r => do
-    let name ← if r.tag == 1 then some <$> StringPool.lookup v.pool r.value else pure none
-    return (r.tag,r.value,name)
-
-def entryValues (src : ByteArray) : E (List EntryValue) := do (← image src).values
-
-/-- Interpret or encode the same source row at the ordinal it occupies. The
-    name is a separate pool reading; the origin acts only on the relative tag. -/
-private def Image.addressed (v : Image) (src : ByteArray) (encode : Bool) (es : List EntryValue) :=
-  let f := Header.format src
-  if !v.has 0x70000035 || (f.read src 18 2).toOption != some 8 then es else
-    es.mapIdx fun i e =>
-      let a := BitVec.ofNat (8*f.width) (v.dynamic.va+2*f.width*i)
-      let r := ElfTheory.FixedDebug.shift f true (if encode then -a else a) (e.1,e.2.1)
-      (e.1,r.2,e.2.2)
-
-private def Image.meanings (v : Image) (src : ByteArray) := v.addressed src false <$> v.values
-
-def entryMeanings (src : ByteArray) : E (List EntryValue) := do (← image src).meanings src
-
-private def keep (paths : Bool) (needed : List ByteArray) (tag : Nat) (name : Option ByteArray) :=
-  !(paths && (tag == 15 || tag == 29) || tag == 1 && name.any needed.contains)
-
-def keepEntry (paths : Bool) (needed : List ByteArray) (e : EntryValue) :=
-  keep paths needed e.1 e.2.2
-
-/-- A positional flag belongs to its immediate successor, including when that
-    successor is deleted. A trailing flag keeps its pre-existing association with NULL. -/
-def removeEntries (paths : Bool) (needed : List ByteArray) (es : List EntryValue) :=
-  let keep := keepEntry paths needed
-  if es.all keep then es else
-  ((es.zip (es.tail ++ [(0,0,none)])).filter fun (e,next) =>
-    keep e && (e.1 != 0x6ffffdfd || keep next)).map Prod.fst
-
-def keepName (paths : Bool) (needed : List ByteArray) (reading : Role × ByteArray) :=
-  match reading with
-  | (.dynamic tag,name) => keep paths needed tag (some name)
-  | _ => true
-
-/-- Active entries are a stable subsequence, including every retained value interpreted at its row address.
-    Version filenames and symbols remain observable independently of direct NEEDED rows. -/
-def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Prop :=
-  (∃ old, entryMeanings src = .ok old ∧ entryMeanings out = .ok (removeEntries paths needed old)) ∧
-  (∃ old, observe src = .ok old ∧ observe out = .ok (old.filter (keepName paths needed)))
-
 private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
-    (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) (deletion := false) : E Unit := do
+    (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
   let f := Header.format src
   let machine ← f.read src 18 2
-  let mips := deletion && machine == 8 && Linkage.o32 src (old.map Prod.fst)
-  let cells := fun (rs : List WordRow) =>
-    (ElfTheory.FixedDebug.meaning f true dyn.va rs).filter (fun r => r.1 == 0x70000016 || r.1 == 0x70000035)
-  require (!old.any (·.1 == 0x70000035) || (mips && cells old == cells new))
+  require (!old.any (·.1 == 0x70000035))
     "position-relative DYNAMIC entry requires transport"
   let a := dyn.file
   let worlds := worlds?.getD (sourcePages ps none)
@@ -1460,9 +1352,7 @@ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   let runtime ← programFor ps dyn
   let writable := fun off => worlds.contains 4096 && worlds.all (fun page =>
     Header.filePagesWith ps page (fun flags => flags &&& 2 != 0) (a.pos+off) (dyn.va+off) f.width)
-  let external := mips && old.any (·.1 == 0x70000016) && cells old == cells new &&
-    (cells old).all (fun r => memory.destinations.contains ⟨r.2,4⟩)
-  DynamicStartup.permission old new runtime machine f.width privateSlot writable external
+  DynamicStartup.permission old new runtime machine f.width privateSlot writable
   require (Header.preserves src spans writes) reason
 
 /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
@@ -1480,155 +1370,8 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     "DYNAMIC insertion splits a positional flag"
   rowPermission src ps ss dyn old (old.take cut ++ added ++ old.drop cut) [(a.pos+cut*stride,raw)] worlds? "DYNAMIC prefix changes a retained reader"
 
-/-- Deletion retains the original terminal value and clears the vacated rows
-    up to the original NULL. The old terminal itself is outside the write. -/
-def compactBytes (f : Header.Format) (kept : List WordRow) (terminal count : Nat) :=
-  prefixBytes f (kept++[(0,terminal)]) ⟨Array.replicate ((count-kept.length-1)*(2*f.width)) 0⟩
-
-theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List WordRow) (terminal : Nat)
-    (bound : base+count*(2*(Header.format src).width) ≤ src.size) (changed : kept.length < count)
-    (free : Header.directoryFree src base (count*(2*(Header.format src).width))) :
-    let raw := compactBytes (Header.format src) kept terminal count
-    Header.directory (raw.copySlice 0 src base raw.size) = Header.directory src := by
-  intro raw
-  have width : raw.size = count*(2*(Header.format src).width) := by
-    have eq : kept.length+1+(count-kept.length-1)=count := by omega
-    change (prefixBytes _ _ _).size = _
-    rw [prefix_size,List.length_append,List.length_singleton]
-    change (kept.length+1)*_ + (Array.replicate _ (0 : UInt8)).size = _
-    rw [Array.size_replicate,← Nat.add_mul,eq]
-  apply Header.directory_write <;> rwa [width]
-
 theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
   cases h; rfl
-
-private def compactFiltered (v : Image) (src : ByteArray) (count : Nat) (filtered : List EntryValue) :
-    E ((out : ByteArray) × { fresh : Image // image out = .ok fresh }) := do
-  require (!(v.active.zip v.active.tail).any (fun (a,b) => a.tag == 0x6ffffdfd && b.tag == 0x6ffffdfd))
-    "chained positional flags require explicit ownership"
-  let f := Header.format src
-  let terminal ← cellAt f (v.dynamic.file.bytes src) count
-  let kept := (v.addressed src true filtered).map fun (tag,value,_) => (tag,value)
-  let raw := compactBytes f kept terminal.2 count
-  let out := raw.copySlice 0 src v.dynamic.file.pos raw.size
-  let ⟨fresh,hf⟩ ← witness (image out)
-  keepDynamicObjects v fresh src out
-  rowPermission src v.ps v.ss v.dynamic (v.active.map fun r => (r.tag,r.value)) kept [(v.dynamic.file.pos,raw)]
-    (some (sourcePages v.ps (some (v.strtab,v.load.info)))) "relocation or retained reader refers to compacted DYNAMIC storage" true
-  return ⟨out,fresh,hf⟩
-
-def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
-    E { out // Removed src out paths needed } := do
-  let ⟨v,hv⟩ ← witness (image src)
-  let ⟨es,he⟩ ← witness (v.meanings src)
-  let ⟨refs,hr⟩ ← witness (v.references src)
-  let old := readings refs
-  let filtered := removeEntries paths needed es
-  have input : entryMeanings src = .ok es := by rw [entryMeanings,hv]; exact he
-  let finish (out : ByteArray) {numeric ns} (entries : entryMeanings out = .ok numeric) (names : observe out = .ok ns) :
-      E { out // Removed src out paths needed } := do
-    if h : numeric = filtered ∧ ns = old.filter (keepName paths needed) then
-      return ⟨out,⟨es,input,entries.trans (congrArg Except.ok h.1)⟩,old,observedAt hv hr,h.2 ▸ names⟩
-    throw "compacted ELF does not realize the requested deletion"
-  if filtered == es then
-    require (!paths || !cacheMarker src) "cache-bearing ELF requires invalidation"
-    return ← finish src input (observedAt hv hr)
-  require (!cacheMarker src) "cache-bearing ELF requires invalidation"
-  require (hasProgram v.ps) "requires one PT_DYNAMIC"
-  let ⟨out,fresh,hf⟩ ← compactFiltered v src es.length filtered
-  let ⟨es',he'⟩ ← witness (fresh.meanings out)
-  let ⟨refs',hr'⟩ ← witness (fresh.references out)
-  finish out (by rw [entryMeanings,hf]; exact he') (observedAt hf hr')
-
-def remove (src : ByteArray) (paths : Bool) (needed : List ByteArray) : E ByteArray :=
-  Subtype.val <$> removeChecked src paths needed
-
-theorem remove_reads {src out paths needed} (success : remove src paths needed = .ok out) :
-    Removed src out paths needed :=
-  checkedProperty (removeChecked src paths needed) success
-
-/-- An absent deletion is a byte identity on the original file. NEEDED absence
-    suffices even on marked sources; path removal retains its cache policy. -/
-theorem remove_absent_meanings {src paths needed es ns}
-    (entries : entryMeanings src = .ok es) (names : observe src = .ok ns)
-    (unchanged : ∀ e ∈ es, keepEntry paths needed e)
-    (retained : ∀ n ∈ ns, keepName paths needed n)
-    (cache : paths = false ∨ cacheMarker src = false) :
-    remove src paths needed = .ok src := by
-  cases hi : image src <;> simp only [entryMeanings,observe,hi,bind,Except.bind,reduceCtorEq] at entries names
-  rename_i v
-  cases hr : v.references src <;> simp only [hr,pure,Except.pure,reduceCtorEq,Except.ok.injEq] at names
-  subst ns
-  have hc : (!paths || !cacheMarker src) = true := by cases cache <;> simp_all
-  simp [remove,removeChecked,witness_ok hi,witness_ok entries,witness_ok hr,List.all_eq_true.mpr unchanged,
-    removeEntries,List.filter_eq_self.mpr retained,hc,require,bind,Except.bind,pure,Except.pure]
-  rfl
-
-private theorem removed_member {p n es e} (mem : e ∈ removeEntries p n es) : e ∈ es ∧ keepEntry p n e := by
-  dsimp only [removeEntries] at mem
-  split at mem
-  · rename_i all; exact ⟨mem,List.all_eq_true.mp all _ mem⟩
-  · obtain ⟨⟨a,b⟩,h,rfl⟩ := List.mem_map.mp mem
-    obtain ⟨h,k⟩ := List.mem_filter.mp h
-    simp only [Bool.and_eq_true] at k
-    exact ⟨(List.of_mem_zip h).1,k.1⟩
-
-private theorem Image.addressed_all (v : Image) (src : ByteArray) (es : List EntryValue)
-    (P : Nat → Option ByteArray → Prop) :
-    (∀ e ∈ v.addressed src false es, P e.1 e.2.2) ↔ ∀ e ∈ es, P e.1 e.2.2 := by
-  simp only [Image.addressed,Bool.false_eq_true,ite_false]
-  split
-  · rfl
-  · simp only [List.forall_mem_iff_forall_getElem,List.length_mapIdx,List.getElem_mapIdx]
-
-private theorem Image.addressed_id (v : Image) (src : ByteArray) (es : List EntryValue)
-    (plain : ∀ e ∈ es, e.1 ≠ 0x70000035) : v.addressed src false es = es := by
-  simp only [Image.addressed,Bool.false_eq_true,ite_false]
-  split
-  · rfl
-  · apply List.ext_getElem (by simp)
-    intro i _ b
-    simp [ElfTheory.FixedDebug.shift,plain _ (List.getElem_mem b)]
-
-/-- A reader of unaddressed words recovers the exact original numeric contract. -/
-theorem entryMeanings_plain {es : List EntryValue} (plain : ∀ e ∈ es, e.1 ≠ 0x70000035) :
-    entryMeanings src = .ok es ↔ entryValues src = .ok es := by
-  cases hi : image src <;> simp only [entryMeanings,entryValues,hi,bind,Except.bind,reduceCtorEq]
-  rename_i v
-  cases hv : v.values <;> simp only [Image.meanings,hv,Functor.map,Except.map,reduceCtorEq,Except.ok.injEq]
-  rename_i rs
-  constructor
-  · rintro rfl
-    exact (v.addressed_id src rs ((v.addressed_all src rs (fun t _ => t ≠ 0x70000035)).mp plain)).symm
-  · rintro rfl; exact v.addressed_id src rs plain
-
-theorem remove_absent {src paths needed es ns}
-    (entries : entryValues src = .ok es) (names : observe src = .ok ns)
-    (unchanged : ∀ e ∈ es, keepEntry paths needed e)
-    (retained : ∀ n ∈ ns, keepName paths needed n)
-    (cache : paths = false ∨ cacheMarker src = false) :
-    remove src paths needed = .ok src := by
-  cases hi : image src <;> simp only [entryValues,hi,bind,Except.bind,reduceCtorEq] at entries
-  rename_i v
-  apply remove_absent_meanings (es := v.addressed src false es) _ names _ retained cache
-  · simp only [entryMeanings,hi,bind,Except.bind,Image.meanings,entries]; rfl
-  · exact (v.addressed_all src es (fun t n => keep paths needed t n)).mpr unchanged
-
-/-- On an original without a slot-relative row, every retained raw word is unchanged. -/
-theorem remove_plain {src out p n es} (success : remove src p n = .ok out)
-    (before : entryValues src = .ok es) (plain : ∀ e ∈ es, e.1 ≠ 0x70000035) :
-    entryValues out = .ok (removeEntries p n es) := by
-  obtain ⟨⟨rs,old,after⟩,_⟩ := remove_reads success
-  cases Except.ok.inj (old.symm.trans ((entryMeanings_plain plain).mpr before))
-  exact (entryMeanings_plain (fun e h => plain e (removed_member h).1)).mp after
-
-/-- After a successful removal there are no selected occurrences left. A second
-    removal returns the first file exactly, under the path-cache policy. -/
-theorem remove_repeat {src out p n} (first : remove src p n = .ok out)
-    (cache : p = false ∨ cacheMarker out = false) : remove out p n = .ok out := by
-  obtain ⟨⟨es,_,he⟩,ns,_,hn⟩ := remove_reads first
-  exact remove_absent_meanings he hn (fun _ h => (removed_member h).2)
-    (fun _ inList => (List.mem_filter.mp inList).2) cache
 
 end Editor.Dynamic
 

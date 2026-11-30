@@ -81,8 +81,8 @@ theorem captures (o : Removal.Original src true)
     (output o).size = src.size ∧
     (∃ f : Removal.Original (output o) true, f.root = o.root ∧ f.rows = wanted o ∧
       f.tables = o.tables ∧ f.lines = o.lines ∧
-      meaning f.root.f (f.root.machine == 8) f.root.runtime.va f.rows =
-        (21,0) :: meaning o.root.f (o.root.machine == 8) o.root.runtime.va o.rows) ∧
+      meaning f.root.f (f.root.machine == 8) f.root.named.va f.rows =
+        (21,0) :: meaning o.root.f (o.root.machine == 8) o.root.named.va o.rows) ∧
     ResolutionNote.state (output o) = ResolutionNote.state src ∧
     ∀ a ∈ o.routing ++ frame src held, a.bytes (output o) = a.bytes src := by
   obtain ⟨room,license⟩ := Bool.and_eq_true_iff.mp paid

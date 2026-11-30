@@ -30,7 +30,7 @@ def libraryGrant (o : Removal.Original src true) (_table : Entry) :=
   [15,29].all fun k => (Removal.roleNames k o.tables o.rows).isSome
 
 def indexFor (o : Removal.Original src true) (pool : Entry) :=
-  max o.root.strings.len pool.file.len
+  max ((o.root.strings.map (·.len)).getD 0) pool.file.len
 
 private abbrev extendPool := FirstPathSource.extend
 
@@ -196,8 +196,8 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   let foreignSegments := g.programs.toList.filterMap fun s => if [1,6].contains s.kind then none else some s.file
   let (fields,syms) ← (Dynamic.sectionBinding src g.sections pool g.named.info pos va width (directories ++ foreignSegments)).toOption
   guard (preserves src [tail.file] syms)
-  let detached ← if g.strings == pool.file then pure (none,[]) else do
-    let [(d,di)] := g.sections.toList.zipIdx.filter fun (s,_) => s.kind == 3 && s.file == g.strings | none
+  let detached ← if g.strings.all (· == pool.file) then pure (none,[]) else do
+    let [(d,di)] := g.sections.toList.zipIdx.filter fun (s,_) => s.kind == 3 && some s.file == g.strings | none
     guard (d.va == 0 && ((← (f.read src (d.base+8) f.width).toOption) &&& 2) == 0 && d.base != tail.base)
     let endTail := if pos+width ≤ tail.file.pos then src.size else max src.size (pos+width+tail.file.len)
     guard (endTail+width ≤ f.limit && endTail % max 1 d.alignment == 0)
@@ -237,7 +237,7 @@ def Plan.Matches (p : Plan src name role) (f : Removal.Original p.output true) :
   f.root.sections = p.sections ∧ p.tailArea.bytes p.output = p.tail.file.bytes src ∧
   f.root.named.file.pos = p.original.root.named.file.pos ∧
   f.root.named.file.len = p.original.root.named.file.len ∧
-  f.root.runtime.va = p.original.root.runtime.va ∧ f.rows = p.after ∧
+  f.root.named.va = p.original.root.named.va ∧ f.rows = p.after ∧
   f.tables = p.original.tables.map (extendPool · (indexFor p.original p.pool) name) ∧
   f.lines = p.original.lines ∧
   Removal.roleNames role.tag f.tables f.rows = some [[name],[name],[name]] ∧
@@ -283,7 +283,7 @@ def Plan.ready (p : Plan src name role) (g : Removal.Roots) (size : Nat) :=
   let o := p.original
   let a := o.root.named.file
   let f := o.root.f
-  g.programs = p.programs ∧ g.sections = p.sections ∧ g.named.file = a ∧ g.runtime.va = o.root.runtime.va ∧
+  g.programs = p.programs ∧ g.sections = p.sections ∧ g.named.file = a ∧ g.named.va = o.root.named.va ∧
     g.f.wide = f.wide ∧ g.f.big = f.big ∧ a.stop ≤ size ∧ (a.bytes src).size = a.len ∧
     o.rows.length < (a.bytes src).size/(2*f.width) ∧ (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
     p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ indexFor o p.pool < 256^f.width ∧

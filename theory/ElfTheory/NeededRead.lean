@@ -1,3 +1,4 @@
+import Editor.Linkage
 import Editor.AreaQuery
 import Editor.NamedDynamic
 import ElfTheory.Indirect
@@ -90,6 +91,21 @@ def mapped (ps : Array Entry) (va len : Nat) (pages := pageSizes.filter (compati
   let some a := (touching ps.toList va len).findSome? (fun p => (nominal p va len).filter visible)
     | throw "runtime page mapping selects different bytes"
   return a
+
+def spelling (f : Format) (pool : Area) (index : Nat) : Reading (Nat × ByteArray) := do
+  return (pool.pos+index,← go (pool.len - index) (pool.pos + index) .empty)
+where
+  go : Nat → Nat → ByteArray → Reading ByteArray
+    | 0, _, _ => throw "unterminated retained name"
+    | n+1, p, name => do
+      let b ← field f p 1
+      if b == 0 then return name
+      go n (p+1) (name.push b.toUInt8)
+
+/-- A base-relative operand inside the active pool denotes its suffix through NUL. -/
+def relativeReferent (f : Format) (ps : Array Entry) (pool : Area) (va : Nat) : Reading Area :=
+  Editor.Dynamic.Linkage.relativeTarget pool va fun i => do
+    return (← spelling f (← mapped ps pool.pos pool.len) i).2.size+1
 
 /-- Every formerly successful mapped read returns its same area without any
     byte fetches, including at caller-supplied page worlds. -/

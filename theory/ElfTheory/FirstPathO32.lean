@@ -33,6 +33,7 @@ private def jumps? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Ro
     declared-object readers require through the proposed LOAD extension. -/
 def support? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps : Array Entry)
     (targets : List Area) : Option (List Area × List Area) := do
+  let runtime ← g.runtime
   guard (g.machine == 8 && g.pages.contains 4096 && g.pages.all (compatible ps))
   let value := fun t => unique (NeededRead.values rows t) "missing or duplicate dynamic table tag"
   let symVA ← (value 6).toOption
@@ -41,8 +42,8 @@ def support? (src : ByteArray) (g : Removal.Roots) (rows : List Removal.Row) (ps
   let symFile ← ((NeededRead.mapped g.programs sym.va sym.file.len g.pages).run.run src).toOption
   guard (symFile == sym.file)
   let relative := rows.zipIdx.filterMap fun ((tag,v),i) =>
-    if tag == 0x70000035 then some (g.runtime.file.pos+8*i+4,v) else none
-  let got ← (mipsGOT src g.programs g.sections g.runtime sym g.pages (rows.map Prod.fst) value relative).toOption
+    if tag == 0x70000035 then some (runtime.file.pos+8*i+4,v) else none
+  let got ← (mipsGOT src g.programs g.sections runtime sym g.pages (rows.map Prod.fst) value relative).toOption
   let jumps ← jumps? src g rows (sym.file.len/16)
   let objects ← ((PoolUses.objectsFor targets src.size g.programs g.sections g.f rows).run.run src).toOption
   let files := LoadMapping.originalFiles? src g.programs g.pages

@@ -37,7 +37,7 @@ def invalidateAt? (o : Removal.Original src anyFormat) (schedule : (mid : ByteAr
   guard (ResolutionNote.state (View.schedule src erase) = target)
   let f ← Removal.original? mid anyFormat
   guard (o.rows == f.rows && o.tables == f.tables && o.lines == f.lines &&
-    o.root.named.file == f.root.named.file && o.root.runtime.va == f.root.runtime.va &&
+    o.root.named.file == f.root.named.file && o.root.named.va == f.root.named.va &&
     LoadMapping.agrees o.root.programs f.root.programs)
   let edit ← schedule mid
   let ws := erase ++ edit.val

@@ -287,12 +287,10 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
     else retired := (← remember b (if edits.removePath && !edits.shrink || oldPath.isNone then b else edited)) :: retired
   let pathOutput := edited
-  let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then
     for name in ← IO.ofExcept (Dynamic.neededLines edited) do line (← IO.ofExcept name)
   if !edits.removeNeeded.isEmpty then
-    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any edits.removeNeeded.contains)
-      (Dynamic.remove · false edits.removeNeeded)
+    edited ← IO.ofExcept (ResolutionCache.remove edited (.needed edits.removeNeeded))
   let beforeReplace := edited
   if !edits.replacements.isEmpty then
     let request := Dynamic.replaceNeeded edits.replacements

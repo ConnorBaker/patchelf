@@ -14,5 +14,9 @@ lean_lib Editor where
   globs := #[.submodules `Editor, .one `Main]
   moreLinkObjs := #[output.o]
 
+lean_lib ElfTheoryModules where
+  srcDir := "../theory"
+  globs := #[.one `ElfTheory, .submodules `ElfTheory]
+
 @[default_target] lean_exe patchelf where
   root := `Main

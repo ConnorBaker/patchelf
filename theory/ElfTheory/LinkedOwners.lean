@@ -14,21 +14,24 @@ def entriesAt (head : ByteArray) (size : Nat) (program : Bool) : Reading (Array 
 
 /-- A terminal NUL witnesses that every in-bounds section-name index has a spelling.
     Election compares each possible start with the requested label through its NUL. -/
-def label (head : ByteArray) (ss : Array Entry) (name : String) (missing := s!"cannot find section '{name}'") :
-    Reading Entry := do
+def label? (head : ByteArray) (ss : Array Entry) (name : String) : Reading (Option Entry) := do
   let a := (← liftExcept (Editor.Section.stringTable head ss)).file
   let want := name.toUTF8
   let last ← if a.len == 0 then pure none else (·[0]?) <$> fetch ⟨a.stop-1,1⟩
   if last != some 0 || want.data.contains 0 then
     let scope : Editor.Section.Scope := (ss,← fetch a)
-    return ← liftExcept (scope.lookup want (fun _ => missing))
+    return ← liftExcept (scope.lookup? want)
   let bytes := want.push 0
   for s in ss[1:] do
     let i := s.nameIndex
     unless i < a.len do throw "invalid string-table reference"
     if i+bytes.size ≤ a.len then
-      if (← fetch ⟨a.pos+i,bytes.size⟩) == bytes then return s
-  throw missing
+      if (← fetch ⟨a.pos+i,bytes.size⟩) == bytes then return some s
+  return none
+
+def label (head : ByteArray) (ss : Array Entry) (name : String) (missing := s!"cannot find section '{name}'") : Reading Entry := do
+  let some s ← label? head ss name | throw missing
+  return s
 
 /-- The named tool reader and the linked section reader use the same active words.
     Their independently elected string tables contribute separate demands at different origins. -/

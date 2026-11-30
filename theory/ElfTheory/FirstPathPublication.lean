@@ -135,7 +135,7 @@ theorem Plan.published_read (p : Plan src name role) (paid : p.permitted) (pub :
 theorem set_from_relocation (o : Removal.Original src)
     (gate : Addition.changesPath? src name force = some true)
     (capacity : Addition.Source src [name] (Addition.pathSelection force))
-    (held : RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime = some areas) :
+    (held : o.root.relocations? src o.rows = some areas) :
     ∃ out, FirstPath.set? src name force = some out ∧ Addition.PathReads src out name force ∧
       ∀ a ∈ areas, a.bytes out = a.bytes src := by
   obtain ⟨out,chosen,path⟩ := Addition.path_from_source gate capacity
@@ -174,7 +174,17 @@ private theorem all_formats (o : Removal.Original src) (valid : check (prefix64 
   simp only [bind, Except.bind] at old ⊢
   cases fmt : editFormat (prefix64 src) <;> simp only [fmt,valid,Bool.false_eq_true,↓reduceIte] at old ⊢
   · contradiction
-  · exact old
+  · have project {α β} (x : Reading α) (k : α → Reading β) :
+        (ExceptT.bind x k).run.run src = (x.run.run src >>= fun y => (k y).run.run src) :=
+        FirstPathSource.reading_bind _ _ _
+    simp only [project,Bool.true_or,Bool.false_or,ite_true] at old ⊢
+    cases g : (Removal.directory (prefix64 src) src.size).run.run src with
+    | error e => simp [g,bind,Except.bind] at old
+    | ok d =>
+      cases present : (d.strings.isSome && d.runtime.isSome) <;> simp [g,present,bind,Except.bind,pure] at old ⊢
+      · change Except.error _ = Except.ok _ at old
+        contradiction
+      · exact old
 
 private theorem nonempty_tag (rows : List Removal.Row) (tables : List ByteArray)
     (reads : Removal.roleNames tag tables rows = some [[name],[name],[name]]) :
@@ -190,7 +200,7 @@ theorem set_from_search (o : Removal.Original src) (request : ByteArray → List
     (imports : o.lines = [needs,needs,needs])
     (gate : Addition.changesPath? src (request old needs) force = some true)
     (capacity : Addition.Source src [request old needs] (Addition.pathSelection force))
-    (held : RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime = some areas) :
+    (held : o.root.relocations? src o.rows = some areas) :
     ∃ out, set? src (request old needs) force = some out ∧
       PathOperation.input? out = some (some ((Addition.pathSelection force).tag,request old needs,needs,true)) ∧
       Addition.PathReads src out (request old needs) force ∧ ∀ a ∈ areas, a.bytes out = a.bytes src := by
@@ -245,7 +255,7 @@ theorem append_from_source (o : Removal.Original src)
     (before : Removal.roleNames 29 o.tables o.rows = some [[old],[old],[old]])
     (deps : o.lines = [needs,needs,needs]) (nonempty : old.isEmpty = false)
     (resources : Addition.Source src [SearchPath.append old arg] .runpath)
-    (held : RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime = some areas) :
+    (held : o.root.relocations? src o.rows = some areas) :
     Addition.agreedPath? src = some old ∧ ∃ out,
       FirstPath.set? src (SearchPath.append old arg) false = some out ∧
       PathOperation.input? out = some (some (29,SearchPath.append old arg,needs,true)) ∧

@@ -101,6 +101,8 @@ def binding(file, runtime):
     modifiers = [modifier(i) for i, (tag, _) in enumerate(rows) if tag == NEEDED]
     if ordinal >= 0xff00:
         return (ordinal, flags), modifiers
+    if not runtime:  # A section-bound symbol can reference an entry after DT_NULL.
+        rows = list(struct.iter_unpack("<QQ", raw[tab[4]:tab[4]+tab[5]]))
     tag, index = rows[ordinal]
     assert tag == NEEDED, (ordinal, tag)
     return (string(raw, strs + index), flags, modifier(ordinal)), modifiers
@@ -235,6 +237,105 @@ def check(command, root, bound, runtime, watch_tail=False, second_flag=None, spl
                 assert original.returncode and b"libnew.so: cannot open" in original.stderr
 
 
+def auxiliary_order(commands, root):
+    src = split_symbol_pool(root)
+    original = bytearray(src.read_bytes())
+    _, ss, sh, stride, labels = directory(original)
+    info, = (s for s in ss if s[1] == SHT_SYMINFO)
+    dt, sym = ss[info[7]], ss[info[6]]
+    pool, private = ss[dt[6]], ss[sym[6]]
+    rows = dynamic(original, dt[4], dt[5])
+    spellings = original[pool[4]:pool[4]+pool[5]]
+    aux = (0x7ffffffd, spellings.index(b"PACKAGE_1\0"))  # DT_AUXILIARY
+    old, = (i for t, i in rows if t == NEEDED and string(spellings, i) == OLD.encode())
+    assert string(original, private[4]+old) == b"absent.so"
+    original[private[4]+old:private[4]+old+9] = b"shadow.so"
+    spare, = (i for i, s in enumerate(ss) if string(original, labels+s[0]) == b".comment")
+    alternate = root / "alternate"
+    alternate.mkdir()
+    provider(alternate, OLD, 93, "OTHER")
+    (alternate / OLD).rename(alternate / "PACKAGE_1")
+    guest = VERSIONED_BINDING + '''
+assert library.call() == 31 and slot.value == answer
+assert bool(ld.dlopen(b"PACKAGE_1", os.RTLD_NOLOAD | os.RTLD_LAZY)) == (sys.argv[4] == "present")
+'''
+    for width in (aux[1], len(spellings)):
+        raw = original.copy()
+        # The printer needs only NEEDED from its named table. The loader can read the auxiliary in both cases.
+        struct.pack_into("<I", raw, sh+stride*dt[6], 0)
+        struct.pack_into("<IIQQQQIIQQ", raw, sh+stride*spare, pool[0], 3, 0, 0, len(raw), width, 0, 0, 1, 0)
+        raw += spellings[:width]
+        for front in (False, True):
+            offered = rows + [aux]
+            if front:
+                # A bound dependency constrains ordinal 2 while the loader visits NEEDED and AUXILIARY in order.
+                offered[3], offered[-1] = offered[-1], offered[3]
+            assert (len(offered)+1)*16 <= dt[5]
+            for j, row in enumerate(offered + [(0, 0)]):
+                struct.pack_into("<QQ", raw, dt[4]+16*j, *row)
+            src.write_bytes(raw)
+            files = [src]
+            for j, command in enumerate(commands):
+                out = root / f"removed-{j}"
+                out.write_bytes(b"prior destination")
+                p = subprocess.run([command, "--print-needed", "--remove-needed", NEW, "--output", out, src],
+                                   env=ENV, capture_output=True)
+                assert p.stdout.splitlines() == [OLD.encode(), NEW.encode()]
+                if p.returncode:
+                    assert front and p.returncode > 0 and out.read_bytes() == b"prior destination"
+                else:
+                    files.append(out)
+            for file in files:
+                expected = [OLD.encode(), NEW.encode()] if file == src else [OLD.encode()]
+                assert needed_names(file) == (expected,) * 3
+                slot, = (l.split()[0] for l in run("readelf", "-rW", file).stdout.splitlines()
+                         if b"JUMP_SLOT" in l and b"answer@PACKAGE_1" in l)
+                for present in (False, True):
+                    env = ENV | {"LD_LIBRARY_PATH": str(alternate if present else root)}
+                    for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+                        subprocess.run([sys.executable, "-c", guest, file, str(mode), slot,
+                                        "present" if present else "absent"], env=env, check=True)
+                assert binding(file, False)[0] == (b"shadow.so", 1, None)
+
+
+def packed_path(commands, root):
+    provider(root, OLD, 31, "PACKAGE_1")
+    main = root / "app.c"
+    main.write_text("extern int answer(void); static int value = 7; static int *volatile p = &value;\n"
+                    "int main(void) { return *p == 7 ? answer() : 1; }\n")
+    cc = ["cc", "-fPIE", "-pie", "-Wl,-rpath,$ORIGIN", main, "-L" + str(root), "-lold"]
+    packed, plain = root / "packed", root / "plain"
+    for linker in ([], ["-fuse-ld=lld"]):
+        built = subprocess.run([*cc, *linker, "-Wl,-z,pack-relative-relocs", "-o", packed],
+                               env=ENV, capture_output=True)
+        if built.returncode == 0 and b"(RELR)" in run("readelf", "-dW", packed).stdout:
+            break
+    else:
+        print("skipping DT_RELR: no supporting linker", file=sys.stderr)
+        linker = []
+        packed = None
+    run(*cc, *linker, "-Wl,-z,nopack-relative-relocs", "-o", plain)
+    for src in ([plain, packed] if packed else [plain]):
+        address, = (row.split()[0] for row in run("nm", "-an", src).stdout.splitlines() if row.endswith(b" p"))
+        rows = run("readelf", "-rW", src).stdout.splitlines()
+        raw = src.read_bytes()
+        table, = (s for s in directory(raw)[1] if s[1] == 6)
+        tags = dict(dynamic(raw, table[4], table[5]))
+        if src == packed:
+            assert tags[35] > 0 and tags[36] and tags[37] == 8 and [address] in [r.split() for r in rows]
+        else:
+            assert 36 not in tags and any(r.startswith(address) and b"RELATIVE" in r for r in rows)
+        assert subprocess.run([src], env=ENV).returncode == 31
+        for command in commands:
+            out = root / "withdrawn"
+            run(command, "--remove-rpath", "--output", out, src)
+            assert run(command, "--print-rpath", out).stdout == b"\n"
+            assert OLD.encode() in run(command, "--print-needed", out).stdout.splitlines()
+            failed = subprocess.run([out], env=ENV, capture_output=True)
+            assert failed.returncode and b"libold.so: cannot open" in failed.stderr
+            assert subprocess.run([out], env=ENV | {"LD_LIBRARY_PATH": str(root)}).returncode == 31
+
+
 def cached_add(command, root, path_editors=()):
     source = fixture(root, 0, False, version="N", build_id=True)
     raw = bytearray(source.read_bytes())
@@ -365,6 +466,10 @@ def cached_add(command, root, path_editors=()):
 
 
 if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        packed_path([Path(p).resolve() for p in sys.argv[1:]], Path(tmp))
+    with TemporaryDirectory() as tmp:
+        auxiliary_order([Path(p).resolve() for p in sys.argv[1:]], Path(tmp))
     with TemporaryDirectory() as tmp:
         check(Path(sys.argv[1]).resolve(), Path(tmp), 2, False, split=True)
     with TemporaryDirectory() as tmp:

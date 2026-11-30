@@ -1,75 +1,52 @@
 import FittingNames
 import WheelStage
+import Editor.ResolutionCache
 open Editor Header Dynamic FileReading Wheel
-open private Image Image.ps Image.ss Image.dynamic Image.load Image.strtab Image.pool Image.active Image.meanings Image.addressed Image.names
-  Image.references Image.dynamicObjects Row.tag Row.value Row
-  image readings compactFiltered keepDynamicObjects rowPermission sourcePages hasProgram readPath from Editor.Dynamic
-set_option maxHeartbeats 700000
+open ElfTheory Removal
+open private Image Image.names Image.dynamicObjects Image.objectValues image from Editor.Dynamic
 set_option linter.unusedSimpArgs false
 namespace PathRemoval
 private abbrev tags (ns : Names) := ns.filter (fun r => r.1 == 15 || r.1 == 29)
 
-structure Plan (src : ByteArray) where
-  atOffset : Nat
-  bytes : ByteArray
-  oldPool : Entry
-  changed : emit src [(atOffset,bytes)] ≠ src
-  result : remove src true [] = .ok (emit src [(atOffset,bytes)])
-  named : ∃ ns, pathNames? (emit src [(atOffset,bytes)]) = .ok (some ns) ∧ tags ns = []
-  uncached : cacheMarker src = false
-  original : Section.namedEntry src ".dynstr".toByteArray = .ok oldPool
-  kept : oldPool.file.bytes (emit src [(atOffset,bytes)]) = oldPool.file.bytes src
-
 def objectValues (b : ByteArray) := image b >>= (Image.dynamicObjects · b)
 
-def retained (src : ByteArray) : Option {p : Plan src //
-    objectValues src = objectValues (emit src [(p.atOffset,p.bytes)])} := do
-  let ⟨v,input⟩ ← acquire (image src)
-  let ⟨es,old⟩ ← acquire (Image.meanings v src)
-  let ⟨refs,refRead⟩ ← acquire (Image.references v src)
-  let filtered := removeEntries true [] es
-  let ⟨delta,cache,program,flags⟩ ← verified (filtered ≠ es ∧ cacheMarker src = false ∧
-    hasProgram (Image.ps v) = true ∧ ((Image.active v).zip (Image.active v).tail).any (fun (a,b) => Row.tag a == 0x6ffffdfd && Row.tag b == 0x6ffffdfd) = false)
-  let f := format src
-  let a := (Image.dynamic v).file
-  let ⟨terminal,stop⟩ ← acquire (cellAt f (a.bytes src) es.length)
-  let rows := (Image.addressed v src true filtered).map fun (t,i,_) => (t,i)
-  let raw := compactBytes f rows terminal.2 es.length
-  let ws := [(a.pos,raw)]
-  let out := emit src ws
-  let ⟨(),perm⟩ ← acquire (rowPermission src (Image.ps v) (Image.ss v) (Image.dynamic v) ((Image.active v).map fun r => (Row.tag r,Row.value r)) rows ws
-    (some (sourcePages (Image.ps v) (some ((Image.strtab v),(Image.load v).info)))) "relocation or retained reader refers to compacted DYNAMIC storage" true)
+structure Plan (src : ByteArray) where
+  writes : Writes
+  oldPool : Entry
+  result : ResolutionCache.removePaths src = .ok (emit src writes)
+  package : ∃ p : FilterResult src .paths, p.Published (emit src writes)
+  named : ∃ ns, pathNames? (emit src writes) = .ok (some ns) ∧ tags ns = []
+  original : Section.namedEntry src ".dynstr".toByteArray = .ok oldPool
+  kept : oldPool.file.bytes (emit src writes) = oldPool.file.bytes src
+  objects : objectValues src = objectValues (emit src writes)
+
+/-- Authorize the shared removal, then project the file-specific readers through its original write windows. -/
+def retained (src : ByteArray) : Option (Plan src) := do
+  let ⟨⟨none,[]⟩,clear⟩ ← acquire (ResolutionNote.inspect src) | none
+  let ⟨p,win⟩ ← (filterPlan? src .paths).attach
+  let ws : Writes := if p.after == p.input.rows then [] else [(p.input.root.named.file.pos,p.raw)]
+  have chosen : filter? src .paths = some (emit src ws) := by
+    simp only [filter?,win,Option.map_some]
+    unfold ws
+    split <;> rfl
+  have result : ResolutionCache.removePaths src = .ok (emit src ws) := by
+    change (CachedReplacement.removePaths? src).elim _ _ = _
+    rw [CachedReplacement.removePaths_uncached clear,chosen]
+    rfl
+  have pub : p.Published (emit src ws) := by
+    obtain ⟨_,hit,h⟩ := p.publishes win
+    cases Option.some.inj (hit.symm.trans chosen); exact h
+  let ⟨v,initial⟩ ← acquire (image src)
   let ⟨fresh,geom⟩ ← predicted src ws
-  let ⟨valuesOpt⟩ ← verified ((Image.meanings fresh out).toOption = some filtered)
-  have values := okOfSome valuesOpt
-  have reimage : image out = .ok fresh := geom
-  have changed : out ≠ src := by
-    intro same
-    have hv : fresh = v := Except.ok.inj ((same ▸ reimage).symm.trans input)
-    exact delta (Except.ok.inj ((same ▸ hv ▸ values).symm.trans old))
-  let ⟨(rs,os),references,wanted,objs,seen,objects⟩ ← readWrites src ws v fresh ((readings refs).filter (keepName true []))
-  have compact : compactFiltered v src es.length filtered = .ok ⟨out,fresh,geom⟩ := by
-    simp only [compactFiltered,flags,Bool.not_false,require,ite_true,pure,Except.pure,bind,Except.bind]
-    dsimp only [f,a] at stop
-    rw [stop]
-    dsimp only [out,ws,emit,raw,rows,f,a,List.foldl_cons,List.foldl_nil] at geom objects perm ⊢
-    simp only [witness_ok geom,objects,perm]
-  have result : remove src true [] = .ok out := by
-    change Image.references fresh out = .ok rs at references
-    change readings rs = _ at wanted
-    change removeEntries true [] es ≠ es at delta
-    change compactFiltered v src es.length (removeEntries true [] es) = _ at compact
-    change Image.meanings fresh out = .ok (removeEntries true [] es) at values
-    simp [remove,removeChecked,witness_ok input,witness_ok old,witness_ok refRead,
-      delta,cache,program,compact,witness_ok values,witness_ok references,wanted,require,bind,Except.bind,pure,Except.pure]
   let ⟨ns,_⟩ ← acquire (Image.names fresh)
   let ⟨noTags⟩ ← verified (tags ns = [])
   let ⟨_,after,_⟩ ← FitPath.fittingNames src ws fresh ns .empty geom
   let ⟨pool,original⟩ ← acquire (Section.namedEntry src ".dynstr".toByteArray)
   let ⟨held,room⟩ ← verified (preserves src [pool.file] ws = true ∧ pool.file.stop ≤ src.size)
-  return ⟨⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩,by
-    change objectValues src = objectValues out
-    simpa [objectValues,input,reimage,objs,bind,Except.bind] using seen.symm⟩
-
-def construct (src : ByteArray) : Option (Plan src) := (retained src).map Subtype.val
+  let ⟨os,old⟩ ← acquire (Image.dynamicObjects v src)
+  let ⟨seen⟩ ← verified (((View.schedule src ws).run (Image.objectValues fresh).run).toOption = some os)
+  have final : Image.dynamicObjects fresh (emit src ws) = .ok os := by
+    simpa only [View.schedule_eq,View.run_source,Image.dynamicObjects] using okOfSome seen
+  return ⟨ws,pool,result,⟨p,pub⟩,⟨ns,after,noTags⟩,original,
+    OldStorage.emit_keeps src ws _ _ held (by simp) room,by simp [objectValues,initial,geom,old,final,bind,Except.bind]⟩
 end PathRemoval

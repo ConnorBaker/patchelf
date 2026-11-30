@@ -2,25 +2,14 @@ import ElfTheory.VersionOwners
 import ElfTheory.RelocationTargets
 import ElfTheory.LoadMapping
 import Editor.SymbolHash
-import Editor.Linkage
 
 namespace ElfTheory.PoolUses
 open Editor.Header Acquisition
-open NeededRead (mapped)
+open NeededRead (mapped spelling)
 
 /-- Acquire precisely the selected suffix, including its first NUL, so another
     live name may begin anywhere inside a string proposed for retirement. -/
 abbrev Spelling := Nat × ByteArray
-
-private def spelling (f : Format) (pool : Area) (index : Nat) : Reading Spelling := do
-  return (pool.pos+index,← go (pool.len - index) (pool.pos + index) .empty)
-where
-  go : Nat → Nat → ByteArray → Reading ByteArray
-    | 0, _, _ => throw "unterminated retained name"
-    | n+1, p, name => do
-      let b ← field f p 1
-      if b == 0 then return name
-      go n (p+1) (name.push b.toUInt8)
 
 private def unique (xs : List α) : Reading α :=
   match xs with | [x] => pure x | _ => throw "ambiguous or absent ELF owner"
@@ -127,9 +116,7 @@ private def relocationUse (f : Format) (machine : Nat) (s : Entry) (ps : Array E
   unless explicit && [62,183].contains machine do return prior
   unless (← field f (p-4) 4) == (if machine == 62 then 8 else 1027) do return prior
   let va ← field f (p+4) 8
-  let a ← Editor.Dynamic.Linkage.relativeTarget pool va fun i => do
-    let a ← mapped ps pool.pos pool.len
-    return (← spelling f a i).2.size+1
+  let a ← NeededRead.relativeReferent f ps pool va
   let spans := fileReaders ps [a]
   unless spans.any (fun b => targets.any b.overlaps) do return prior
   let some pieces := LoadMapping.originalAreas? size ps (pageSizes.filter (compatible ps)) [a]

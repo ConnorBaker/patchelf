@@ -62,7 +62,7 @@ private def searchSource (src : ByteArray) (allowed : String) (found : List Stri
   let prefixes := Editor.SearchPath.components allowed.toUTF8
   let target := fun path ns => Editor.SearchPath.shrink (m := Id) ((found.map String.toUTF8).contains ·) path ns prefixes
   let name := target old needs
-  let ⟨_,held⟩ ← (RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime).attach
+  let ⟨_,held⟩ ← (o.root.relocations? src o.rows).attach
   let resource ← fromFile src [name] .runpath
   if h : Addition.Selection.runpath.read o = some [[old],[old],[old]] ∧ o.lines = [needs,needs,needs] ∧
       Addition.changesPath? src name false = some true then
@@ -103,7 +103,7 @@ private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool 
   if active : ns.isEmpty = false ∧ ¬ (cache.named = none ∧ cache.runtime = []) then
     if agrees : target = ResolutionNote.state (View.schedule src e) then
       if link : o.rows = f.rows ∧ o.tables = f.tables ∧ o.lines = f.lines ∧ o.root.named.file = f.root.named.file ∧
-          o.root.runtime.va = f.root.runtime.va ∧ LoadMapping.agrees o.root.programs f.root.programs then
+          o.root.named.va = f.root.named.va ∧ LoadMapping.agrees o.root.programs f.root.programs then
         if paid : (o.supplies Removal.associations p.rows ws ∧ o.supplies Removal.versionRequirements p.rows ws ∧
             ResolutionNote.state (View.schedule mid p.input.writes) = ResolutionNote.state mid) ∧
             (∀ a ∈ areas, a.stop ≤ src.size) ∧ preserves src areas ws then
@@ -126,7 +126,7 @@ private def appendSource (src arg : ByteArray) : Option (Nat × List Area) := do
   let some o := Removal.original? src | none
   let [i] := NeededRead.values o.rows 29 | none
   let some needs := o.lines.head? | none
-  let some ⟨areas,held⟩ := (RelocationTargets.protect? src o.root.f o.root.machine o.root.programs o.rows o.root.runtime).attach | none
+  let some ⟨areas,held⟩ := (o.root.relocations? src o.rows).attach | none
   let some ⟨resources⟩ := fromFile src [SearchPath.append old arg] .runpath | none
   if h : editFormat src = true ∧ NeededRead.values o.rows 29 = [i] ∧ NeededRead.values o.rows 15 = [] ∧
        (ResolutionNote.inspect src).toOption = some (ResolutionNote.Views.mk none []) ∧

@@ -52,7 +52,7 @@ private def retirement? (src file : ByteArray) (orig : Removal.Original src) (bo
     return (← Removal.subscribers? b o.root o.rows sites) ++ (← ((ResolutionNote.carrierAreas b.size).run.run b).toOption)
   let uses := (PoolUses.located [] file.size l).run
   let (names,_) ← (uses.run file).toOption
-  let assigned := [bound.root.strings,bound.root.linked,l.pool].map (fun a => Area.mk (a.pos+winner) (name.size+1))
+  let assigned := (bound.root.strings.toList ++ [bound.root.linked,l.pool]).map (fun a => Area.mk (a.pos+winner) (name.size+1))
   let held := assigned ++ keep ++ l.frame ++ uses.spans file ++ l.refs.map (·.word) ++ siblings ++ (← physical orig) ++ (← physical bound)
   let wires := assigned ++ siblings ++ names.map (fun (pos,n) => Area.mk pos (n.size+1))
   let free := wires.foldl (init := old.size) fun n a =>
@@ -190,7 +190,7 @@ structure Input (src : ByteArray) (requests : List ByteArray) (which := Selectio
   stage : Writes
   bound : Removal.Original (emit src stage)
   sized : (emit src stage).size = src.size
-  sameRoot : bound.root.named.file = original.root.named.file ∧ bound.root.runtime.va = original.root.runtime.va
+  sameRoot : bound.root.named.file = original.root.named.file ∧ bound.root.named.va = original.root.named.va
   mapping : LoadMapping.agrees original.root.programs bound.root.programs
   raw : ByteArray
   after : List Removal.Row
@@ -253,7 +253,7 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
   let ⟨stage,o,indices,answers⟩ ← granted
   let file := emit src stage
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
-      o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
+      o.root.named.va = orig.root.named.va ∧ o.lines = orig.lines ∧
       LoadMapping.agrees orig.root.programs o.root.programs then
     let ⟨current,prior⟩ ← (which.read o).attach
     let visible := fun xs : List (List ByteArray) => if which.isPath then xs.map (which.replace ns) else xs
@@ -517,7 +517,7 @@ def SlotReads (src out name : ByteArray) (force path : Bool) : Prop :=
     (pathSelection force).read o = some before ∧
     Removal.roleNames (pathSelection force).tag f.tables f.rows = some (before.map (fun ns => ns.dropLast ++ [name])) ∧
     (pathSelection force).pathFrame o f.tables f.rows ∧ f.lines = o.lines ∧
-    f.root.named.file = o.root.named.file ∧ f.root.runtime.va = o.root.runtime.va ∧
+    f.root.named.file = o.root.named.file ∧ f.root.named.va = o.root.named.va ∧
     LoadMapping.agrees o.root.programs f.root.programs ∧ out.size = src.size ∧
     out = emit src ws ∧ enrolled? o f.rows ws dynamic path path = some spans ∧ ∀ a ∈ spans, a.bytes out = a.bytes src
 
@@ -734,7 +734,7 @@ theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
     (residual : ResolutionNote.state (View.schedule src erase) = OccurrenceErase.residual m)
     (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
     (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
-    (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
+    (runtime : o.root.named.va = f.root.named.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
     (s : PathFitting.Slot (emit src erase) name)
     (slot : PathFitting.acquire? (emit src erase) f (pathSelection force).tag name = some s)
     (seen : enrolled? f f.rows s.writes true false false = some second) (paid : Ready force f s second)
@@ -749,7 +749,7 @@ theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
     ∃ u : Removal.Original out, ∃ before, (pathSelection force).read o = some before ∧
       Removal.roleNames (pathSelection force).tag u.tables u.rows = some (before.map (fun ns => ns.dropLast ++ [name])) ∧
       (pathSelection force).pathFrame o u.tables u.rows ∧ u.lines = o.lines ∧
-      u.root.named.file = o.root.named.file ∧ u.root.runtime.va = o.root.runtime.va ∧
+      u.root.named.file = o.root.named.file ∧ u.root.named.va = o.root.named.va ∧
       LoadMapping.agrees o.root.programs u.root.programs := by
   have checked := enrolled_of_trace f f.rows s.writes (by simpa only [View.schedule_eq,View.source_size] using paid.2.2.1)
     notesFit.1 notesFit.2 seen
@@ -803,7 +803,7 @@ theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
     (target : OccurrenceErase.remaining src = some (ResolutionNote.state (View.schedule src erase)))
     (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
     (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
-    (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
+    (runtime : o.root.named.va = f.root.named.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
     (capacity : Source (emit src erase) ns .needed (some o.nameFields))
     (resources : ∀ p : Plan (emit src erase) ns, prepare? (emit src erase) ns .needed (some o.nameFields) = some p →
       o.supplies Removal.associations p.rows (erase ++ p.input.writes) ∧

@@ -1,4 +1,5 @@
 import Editor.Dynamic
+import ElfTheory.CachedReplacement
 import Editor.ResolutionNote
 import Editor.ResolutionSearch
 
@@ -21,8 +22,9 @@ def edit (src : ByteArray) (invalidates : Unit → Except String Bool)
   unless (← ResolutionNote.inspect out) == expected do throw "edited ELF has inconsistent resolution note"
   return out
 
-def removePaths (src : ByteArray) :=
-  if Dynamic.cacheMarker src && (Dynamic.pathsAbsent src).toOption == some true then ResolutionNote.pathDrop src
-  else edit src (fun _ => pure true) (Dynamic.remove · true [])
+def remove (src : ByteArray) (rule : ElfTheory.Removal.Filter) : Except String ByteArray :=
+  (ElfTheory.CachedReplacement.remove? src rule).elim (.error "cannot preserve original removal readings") .ok
+
+abbrev removePaths (src : ByteArray) := remove src .paths
 
 end Editor.ResolutionCache

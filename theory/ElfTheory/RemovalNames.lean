@@ -11,12 +11,12 @@ structure Roots where
   machine : Nat
   programs : Array Entry
   sections : Array Entry
-  runtime : Entry
+  runtime : Option Entry
   named : Entry
-  strings : Area
+  strings : Option Area
   linked : Area
   pages : List Nat
-  contained : named.file.pos = runtime.file.pos ∧ named.file.len ≤ runtime.file.len
+  contained : runtime.all (fun r => named.file.pos == r.file.pos && named.file.len ≤ r.file.len)
 
 
 def key (rs : List WordRow) := (NeededRead.values rs 5, NeededRead.values rs 10)
@@ -43,7 +43,8 @@ def tagged (rs : List WordRow) : List (WordRow × Option Nat) :=
   (rs.zip (none :: rs.map (fun r => if r.1 == 0x6ffffdfd then some r.2 else none))).filter (·.1.1 != 0x6ffffdfd)
 
 def markedNames (ts : List ByteArray) (rs : List WordRow) :=
-  ts.mapM fun t => ((tagged rs).filter (·.1.1 == 1)).mapM fun (r,flag) => return (flag,← Indirect.spelling t r.2)
+  let edges := (tagged rs).filter fun (r,_) => [1,0x7ffffffd,0x7fffffff].contains r.1
+  ts.map fun t => edges.map fun (r,flag) => (r.1,flag,Indirect.spelling t r.2)
 
 def otherRows (paths : Bool) (rs : List WordRow) :=
   ((tagged rs).filter fun (r,_) => r.1 != 1 && !(paths && (r.1 == 15 || r.1 == 29))).map fun (r,flag) =>

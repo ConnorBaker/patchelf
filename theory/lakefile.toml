@@ -8,6 +8,9 @@ path = "../editor"
 
 [[lean_lib]]
 name = "ElfTheory"
+roots = []
+defaultFacets = ["extraDep"]
+needs = ["@elf_editor/+ElfTheory:olean"]
 
 [[lean_exe]]
 name = "patchelf-theory"

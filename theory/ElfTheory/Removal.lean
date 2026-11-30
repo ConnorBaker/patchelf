@@ -15,27 +15,34 @@ private def single : List α → Reading α
   | [x] => pure x
   | _ => throw "absent or ambiguous ELF root"
 
-/-- The two DYNAMIC electors and the section-relative name pools are original directory reads. -/
+/-- The selected physical directory may have an independent named string owner. -/
+def directory (head : ByteArray) (size : Nat) : Reading Roots := do
+  let f := format head
+  let ps ← LinkedOwners.entriesAt head size true
+  let ss ← LinkedOwners.entriesAt head size false
+  let label ← LinkedOwners.label? head ss ".dynamic"
+  let named ← label.elim (single (ss.toList.filter (·.kind == 6))) pure
+  let strings ← if label.isSome then LinkedOwners.label? head ss ".dynstr" else pure none
+  let some linked := ss[named.info]? | throw "unavailable sh_link"
+  let rt ← match ps.toList.filter (·.kind == 2) with
+    | [] => pure none | [r] => pure (some r) | _ => throw "ambiguous PT_DYNAMIC"
+  let pages := pageSizes.filter (compatible ps)
+  unless named.kind == 6 && linked.kind == 3 && strings.all (·.kind == 3) &&
+      named.file.pos % f.width == 0 && named.file.len % (2*f.width) == 0 do throw "invalid section directory"
+  if let some r := rt then
+    let backing ← NeededRead.mapped ps r.va r.file.len pages
+    unless named.va == r.va && r.file.len ≤ r.extent && backing == r.file do throw "inconsistent loaded directory"
+  if h : rt.all (fun r => named.file.pos == r.file.pos && named.file.len ≤ r.file.len) then
+    return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.map (·.file),linked.file,pages,h⟩
+  throw "named and loaded DYNAMIC disagree"
+
 def roots (size : Nat) (anyFormat := false) : Reading Roots := do
   let head ← fetch ⟨0,64⟩
   if anyFormat then liftExcept (check head)
   else unless editFormat head do throw "requires ELF64 little endian"
-  let f := format head
-  let ps ← LinkedOwners.entriesAt head size true
-  let ss ← LinkedOwners.entriesAt head size false
-  let namedAt := fun n => LinkedOwners.label head ss n s!"cannot find section '{n}'. The input file is most likely statically linked"
-  let named ← namedAt ".dynamic"
-  let strings ← namedAt ".dynstr"
-  let some linked := ss[named.info]? | throw "unavailable sh_link"
-  let rt ← single (ps.toList.filter (·.kind == 2))
-  let pages := pageSizes.filter (compatible ps)
-  let backing ← NeededRead.mapped ps rt.va rt.file.len pages
-  let valid := named.kind == 6 && strings.kind == 3 && linked.kind == 3 &&
-    named.va == rt.va && rt.file.pos % f.width == 0 && named.file.len % (2*f.width) == 0 &&
-    rt.file.len ≤ rt.extent && backing == rt.file
-  if h : valid ∧ named.file.pos = rt.file.pos ∧ named.file.len ≤ rt.file.len then
-    return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.file,linked.file,pages,h.2⟩
-  throw "named and loaded DYNAMIC disagree"
+  let g ← directory head size
+  unless anyFormat || (g.strings.isSome && g.runtime.isSome) do throw "cannot find section '.dynstr'"
+  return g
 
 /-- A representation-independent identity witness. An empty-valued PATH row
     still counts as present, and both original DYNAMIC selectors must agree. -/
@@ -47,10 +54,11 @@ def pathless? (src : ByteArray) : Option ByteArray := do
 
 /-- Named, linked and loader string lookups retain their own bounds and origins. -/
 def pools (g : Roots) (metadata : List Nat × List Nat) : Reading (List ByteArray) := do
-  let va ← single metadata.1
-  let size ← single metadata.2
-  let table ← NeededRead.mapped g.programs va size g.pages
-  [g.strings,g.linked,table].mapM fun a => do
+  let loaded ← g.runtime.mapM fun _ => do
+    let va ← single metadata.1
+    let size ← single metadata.2
+    NeededRead.mapped g.programs va size g.pages
+  (g.strings.toList ++ g.linked :: loaded.toList).mapM fun a => do
     let bs ← fetch a
     unless bs.size == a.len && a.len > 0 && bs[a.len-1]? == some 0 do throw "invalid bounded string table"
     return bs
@@ -82,13 +90,22 @@ theorem Original.selected (o : Original src anyFormat) : original? src anyFormat
   cases o with | mk root rows tables lines hr hs hp hn => simp [original?,Option.attach,hr,hs,hp,hn,Except.toOption]
 
 /-- Re-elect the segment on this file and read up to its first DT_NULL. -/
-def runtimeRows (src : ByteArray) (anyFormat := false) : Except String (List Row) := do
+def runtimeRows (src : ByteArray) (anyFormat := false) : Except String (Option (List Row)) := do
   let g ← (roots src.size anyFormat).run.run src
-  DynamicRows.scan g.f (g.runtime.file.bytes src)
+  g.runtime.mapM fun r => DynamicRows.scan g.f (r.file.bytes src)
 
-theorem Original.runtime_rows (o : Original src anyFormat) : runtimeRows src anyFormat = .ok o.rows := by
+theorem Original.runtime_rows (o : Original src anyFormat) :
+    runtimeRows src anyFormat = .ok (o.root.runtime.map fun _ => o.rows) := by
   simp only [runtimeRows,o.directory,bind,Except.bind]
-  exact DynamicRows.scan_contained o.root.contained.2 (by simpa only [Area.bytes,Area.stop,o.root.contained.1] using o.scan)
+  cases e : o.root.runtime with
+  | none => rfl
+  | some r =>
+    have h := o.root.contained
+    simp only [e,Option.all_some,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at h
+    have same := DynamicRows.scan_contained (src := src) (pos := r.file.pos) h.2 (by simpa only [Area.bytes,Area.stop,h.1] using o.scan)
+    change DynamicRows.scan o.root.f (r.file.bytes src) = .ok o.rows at same
+    simp only [Option.mapM,Option.map_some,same]
+    rfl
 
 theorem Original.observed (o : Original src anyFormat) : observe src anyFormat = some (o.rows,o.lines) := by
   rw [observe,o.selected]; rfl
@@ -96,11 +113,14 @@ theorem Original.observed (o : Original src anyFormat) : observe src anyFormat =
 def Original.routing (o : Original src anyFormat) :=
   (roots src.size anyFormat).run.spans src ++ (pools o.root (key o.rows)).run.spans src
 
+def Roots.relocations? (g : Roots) (src : ByteArray) (old : List Row) :=
+  g.runtime.elim (some []) (RelocationTargets.protect? src g.f g.machine g.programs old)
+
 /-- Original protected file origins and startup locations. The effective PHT mapping
     and every foreign declared section, including both symbol tables, stay fixed. -/
 def subscribers? (src : ByteArray) (g : Roots) (old : List Row) (targets : List Area) : Option (List Area) := do
   let objects ← ((PoolUses.objectsAt (some g.named) true targets src.size g.programs g.sections g.f old).run.run src).toOption
-  let relocs ← RelocationTargets.protect? src g.f g.machine g.programs old g.runtime
+  let relocs ← g.relocations? src old
   return relocs ++ objects.flatMap (fun (_,reads) => reads.map Prod.fst)
 
 def licensesStartup? (src : ByteArray) (g : Roots) (old new : List Row) (subscribers : List Area) (legacyNotes := true)
@@ -112,12 +132,12 @@ def licensesStartup? (src : ByteArray) (g : Roots) (old new : List Row) (subscri
     guard (cache.named.isNone && cache.runtime.isEmpty)
   let sections := (g.sections.toList.filter fun s => s.base != g.named.base && s.kind != 8).map (·.file)
   let aliases := (g.programs.toList.filter fun p => if p.kind == 1 then
-    !(Area.mk p.va p.extent).covers ⟨g.runtime.va,g.runtime.file.len⟩ else ![2,0x6474e552].contains p.kind).map (·.file)
+    g.runtime.any (fun rt => !(Area.mk p.va p.extent).covers ⟨rt.va,rt.file.len⟩) else ![2,0x6474e552].contains p.kind).map (·.file)
   let retained := subscribers ++ sections ++ aliases
   let privateSlot := fun off => retained.all (!·.overlaps ⟨g.named.file.pos+off,g.f.width⟩)
   let writable := fun off => g.pages.contains 4096 && g.pages.all (fun n => filePagesWith g.programs n
-    (fun flags => flags &&& 2 != 0) (g.named.file.pos+off) (g.runtime.va+off) g.f.width)
-  let _ ← (DynamicStartup.permission old new (some g.runtime) g.machine g.f.width privateSlot writable externalDebug).toOption
+    (fun flags => flags &&& 2 != 0) (g.named.file.pos+off) (g.named.va+off) g.f.width)
+  let _ ← (DynamicStartup.permission old new g.runtime g.machine g.f.width privateSlot writable externalDebug).toOption
   return retained
 
 /-- The dependency form of DT_POSFLAG_1. A symbol-information table can name the
@@ -136,7 +156,7 @@ private def addressRows (f : Format) (machine va : Nat) (inverse : Bool) (rows :
     let a := BitVec.ofNat (8*f.width) (va+2*f.width*i)
     FixedDebug.shift f true (if inverse then -a else a) r
 
-def Roots.addressed (g : Roots) := addressRows g.f g.machine g.runtime.va
+def Roots.addressed (g : Roots) := addressRows g.f g.machine g.named.va
 
 def protected? (src : ByteArray) (g : Roots) (old new : List Row) (unmarked := true) (positioned := false) : Option (List Area) := do
   let (held,destinations) ← if positioned then deletionSupport? src g old [g.named.file]
@@ -228,7 +248,7 @@ private def associationRows (see : Association → NameUse → α) : DirectoryRe
       return (← field f pos f.width,field f (pos+f.width) f.width,pos+f.width)
     return (.inl s.base,← infoTable see f size s.file directory (fetch strs.file) true)
   let vs := NeededRead.values rows
-  if [0x6ffffeff,0x6ffffdfe,0x6ffffdff].all (fun t => (vs t).isEmpty) then return nominal
+  if roots.runtime.isNone || [0x6ffffeff,0x6ffffdfe,0x6ffffdff].all (fun t => (vs t).isEmpty) then return nominal
   let va ← single (vs 0x6ffffeff)
   let sz ← single (vs 0x6ffffdfe)
   let ent ← single (vs 0x6ffffdff)
@@ -266,7 +286,7 @@ def incoming (original final : NameFields) : Nat → List (ByteArray × ByteArra
     links. The bounded domain also requires those links to agree with the counts. -/
 def versionRequirements : DirectoryReading (List (Nat × List VersionDemand)) := fun size roots tables rows => do
   let vs := NeededRead.values rows
-  if (vs 0x6ffffffe).isEmpty then return []
+  if roots.runtime.isNone || (vs 0x6ffffffe).isEmpty then return []
   let va ← single (vs 0x6ffffffe)
   let count ← single (vs 0x6fffffff)
   unless count ≤ size / 16 do throw "invalid runtime version count"
@@ -403,11 +423,11 @@ def Filter.lines (rule : Filter) (ns : List (List ByteArray)) :=
 
 abbrev Filter.isPath : Filter → Bool | .paths => true | _ => false
 
-def Filter.originalMarked (rule : Filter) (ts : List ByteArray) (rows : List Row) : Option (List (List (Option Nat × ByteArray))) := do
-  let old ← markedNames ts rows
-  return match rule with
-    | .needed us => old.map fun g => List.filter (fun (_,n) => !us.contains n) g
-    | .paths => old
+def Filter.originalMarked (rule : Filter) (ts : List ByteArray) (rows : List Row) : List (List (Nat × Option Nat × Option ByteArray)) :=
+  let old := markedNames ts rows
+  match rule with
+  | .needed us => old.map fun g => List.filter (fun (tag,_,n) => tag != 1 || !n.any us.contains) g
+  | .paths => old
 
 def Original.survivors (o : Original src true) (rule : Filter) :=
   let xs := (o.root.addressed false o.rows).dropLast
@@ -651,9 +671,10 @@ structure FilterResult.Published (p : FilterResult src rule) (out : ByteArray) :
   frame : ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src
 
 theorem FilterResult.Published.runtime_rows {p : FilterResult src rule} (h : p.Published out) :
-    runtimeRows src true = .ok p.input.rows ∧ runtimeRows out true = .ok p.after := by
-  obtain ⟨f,_,_,rows,_⟩ := h.fresh
-  exact ⟨p.input.runtime_rows,f.runtime_rows.trans (congrArg Except.ok rows)⟩
+    runtimeRows src true = .ok (p.input.root.runtime.map fun _ => p.input.rows) ∧
+    runtimeRows out true = .ok (p.input.root.runtime.map fun _ => p.after) := by
+  obtain ⟨f,_,root,rows,_⟩ := h.fresh
+  exact ⟨p.input.runtime_rows,by simpa [root,rows] using f.runtime_rows⟩
 
 theorem FilterResult.publishes (p : FilterResult src rule) (win : filterPlan? src rule = some p) :
     ∃ out, filter? src rule = some out ∧ p.Published out := by
