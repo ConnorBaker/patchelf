@@ -211,6 +211,10 @@ def firstFree (ranges : List Area) (start align len : Nat) : Nat :=
   let up := fun n => (n+align-1)/align*align
   ranges.foldl (fun pos a => if a.overlaps ⟨pos,len⟩ then up a.stop else pos) (up start)
 
+/-- A demanded byte must exist. It can keep its original value or use a write grant. -/
+abbrev licensedByte (size : Nat) (cell : Nat → UInt8) (write : Nat → Bool) (i : Nat) (v : UInt8) :=
+  i < size && (write i || cell i == v)
+
 /-- Every part of a proposed write seen by another file reader already has
     the proposed value. Unchanged bytes within a changing field may be shared. -/
 def preserves (src : ByteArray) (spans : List Area) (ws : Writes) : Bool :=

@@ -240,6 +240,17 @@ print(c.c_ubyte.from_address(info[1] + address).value)"""
             assert run(sys.executable, "-c", read_export, edited, str(address)).stdout == b"108\n"
             source = edited
 
+    # The shorter wire releases seven bytes. The retained "so\0" suffix already agrees.
+    address = pin_byte(7)
+    raw[offset] = ord("q")  # Only the named view reads qibold.so.
+    source = root / "suffix-input.so"
+    source.write_bytes(raw)
+    short = replace(source, b"qibold.so", b"old.so")
+    restored = replace(short, b"old.so", b"qibold.so")
+    for file, name in ((source, b"qibold.so"), (short, b"old.so"), (restored, b"qibold.so")):
+        assert observe(command, file) == (name + b"\n", (name, b"box", b"box"), b"79 46\n")
+        assert run(sys.executable, "-c", read_export, file, str(address)).stdout == b"115\n"
+
     # The loader reads x for both NEEDED and RUNPATH. The named path reads the
     # suffix "red" of "oldred". Its index can move while both path readings stay.
     path_word, = (table[4] + 16*i + 8 for i, (tag, _) in enumerate(dynamic(raw, table[4], table[5])) if tag == 29)

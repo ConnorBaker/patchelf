@@ -738,9 +738,11 @@ private def assignNames (v : Image) (src original : ByteArray) (spans : List Are
         let a : Area := ⟨i,name.size+1⟩
         guard (a.stop ≤ st.len && !(0 ∈ name.data))
         let w := (st.pos+i,name.push 0)
+        let permitted := fun pos => released.any (·.covers ⟨pos-st.pos,1⟩) || (!static && tail.covers ⟨pos-st.pos,1⟩)
         guard (state.1.extract w.1 (w.1+w.2.size) == w.2 || (use && copy &&
-          (static || (!keep && a.stop ≤ pool.size)) && (released.any (·.covers a) || (!static && tail.covers a)) &&
-          Header.preserves src shadowHeld [w]))
+          (static || (!keep && a.stop ≤ pool.size)) && Header.preserves src shadowHeld [w] &&
+          w.2.size.all fun j hj =>
+            Header.licensedByte state.1.size (fun p => state.1[p]?.getD 0) permitted (w.1+j) w.2[j]))
         qs := w :: qs
       next (← reserve qs state)
     return offer (!static) idx <|> (if static then (List.range limit).findSome? (offer false) else none) <|>
