@@ -1,16 +1,33 @@
 import Init.Data.ByteArray.Lemmas
+import Init.Data.Nat.Fold
 
 namespace Editor.Header
 open Std.Rco.HasRcoIntersection (intersection)
 
+/-- Interpret base-256 digits, supplied least-significant first. -/
+@[inline] def scalar (digit : Nat → UInt8) (width : Nat) : Nat :=
+  width.foldRev (fun i _ value => (digit i).toNat + 256 * value) 0
+
+theorem scalar_succ (digit : Nat → UInt8) (n : Nat) :
+    scalar digit (n+1) = (digit 0).toNat + 256 * scalar (fun i => digit (i+1)) n := by
+  unfold scalar
+  rw [Nat.add_comm n 1, Nat.foldRev_add]
+  simp [Nat.foldRev, Nat.add_comm 1]
+
+theorem scalar_lt (digit : Nat → UInt8) (n : Nat) : scalar digit n < 256^n := by
+  induction n generalizing digit with
+  | zero => simp [scalar]
+  | succ n ih =>
+    have := (digit 0).toNat_lt
+    have := ih (fun i => digit (i+1))
+    rw [scalar_succ, Nat.pow_succ]
+    omega
+
 /-- Interpret an unsigned integer in file byte order with a whole-field bounds check. -/
-def word (b : ByteArray) (offset width : Nat) (bigEndian : Bool := false) : Except String Nat := do
-  if offset + width > b.size then throw "truncated ELF field"
-  let mut value := 0
-  for i in [:width] do
-    let j := if bigEndian then i else width - 1 - i
-    value := value * 256 + b[offset + j]!.toNat
-  return value
+def word (b : ByteArray) (offset width : Nat) (bigEndian : Bool := false) : Except String Nat :=
+  if offset+width ≤ b.size then
+    .ok (scalar (fun i => b[offset + (if bigEndian then width-1-i else i)]?.getD 0) width)
+  else .error "truncated ELF field"
 
 /-- File-level admission for the supported ET_EXEC and ET_DYN commands. -/
 def check (b : ByteArray) : Except String Unit :=

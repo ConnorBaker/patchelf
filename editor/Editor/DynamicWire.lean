@@ -1,5 +1,4 @@
 import Editor.NamedDynamic
-import Init.Data.Range.Lemmas
 open Editor Header Dynamic
 namespace Editor.Dynamic
 /-- The ordinary dynamic-cell reader decodes both ordinary encodings, modulo the file width. -/
@@ -9,12 +8,11 @@ theorem wire_pair (f : Format) (a b : Nat) :
   have size : (f.encode a f.width ++ f.encode b f.width).size = 2*f.width := by simp [encode_size]; omega
   simp only [Named.cellAt,Nat.zero_mul,Nat.zero_add,Nat.one_mul,←size,ByteArray.extract_zero_size]
   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;>
-    simp [Format.width,Format.pick,Format.read,word,encode_size,Std.Legacy.Range.forIn_eq_forIn_range']
-  all_goals simp (disch := decide) [List.range'_succ,List.foldl,pure,Except.pure]
+    simp [Format.width,Format.pick,Format.read,word,scalar,encode_size,Nat.foldRev]
   all_goals simp (disch := simp only [ByteArray.size_append,encode_size,Format.width,Format.pick]; decide) only
-    [getElem!_pos,ByteArray.getElem_eq_getElem_data]
+    [ByteArray.getElem_eq_getElem_data]
   all_goals simp [Format.encode,le,Array.getElem_reverse,
-    Nat.shiftRight_eq_div_pow,Nat.toUInt8,UInt8.toNat_ofNat'] <;> omega
+    Nat.shiftRight_eq_div_pow,Nat.toUInt8,UInt8.toNat_ofNat',bind,Except.bind,Functor.map,Except.map] <;> omega
 
 private theorem prefix_cons (f : Format) (r : WordRow) (rs : List WordRow) (tail : ByteArray) :
     prefixBytes f (r::rs) tail = (f.encode r.1 f.width ++ f.encode r.2 f.width) ++ prefixBytes f rs tail := by
@@ -38,19 +36,10 @@ theorem prefix_cell (f : Format) (rs : List WordRow) (tail : ByteArray) (i : Nat
 
 private theorem word_bounded (b : ByteArray) (pos width : Nat) (big : Bool)
     {v : Nat} (h : word b pos width big = .ok v) : v < 256^width := by
-  have radix (digit : Nat → UInt8) (n : Nat) :
-      (List.range' 0 n).foldl (fun v i => v*256+(digit i).toNat) 0 < 256^n := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have bound := (digit n).toNat_lt
-      simp [List.range'_1_concat, Nat.pow_succ] <;> omega
-  by_cases truncated : pos+width > b.size
-  · simp [word,truncated,Except.bind,bind] at h
-  · simp [word,truncated,Std.Legacy.Range.forIn_eq_forIn_range'] at h
-    change Except.ok (ε := String) _ = .ok v at h
-    cases h
-    exact radix (fun i => b[pos+(if big then i else width-1-i)]!) _
+  unfold word at h
+  split at h
+  · cases h; exact scalar_lt _ _
+  · contradiction
 /-- Each component of a successful dynamic-cell reading fits its declared ELF word. -/
 theorem Named.cellAt_bounded {f : Format} {bytes : ByteArray} {i : Nat} {r : WordRow}
     (h : Named.cellAt f bytes i = .ok r) : r.1 < 256^f.width ∧ r.2 < 256^f.width := by
