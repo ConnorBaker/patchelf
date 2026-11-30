@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from conda_zstd import paths
-from named_dependency import directory, dynamic, fixtures, names_for_tag, readings, string
+from named_dependency import directory, dynamic, filename, fixtures, names_for_tag, readings, static_case, string
 from needed_wire import ENV, run, tags
 
 
@@ -19,14 +19,55 @@ ld = c.CDLL(None)
 ld.dlopen.argtypes = [c.c_char_p, c.c_int]
 ld.dlopen.restype = c.c_void_p
 ld.dlerror.restype = c.c_char_p
-file, mode, alias = sys.argv[1:]
+file, mode, alias, *watch = sys.argv[1:]
 handle = ld.dlopen(os.fsencode(file), int(mode))
 if not handle:
     raise OSError(ld.dlerror().decode())
 if alias:
     assert ld.dlopen(os.fsencode(alias), int(mode) | os.RTLD_NOLOAD) == handle
-print(c.CDLL(None, handle=handle).call())
+library = c.CDLL(None, handle=handle)
+if watch:
+    link_map = c.c_void_p()
+    assert ld.dlinfo(c.c_void_p(handle), 2, c.byref(link_map)) == 0
+    base = c.c_size_t.from_address(link_map.value).value
+    print(getattr(library, "old.so")(), library.x(), c.c_ubyte.from_address(base + int(watch[0])).value)
+print(library.call())
 """
+
+
+def held_split_replacement(tool, root, launch, path):
+    source = root / "held.so"
+    ordinal = static_case(root / ("rpath-" + path), source, b"x")
+    data = bytearray(source.read_bytes())
+    sections = directory(data)[1]
+    table, = (s for s in sections if s[1] == 6)
+    pool = sections[table[6]]
+    needed, = (v for t, v in dynamic(data, table[4], table[5]) if t == 1)
+    # A section-defined local object reads the 'i' in the original mapped libold.so.
+    address = pool[3] + needed + 1
+    sym, = (s for s in sections if s[1] == 2)
+    rows = range(sym[4], sym[4] + sym[5], sym[9])
+    obj = next(row for i, row in enumerate(rows) if i != ordinal and data[row + 4] & 15 == 4)
+    named = sections[sym[6]]
+    symbols = data[named[4]:named[4] + named[5]]
+    file_name, = struct.unpack_from("<I", data, sym[4] + ordinal * sym[9])
+    assert string(data, pool[4] + file_name) == b"x"  # The same index supplies the mapped replacement.
+    struct.pack_into("<IBBHQQ", data, obj, symbols.index(b"answer\0"), 1, 0, table[6], address, 1)
+    source.write_bytes(data)
+    (launch / path / "x").symlink_to(root / "box")
+    for old, new, answer in ((None, "libold.so", 31), ("libold.so", "x", 79), ("x", "libold.so", 31)):
+        if old:
+            out, quiet = root / ("replaced-" + new), root / "quiet-output"
+            args = ("--replace-needed", old, new, "--output")
+            assert run(tool, *args, quiet, source).stdout == b""
+            assert run(tool, "--print-needed", *args, out, source).stdout == b"qibold.so\n"
+            assert quiet.read_bytes() == out.read_bytes()
+            source = out
+        assert readings(source) == (b"qibold.so", new.encode(), new.encode())
+        assert filename(source, ordinal) == b"x" and names_for_tag(source, 29) == ([path.encode()],) * 3
+        for mode in (os.RTLD_LAZY, os.RTLD_NOW):
+            guest = run(sys.executable, "-c", SPLIT_GUEST, source, str(mode), "", str(address), cwd=launch)
+            assert guest.stdout == f"46 7 105\n{answer}\n".encode()
 
 
 def split_first_names(tool, root):
@@ -78,6 +119,7 @@ def split_first_names(tool, root):
     for path in {path for _, _, path in clients if path}:
         (launch / path).mkdir()
         (launch / path / "libold.so").symlink_to(root / "libold.so")
+    held_split_replacement(tool, root, launch, fresh)
     for present in (True, False):
         if not present:
             (root / "libold.so").unlink()

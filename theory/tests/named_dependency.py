@@ -121,7 +121,7 @@ def observe(command, file, cwd=None):
     return printed, readings(file), run(sys.executable, "-c", call, file, cwd=cwd).stdout
 
 
-def static_case(split, output):
+def static_case(split, output, spelling=b"red"):
     data = bytearray(split.read_bytes())
     _, ss, base, stride, labels = directory(data)
     owner, = (i for i, s in enumerate(ss) if string(data, labels+s[0]) == b".dynstr")
@@ -129,7 +129,7 @@ def static_case(split, output):
     sym, pool = ss[idx], ss[owner]
     rows = range(sym[4], sym[4]+sym[5], sym[9])
     ordinal = next(i for i, at in enumerate(rows) if data[at+4] & 15 == 4)  # STT_FILE
-    name = data[pool[4]:pool[4]+pool[5]].index(b"red\0")
+    name = data[pool[4]:pool[4]+pool[5]].index(spelling + b"\0")
     struct.pack_into("<I", data, base+idx*stride+40, owner)
     for i, at in enumerate(rows):
         struct.pack_into("<I", data, at, name if i == ordinal else 0)

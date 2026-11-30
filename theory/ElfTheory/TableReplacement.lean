@@ -114,8 +114,8 @@ private def detachedRoster (size : Nat) : Acquisition.Reading (Area × List Area
     slots := slots ++ (List.range (s.file.len/24)).map (fun i => ⟨s.file.pos+i*24,4⟩)
   return (named.file,slots)
 
-/-- The active tail, its bounded named counterpart, and the old changed wires
-    offer storage to the same inverse. Opaque inputs take priority over writes. -/
+/-- The active tail and independently acquired named table supply spelling bytes.
+    Registered readers and the static-name demands constrain both. -/
 private def Plan.detached? (p : Plan src) (op : Operation) (held : List Area) : Option ByteArray := do
   let file := p.fields.materialize src p.length
   let roster := (detachedRoster file.size).run
@@ -126,26 +126,17 @@ private def Plan.detached? (p : Plan src) (op : Operation) (held : List Area) : 
   let oldNames ← staticNames src
   guard (staticNames file == some oldNames)
   let roles := p.layout.refs.map (VersionEdit.demand op)
-  let retired ← roles.filterMapM fun d => do
-    if d.pool != pool then return none
-    let n ← Word.readAt file d.slot.1 d.slot.2
-    let old ← Indirect.spelling (pool.bytes file) n
-    return if d.change old == old then none else some (Area.mk (pool.pos+n) (old.size+1))
   let body := Area.mk (p.layout.pool.pos+p.window.pos) p.window.len
-  let mirror := Area.mk (pool.pos+p.window.pos) (min p.window.len (pool.len-p.window.pos))
-  let grants := body :: mirror :: retired ++ slots ++ roles.map (fun d => ⟨d.slot.1,d.slot.2⟩)
-  -- The first byte is retained. A longer shared wire stays fixed only when no grant can touch it.
-  let zero := (Indirect.spelling (pool.bytes file) 0).map fun n => Area.mk pool.pos (n.size+1)
-  let stable := zero.filter fun a => a.len == 1 || grants.all (!a.overlaps ·)
-  let (fixed,movable) := slots.partition fun s => stable.isSome && Word.readAt file s.pos s.len == some 0
-  let ds := movable.map (fun s => Family.Demand.mk (s.pos,s.len) pool id) ++ roles
+  let grants := body :: pool :: slots ++ roles.map (fun d => ⟨d.slot.1,d.slot.2⟩)
+  -- The fixed first byte alone witnesses an empty name at index zero.
+  let (fixed,movable) := slots.partition fun s => file[pool.pos]? == some 0 && Word.readAt file s.pos s.len == some 0
+  let ds := roles ++ movable.map (fun s => Family.Demand.mk (s.pos,s.len) pool id)
   let sites := pool :: slots ++ p.sites
   let original := PoolUses.queryWith sites src.size p.original
   let aux := PoolUses.queryWith sites file.size p.layout
   let seen ← (original.run src).toOption
   guard ((aux.run file).toOption == some seen)
-  let frozen := if fixed.isEmpty then [] else stable.toList
-  let frame := held ++ fixed ++ frozen ++ p.layout.frame ++ p.frame ++ roster.spans file ++ aux.spans file ++ [⟨pool.pos,1⟩,⟨pool.stop-1,1⟩]
+  let frame := held ++ fixed ++ p.layout.frame ++ p.frame ++ roster.spans file ++ aux.spans file ++ [⟨pool.pos,1⟩,⟨pool.stop-1,1⟩]
   let inside := fun (i : Nat) (a : Area) => a.pos ≤ i && i < a.stop
   Family.assign? file ds id (fun i => !(frame.any (inside i)) && grants.any (inside i))
 
