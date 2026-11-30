@@ -294,53 +294,48 @@ instance (p : Plan src name role) (g : Removal.Roots) (size : Nat) : Decidable (
   repeat' refine @instDecidableAnd _ _ ?_ ?_
   all_goals infer_instance
 
+/-- Independent original tables, labels, tail and NOTE answers required at this root. -/
+def Plan.supplies (p : Plan src name role) (g : Removal.Roots) (size : Nat) (file : View) : Bool :=
+  ((Removal.pools g (Removal.key p.after)).run.run file).toOption.any fun ts =>
+    decide (p.ready g size) && ts == p.original.tables.map (extendPool · (indexFor p.original p.pool) name) &&
+    ((labelDirectory size).run.run file).toOption == some p.names && file.area p.tailArea == p.tail.file.bytes src &&
+    decide ((ResolutionNote.noteState size).run file = ResolutionNote.state src)
+
 /-- Interpret the published directories on the scheduled writes. Derive the rows and
     indexed names from the original row tape and the independently funded string tables. -/
 def Plan.certificate? (p : Plan src name role) : Option {_u : Unit // p.Published} := do
   let base := emit src p.funding
   let file := View.schedule src p.funding
-  have source : file = View.source base := View.schedule_eq ..
   let final := file.write (p.original.root.named.file.pos,p.raw)
-  have finalEq : final = View.source p.output := by
-    simp only [final,source,base,View.write_source,Plan.output,Plan.writes,Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil]
-  let project {α} (q : Acquisition.Query α) : {x // q.run p.output = x} := ⟨q.run final,by rw [finalEq]⟩
   let size := file.size
   let a := p.original.root.named.file
-  let ⟨d,hd⟩ := project (Removal.roots size true).run
-  let ⟨g,hg⟩ ← d.toOption.attach
-  let ⟨r,hr⟩ := project (Removal.pools g (Removal.key p.after)).run
-  let ⟨ts,ht⟩ ← r.toOption.attach
-  let ⟨labels,hl⟩ := project (labelDirectory size).run
-  let ⟨tail,htail⟩ := project (.bytes p.tailArea .done)
-  let ⟨notes,hn⟩ := project (ResolutionNote.noteState size)
-  let eligible : Prop := p.ready g size ∧ labels.toOption = some p.names ∧ tail = p.tail.file.bytes src ∧
-    ts = p.original.tables.map (extendPool · (indexFor p.original p.pool) name) ∧ notes = ResolutionNote.state src
-  letI : Decidable eligible := by
-    dsimp only [eligible]
-    repeat' refine @instDecidableAnd _ _ ?_ ?_
-    all_goals infer_instance
-  if h : eligible then
-    let ⟨paid,lab,last,tables,note⟩ := h
-    let ⟨progs,sections,area,runtime,wide,big,bound,oldSize,room,next,vaFit,lenFit,idxFit,count,limits,absent,clean⟩ := paid
+  let ⟨g,hd⟩ ← ((Removal.roots size true).run.run final).toOption.attach
+  if h : p.supplies g size final then return ⟨(),by
+    have full : final = View.source p.output := by
+      simp only [final,file,View.schedule_eq,View.write_source,Plan.output,Plan.writes,Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil]
+    simp only [Plan.supplies,Option.any_eq_true,full,View.area_source,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at h
+    obtain ⟨ts,tables,⟨⟨⟨paid,rfl⟩,lab⟩,last⟩,note⟩ := h
+    obtain ⟨progs,sections,area,runtime,wide,big,bound,oldSize,room,next,vaFit,lenFit,idxFit,count,limits,absent,clean⟩ := paid
     have same {a b : Header.Format} (w : a.wide = b.wide) (e : a.big = b.big) : a = b := by cases a; cases b; simp_all
-    have ⟨bytes,scan⟩ := FirstPathSource.row_bytes p.original.scan room (okRead next) ⟨vaFit,lenFit,idxFit⟩ role
+    obtain ⟨bytes,scan⟩ := FirstPathSource.row_bytes p.original.scan room (okRead next) ⟨vaFit,lenFit,idxFit⟩ role
     have width : p.raw.size = a.len := bytes.trans oldSize
     have scanned : DynamicRows.scan g.f p.raw = .ok p.after := same wide big ▸ scan
-    have dep : Removal.names ts p.after = some p.original.lines := tables ▸
+    let ts := p.original.tables.map (extendPool · (indexFor p.original p.pool) name)
+    have dep : Removal.names ts p.after = some p.original.lines :=
       FirstPathSource.retained p.original.scan p.original.nameRead (by cases role <;> decide) p.va p.payload.size _ p.term name
-    have requested : Removal.roleNames role.tag ts p.after = some [[name],[name],[name]] := tables ▸
+    have requested : Removal.roleNames role.tag ts p.after = some [[name],[name],[name]] :=
       FirstPathSource.requested p.original.scan absent clean limits count p.va p.payload.size p.term
     have wire : (a.bytes p.output = p.raw) ∧ p.output.size = size := by
-      have ⟨copy,length⟩ := OldStorage.copy_window base p.raw a.pos
-      have fit : a.pos+p.raw.size ≤ base.size := by simpa only [width,Area.stop,source,View.source_size] using (show a.stop ≤ file.size from bound)
+      obtain ⟨copy,length⟩ := OldStorage.copy_window base p.raw a.pos
+      have fit : a.pos+p.raw.size ≤ base.size := by simpa only [width,Area.stop,file,View.schedule_eq,View.source_size] using (show a.stop ≤ file.size from bound)
       have pos : a.pos ≤ base.size := by omega
       simp only [Nat.min_eq_left pos,Nat.max_eq_left fit] at copy length
       simpa only [Plan.output,Plan.writes,Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil,
-        Area.bytes,Area.stop,←width,size,source,View.source_size,base,a] using And.intro copy length
+        Area.bytes,Area.stop,←width,size,file,View.schedule_eq,View.source_size,base,a] using And.intro copy length
     let fresh : Removal.Original p.output true :=
-      ⟨g,p.after,ts,p.original.lines,wire.2 ▸ hd.trans (okRead hg),by rw [area,wire.1,scanned],hr.trans (okRead ht),dep⟩
-    return ⟨(),fresh,progs,wire.2 ▸ (congrArg Except.toOption hl).trans lab,sections,htail.trans last,
-      congrArg Area.pos area,congrArg Area.len area,runtime,rfl,tables,rfl,requested,by change (ResolutionNote.noteState p.output.size).run p.output = _; rw [wire.2,hn,note]⟩
+      ⟨g,p.after,ts,p.original.lines,wire.2 ▸ okRead (full ▸ hd),by rw [area,wire.1,scanned],okRead tables,dep⟩
+    exact ⟨fresh,progs,wire.2 ▸ lab,sections,last,
+      congrArg Area.pos area,congrArg Area.len area,runtime,rfl,rfl,rfl,requested,by change (ResolutionNote.noteState p.output.size).run p.output = _; rw [wire.2,note]⟩⟩
   else none
 
 abbrev Result (src name : ByteArray) (role := Role.path) := {p : Plan src name role // p.permitted ∧ p.Published}

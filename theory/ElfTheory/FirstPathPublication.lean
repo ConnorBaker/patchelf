@@ -7,7 +7,6 @@ open Editor Editor.Header Acquisition
 
 private abbrev stage (p : Plan src name role) := emit src p.funding
 private abbrev words (p : Plan src name role) := [(p.original.root.named.file.pos,p.raw)]
-private abbrev tabs (p : Plan src name role) := p.original.tables.map (FirstPathSource.extend · (indexFor p.original p.pool) name)
 private def trace (p : Plan src name role) (g : Removal.Roots) :=
   let b := stage p
   (Removal.roots b.size true).run.spans b ++ (Removal.pools g (Removal.key p.after)).run.spans b ++
@@ -16,49 +15,35 @@ private def trace (p : Plan src name role) (g : Removal.Roots) :=
 /-- Supplies elected from the metadata and payload writes before installing the DYNAMIC tape. -/
 def Plan.resources (p : Plan src name role) (g : Removal.Roots) := Id.run do
   let b := stage p
-  return (Removal.roots b.size true).run.run b = .ok g ∧
-    (Removal.pools g (Removal.key p.after)).run.run b = .ok (tabs p) ∧
-    ((labelDirectory b.size).run.run b).toOption = some p.names ∧ p.tailArea.bytes b = p.tail.file.bytes src ∧
-    (ResolutionNote.noteState b.size).run b = ResolutionNote.state src ∧
-    (trace p g).all (·.stop ≤ b.size) ∧ preserves b (trace p g) (words p) ∧
-    p.ready g b.size
+  return (Removal.roots b.size true).run.run b = .ok g ∧ p.supplies g b.size b ∧
+    (trace p g).all (·.stop ≤ b.size) ∧ preserves b (trace p g) (words p)
 
 theorem Plan.certificate_from_resources (p : Plan src name role) (g : Removal.Roots) (ready : p.resources g) :
     p.certificate?.isSome := by
-  obtain ⟨root,pools,labels,tail,note,bounds,keep,paid⟩ := ready
+  obtain ⟨root,answers,bounds,keep⟩ := ready
   have eq : p.output = emit (stage p) (words p) := by simp only [Plan.output,Plan.writes,stage,words,emit,List.foldl_append]
-  have framed (a : Area) (m : a ∈ trace p g) : a.bytes p.output = a.bytes (stage p) := by
-    rw [eq]
-    exact OldStorage.emit_keeps _ _ _ _ keep m (of_decide_eq_true <| List.all_eq_true.mp bounds a m)
-  have project {α} (q : Query α) (m : q.spans (stage p) ⊆ trace p g) :=
+  have framed (a : Area) (m : a ∈ trace p g) : a.bytes p.output = a.bytes (stage p) := eq ▸
+    OldStorage.emit_keeps _ _ _ _ keep m (of_decide_eq_true (List.all_eq_true.mp bounds _ m))
+  have observed {α} (q : Query α) (m : q.spans (stage p) ⊆ trace p g) :=
     q.locality (stage p) p.output fun a h => framed a (m h)
-  have d := project (Removal.roots (stage p).size true).run (by intro a h; simp [trace,h])
-  have t := project (Removal.pools g (Removal.key p.after)).run (by intro a h; simp [trace,h])
-  have l := project (labelDirectory (stage p).size).run (by intro a h; simp [trace,h])
-  have n := project (ResolutionNote.noteState (stage p).size) (by intro a h; simp [trace,h])
-  have last := framed p.tailArea (by simp [trace])
-  have full : (View.schedule src p.funding).write (p.original.root.named.file.pos,p.raw) = View.source p.output := by
-    simp only [View.schedule_eq,View.write_source,Plan.output,Plan.writes,emit,List.foldl_append,List.foldl_cons,List.foldl_nil]
-  let final := (View.schedule src p.funding).write (p.original.root.named.file.pos,p.raw)
-  let sz := (View.schedule src p.funding).size
-  have size : sz = (stage p).size := by simp only [sz,View.schedule_eq,View.source_size,stage]
-  have root' : ((Removal.roots sz true).run.run final).toOption = some g := by
-    rw [size,show final = View.source p.output from full,d,root]; rfl
-  have pools' : ((Removal.pools g (Removal.key p.after)).run.run final).toOption = some (tabs p) := by
-    rw [show final = View.source p.output from full,t,pools]; rfl
-  have l' : ((labelDirectory sz).run.run final).toOption = some p.names := by rw [size,show final = View.source p.output from full,l,labels]
-  have last' : final.area p.tailArea = p.tail.file.bytes src := by rw [show final = View.source p.output from full,View.area_source,last,tail]
-  have n' : (ResolutionNote.noteState sz).run final = ResolutionNote.state src := by rw [size,show final = View.source p.output from full,n,note]
+  let file := View.schedule src p.funding
+  let final := file.write (p.original.root.named.file.pos,p.raw)
+  have sz : file.size = (stage p).size := congrArg View.size (View.schedule_eq ..)
+  have full : final = View.source p.output := by
+    simp only [final,file,View.schedule_eq,View.write_source,Plan.output,Plan.writes,Header.emit,List.foldl_append,List.foldl_cons,List.foldl_nil]
+  have r : ((Removal.roots file.size true).run.run final).toOption = some g := by
+    rw [sz,full,observed _ (by intro a h; simp [trace,h]),root]; rfl
+  have complete : p.supplies g file.size final := by
+    simpa only [Plan.supplies,sz,full,View.area_source,framed p.tailArea (by simp [trace]),
+      observed (Removal.pools g (Removal.key p.after)).run (by intro a h; simp [trace,h]),
+      observed (labelDirectory (stage p).size).run (by intro a h; simp [trace,h]),
+      observed (ResolutionNote.noteState (stage p).size) (by intro a h; simp [trace,h])] using answers
   unfold Plan.certificate?
-  have step {α β : Type} {o : Option α} {a : α} {f : α → Option β} (h : o = some a) (h' : (f a).isSome) :
-      (o >>= f).isSome := by rw [h]; exact h'
-  apply step ((Option.attach_eq_some_iff (x:=⟨g,root'⟩)).mpr root')
-  apply step ((Option.attach_eq_some_iff (x:=⟨tabs p,pools'⟩)).mpr pools')
+  have step {α β : Type} {o : Option α} {x : α} {f : α → Option β} (r : o = some x) (ok : (f x).isSome) :
+      (o >>= f).isSome := r ▸ ok
+  apply step ((Option.attach_eq_some_iff (x:=⟨g,r⟩)).mpr r)
   dsimp only
-  split
-  · rfl
-  · rename_i no
-    exact False.elim (no ⟨by change p.ready g sz; rwa [size],l',last',rfl,n'⟩)
+  split <;> first | rfl | contradiction
 
 /-- A bounded aligned successor is the selected EOF offer when its original size bytes
     and LOAD geometry agree and every earlier successor fails one of those readings. -/

@@ -26,7 +26,7 @@ From the repository root, using the Lean version in `theory/lean-toolchain`, bui
 (cd editor && lake build patchelf && sh proofs/check)
 ```
 
-To exercise the sufficient source condition on an ELF file, run `lake env lean --run tests/AdditionSource.lean --first-soname NAME FILE` from `theory/`. Use `--first-runpath` for a path. Exit 0 certifies a permitted ordinary growing edit from the supplied file. Exit 1 means the growth qualification did not apply. An earlier fitting writer may still accept the request. [Source client](tests/AdditionSource.lean#L140-L165) · [Ordinary choice theorem](ElfTheory/FirstPathPublication.lean#L84-L105)
+To exercise the sufficient source condition on an ELF file, run `lake env lean --run tests/AdditionSource.lean --first-soname NAME FILE` from `theory/`. Use `--first-runpath` for a path. Exit 0 certifies a permitted ordinary growing edit from the supplied file. Exit 1 means the growth qualification did not apply. An earlier fitting writer may still accept the request. [Source client](tests/AdditionSource.lean#L140-L165) · [Ordinary choice theorem](ElfTheory/FirstPathPublication.lean#L69-L90)
 
 On a native little-endian ELF64 GNU/Linux host with Python, GCC, GNU ld and binutils, run the package tests. The comparison uses the checkout's own C++ source. The two research implementations both solve the split-table example. A static filename still spells `red` when its old location is reused for the requested dependency `box`. The general assignment theorem covers supplied storage permissions on a fixed layout. Establishing those permissions and the winning layout from an arbitrary original file remains open.
 
