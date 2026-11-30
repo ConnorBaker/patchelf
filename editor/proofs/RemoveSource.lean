@@ -62,7 +62,6 @@ def retained (src : ByteArray) : Option {p : Plan src //
     change Image.meanings fresh out = .ok (removeEntries true [] es) at values
     simp [remove,removeChecked,witness_ok input,witness_ok old,witness_ok refRead,
       delta,cache,program,compact,witness_ok values,witness_ok references,wanted,require,bind,Except.bind,pure,Except.pure]
-    rfl
   let ⟨ns,_⟩ ← acquire (Image.names fresh)
   let ⟨noTags⟩ ← verified (tags ns = [])
   let ⟨_,after,_⟩ ← FitPath.fittingNames src ws fresh ns .empty geom

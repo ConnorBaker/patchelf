@@ -585,12 +585,12 @@ private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand)
   let defs ← v.versionOperandsAt head size 0x6ffffffd 0x6ffffffc 0x6ffffffd
   return v.dynamicOperands f ++ syms ++ needs ++ defs
 
-private def Image.operands (v : Image) (b : ByteArray) := (v.operandQuery b.size).run.run b
+private def Image.operands (v : Image) (b : Header.View) := (v.operandQuery b.size).run.run b
 
 private theorem Image.operands_pool (v : Image) (pool b : ByteArray) :
     ({v with pool := pool} : Image).operands b = v.operands b := by cases v; rfl
 
-private def Image.references (v : Image) (b : ByteArray) : E (List Reference) := do
+private def Image.references (v : Image) (b : Header.View) : E (List Reference) := do
   (← v.operands b).mapM fun op => return ⟨op,← StringPool.lookup v.pool op.index⟩
 
 private def readings (rs : List Reference) : Observations := rs.map fun r => (r.role,r.name)
