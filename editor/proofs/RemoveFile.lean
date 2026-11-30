@@ -24,8 +24,8 @@ theorem write (p : Plan src) : Published p := by
   intro keep file ns w env t plain header paths quiet read
   rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none none (parsed _ _ plain),fileAction,atRead _ (readFileMode_quiet quiet read)]
   apply publishWrite
-  have action : ResolutionCache.edit src (fun _ => pure true) (Dynamic.remove · true []) = .ok (Header.emit src [(p.atOffset,p.bytes)]) := by
-    simp [ResolutionCache.edit,p.uncached,p.result,bind,Except.bind,pure,Except.pure]
+  have action : ResolutionCache.removePaths src = .ok (Header.emit src [(p.atOffset,p.bytes)]) := by
+    simp [ResolutionCache.removePaths,ResolutionCache.edit,p.uncached,p.result,bind,Except.bind,pure,Except.pure]
   obtain ⟨final,names,noTags⟩ := p.named
   cases keep <;> simp [fileCommand,cmd,fileEdit,header,paths,action,p.changed,IO.ofExcept,p.original,p.kept,
     names,noTags,← bind_pure_comp,bindIO,pureIO,bne,show ByteArray.empty.isEmpty = true from rfl]

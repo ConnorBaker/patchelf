@@ -613,8 +613,8 @@ def writePath? (src name : ByteArray) (force : Bool)
 export CacheEdit (targets RetainedSchedule invalidateWith? invalidateWith_notes)
 
 def invalidated? (src name : ByteArray) (force : Bool) :=
-  invalidateWith? src fun mid => (pathSchedule? mid name force (direct? mid name force)).map
-    fun ws => ⟨ws.val,ws.property.notes⟩
+  invalidateWith? src (fun mid => (pathSchedule? mid name force (direct? mid name force)).map
+    fun ws => ⟨ws.val,ws.property.notes⟩) (fun b => (ResolutionNote.prefixErasure (CachedReplacement.storage b) b).toOption)
 
 def dependencySchedule? (o : Removal.Original src) (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
   let p ← checkedPlan? mid ns (fun _ => o)
@@ -722,7 +722,7 @@ theorem path_from_source (changed : changesPath? src name force = some true)
     The final role, note and subscriber observations follow without inspecting the published file. -/
 theorem invalidate_fitting {src name : ByteArray} (o : Removal.Original src)
     (gate : pathAction? src name force = some .invalidate)
-    (erase : Writes) (plan : (ResolutionNote.erasure (fun _ _ _ => .ok []) src).toOption = some (erase,ignored))
+    (erase : Writes) (plan : (ResolutionNote.prefixErasure (CachedReplacement.storage src) src).toOption = some (erase,ignored))
     (meaning : OccurrenceErase.interpret src = some m)
     (residual : ResolutionNote.state (View.schedule src erase) = OccurrenceErase.residual m)
     (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)

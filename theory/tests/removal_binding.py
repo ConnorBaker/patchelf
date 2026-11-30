@@ -198,7 +198,7 @@ def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
         previous, listed = file, needed
 
 
-def cached_add(command, root):
+def cached_add(command, root, path_editors=()):
     source = fixture(root, 0, False, version="N", build_id=True)
     raw = bytearray(source.read_bytes())
     programs, sections, *_, labels = directory(raw)
@@ -228,16 +228,46 @@ def cached_add(command, root):
     struct.pack_into("<Q", raw, d[4]+16*row+8, head)
     slot, = (l.split()[0] for l in run("readelf", "-rW", built).stdout.splitlines() if b"JUMP_SLOT" in l and b"answer@N" in l)
     guest = GUEST.replace("PACKAGE_1", "N")
-    def observe(file, marked, names):
+    def observe(file, marked, names, local=False, preload=False):
         b = file.read_bytes()
         _, ss, *_, labels = directory(b)
         assert any(string(b, labels+s[0]) == b".note.nixos.ldcache" for s in ss) == marked
         assert tags(file)[0] == names and binding(file, False)[0] == (b"libold.so", 1, None)
-        live = run(sys.executable, "-B", str(Path(__file__).with_name("cache_build_id.py")), "--live", file).stdout.split()
+        environment = ("env",) + (("LD_LIBRARY_PATH=" + str(root),) if local else ())
+        live = run(*environment, sys.executable, "-B", str(Path(__file__).with_name("cache_build_id.py")), "--live", file).stdout.split()
         assert live[0] == b"31" and (live[2] != b"-") == marked
+        if preload:
+            environment += ("LD_PRELOAD=" + str(root / NEW),)
         for mode in (os.RTLD_LAZY, os.RTLD_NOW):
-            run(sys.executable, "-c", guest, file, str(mode), slot)
+            run(*environment, sys.executable, "-c", guest, file, str(mode), slot)
         return live[1]  # Original mapped GNU build ID.
+    for tool in path_editors:
+        # The original has a SONAME and no path. Only the loader's version array
+        # occupies the cache payload; readelf still sees the named .gnu.version.
+        original = bytearray(built.read_bytes())
+        versions = section(b".gnu.version")
+        at = cache[4] + 24
+        assert at + versions[5] <= stop
+        original[at:at+versions[5]] = original[versions[4]:versions[4]+versions[5]]
+        for i, (tag, _) in enumerate(dynamic(original, d[4], d[5])):
+            row_pos = d[4] + 16*i
+            if tag == 29:  # Reuse the $ORIGIN spelling as DT_SONAME.
+                struct.pack_into("<Q", original, row_pos, 14)
+            if tag == 0x6ffffff0:  # DT_VERSYM addresses the copy inside the cache.
+                struct.pack_into("<Q", original, row_pos+8, cache[3]+24)
+        source.write_bytes(original)
+        needs = [OLD.encode(), NEW.encode()]
+        # Global libnew.so exports answer@@OTHER (79); the request for answer@N
+        # must still bind libold.so (31), before or after the call as appropriate.
+        build_id = observe(source, True, needs, local=True, preload=True)
+        renamed, repeated = root / "renamed.so", root / "repeated.so"
+        edit = run(tool, "--print-soname", "--set-soname", "IGIN", "--remove-rpath",
+                   "--output", renamed, source)
+        assert edit.stdout == b"$ORIGIN\n"
+        assert run(tool, "--print-soname", renamed).stdout == b"IGIN\n"
+        run(tool, "--set-rpath", "", "--output", repeated, renamed)
+        for file in (renamed, repeated):
+            assert observe(file, False, needs, local=True, preload=True) == build_id
     for at in (stop-4, stop):
         # One DT_VERNEED auxiliary hash uses the cache's last 'N'. Its neighbor
         # starts just outside that cache. The named GNU version section stays intact.
@@ -248,6 +278,42 @@ def cached_add(command, root):
         source.write_bytes(data)
         needs = [OLD.encode(), NEW.encode()]
         build_id = observe(source, True, needs)
+        changed_path = root / "changed-path.so"
+        run(command, "--set-rpath", "", "--output", changed_path, source)
+        assert struct.unpack_from("<I", changed_path.read_bytes(), at) == (78,)
+        assert observe(changed_path, False, needs, local=True) == build_id
+        pathless = bytearray(data)
+        searched = [r for r in dynamic(data, d[4], d[5]) if r[0] not in (15, 29)]
+        for i, row_value in enumerate([*searched, (0, 0)]):
+            struct.pack_into("<QQ", pathless, d[4]+16*i, *row_value)
+        stripped, cleared, repeated = (root / n for n in ("pathless.so", "cleared.so", "repeated.so"))
+        stripped.write_bytes(pathless)
+        assert observe(stripped, True, needs, local=True) == build_id
+        if at == stop-4:
+            # The first LOAD and the last cache section header share eight bytes.
+            # Retiring that section must keep the program's original mapped readers.
+            shared = bytearray(pathless)
+            programs, sections, sh, stride, _ = directory(shared)
+            last = sh + len(sections)*stride
+            assert programs[0][0] == 1 and sections[-1] == cache and last == len(shared)
+            phoff, = struct.unpack_from("<Q", shared, 32)
+            width, count = struct.unpack_from("<HH", shared, 54)
+            shared[last-8:] = shared[phoff:phoff+width*count]
+            struct.pack_into("<Q", shared, 32, last-8)
+            overlap = root / "overlapping-load.so"
+            overlap.write_bytes(shared)
+            assert observe(overlap, True, needs, local=True) == build_id
+            run(command, "--remove-rpath", "--output", cleared, overlap)
+            assert observe(cleared, False, needs, local=True) == build_id
+            run(command, "--set-rpath", "", "--output", repeated, cleared)
+            assert repeated.read_bytes() == cleared.read_bytes()
+        for tool in (command, *path_editors):
+            for edit in (("--remove-rpath",), ("--set-rpath", ""), ("--force-rpath", "--set-rpath", "")):
+                run(tool, *edit, "--output", cleared, stripped)
+                assert struct.unpack_from("<I", cleared.read_bytes(), at) == (78,)
+                assert observe(cleared, False, needs, local=True) == build_id
+                run(tool, "--set-rpath", "", "--output", repeated, cleared)
+                assert repeated.read_bytes() == cleared.read_bytes()
         previous = None
         for printed in (False, True):
             output = root / "added.so"
@@ -263,7 +329,7 @@ def cached_add(command, root):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
-        cached_add(Path(sys.argv[1]).resolve(), Path(tmp))
+        cached_add(Path(sys.argv[1]).resolve(), Path(tmp), [Path(p).resolve() for p in sys.argv[2:]])
     for bound, runtime in ((2, False), (NONE, False), (2, True)):
         with TemporaryDirectory() as tmp:
             check(Path(sys.argv[1]).resolve(), Path(tmp), bound, runtime)

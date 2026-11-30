@@ -40,7 +40,7 @@ def construct (src : ByteArray) (name : String) : Option {s : Writes × Writes /
   have retained := delivered.2.2.imp fun os ⟨source,seen⟩ => And.intro source (objects ▸ (show PathRemoval.objectValues mid = .ok os from seen))
   return ⟨(ws,cut),delivered,remove_reads remove,retained,hn,empty,by
     obtain ⟨old,runtime,diff⟩ := prior
-    have dropped : ResolutionCache.edit mid (fun _ => pure true) (Dynamic.remove · true []) = .ok (emit mid cut) := by
-      simp [ResolutionCache.edit,cache,remove]
+    have dropped : ResolutionCache.removePaths mid = .ok (emit mid cut) := by
+      simp [ResolutionCache.removePaths,ResolutionCache.edit,cache,remove]
     exact ⟨_,orig,publish literal head (okOfSome kind) orig runtime diff delivered.1 ⟨named,linked⟩ ⟨ns,before,dropped⟩ hn⟩⟩
 end WheelProvider

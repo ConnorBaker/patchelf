@@ -91,7 +91,7 @@ theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWit
       · exact (prepareInput names (by simp [absent15,absent29])).1
     cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.true_or,Bool.false_or,Bool.true_and,Bool.false_and] at input
     all_goals simp [fileEdit,emptyCommand,fileCommand,head,input,absent15,absent29,SearchPath.append,legacy,modern,
-      cache,shown,ResolutionCache.edit,IO.ofExcept,show (pure src : Except String ByteArray) = .ok src from rfl,
+      cache,shown,ResolutionCache.edit,IO.ofExcept,
       show ByteArray.empty.isEmpty = true from rfl]
   rw [mainBytes_text,singleCommand _ (by cases keep <;> cases add <;> rfl) file false false none {} keep none _
     (emptyParsed file keep add plain)]

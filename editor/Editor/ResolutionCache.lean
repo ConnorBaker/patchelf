@@ -21,4 +21,8 @@ def edit (src : ByteArray) (invalidates : Unit → Except String Bool)
   unless (← ResolutionNote.inspect out) == expected do throw "edited ELF has inconsistent resolution note"
   return out
 
+def removePaths (src : ByteArray) :=
+  if Dynamic.cacheMarker src && (Dynamic.pathsAbsent src).toOption == some true then ResolutionNote.pathDrop src
+  else edit src (fun _ => pure true) (Dynamic.remove · true [])
+
 end Editor.ResolutionCache

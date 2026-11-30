@@ -259,7 +259,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   let mut requested := if edits.shrink || edits.removePath then none else edits.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> edits.setPath
   let legacy := selected names 15
   if paths.isSome && edits.removePath && !edits.shrink then
-    edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
+    edited ← IO.ofExcept (ResolutionCache.removePaths b)
   else if paths.isSome then
     if legacy.length + (selected names 29).length > 1 then
       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
@@ -278,9 +278,11 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
       if c.debug && edits.shrink then debugLine ("no RPATH to shrink").toUTF8
       let path := requested.getD .empty
       if !edits.shrink && path.isEmpty then publish := true
-      edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
-        if edits.shrink || path.isEmpty then pure input
-        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
+      if edits.shrink || path.isEmpty then
+        if Dynamic.cacheMarker b then edited ← IO.ofExcept (ResolutionNote.pathDrop b)
+      else
+        edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+          (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
   if c.keepOld && edited != b then
     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
     else retired := (← remember b (if edits.removePath && !edits.shrink || oldPath.isNone then b else edited)) :: retired

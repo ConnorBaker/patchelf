@@ -1,4 +1,4 @@
-import Editor.AreaQuery
+import Editor.Linkage
 open Acquisition
 
 namespace Editor.Versions
@@ -26,9 +26,8 @@ def chain {α : Type} (f : Header.Format) (start stop count width : Nat)
 /-- Decode one SHT_GNU_verneed or SHT_GNU_verdef section with
     its declared record count. Each result is (is vn_file, file offset, string index).
     The caller elects the linked pool and checks its runtime address and count. -/
-def layout {α : Type} (nameAt : Nat → Reading α) (f : Header.Format) (fileSize : Nat) (pos size count : Nat) (definition : Bool) :
-    Reading (List (Named α)) := do
-  if pos + size > fileSize then throw "version section exceeds file"
+private def records {α β : Type} (project : List (Header.Area × Option (Named α)) → β) (nameAt : Nat → Reading α) (f : Header.Format) (pos size count : Nat) (definition : Bool) :
+    Reading β := do
   let read := field f
   let head := if definition then 20 else 16
   let auxWidth := if definition then 8 else 16
@@ -46,7 +45,11 @@ def layout {α : Type} (nameAt : Nat → Reading α) (f : Header.Format) (fileSi
   let aux := fun (r : Header.Area × Option (Named α)) => r.2.any (fun v => !v.1)
   unless (sorted.zip sorted.tail).all (fun (a,b) => a.1.stop ≤ b.1.pos ||
     (definition && aux a && aux b && a.1.pos == b.1.pos)) do throw "overlapping version records"
-  return rows.filterMap Prod.snd
+  return project rows
+
+def layout {α : Type} (nameAt : Nat → Reading α) (f : Header.Format) (size pos len count : Nat) (definition : Bool) := do
+  if pos + len > size then throw "version section exceeds file"
+  records (·.filterMap Prod.snd) nameAt f pos len count definition
 
 def sites (f : Header.Format) (fileSize pos size count : Nat) (definition : Bool) :=
   layout (fun _ => pure ()) f fileSize pos size count definition
@@ -57,5 +60,45 @@ def wordQuery (f : Header.Format) (fileSize pos size count : Nat) (definition : 
 
 def words (b : ByteArray) (pos size count : Nat) (definition : Bool) : Except String (List (Bool × Nat × Nat)) :=
   (wordQuery (Header.format b) b.size pos size count definition).run.run b
+
+/-- Original file intervals of each active version record and selector. Relative
+    record offsets are traversed by the same grammar as the named reader. -/
+def runtimeAreas (src : ByteArray) (ps ss : Array Header.Entry) : E (List Header.Area) := do
+  let f := Header.format src
+  let pages := Header.pageSizes.filter (Header.compatible ps)
+  let mut held := []
+  for p in ps do
+    if p.kind != 2 then continue
+    let rows ← Dynamic.queryWords f (p.file.bytes src)
+    let values := fun k => rows.filterMap fun (t,v) => if k == t then some v else none
+    let one := fun k => Dynamic.Linkage.unique (values k) "missing or ambiguous runtime owner"
+    let atFile := fun va len => do
+      let (_,off) ← Dynamic.Linkage.mapped ps ⟨va,len⟩
+      unless off+len ≤ src.size && Dynamic.Linkage.visibleWith 4 ps pages off va len do throw "unavailable runtime field"
+      return off
+    let stopped : Header.Area := ⟨p.file.pos,2*f.width*rows.length⟩
+    unless (← atFile p.va stopped.len) == stopped.pos do throw "DYNAMIC backing differs"
+    let unused := if rows.getLast?.any (·.1 == 0) then f.width else 0
+    held := ⟨stopped.pos,stopped.len-unused⟩ :: held
+    for (ptr,num,defs) in [(0x6ffffffe,0x6fffffff,false),(0x6ffffffc,0x6ffffffd,true)] do
+      if (values ptr).isEmpty && (values num).isEmpty then continue
+      let va ← one ptr
+      let pos ← atFile va 1
+      let sites ← (records (·.map Prod.fst) (fun _ => pure ()) f pos (src.size-pos) (← one num) defs).run.run src
+      for a in sites do
+        unless (← atFile (va+a.pos-pos) a.len) == a.pos do throw "version record backing differs"
+      held := sites ++ held
+    for (ptr,num) in [(5,10),(0x6ffffeff,0x6ffffdfe),(0x6ffffff0,0)] do
+      if (values ptr).isEmpty then continue
+      let len ← if num != 0 then one num else do
+        let sym ← one 6
+        let s ← Dynamic.Linkage.unique (ss.toList.filter fun s => s.kind == 11 && s.va == sym) "missing symbol roster"
+        let stride ← one 11
+        unless stride == f.pick 16 24 && s.file.len % stride == 0 do throw "invalid symbol stride"
+        pure (2*(s.file.len/stride))
+      if len > 0 then
+        let va ← one ptr
+        held := Header.fileReaders ps [⟨va,len⟩] ++ held
+  return held
 
 end Editor.Versions

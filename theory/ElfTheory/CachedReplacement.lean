@@ -87,7 +87,10 @@ def remove? (src : ByteArray) (rule : Removal.Filter) : Option ByteArray := do
     if let .needed us := rule then
       let o ← Removal.original? src true
       if !o.lines.any (·.any us.contains) then return src
-    CacheEdit.invalidateWith? src (fun mid => filterSchedule? src mid rule) CacheEdit.residualErase? true
+    let original := CacheEdit.invalidateWith? src (fun mid => filterSchedule? src mid rule) CacheEdit.residualErase? true
+    match rule with
+    | .needed _ => original
+    | .paths => original <|> (pathErase (storage src) src).toOption
 
 abbrev removePaths? (src : ByteArray) := remove? src .paths
 
@@ -159,7 +162,7 @@ theorem remove_from (o : Removal.Original src true) (rule : Removal.Filter)
     rfl
   refine ⟨?_,CacheEdit.invalidateWith_notes joined,fun a m => OldStorage.emit_keeps src _ _ a frame m (bound a m),p.after,?_,?_⟩
   · cases rule with
-    | paths => simpa [remove?,read,Except.toOption] using joined
+    | paths => simp [remove?,read,Except.toOption,joined]
     | needed us =>
       change o.lines.any (·.any us.contains) = true at changes
       obtain ⟨xs,mem,n,inRow,wanted⟩ : ∃ xs ∈ o.lines, ∃ n ∈ xs, n ∈ us := by simpa using changes

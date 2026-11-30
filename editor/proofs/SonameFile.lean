@@ -61,7 +61,7 @@ abbrev Publishes (src out : ByteArray) (name : String) (original : Option ByteAr
 abbrev Named (src name : ByteArray) := soname src = .ok (some name) ∧ soname src true = .ok (some name)
 
 def AfterPath (mid out : ByteArray) (removing : Bool) : Prop := if removing then ∃ ns, pathNames? mid = .ok (some ns) ∧
-  ResolutionCache.edit mid (fun _ => pure true) (remove · true []) = .ok out else mid = out
+  ResolutionCache.removePaths mid = .ok out else mid = out
 
 private theorem confirm {src name} (seen : Named src name) : confirmSoname src name = .ok () := by
   simp [confirmSoname,seen.1,seen.2,require,bind,Except.bind,pure,Except.pure]

@@ -74,19 +74,13 @@ theorem invalidateWith_notes {schedule : (mid : ByteArray) → Option (RetainedS
 /-- The elected residual fixes each surviving PT_NOTE width. On the prefix domain,
     retaining both origins and shortening the nominal and memory bounds realizes it. -/
 def residualFor? (o : Removal.Original src) (typed : Bool) : Option (Writes × List Area) := do
-  let (ws,held) ← erase? src
   let b ← OccurrenceErase.observe? src
-  let areas ← Removal.subscribers? src o.root o.rows (targets ws)
-  let areas := if typed then areas ++ (o.requirements o.rows).run.spans src ++
-    (o.query Removal.associations o.rows).run.spans src else areas
-  let named := b.named.file
-  let ws := ws.map fun (pos,raw) =>
-    if pos != named.pos || raw.size != named.len then (pos,raw) else
-    let kept := areas.foldl (init := raw) fun bytes a =>
-      let ⟨lo,hi⟩ := Std.Rco.HasRcoIntersection.intersection (pos...named.stop) (a.pos...a.stop)
-      if lo < hi then src.copySlice lo bytes (lo-pos) (hi-lo) else bytes
-    (pos,kept)
-  if ResolutionNote.state (View.schedule src ws) = OccurrenceErase.residual b.meaning then return (ws,held)
+  let keep := fun _ _ sites => do
+    let some areas := Removal.subscribers? src o.root o.rows sites | throw "unavailable original subscribers"
+    return if typed then areas ++ (o.requirements o.rows).run.spans src ++
+      (o.query Removal.associations o.rows).run.spans src else areas
+  let (ws,_) ← (ResolutionNote.erasure keep src true).toOption
+  if ResolutionNote.state (View.schedule src ws) = OccurrenceErase.residual b.meaning then return (ws,[])
   let f := format src
   let widths ← b.programs.mapM fun (p,r,pages) => do
     let rs := pages.map (Option.map Prod.snd)
@@ -99,7 +93,7 @@ def residualFor? (o : Removal.Original src) (typed : Bool) : Option (Writes × L
   let widths := widths.flatten
   let foreign := (b.sectionTable.2.toList.filter (fun s => s.kind != 8 && s.base != b.named.base)).map (·.file)
   guard (preserves src foreign widths)
-  return (ws ++ widths,held)
+  return (ws ++ widths,[])
 
 def residualErase? (src : ByteArray) := do residualFor? (← Removal.original? src) false
 

@@ -71,6 +71,9 @@ theorem publish_same {src descriptor : ByteArray} (pageSize : Option Nat)
   simp only [publish,checked,Dynamic.witness_ok h,bind,Except.bind,↓reduceDIte,pure,Except.pure]
   rfl
 
+abbrev pathDrop (src : ByteArray) :=
+  pathErase (fun ps ss _ => Prod.snd <$> storage src ps ss) src
+
 def drop (src : ByteArray) : E ByteArray :=
   Prod.fst <$> eraseWith (fun ps ss _ => Prod.snd <$> storage src ps ss) src
 

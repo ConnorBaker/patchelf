@@ -237,6 +237,15 @@ def Named.readPath (pool : ByteArray) := Named.electPath (queryName pool) ByteAr
 def Named.pathOccurrence (rows : List WordRow) : Option (Nat × Nat) :=
   Named.electPath (m := Id) some none (rows.zipIdx.map fun (r,i) => (r.1,(i,r.1)))
 
+/-- A tag needs no string lookup. Elect each present directory independently. -/
+def pathsAbsent (src : ByteArray) : E Bool := do
+  let ((_,ps),(_,ss)) ← Header.readDirectory src
+  let named ← (← Section.inSections src ss).lookup? ".dynamic".toUTF8
+  let dirs := (named.toList ++ ss.toList.filter (·.kind == 6) ++ ps.toList.filter (·.kind == 2)).map (·.file)
+  if dirs.isEmpty then return false
+  dirs.eraseDups.allM fun a => do
+    return (Named.pathOccurrence (← queryWords (Header.format src) (a.bytes src))).isNone
+
 def Named.withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E α) : E (Option α) :=
   withNamedInput src (some none) fun dyn str pool => do
     let path ← Named.readPath pool (← queryWords (Header.format src) (dyn.file.bytes src))
