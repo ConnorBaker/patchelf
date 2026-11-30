@@ -113,7 +113,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
           if req.printSoname then
             if let some name := old.filter (!·.isEmpty) then (← IO.getStdout).write (name.push 10)
           if let some name := req.soname then
-            b ← step "SONAME" false (ElfTheory.Addition.setSoname? · name) src
+            b ← step "SONAME" false (ElfTheory.FirstPath.named? · name .soname) src
         else discard <| IO.ofExcept (Editor.Section.scope src)
       if readsPath then
         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then

@@ -6,6 +6,7 @@ import Editor.SectionSymbols
 
 namespace ElfTheory.FirstPath
 open Editor Editor.Header
+open FirstPathSource (Role)
 
 deriving instance DecidableEq for Area, Entry
 
@@ -22,9 +23,16 @@ def labelDirectory (size : Nat) : Acquisition.Reading (List ByteArray) := do
   let bytes ← Acquisition.fetch a
   liftExcept (decoded (ss.toList.map (·.nameIndex)) bytes)
 
+/-- A new library alias changes its own SONAME. The selected program has no interpreter
+    registration, and each existing search-path reader must already decode on the original. -/
+def libraryGrant (o : Removal.Original src true) (table : Entry) :=
+  (o.root.f.read src 16 2).toOption == some 3 && o.root.programs.all (·.kind != 3) &&
+  o.tables == List.replicate 3 (table.file.bytes src) &&
+  [15,29].all fun k => (Removal.roleNames k o.tables o.rows).isSome
+
 /-- A new spelling and one new occurrence in the original DYNAMIC table. The chosen
     LOAD supplies the virtual address of the retained pool and its appended name. -/
-structure Plan (src name : ByteArray) where
+structure Plan (src name : ByteArray) (role := Role.path) where
   original : Removal.Original src true
   pool : Entry
   labels : Entry
@@ -39,8 +47,9 @@ structure Plan (src name : ByteArray) where
   term : Nat
   metadata : Writes
   held : List Area
+  granted : role = Role.soname → libraryGrant original pool = true
 
-theorem Plan.last_offset (p : Plan src name) (row : Entry)
+theorem Plan.last_offset (p : Plan src name role) (row : Entry)
     (inside : row ∈ p.original.root.sections.toList.drop 1) (kept : row.base ≠ p.pool.base) :
     row.file.pos ≤ p.tail.file.pos := by
   let xs := ((p.original.root.sections.toList.drop 1).filter (·.base != p.pool.base)).reverse
@@ -49,45 +58,45 @@ theorem Plan.last_offset (p : Plan src name) (row : Entry)
   have h := List.le_apply_get_maxOn?_of_mem (f := fun r : Entry => r.file.pos) mem
   simpa only [elected,Option.get_some] using h
 
-abbrev Plan.va (p : Plan src name) := p.loc.va
-abbrev Plan.programs (p : Plan src name) := p.loc.programs
+abbrev Plan.va (p : Plan src name role) := p.loc.va
+abbrev Plan.programs (p : Plan src name role) := p.loc.programs
 
-def Plan.payload (p : Plan src name) := p.pool.file.bytes src ++ name.push 0
+def Plan.payload (p : Plan src name role) := p.pool.file.bytes src ++ name.push 0
 
-def Plan.tailArea (p : Plan src name) : Area := ⟨max (p.pos+p.payload.size) p.tail.file.pos,p.tail.file.len⟩
+def Plan.tailArea (p : Plan src name role) : Area := ⟨max (p.pos+p.payload.size) p.tail.file.pos,p.tail.file.len⟩
 
-def Plan.labelArea (p : Plan src name) :=
+def Plan.labelArea (p : Plan src name role) :=
   if p.labels = p.pool then ⟨p.pos,p.payload.size⟩ else if p.tail = p.labels then p.tailArea else p.labels.file
 
-def Plan.sections (p : Plan src name) := p.original.root.sections.map fun s =>
+def Plan.sections (p : Plan src name role) := p.original.root.sections.map fun s =>
   if s.base == p.pool.base then {s with file := ⟨p.pos,p.payload.size⟩, va := p.va, extent := p.payload.size}
   else if s.base == p.tail.base then {s with file := p.tailArea} else s
 
-def Plan.tailData (p : Plan src name) :=
+def Plan.tailData (p : Plan src name role) :=
   if p.pos+p.payload.size ≤ p.tail.file.pos then ByteArray.empty else p.tail.file.bytes src
 
-theorem Plan.ordered (p : Plan src name) (s : Entry) (inside : s ∈ p.original.root.sections.toList.drop 1)
+theorem Plan.ordered (p : Plan src name role) (s : Entry) (inside : s ∈ p.original.root.sections.toList.drop 1)
     (other : s.base ≠ p.pool.base) : max (p.pos+p.payload.size) s.file.pos ≤ p.tailArea.pos :=
   by
     change max _ _ ≤ max _ _
     have := p.last_offset s inside other
     omega
 
-def Plan.appended (p : Plan src name) :=
+def Plan.appended (p : Plan src name role) :=
   (ByteArray.mk (Array.replicate (p.pos-src.size) (0 : UInt8)) ++ p.payload) ++ p.tailData
 
-def Plan.after (p : Plan src name) :=
-  FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len ++ [(0,p.term)]
+def Plan.after (p : Plan src name role) :=
+  FirstPathSource.active p.original.rows p.va p.payload.size p.pool.file.len role ++ [(0,p.term)]
 
-def Plan.raw (p : Plan src name) :=
+def Plan.raw (p : Plan src name role) :=
   DynamicRows.write p.original.root.f (p.original.root.named.file.bytes src) p.after
 
-abbrev Plan.installAt (p : Plan src name) := min src.size p.pos
+abbrev Plan.installAt (p : Plan src name role) := min src.size p.pos
 
-def Plan.writes (p : Plan src name) :=
+def Plan.writes (p : Plan src name role) :=
   p.metadata ++ [(p.installAt,p.appended),(p.original.root.named.file.pos,p.raw)]
 
-def Plan.output (p : Plan src name) := emit src p.writes
+def Plan.output (p : Plan src name role) := emit src p.writes
 
 /-- The file mapper tests the interval between its first and last LOADs.
     After dlclose, pages beyond its original reservation can remain mapped. -/
@@ -107,18 +116,18 @@ def preservesMap (old more : Array Entry) (q : Nat) :=
   (sharedMap? old q).all fun (admitted,left) => (sharedMap? more q).any fun (ok,remains) =>
     (!admitted || ok) && (remains.len == 0 || left.covers remains)
 
-def Plan.sharedObject (p : Plan src name) :=
+def Plan.sharedObject (p : Plan src name role) :=
   let o := p.original
   (o.root.f.read src 16 2).toOption == some 3 &&
     (NeededRead.values o.rows 0x6ffffffb).getLastD 0 &&& 0x08000000 == 0
 
-def Plan.libraryPages (p : Plan src name) :=
+def Plan.libraryPages (p : Plan src name role) :=
   !p.sharedObject || pageSizes.all (preservesMap p.original.root.programs p.programs)
 
-def Plan.permitted (p : Plan src name) :=
+def Plan.permitted (p : Plan src name role) :=
   p.libraryPages && (p.held.all (·.stop ≤ src.size) && preserves src p.held p.writes)
 
-theorem Plan.retains (p : Plan src name) (paid : p.permitted) (mem : a ∈ p.held) :
+theorem Plan.retains (p : Plan src name role) (paid : p.permitted) (mem : a ∈ p.held) :
     a.bytes p.output = a.bytes src := by
   obtain ⟨bounds,allowed⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp paid).2
   exact OldStorage.emit_keeps _ _ _ _ allowed mem (of_decide_eq_true <| List.all_eq_true.mp bounds _ mem)
@@ -152,7 +161,7 @@ private def held? (src : ByteArray) (o : Removal.Original src true) (ps : Array 
     section symbols together, charging the original readers for all the writes. -/
 def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
     {idx pos : Nat} (loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1))
-    (extra : List Area) : Option (Plan src name) := do
+    (extra : List Area) (role := Role.path) : Option (Plan src name role) := do
   let va := loc.va
   let g := o.root
   let f := g.f
@@ -177,7 +186,8 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   guard (preserves src [tail.file] syms)
   let head := loc.writes ++ fields ++ [f.putWord tail.base (f.rowOffset false) (max (pos+width) tail.file.pos)]
   let writes := head ++ syms
-  let p : Plan src name := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[]⟩
+  let some grant := (if h : role = Role.soname → libraryGrant o pool = true then some (PLift.up h) else none) | none
+  let p : Plan src name role := ⟨o,pool,labels,elected,names,named,tail,last,idx,pos,loc,term,writes,[],grant.down⟩
   let targets := regions writes ++ [g.named.file,⟨p.installAt,pos-src.size+width+(if pos+width ≤ tail.file.pos then 0 else tail.file.len)⟩]
   let mips := g.machine == 8
   let held ← held? src o loc.programs targets extra
@@ -192,9 +202,9 @@ def bind? (src name : ByteArray) (o : Removal.Original src true) (pool : Entry)
   return p
 
 /-- Every original pathname reader must have been absent before assigning the stop. -/
-def original? (src name : ByteArray) := do
+def original? (src name : ByteArray) (role := Role.path) := do
   let o ← Removal.original? src true
-  guard (!name.isEmpty && !name.data.contains 0 && o.rows.all (fun r => r.1 != 15 && r.1 != 29))
+  guard (!name.isEmpty && !name.data.contains 0 && o.rows.all (fun r => r.1 != role.tag && (role != Role.path || r.1 != 15)))
   let views ← (ResolutionNote.inspect src).toOption
   guard (views.named.isNone && views.runtime.isEmpty)
   let pool ← pool? o
@@ -203,7 +213,7 @@ def original? (src name : ByteArray) := do
 
 /-- The old DYNAMIC root, all three enlarged tables, ordered dependencies, new
     RUNPATH and NOTE payloads are observations of the newly interpreted file. -/
-def Plan.Matches (p : Plan src name) (f : Removal.Original p.output true) : Prop :=
+def Plan.Matches (p : Plan src name role) (f : Removal.Original p.output true) : Prop :=
   f.root.programs = p.programs ∧
   ((labelDirectory p.output.size).run.run p.output).toOption = some p.names ∧
   f.root.sections = p.sections ∧ p.tailArea.bytes p.output = p.tail.file.bytes src ∧
@@ -211,18 +221,34 @@ def Plan.Matches (p : Plan src name) (f : Removal.Original p.output true) : Prop
   f.root.named.file.len = p.original.root.named.file.len ∧
   f.root.runtime.va = p.original.root.runtime.va ∧ f.rows = p.after ∧
   f.tables = [p.payload,p.payload,p.payload] ∧ f.lines = p.original.lines ∧
-  Removal.roleNames 29 f.tables f.rows = some [[name],[name],[name]] ∧
+  Removal.roleNames role.tag f.tables f.rows = some [[name],[name],[name]] ∧
   ResolutionNote.state p.output = ResolutionNote.state src
 
-instance (p : Plan src name) (f : Removal.Original p.output true) : Decidable (p.Matches f) := by
+instance (p : Plan src name role) (f : Removal.Original p.output true) : Decidable (p.Matches f) := by
   letI : Decidable (ResolutionNote.state p.output = ResolutionNote.state src) := inferInstance
   unfold Plan.Matches
   repeat' refine @instDecidableAnd _ _ ?_ ?_
   all_goals infer_instance
 
-def Plan.Published (p : Plan src name) := ∃ f : Removal.Original p.output true, p.Matches f
+def Plan.Published (p : Plan src name role) := ∃ f : Removal.Original p.output true, p.Matches f
 
-theorem Plan.published_mapper (p : Plan src name) (paid : p.permitted) (result : p.Published)
+theorem Plan.preserved_search (p : Plan src name Role.soname) (published : p.Published)
+    (k : Nat) (member : k = 15 ∨ k = 29) :
+    ∃ f : Removal.Original p.output true, Removal.original? p.output true = some f ∧
+      ∃ lines, Removal.roleNames k p.original.tables p.original.rows = some lines ∧
+        Removal.roleNames k f.tables f.rows = some lines := by
+  obtain ⟨f,m⟩ := published
+  obtain ⟨_,_,_,_,_,_,_,rows,tables,_,_,_⟩ := m
+  have original := p.granted rfl
+  simp only [libraryGrant,Bool.and_eq_true_iff,beq_iff_eq,List.all_eq_true] at original
+  obtain ⟨lines,before⟩ := Option.isSome_iff_exists.mp (original.2 k (by simpa using member))
+  refine ⟨f,f.selected,lines,before,?_⟩
+  rw [rows,tables]
+  rw [original.1.2] at before
+  exact FirstPathSource.retained p.original.scan before (by rcases member with rfl | rfl <;> decide)
+    p.va p.payload.size p.pool.file.len p.term (name.push 0)
+
+theorem Plan.published_mapper (p : Plan src name role) (paid : p.permitted) (result : p.Published)
     (library : p.sharedObject) (world : q ∈ pageSizes) :
     ∃ f : Removal.Original p.output true, Removal.original? p.output true = some f ∧
       preservesMap p.original.root.programs f.root.programs q := by
@@ -231,7 +257,7 @@ theorem Plan.published_mapper (p : Plan src name) (paid : p.permitted) (result :
   simp only [Plan.libraryPages,library,Bool.not_true,Bool.false_or] at maps
   exact ⟨f,f.selected,by rw [h.1]; exact List.all_eq_true.mp maps q world⟩
 
-abbrev Result (src name : ByteArray) := {p : Plan src name // p.permitted ∧ p.Published}
+abbrev Result (src name : ByteArray) (role := Role.path) := {p : Plan src name role // p.permitted ∧ p.Published}
 
 private def gap? (src : ByteArray) (o : Removal.Original src true) (pool : Entry) (width idx : Nat) (extra : List Area) : Option Nat := do
   let g := o.root
@@ -279,43 +305,43 @@ def position? (o : Removal.Original src true) (pool : Entry) (size idx : Nat)
   return atIndex (← (0...((src.size+2*g.pages.foldl max 0-floor)/align)).iter.find? accept)
 
 def candidate? (o : Removal.Original src true) (pool : Entry) (name : ByteArray)
-    (extra : List Area) (idx : Nat) (inFile := false) : Option (Result src name) := do
+    (extra : List Area) (idx : Nat) (inFile := false) (role := Role.path) : Option (Result src name role) := do
   let pos ← position? o pool (pool.file.len+name.size+1) idx extra inFile
   let loc ← ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1)
-  let p ← bind? src name o pool loc extra
+  let p ← bind? src name o pool loc extra role
   if paid : p.permitted then
     let f ← Removal.original? p.output true
     if fresh : p.Matches f then return ⟨p,paid,f,fresh⟩ else none
   else none
 
-private def findAt? (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (extra : List Area) (inFile : Bool) :=
-  (List.range o.root.programs.size).findSome? fun i => candidate? o pool name extra i inFile
+private def findAt? (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (extra : List Area) (inFile : Bool) (role := Role.path) :=
+  (List.range o.root.programs.size).findSome? fun i => candidate? o pool name extra i inFile role
 
-private def attempts (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (extra : List Area) :=
-  findAt? o pool name extra false <|> findAt? o pool name extra true
+private def attempts (o : Removal.Original src true) (pool : Entry) (name : ByteArray) (extra : List Area) (role := Role.path) :=
+  findAt? o pool name extra false role <|> findAt? o pool name extra true role
 
 theorem candidate_from {src name : ByteArray} {o : Removal.Original src true} {pool : Entry}
-    {idx pos : Nat} {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
+    {idx pos : Nat} {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name role}
     (start : position? o pool (pool.file.len+name.size+1) idx extra inFile = some pos)
     (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
-    (bound : bind? src name o pool loc extra = some p)
+    (bound : bind? src name o pool loc extra role = some p)
     (paid : p.permitted) (published : p.Published) :
-    (candidate? o pool name extra idx inFile).isSome := by
+    (candidate? o pool name extra idx inFile role).isSome := by
   obtain ⟨f, fresh⟩ := published
   simp [candidate?,start,geometry,bound,paid,f.selected,fresh]
 
 /-- Try the first qualified supply after the resident path choices have refused. -/
-def choose? (src name : ByteArray) (extra : List Area := []) : Option (Plan src name) := do
-  let (o,pool) ← original? src name
-  let selected ← attempts o pool name extra
+def choose? (src name : ByteArray) (extra : List Area := []) (role := Role.path) : Option (Plan src name role) := do
+  let (o,pool) ← original? src name role
+  let selected ← attempts o pool name extra role
   return selected.val
 
-theorem choose_publishes (ok : choose? src name extra = some p) : p.permitted ∧ p.Published := by
-  cases inp : original? src name with
+theorem choose_publishes (ok : choose? src name extra role = some p) : p.permitted ∧ p.Published := by
+  cases inp : original? src name role with
   | none => simp [choose?,inp] at ok
   | some pair =>
     obtain ⟨o,pool⟩ := pair
-    cases found : attempts o pool name extra with
+    cases found : attempts o pool name extra role with
     | none => simp [choose?,inp,found] at ok
     | some r => simp [choose?,inp,found] at ok; exact ok ▸ r.property
 
@@ -395,23 +421,36 @@ def alternatePath? (src name : ByteArray) (force : Bool) : Option {out // Versio
       o,joined,fixed,rfl,original,fun a h => OldStorage.emit_keeps _ _ _ _ paid.2.1 h (paid.1 a h)⟩
   else none
 
+def earlier (src name : ByteArray) (role : Role) (force := false) :=
+  match role with | .soname => Addition.setSoname? src name | .path => Addition.setPath? src name force
+
+def named? (src name : ByteArray) (role : Role) (force := false) :=
+  earlier src name role force <|> (if force then none else (choose? src name [] role).map Plan.output)
+
 def set? (src name : ByteArray) (force := false) :=
-  Addition.setPath? src name force <|> (if force then none else (choose? src name).map Plan.output) <|> (alternatePath? src name force).map Subtype.val
+  named? src name .path force <|> (alternatePath? src name force).map Subtype.val
+
+theorem named_from {o : Removal.Original src true} {pool : Entry}
+    (original : original? src name role = some (o,pool)) (member : idx < o.root.programs.size)
+    (admitted : (candidate? o pool name [] idx inFile role).isSome) (priorMiss : earlier src name role = none) :
+    ∃ p : Plan src name role, named? src name role = some p.output ∧ p.permitted ∧ p.Published := by
+  have selected : (findAt? o pool name [] inFile role).isSome :=
+    List.findSome?_isSome_iff.mpr ⟨idx,List.mem_range.mpr member,admitted⟩
+  have found : (attempts o pool name [] role).isSome := by
+    cases h : findAt? o pool name [] false role with
+    | some r => simp [attempts,h]
+    | none => cases inFile <;> simp_all [attempts]
+  obtain ⟨r,hr⟩ := Option.isSome_iff_exists.mp found
+  exact ⟨r.val, by simp [named?,priorMiss,choose?,original,hr], r.property⟩
 
 theorem set_from {o : Removal.Original src true} {pool : Entry}
     (original : original? src name = some (o,pool)) (member : idx < o.root.programs.size)
     (admitted : (candidate? o pool name [] idx inFile).isSome) (priorMiss : Addition.setPath? src name false = none) :
     ∃ p : Plan src name, set? src name false = some p.output ∧ p.permitted ∧ p.Published := by
-  have selected : (findAt? o pool name [] inFile).isSome :=
-    List.findSome?_isSome_iff.mpr ⟨idx,List.mem_range.mpr member,admitted⟩
-  have found : (attempts o pool name []).isSome := by
-    cases h : findAt? o pool name [] false with
-    | some r => simp [attempts,h]
-    | none => cases inFile <;> simp_all [attempts]
-  obtain ⟨r,hr⟩ := Option.isSome_iff_exists.mp found
-  exact ⟨r.val, by simp [set?,priorMiss,choose?,original,hr], r.property⟩
+  obtain ⟨p,chosen,licensed⟩ := named_from original member admitted priorMiss
+  exact ⟨p,by simp [set?,chosen],licensed⟩
 
 theorem prior (ok : Addition.setPath? src name force = some b) :
-    set? src name force = some b := by simp [set?,ok]
+    set? src name force = some b := by simp [set?,named?,earlier,ok]
 
 end ElfTheory.FirstPath

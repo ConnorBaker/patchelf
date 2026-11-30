@@ -5,23 +5,23 @@ import Std.Data.Iterators.Lemmas.Producers.Range
 namespace ElfTheory.FirstPath
 open Editor Editor.Header Acquisition
 
-private abbrev stage (p : Plan src name) := emit src (p.metadata ++ [(p.installAt,p.appended)])
-private abbrev extent (p : Plan src name) := max src.size (p.installAt+p.appended.size)
-private abbrev table (p : Plan src name) := p.original.root.named.file
-private abbrev poolAt (p : Plan src name) : Area := ⟨p.pos,p.payload.size⟩
-private abbrev lastWrites (p : Plan src name) : Writes := [(table p |>.pos,p.raw)]
-private abbrev directory (p : Plan src name) := (Removal.roots (extent p) true).run
-private abbrev mapping (p : Plan src name) (g : Removal.Roots) :=
+private abbrev stage (p : Plan src name role) := emit src (p.metadata ++ [(p.installAt,p.appended)])
+private abbrev extent (p : Plan src name role) := max src.size (p.installAt+p.appended.size)
+private abbrev table (p : Plan src name role) := p.original.root.named.file
+private abbrev poolAt (p : Plan src name role) : Area := ⟨p.pos,p.payload.size⟩
+private abbrev lastWrites (p : Plan src name role) : Writes := [(table p |>.pos,p.raw)]
+private abbrev directory (p : Plan src name role) := (Removal.roots (extent p) true).run
+private abbrev mapping (p : Plan src name role) (g : Removal.Roots) :=
   (NeededRead.mapped g.programs p.va p.payload.size g.pages).run
-private abbrev notes (p : Plan src name) := ResolutionNote.noteState (extent p)
-private abbrev sectionDir (p : Plan src name) := (ResolutionNote.sectionDirectory (extent p)).run
+private abbrev notes (p : Plan src name role) := ResolutionNote.noteState (extent p)
+private abbrev sectionDir (p : Plan src name role) := (ResolutionNote.sectionDirectory (extent p)).run
 private def labelRoots (r : ByteArray × Array Entry × Area) := (r.2.2,r.2.1.toList.map (·.nameIndex))
-private def frame (p : Plan src name) (g : Removal.Roots) := (directory p).spans (stage p) ++
+private def frame (p : Plan src name role) (g : Removal.Roots) := (directory p).spans (stage p) ++
   (mapping p g).spans (stage p) ++ (notes p).spans (stage p) ++ (sectionDir p).spans (stage p)
 
 /-- Check the original resources and changed directories before installing the
     DYNAMIC row. The bounds license the exact reader spans. -/
-def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
+def Plan.capacity (p : Plan src name role) (g : Removal.Roots) :=
   let o := p.original
   let a := table p
   let f := o.root.f
@@ -34,7 +34,7 @@ def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
     o.rows.length < (a.bytes src).size/(2*f.width) ∧
     (Dynamic.Named.cellAt f (a.bytes src) o.rows.length).toOption = some (0,p.term) ∧
     p.va < 256^f.width ∧ p.payload.size < 256^f.width ∧ p.pool.file.len < 256^f.width ∧
-    o.tables = [old,old,old] ∧ NeededRead.values o.rows 29 = [] ∧
+    o.tables = [old,old,old] ∧ NeededRead.values o.rows role.tag = [] ∧
     NeededRead.values o.rows 5 = [p.pool.va] ∧ NeededRead.values o.rows 10 = [p.pool.file.len] ∧
     g.programs = p.programs ∧ g.sections = p.sections ∧
     g.f.wide = f.wide ∧ g.f.big = f.big ∧ g.named.file = a ∧
@@ -44,7 +44,7 @@ def Plan.capacity (p : Plan src name) (g : Removal.Roots) :=
     (notes p).run (stage p) = ResolutionNote.state src ∧
     (frame p g).all (·.stop ≤ (stage p).size) ∧ preserves (stage p) (frame p g) (lastWrites p)
 
-instance (p : Plan src name) (g : Removal.Roots) : Decidable (p.capacity g) := by
+instance (p : Plan src name role) (g : Removal.Roots) : Decidable (p.capacity g) := by
   unfold Plan.capacity
   dsimp only
   repeat' refine @instDecidableAnd _ _ ?_ ?_
@@ -56,7 +56,7 @@ private theorem ok_of_some {r : Except String α} (h : r.toOption = some x) : r 
 private theorem format_eq {a b : Format} (x : a.wide = b.wide) (y : a.big = b.big) : a = b := by
   cases a; cases b; simp_all
 
-private theorem appended_parts (p : Plan src name)
+private theorem appended_parts (p : Plan src name role)
     (full : (p.tail.file.bytes src).size = p.tail.file.len)
     (kept : p.pos+p.payload.size ≤ p.tail.file.pos → p.tail.file.bytes out = p.tail.file.bytes src)
     (installed : (Area.mk p.installAt p.appended.size).bytes out = p.appended) :
@@ -120,7 +120,7 @@ private theorem labelDirectory_read {file : ByteArray} {size : Nat}
 /-- Read the physical scalar serialization, appended spelling, section-linked
     pools and mapped pool from the actual output. The directory and NOTE reads
     are acquired after installing the transported sections and before replacing DYNAMIC. -/
-theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
+theorem Plan.from_original (p : Plan src name role) (g : Removal.Roots)
     (dir : (directory p).run (stage p) = .ok g) (available : p.capacity g) : p.Published := by
   obtain ⟨clean,dynRoom,poolRoom,tailRoom,holdTail,holdLabels,oldNames,forward,metabound,spare,next,vaBound,sizeBound,indexBound,
     oldTables,absent,oneVa,oneLen,programs,tailRoot,wide,big,tableSame,runtime,strings,linked,
@@ -129,7 +129,7 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
   have eqFmt := format_eq wide big
   have srcSize (r : Area) (h : r.stop ≤ src.size) : (r.bytes src).size = r.len := by
     unfold Area.stop at h; simp [Area.bytes,Area.stop,ByteArray.size_extract,Nat.min_eq_left h]
-  have ⟨width,scan⟩ := FirstPathSource.row_bytes p.original.scan spare (ok_of_some next) ⟨vaBound,sizeBound,indexBound⟩
+  have ⟨width,scan⟩ := FirstPathSource.row_bytes p.original.scan spare (ok_of_some next) ⟨vaBound,sizeBound,indexBound⟩ role
   change p.raw.size = ((table p).bytes src).size at width
   change DynamicRows.scan p.original.root.f p.raw = .ok p.after at scan
   rw [srcSize _ dynRoom] at width
@@ -167,11 +167,11 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
         rw [ite_eq_right moved,show p.labels.file.bytes p.output = p.labels.file.bytes src from
           OldStorage.emit_keeps _ _ _ _ licensed (by simp) room]
         exact oldNames
-  have routes := FirstPathSource.pools (g:=g) p.original.rows shape p.pool.file.len p.term oneVa oneLen
+  have routes := FirstPathSource.pools (role:=role) (g:=g) p.original.rows shape p.pool.file.len p.term oneVa oneLen
     strings linked (a:=poolAt p)
     (((mapping p g).locality (stage p) p.output (fun a h => keeps a (by simp [frame,h]))).trans (ok_of_some mapped)) rfl pay
   have oldWidth := srcSize _ poolRoom
-  have ⟨lines,newPath⟩ := FirstPathSource.names p.original.scan (oldTables ▸ p.original.nameRead) absent clean p.va p.payload.size p.term
+  have ⟨lines,newPath⟩ := FirstPathSource.names (role:=role) p.original.scan (oldTables ▸ p.original.nameRead) absent clean p.va p.payload.size p.term
   rw [oldWidth] at lines newPath
   have root : (Removal.roots p.output.size true).run.run p.output = .ok g := by
     rw [show p.output.size = extent p from outSize]
@@ -184,7 +184,7 @@ theorem Plan.from_original (p : Plan src name) (g : Removal.Roots)
     programs,labelRead,tailRoot,tailBytes,congrArg Area.pos tableSame,congrArg Area.len tableSame,runtime,rfl,rfl,rfl,newPath,note⟩
 
 /-- Executable original-source qualification. Reading the final file is a consequence. -/
-def Plan.certificate? (p : Plan src name) : Option {_u : Unit // p.Published} := do
+def Plan.certificate? (p : Plan src name role) : Option {_u : Unit // p.Published} := do
   let ⟨g,dir⟩ ← ((directory p).run (stage p)).toOption.attach
   if available : p.capacity g then return ⟨(),p.from_original g (ok_of_some dir) available⟩ else none
 
@@ -209,6 +209,18 @@ theorem position_from_resources (o : Removal.Original src true) (pool p : Entry)
 
 /-- A source-certified LOAD guarantees the ordinary setter publishes. An earlier
     admissible LOAD may supply another representation of the same readings. -/
+theorem named_from_original {o : Removal.Original src true} {pool : Entry}
+    {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name role}
+    (original : original? src name role = some (o,pool)) (inside : idx < o.root.programs.size)
+    (start : position? o pool (pool.file.len+name.size+1) idx [] inFile = some pos)
+    (geometry : ExtendedLoad.offer? src o.root.programs idx pos (pool.file.len+name.size+1) = some loc)
+    (bound : bind? src name o pool loc [] role = some p)
+    (paid : p.permitted) (source : p.certificate?.isSome)
+    (priorMiss : earlier src name role = none) :
+    ∃ q : Plan src name role, named? src name role = some q.output ∧ q.permitted ∧ q.Published := by
+  obtain ⟨s,_⟩ := Option.isSome_iff_exists.mp source
+  exact named_from original inside (candidate_from start geometry bound paid s.property) priorMiss
+
 theorem set_from_original {o : Removal.Original src true} {pool : Entry}
     {loc : ExtendedLoad.Offer src o.root.programs idx pos (pool.file.len+name.size+1)} {p : Plan src name}
     (original : original? src name = some (o,pool)) (inside : idx < o.root.programs.size)
@@ -218,12 +230,12 @@ theorem set_from_original {o : Removal.Original src true} {pool : Entry}
     (paid : p.permitted) (source : p.certificate?.isSome)
     (priorMiss : Addition.setPath? src name false = none) :
     ∃ q : Plan src name, set? src name false = some q.output ∧ q.permitted ∧ q.Published := by
-  obtain ⟨s,_⟩ := Option.isSome_iff_exists.mp source
-  exact set_from original inside (candidate_from start geometry bound paid s.property) priorMiss
+  obtain ⟨p,chosen,licensed⟩ := named_from_original original inside start geometry bound paid source priorMiss
+  exact ⟨p,by simp [set?,chosen],licensed⟩
 
 /-- The selected extension preserves each originally backed virtual subread,
     including the flags. A placement never needs to project that page again. -/
-theorem Plan.page_read (p : Plan src name) {q lo hi flags pos : Nat}
+theorem Plan.page_read (p : Plan src name role) {q lo hi flags pos : Nat}
     (read : filePage? p.original.root.programs q lo hi = some (flags,pos)) :
     filePage? p.programs q lo hi = some (flags,pos) := by
   cases owner : pageOwner p.original.root.programs q lo with
@@ -236,7 +248,7 @@ theorem Plan.page_read (p : Plan src name) {q lo hi flags pos : Nat}
 
 /-- The ordinary reader of the published file sees the same backing, permissions
     and bytes for every original piece covered by an enrolled receipt. -/
-theorem Plan.published_read (p : Plan src name) (paid : p.permitted) (pub : p.Published)
+theorem Plan.published_read (p : Plan src name role) (paid : p.permitted) (pub : p.Published)
     (enroll : LoadMapping.originalFiles? src p.original.root.programs pages areas mask = some fs)
     (mem : (q,lo,hi) ∈ LoadMapping.pieces pages areas) (held : fs ⊆ p.held) :
     ∃ f : Removal.Original p.output true, Removal.original? p.output true = some f ∧
