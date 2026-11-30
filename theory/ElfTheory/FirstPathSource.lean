@@ -74,11 +74,6 @@ theorem names {rows : List Removal.Row} {pool name : ByteArray} {lines : List (L
     have same := Removal.mapM_image (op:=id) ns (fun _ _ _ h => Indirect.spelling_retained (name.push 0) h)
     simp_all [Removal.names,Removal.roleNames]
 
-private theorem metadata (rs : List Removal.Row) (k : Nat) (hk : k = 5 ∨ k = 10) :
-    NeededRead.values (Removal.key rs) k = NeededRead.values rs k := by
-  rcases hk with rfl | rfl <;> simp only [Removal.key,NeededRead.values,List.filterMap_filter] <;>
-    congr 1 <;> funext ⟨t,v⟩ <;> by_cases h : t = 5 <;> by_cases j : t = 10 <;> simp [h,j]
-
 export Acquisition (reading_bind)
 
 /-- Once the three directory routes select the supplied area, the actual bounded
@@ -98,7 +93,7 @@ theorem pools {g : Removal.Roots} {file name pool : ByteArray} {a : Header.Area}
   rw [oneVa] at pointer
   rw [oneLen] at length
   simp [rebind] at pointer length
-  simp only [Removal.pools,metadata _ _ (Or.inl rfl),metadata _ _ (Or.inr rfl),pointer,length,named,linked]
+  simp only [Removal.pools,Removal.key,pointer,length,named,linked]
   let take (r : Header.Area) : Acquisition.Reading ByteArray := do
     let b ← Acquisition.fetch r
     unless b.size == r.len && r.len > 0 && b[r.len-1]? == some 0 do throw "invalid bounded string table"

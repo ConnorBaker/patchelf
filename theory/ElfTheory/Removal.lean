@@ -46,9 +46,9 @@ def pathless? (src : ByteArray) : Option ByteArray := do
   return src
 
 /-- Named, linked and loader string lookups retain their own bounds and origins. -/
-def pools (g : Roots) (metadata : List Row) : Reading (List ByteArray) := do
-  let va ← single (NeededRead.values metadata 5)
-  let size ← single (NeededRead.values metadata 10)
+def pools (g : Roots) (metadata : List Nat × List Nat) : Reading (List ByteArray) := do
+  let va ← single metadata.1
+  let size ← single metadata.2
   let table ← NeededRead.mapped g.programs va size g.pages
   [g.strings,g.linked,table].mapM fun a => do
     let bs ← fetch a

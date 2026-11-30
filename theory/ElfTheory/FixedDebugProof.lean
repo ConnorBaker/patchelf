@@ -37,8 +37,7 @@ private theorem filter_prepend (f : Format) (mips : Bool) (rows : List Removal.R
 
 theorem key_prepend (f : Format) (mips : Bool) (rows : List Removal.Row) :
     Removal.key (prepend f mips rows) = Removal.key rows := by
-  simp only [Removal.key,← List.filterMap_eq_filter]
-  exact filter_prepend _ _ _ _ rfl (fun _ => rfl)
+  apply Prod.ext <;> simp only [Removal.key,NeededRead.values] <;> exact filter_prepend _ _ _ _ rfl (fun _ => rfl)
 
 theorem values_prepend (f : Format) (mips : Bool) (rows : List Removal.Row) :
     NeededRead.values (prepend f mips rows) 1 = NeededRead.values rows 1 :=

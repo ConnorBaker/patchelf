@@ -265,11 +265,13 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
           obtain ⟨all,z,shape,_,_,_⟩ := scanned o.scan
           have kept := (projections tag old indices p apart).2
           cases which <;> simpa [after,live,old,shape,null,Selection.rows,retag] using kept
+        have retains (k : Nat) (apart : tag ≠ k) (hz : 0 ≠ k) (hr : 15 ≠ k) (hu : 29 ≠ k) :
+            NeededRead.values after k = NeededRead.values o.rows k := by
+          have kept := declared (fun r => r.1 == k) (by simp [apart]) (by simp [hz])
+          rw [values_filter,kept,values_filter]
+          cases which <;> first | rfl | exact congrArg (List.map Prod.snd) (retag_filter _ _ _ _ (by simp [hr,hu]) (by simp [hr,hu]))
         have keys : Removal.key after = Removal.key o.rows :=
-          by
-            have eq := declared (fun r => r.1 == 5 || r.1 == 10) (by intro i; cases which <;> rfl) (by intro i; rfl)
-            cases which <;> try exact eq
-            all_goals exact eq.trans (retag_filter _ _ _ _ (by simp) (by simp))
+          by apply Prod.ext <;> apply retains <;> cases which <;> decide
         have selected : Removal.roleNames tag o.tables after = some (before.map (which.replace (ordered requests))) := by
           have val := (projections tag old indices (fun _ => false) (by simp)).1
           have ix : NeededRead.values after tag = indices := by
@@ -285,12 +287,9 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
             rw [←eq] at selected
             exact selected
           | soname | rpath | runpath =>
-            have kept := declared (fun r => r.1 == 1) (by simp [tag,Selection.tag]) (by simp)
-            have vals : NeededRead.values after 1 = NeededRead.values o.rows 1 := by
-              rw [values_filter,kept,values_filter]
-              first | rfl | exact congrArg (List.map Prod.snd) (retag_filter _ _ _ _ (by simp) (by simp))
             change Removal.roleNames 1 o.tables after = some orig.lines
-            unfold Removal.roleNames; rw [vals,←source.2.2.2.1]
+            have one : NeededRead.values after 1 = NeededRead.values o.rows 1 := by apply retains <;> decide
+            unfold Removal.roleNames; rw [one,←source.2.2.2.1]
             exact o.nameRead
         if frame : which.pathFrame orig o.tables after then
           return ⟨orig,Option.isSome_of_eq_some startup,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2,_,after,encoded,

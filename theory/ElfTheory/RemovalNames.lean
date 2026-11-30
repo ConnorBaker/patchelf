@@ -19,7 +19,7 @@ structure Roots where
   contained : named.file.pos = runtime.file.pos ∧ named.file.len ≤ runtime.file.len
 
 
-def key (rs : List WordRow) := rs.filter fun r => r.1 == 5 || r.1 == 10
+def key (rs : List WordRow) := (NeededRead.values rs 5, NeededRead.values rs 10)
 
 def roleNames (tag : Nat) (tables : List ByteArray) (rs : List WordRow) :=
   tables.mapM fun t => (NeededRead.values rs tag).mapM (Indirect.spelling t)
