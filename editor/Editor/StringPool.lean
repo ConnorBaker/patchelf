@@ -73,13 +73,16 @@ private def atIndex (pool name : ByteArray) (i : Nat) : Option { k // lookup poo
   | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
   | .error _ => none
 
-def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
+private def findStored (pool name : ByteArray) (added : Option Nat)
+    (offer : {i // lookup pool i = .ok name} → Option α) : Option α := Id.run do
   let first := name[0]?.getD 0
   for i in [added.getD 0:pool.size-name.size] do
     if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
         pool.extract i (i+name.size) == name then
-      if let some hit := atIndex pool name i then return some hit
+      if let some hit := (atIndex pool name i).bind offer then return some hit
   return none
+
+def stored (pool name : ByteArray) (added : Option Nat := none) := findStored pool name added some
 
 /-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
 def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) (added : Option Nat := none) : Choice pool name :=
@@ -88,6 +91,23 @@ def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ 
     | none => atIndex pool name index <|> stored pool name) with
   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
+
+/-- The fixed table licenses an index. The other table pays that spelling from its
+    original prefix or from a suffix after the prefix. Both proofs share the index. -/
+def internFor (base fixed name : ByteArray) (clean : 0 ∉ name.data) (prior : Choice base name) :
+    Option {c : Choice base name // lookup fixed c.index = .ok name} := do
+  if h : (lookup fixed prior.index).toOption = some name then
+    return ⟨prior,by cases e : lookup fixed prior.index <;> simp_all [Except.toOption]⟩
+  findStored fixed name none fun ⟨i,hit⟩ =>
+    if h : base.size ≤ i then
+      let pad := ByteArray.mk (Array.replicate (i-base.size) (0 : UInt8))
+      have len : (base ++ pad).size = i := by
+        rw [ByteArray.size_append]; change base.size+(Array.replicate (i-base.size) (0 : UInt8)).size = i
+        rw [Array.size_replicate]; omega
+      some ⟨⟨(base ++ pad) ++ name.push 0,i,⟨_,ByteArray.append_assoc ..⟩,len ▸ allocated _ name clean⟩,hit⟩
+    else if h : (lookup base i).toOption = some name then
+      some ⟨⟨base,i,⟨.empty,ByteArray.append_empty.symm⟩,by cases e : lookup base i <;> simp_all [Except.toOption]⟩,hit⟩
+    else none
 
 theorem internAt_of_read {pool index name} (clean : 0 ∉ name.data) (old : lookup pool index = .ok name) :
     internAt pool index name clean = ⟨pool,index,⟨.empty,ByteArray.append_empty.symm⟩,old⟩ := by

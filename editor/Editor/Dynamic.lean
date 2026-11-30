@@ -631,9 +631,10 @@ private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : Lis
   return ws
 
 /-- Interpret one changed or newly required name at its preferred original index. -/
-private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) : StateT ByteArray E Nat := fun pool =>
+private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) (fixed : Option ByteArray := none) : StateT ByteArray E Nat := fun pool =>
   if clean : 0 ∉ name.data then
     let chosen := StringPool.internAt pool preferred name clean fresh added
+    let chosen := (fixed.bind fun t => (StringPool.internFor pool t name clean chosen).map Subtype.val).getD chosen
     .ok (chosen.index,chosen.bytes)
   else .error "embedded NUL in dynamic name"
 
@@ -1577,7 +1578,8 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
   if names.isEmpty then return src
   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
   let movePool := keep && tag == 1
-  let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name movePool)).run v.pool
+  let fixed := if tag == 1 then none else (v.separateStrings src).toOption.join.map (fun t => t.file.bytes src)
+  let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name movePool (fixed := fixed))).run v.pool
   let more := (v.active.length+1+added.length)*(2*(Header.format src).width)-v.dynamic.file.len
   let staged ← if keep || more != 0 then do
     let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)

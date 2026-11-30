@@ -70,7 +70,7 @@ def held_split_replacement(tool, root, launch, path):
             assert guest.stdout == f"46 7 105\n{answer}\n".encode()
 
 
-def split_first_names(tool, root):
+def split_first_names(tool, root, broader=None):
     _, src = fixtures(root, runpath=None)
     data = bytearray(src.read_bytes())
     _, sections, _, _, labels = directory(data)
@@ -81,6 +81,19 @@ def split_first_names(tool, root):
     needed = (b"qibold.so", b"libold.so", b"libold.so")
     assert readings(src) == needed
     assert all(names_for_tag(src, tag) == ([], [], []) for tag in (14, 15, 29))
+    if broader:
+        for alias in ("red", "ed"):
+            file, client = root / alias, root / "mixed-client"
+            run(broader, "--set-soname", alias, "--output", file, src)
+            run("cc", "-fuse-ld=bfd", "-Wl,--allow-shlib-undefined", "-x", "c", "-", "-x", "none", file,
+                "-o", client, input=b"extern int call(void); int main(void) { return call() != 31; }")
+            assert alias.encode() in tags(client)[0]
+            for following in (False, True):
+                if following:
+                    run(tool, "--set-rpath", "$ORIGIN", file)
+                    assert names_for_tag(file, 29) == ([b"$ORIGIN"],) * 3
+                assert readings(file) == needed and names_for_tag(file, 14) == ([alias.encode()],) * 3
+                subprocess.run([client], env=ENV | {"LD_LIBRARY_PATH": str(root)}, check=True)
     fresh = "absent-independent-name.so"
     assert fresh.encode() + b"\0" not in src.read_bytes()
     suffix = "independent-name.so"
@@ -215,4 +228,4 @@ if __name__ == "__main__":
         with TemporaryDirectory(prefix="first-soname-") as work:
             check(tool, Path(work), retained)
     with TemporaryDirectory(prefix="first-name-split-") as work:
-        split_first_names(tool, Path(work))
+        split_first_names(tool, Path(work), Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None)
