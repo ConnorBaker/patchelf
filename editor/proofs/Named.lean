@@ -55,7 +55,7 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   let ⟨rs,hrows⟩ ← acquire (queryWords fmt (v.read dyn.file.pos dyn.file.stop))
   return ⟨dyn,str,pool,rs,by simp only [pool,v,View.schedule_eq]; rfl, fmt,
     by simp only [fmt,v,View.schedule_eq]; exact format_head _,fun noBits use => by
-    simp only [v,View.schedule_eq] at scopeAt
+    rw [show v = View.source (emit src ws) from View.schedule_eq src ws] at scopeAt
     simp only [pool,fmt,v,View.schedule_eq,View.source] at db sb endByte aligned hrows ⊢
     simp [-ByteArray.size_extract,withNamedInput,withNamedSections,scopeAt,hd,data,ht,Area.bytes,db,sb,aligned,endByte,format_head (emit src ws),hrows,
       require,bind,Except.bind,pure,Except.pure]⟩
