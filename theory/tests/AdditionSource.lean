@@ -3,9 +3,9 @@ import Editor.SearchPath
 
 open ElfTheory Editor.Header
 /-- Build the original-file witness before publishing either table. -/
-def fromFile (src : ByteArray) (requests : List ByteArray) (which := Addition.Selection.needed) (originalNotes := false) : Option (PLift (Addition.Source src requests which)) :=
+def fromFile (src : ByteArray) (requests : List ByteArray) (which := Addition.Selection.needed) (originalNotes := false) (initial : Option Removal.NameFields := none) : Option (PLift (Addition.Source src requests which initial)) :=
   [.inPlace,.relocated,.fitting].findSome? fun how => do
-    let ⟨i,binding⟩ ← (Addition.input? src requests how which).attach
+    let ⟨i,binding⟩ ← (Addition.input? src requests how which initial).attach
     let ws := i.stage ++ [(i.bound.root.named.file.pos,i.raw)]
     let qualification : Option {xs // i.protection? = some xs} := if !originalNotes then i.protection?.attach else do
       if path : which.isPath then
@@ -94,8 +94,8 @@ private def cachedSource (src : ByteArray) (ns : List ByteArray) : Option (Bool 
   let ⟨(e,_),er⟩ ← (CacheEdit.residualFor? o true).attach
   let mid := emit src e
   let f ← Removal.original? mid
-  let cap ← fromFile mid ns
-  let ⟨p,win⟩ ← (Addition.prepare? mid ns).attach
+  let cap ← fromFile mid ns (initial := some o.nameFields)
+  let ⟨p,win⟩ ← (Addition.prepare? mid ns (initial := some o.nameFields)).attach
   let ws := e ++ p.input.writes
   let ⟨areas,sites⟩ ← (Removal.subscribers? src o.root o.rows (Addition.targets ws)).attach
   let ⟨cache,inspected⟩ ← (ResolutionNote.inspect src).toOption.attach

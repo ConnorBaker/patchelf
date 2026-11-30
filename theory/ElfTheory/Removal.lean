@@ -180,35 +180,39 @@ deriving DecidableEq
 
 /-- Interpret a symbol's fixed ordinal and flags in its own dependency directory.
     Reserved entries have no directory or string operand. -/
-private def infoTable (f : Format) (limit : Nat) (table : Area) (row : Nat → Reading (Nat × Reading Nat))
-    (pool : Reading ByteArray) (sectionView := false) : Reading (List Association) := do
+private abbrev NameUse := Option (Nat × ByteArray)
+private def infoTable (see : Association → NameUse → α) (f : Format) (limit : Nat) (table : Area)
+    (row : Nat → Reading (Nat × Reading Nat × Nat)) (pool : Reading ByteArray) (sectionView := false) : Reading (List α) := do
   unless table.len ≥ 4 && table.len ≤ limit && table.len % 4 == 0 && table.stop ≤ f.limit do throw "invalid syminfo extent"
   unless (← field f table.pos 2) == 1 do throw "unsupported syminfo version"
   (List.range (table.len/4-1)).mapM fun j => do
     let atWord := table.pos+4*(j+1)
     let i ← field f atWord 2
     let flags ← field f (atWord+2) 2
-    if i ≥ 0xff00 || (i == 0 && flags == 0) then return ⟨flags,.inl i,none⟩
-    let (tag,operand) ← row i
+    if i ≥ 0xff00 || (i == 0 && flags == 0) then return see ⟨flags,.inl i,none⟩ none
+    let (tag,operand,pos) ← row i
     let index ← operand
     let expected := if flags &&& 2 != 0 then some 0x6000000f else if flags &&& 64 != 0 then some 0x6000000d
       else if flags &&& 25 != 0 then some 1 else none
     unless expected.all (· == tag) && (sectionView || expected.isSome) do throw "unsupported syminfo association"
     let named := [1,14,15,29,0x6ffffefa,0x6ffffefb,0x7ffffffe,0x6ffffefc,0x6000000d,0x6000000f,0x7fffffff,0x7ffffffd]
-    let name ← if named.contains tag then do liftExcept (Editor.StringPool.lookup (← pool) index) else pure .empty
+    let (name,owner) ← if named.contains tag then do
+      let t ← pool
+      pure (← liftExcept (Editor.StringPool.lookup t index),if tag == 1 then some (pos,t) else none)
+      else pure (.empty,none)
     let positional ← if tag == 1 && i > 0 then do
-      let (prior,value) ← row (i-1)
+      let (prior,value,_) ← row (i-1)
       if prior == 0x6ffffdfd then some <$> value else pure none
       else pure none
-    return ⟨flags,.inr (expected.getD 0,name),positional⟩
+    return see ⟨flags,.inr (expected.getD 0,name),positional⟩ owner
 
 /-- The section reader's sh_info selects its own DYNAMIC, and its sh_link selects
     the symbol table whose strings elfdump reads. The runtime table has its own VA. -/
-def associations : DirectoryReading (List (Nat × List Association)) := fun size roots tables rows => do
+private def associationRows (see : Association → NameUse → α) : DirectoryReading (List ((Nat ⊕ Nat) × List α)) := fun size roots tables rows => do
   let f := roots.f
   let sec := fun (i : Nat) => single (roots.sections[i]?).toList
   let stride := fun (s : Entry) => field f (s.base+f.pick 36 56) f.width
-  let stopped := fun (i : Nat) => rows[i]?.map fun (tag,val) => (tag, (pure val : Reading Nat))
+  let stopped := fun (i : Nat) => rows[i]?.map fun (tag,val) => (tag, (pure val : Reading Nat),roots.named.file.pos+(2*i+1)*f.width)
   let nominal ← (roots.sections.toList.filter (·.kind == 0x6ffffffc)).mapM fun s => do
     let syms ← sec s.info
     let strs ← sec syms.info
@@ -221,8 +225,8 @@ def associations : DirectoryReading (List (Nat × List Association)) := fun size
       if d.file.pos == roots.named.file.pos then
         if let some found := stopped i then return found
       let pos := d.file.pos+i*(2*f.width)
-      return (← field f pos f.width,field f (pos+f.width) f.width)
-    return (s.base,← infoTable f size s.file directory (fetch strs.file) true)
+      return (← field f pos f.width,field f (pos+f.width) f.width,pos+f.width)
+    return (.inl s.base,← infoTable see f size s.file directory (fetch strs.file) true)
   let vs := NeededRead.values rows
   if [0x6ffffeff,0x6ffffdfe,0x6ffffdff].all (fun t => (vs t).isEmpty) then return nominal
   let va ← single (vs 0x6ffffeff)
@@ -231,8 +235,32 @@ def associations : DirectoryReading (List (Nat × List Association)) := fun size
   unless ent == 4 do throw "unsupported runtime syminfo entry size"
   let strs := pure (tables.getLastD .empty)
   let indexed := fun (i : Nat) => single (stopped i).toList
-  let run := (infoTable f size ⟨va,sz⟩ indexed strs).run
-  return nominal ++ (← roots.pages.mapM fun q => return (q,← atLoad size roots.programs q run))
+  let run := (infoTable see f size ⟨va,sz⟩ indexed strs).run
+  return nominal ++ (← roots.pages.mapM fun q => return (.inr q,← atLoad size roots.programs q run))
+
+def associations : DirectoryReading (List (Nat × List Association)) := fun size g ts rs =>
+  List.map (fun (key,as) => (key.elim id id,as)) <$> associationRows (fun a _ => a) size g ts rs
+
+/-- Identify an incoming reading by its section or LOAD world and symbol ordinal.
+    Its prospective file supplies the word and pool. Its original supplies the name. -/
+def Original.nameFields (o : Original src m) :=
+  let r := associationRows fun a u => do
+    let (pos,t) ← u
+    let .inr (_,name) := a.target | none
+    return (pos,t,name)
+  (((o.query r o.rows).run.run src).toOption.getD []).flatMap fun (owner,as) =>
+    as.zipIdx.filterMap fun (slot,j) => slot.map ((owner,j),·)
+
+abbrev NameFields := List (((Nat ⊕ Nat) × Nat) × (Nat × ByteArray × ByteArray))
+
+def incoming (original final : NameFields) : Nat → List (ByteArray × ByteArray) :=
+  let key := fun (r : (Nat ⊕ Nat) × Nat) => (r.1.isLeft,r.1.elim id id,r.2)
+  let names := Std.HashMap.ofList (original.map fun (r,_,_,n) => (key r,n))
+  let words := final.foldr (init := ({} : Std.HashMap Nat (List (ByteArray × ByteArray)))) fun (r,pos,t,_) m =>
+    match names[key r]? with
+    | some n => m.alter pos fun ds => some ((t,n) :: ds.getD [])
+    | none => m
+  fun pos => words[pos]?.getD []
 
 /-- Ordered owners and auxiliary requirements. GNU ld.so follows the successor
     links. The bounded domain also requires those links to agree with the counts. -/
@@ -497,16 +525,15 @@ def Original.assemble? (o : Original src true) (rule : Filter) (rs : List Row) (
       else none
     else none
 
-/-- Merge two ordered streams at supplied final dependency ordinals. A modifier,
+/-- Merge two ordered streams, projecting each preferred ordinal into the available gap. A modifier,
     when present, occupies the preceding row; the operand is solved at its final word. -/
 private def fillSites (operand : Nat → Nat → Option Nat) (other : List Row) (next column : Nat) :
     List (Nat × Option Nat) → Option (List Row)
   | [] => some other
   | (pos,flag) :: sites => do
     let modifier := flag.toList.map (0x6ffffdfd,·)
-    guard (next+modifier.length ≤ pos)
-    let gap := pos-next-modifier.length
-    guard (gap ≤ other.length)
+    let gap := min (pos-next-modifier.length) other.length
+    let pos := next+modifier.length+gap
     let i ← operand pos column
     return other.take gap ++ modifier ++ (1,i) :: (← fillSites operand (other.drop gap) (pos+1) (column+1) sites)
 
@@ -522,8 +549,11 @@ def Original.residents (o : Original src true) (rule : Filter) : List (List Row)
     (j,((xs[j-1]?).filter (·.1 == 0x6ffffdfd)).map Prod.snd)
   let other := ((xs.zip o.rows.tail).filter fun (r,s) =>
     r.1 != 1 && !(rule.isPath && [15,29].contains r.1) && !(r.1 == 0x6ffffdfd && s.1 == 1)).map Prod.fst
-  let operand (pos k : Nat) := Addition.resident? src (o.routing ++ owners) o.root.f
-    (o.root.named.file.pos+(2*pos+1)*o.root.f.width) o.tables (fun t => ((goals.lookup t).getD [])[k]?.getD .empty)
+  let fields := o.nameFields
+  let extra := incoming fields fields
+  let operand (pos k : Nat) :=
+    let word := o.root.named.file.pos+(2*pos+1)*o.root.f.width
+    Addition.resident? src (o.routing ++ owners) o.root.f word o.tables (fun t => ((goals.lookup t).getD [])[k]?.getD .empty) (extra word)
   let offers (fixed : Bool) := (List.range (sites.length+1-count)).filterMap fun start => do
     let shift := (sites.take start).foldl (fun n s => n+1+s.2.toList.length) 0
     guard (!fixed || shift != 0)

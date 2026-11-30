@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from named_dependency import directory, dynamic, needed_names, string
+from named_dependency import directory, dynamic, names_for_tag, needed_names, string
 from needed_version import NEW, OLD, VERSIONED_BINDING, provider
 from needed_wire import ENV, run, tags
 
@@ -27,11 +27,11 @@ def answer_ordinal(raw, syms, strs, count):
     return found
 
 
-def fixture(root, bound, runtime, second_flag=None, version="PACKAGE_1", build_id=False):
+def fixture(root, bound, runtime, second_flag=None, version="PACKAGE_1", build_id=False, runpath="$ORIGIN", strip=True):
     provider(root, NEW, 79, "OTHER")
     provider(root, OLD, 31, version)
     src = root / "requester.so"
-    run("cc", "-s", "-nostdlib", "-shared", "-fPIC", "-Wl,--no-as-needed,-rpath,$ORIGIN",
+    run("cc", *(["-s"] if strip else []), "-nostdlib", "-shared", "-fPIC", "-Wl,--no-as-needed,-rpath," + runpath,
         *(["-Wl,--build-id=sha1"] if build_id else []),
         *(["-Wl,--spare-dynamic-tags=8"] if second_flag is not None else []),
         "-x", "c", "-", "-L" + str(root), "-lold", "-lnew", "-o", src, input=b"""
@@ -44,7 +44,7 @@ def fixture(root, bound, runtime, second_flag=None, version="PACKAGE_1", build_i
     marker, = (i for i, s in enumerate(ss) if string(raw, labels + s[0]) == b".binding_info")
     syms, = (i for i, s in enumerate(ss) if s[1] == 11)
     dt, = (i for i, s in enumerate(ss) if s[1] == 6)
-    assert all(s[1] != 2 for s in ss)  # Linker-stripped, with DYNSYM intact.
+    assert all(s[1] != 2 for s in ss) == strip
     symbols, tab, storage = ss[syms], ss[dt], ss[marker]
     table = dynamic(raw, tab[4], tab[5])
     assert [t for t, _ in table[:3]] == [NEEDED, NEEDED, 29]
@@ -91,7 +91,7 @@ def binding(file, runtime):
     else:
         info, = (s for s in ss if s[1] == SHT_SYMINFO)
         tab, sym = ss[info[7]], ss[info[6]]
-        assert tab[1] == 6 and sym[1] == 11 and info[9] == 4 and sym[9] == 24
+        assert tab[1] == 6 and sym[1] in (2, 11) and info[9] == 4 and sym[9] == 24
         rows = dynamic(raw, tab[4], tab[5])
         base, extent, syms, strs = info[4], info[5], sym[4], ss[sym[6]][4]
     i = answer_ordinal(raw, syms, strs, extent // 4)
@@ -104,6 +104,38 @@ def binding(file, runtime):
     tag, index = rows[ordinal]
     assert tag == NEEDED, (ordinal, tag)
     return (string(raw, strs + index), flags, modifier(ordinal)), modifiers
+
+
+def split_symbol_pool(root):
+    src = fixture(root, 2, False, runpath="$ORIGIN:.........", strip=False)
+    raw = bytearray(src.read_bytes())
+    _, sections, sh, stride, _ = directory(raw)
+    si, = (i for i, s in enumerate(sections) if s[1] == SHT_SYMINFO)
+    sym, dt = (sections[i] for i in sections[si][6:8])
+    pool = sections[sym[6]]
+    rows = dynamic(raw, dt[4], dt[5])
+    new, path, old = rows[:3]
+    assert (new[0], path[0], old[0]) == (NEEDED, 29, NEEDED)
+    spare = path[1] + len(b"$ORIGIN")
+    assert string(raw, pool[4] + spare) == b":........."
+    raw[pool[4]+spare:pool[4]+spare+10] = b"\0libold.so"
+    for i, row in enumerate((path, old, new)):
+        struct.pack_into("<QQ", raw, dt[4]+16*i, *row)
+
+    # Both offsets spell libold.so in the ordinary pool. Only the second one gives
+    # the original shadow.so to the symbol that reads the same DYNAMIC operand.
+    private = raw[pool[4]:pool[4]+pool[5]]
+    for pos, name in ((old[1], b"absent.so"), (new[1], b"shadow.so"), (spare+1, b"shadow.so")):
+        private[pos:pos+len(name)] = name
+    (i, target), = ((i, s) for i, s in enumerate(sections) if s[1] == 2)
+    strings = sections[target[6]]
+    assert target[5] >= sym[5] and strings[5] >= len(private)
+    raw[strings[4]:strings[4]+len(private)] = private
+    raw[target[4]:target[4]+sym[5]] = raw[sym[4]:sym[4]+sym[5]]
+    struct.pack_into("<QII", raw, sh+i*stride+32, sym[5], target[6], sym[7])
+    struct.pack_into("<I", raw, sh+si*stride+40, i)
+    src.write_bytes(raw)
+    return src
 
 
 def observable_tail(src):
@@ -147,9 +179,9 @@ def unmarked_add(command, root, source, required, version="PACKAGE_1"):
             run(sys.executable, "-c", GUEST.replace("PACKAGE_1", version), target, str(mode), slot)
 
 
-def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
-    src = fixture(root, bound, runtime, second_flag)
-    if not runtime and second_flag is None:
+def check(command, root, bound, runtime, watch_tail=False, second_flag=None, split=False):
+    src = split_symbol_pool(root) if split else fixture(root, bound, runtime, second_flag)
+    if not split and not runtime and second_flag is None:
         unmarked_add(command, root, src, [OLD, NEW] if bound == NONE else [])
     watch = observable_tail(src) if watch_tail else []
     if watch:
@@ -159,21 +191,27 @@ def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
     expected = (NONE, 0) if bound == NONE else (OLD.encode(), 1, 1 if second_flag is not None else None)
     survivors = [OLD.encode()] * (2 if second_flag is not None else 1)
     before = [NEW.encode(), *survivors]
-    previous = None
-    listed = []
-    for file, operation, needed, path in (
-        (src, [], before, b"$ORIGIN"),
-        (root / "removed", ["--remove-needed", NEW], survivors, b"$ORIGIN"),
-        (root / "pathless", ["--remove-rpath"], survivors, b""),
-    ):
+    if split:
+        expected, before = (b"shadow.so", 1, None), [OLD.encode(), NEW.encode()]
+    removed, added = root / "removed", root / "added"
+    cases = [(None, src, [], before, b"$ORIGIN"),
+             (src, removed, ["--remove-needed", NEW], survivors, b"$ORIGIN"),
+             (removed, root / "pathless", ["--remove-rpath"], survivors, b"")]
+    if split:
+        after = [OLD.encode(), *before]
+        cases += [(src, added, ["--add-needed", OLD], after, b"$ORIGIN"),
+                  (added, root / "added-pathless", ["--remove-rpath"], after, b"")]
+    for previous, file, operation, needed, path in cases:
         if previous:
             edit = run(command, "--print-needed", *operation, "--output", file, previous)
-            assert edit.stdout.splitlines() == listed
+            assert edit.stdout.splitlines() == needed_names(previous)[0]
         if previous and (watch or second_flag is not None):
             quiet = root / "quiet"
             assert not run(command, *operation, "--output", quiet, previous).stdout
             assert quiet.read_bytes() == file.read_bytes()
-        assert tags(file)[0] == needed
+        assert tags(file)[0] == needed and needed_names(file) == (needed,) * 3
+        assert names_for_tag(file, 15) == ([],) * 3
+        assert names_for_tag(file, 29) == (([path] if path else []),) * 3
         actual, modifiers = binding(file, runtime)
         assert actual == expected, (file, actual, expected)
         if second_flag is not None:
@@ -195,7 +233,6 @@ def check(command, root, bound, runtime, watch_tail=False, second_flag=None):
                 original = subprocess.run([sys.executable, "-c", GUEST, src, str(mode), rel, *watch],
                                           env=ENV, capture_output=True)
                 assert original.returncode and b"libnew.so: cannot open" in original.stderr
-        previous, listed = file, needed
 
 
 def cached_add(command, root, path_editors=()):
@@ -328,6 +365,8 @@ def cached_add(command, root, path_editors=()):
 
 
 if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        check(Path(sys.argv[1]).resolve(), Path(tmp), 2, False, split=True)
     with TemporaryDirectory() as tmp:
         cached_add(Path(sys.argv[1]).resolve(), Path(tmp), [Path(p).resolve() for p in sys.argv[2:]])
     for bound, runtime in ((2, False), (NONE, False), (2, True)):

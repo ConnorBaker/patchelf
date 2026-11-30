@@ -139,26 +139,30 @@ abbrev Assignment (ts : List ByteArray) (gs : List Goal) :=
 /-- Each original offset retains its meaning in each table; each literal changes it.
     The chosen representation carries those readings through the entire sequence. -/
 def assign (src : ByteArray) (held : List Area) (f : Format) (word : Nat → Nat) (ts : List ByteArray)
-    (j : Nat) : (gs : List Goal) → Option (Assignment ts gs)
+    (j : Nat) (gs : List Goal) (incoming : Nat → List (ByteArray × ByteArray) := fun _ => []) : Option (Assignment ts gs) :=
+  match gs with
   | [] => some ⟨[], by simp⟩
   | g :: gs => do
-    let ⟨i,hit⟩ ← (resident? src held f (word j) ts (meaning · g)).attach
-    let ⟨is,rest⟩ ← assign src held f word ts (j+1) gs
+    let ⟨i,hit⟩ ← (resident? src held f (word j) ts (meaning · g) (incoming (word j))).attach
+    let ⟨is,rest⟩ ← assign src held f word ts (j+1) gs incoming
     return ⟨i :: is,by
       intro t m; simp [List.mapM_cons,resident_reads hit t m,rest t m]⟩
 
 /-- Source witnesses suffice to obtain indices with their per-table meanings.
     The file entry supplies the row addresses and licenses their joint serialization. -/
-theorem assign_of_resident {word : Nat → Nat} {gs : List Goal} (h : ∀ x ∈ gs.zipIdx j, ∃ i < (ts.headD .empty).size,
-    (∀ t ∈ ts, Indirect.spelling t i = some (meaning t x.1)) ∧ wordFits src held f (word x.2) i) :
-    (assign src held f word ts j gs).isSome := by
+theorem assign_from {word : Nat → Nat} {gs : List Goal}
+    (h : ∀ x ∈ gs.zipIdx j, (resident? src held f (word x.2) ts (meaning · x.1) (incoming (word x.2))).isSome) :
+    (assign src held f word ts j gs incoming).isSome := by
   induction gs generalizing j with
   | nil => rfl
   | cons g gs ih =>
-    obtain ⟨i,hit⟩ := Option.isSome_iff_exists.mp (resident_iff.mpr (h (g,j) (by simp)))
-    have tail := ih (j := j+1) fun x hx => h x (by simp [hx])
-    obtain ⟨as,rest⟩ := Option.isSome_iff_exists.mp tail
+    obtain ⟨i,hit⟩ := Option.isSome_iff_exists.mp (h (g,j) (by simp))
+    obtain ⟨as,rest⟩ := Option.isSome_iff_exists.mp (ih (j := j+1) fun x hx => h x (by simp [hx]))
     simp [assign,hit,rest,Option.attach]
+
+theorem assign_of_resident {word : Nat → Nat} {gs : List Goal} (h : ∀ x ∈ gs.zipIdx j, ∃ i < (ts.headD .empty).size,
+    (∀ t ∈ ts, Indirect.spelling t i = some (meaning t x.1)) ∧ wordFits src held f (word x.2) i) :
+    (assign src held f word ts j gs).isSome := assign_from fun x hx => resident_iff.mpr (h x hx)
 
 private theorem wanted_names (s : Selection) (t : ByteArray) (ns : List ByteArray) (old : List Nat)
     (h : old.mapM (Indirect.spelling t) = some os) :
@@ -200,7 +204,8 @@ structure Input (src : ByteArray) (requests : List ByteArray) (which := Selectio
 inductive Binding where | inPlace | relocated | fitting
   deriving DecidableEq
 
-def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed) :
+def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which := Selection.needed)
+    (initial : Option Removal.NameFields := none) :
     Option (Input src requests which) := do
   let opposite := match which with | .runpath => some 15 | .rpath => some 29 | _ => none
   guard (how != .fitting || opposite.isSome)
@@ -210,12 +215,14 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
   let ns := ordered requests
   let ⟨held,startup⟩ ← (Removal.protected? src orig.root orig.rows orig.rows (!which.isPath)).attach
   let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values (which.rows rows) tag).map Sum.inl)
-  let solve := fun {file : ByteArray} (o : Removal.Original file) =>
-    assign src held orig.root.f (which.word orig) o.tables 0 (goals o.rows)
+  let here := if which == .needed then orig.nameFields else []
+  let fields := initial.getD here
+  let solve := fun {file : ByteArray} (o : Removal.Original file) final =>
+    assign src held o.root.f (which.word o) o.tables 0 (goals o.rows) (Removal.incoming fields final)
   let Grant := ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows))
   let binding : Writes → Option Grant := fun ws => do
     let o ← Removal.original? (emit src ws)
-    return ⟨ws,o,← solve o⟩
+    return ⟨ws,o,← solve o (if fields.isEmpty then [] else o.nameFields)⟩
   let granted : Option Grant := match how with
     | .fitting => do
       let [n] := ns | none
@@ -224,7 +231,7 @@ def input? (src : ByteArray) (requests : List ByteArray) (how : Binding) (which 
     | _ => do
       let oldPath := if which.isPath then match orig.rows.filter (fun r => r.1 == 15 || r.1 == 29) with
         | [r] => some r | _ => none else none
-      let direct := solve orig
+      let direct := solve orig here
       let pair : Option (Grant × List Area) := (direct.map (fun is => (⟨[],orig,is⟩,[]))) <|> do
         let (ws,keep) ← stage? src ns (how == .relocated) oldPath.isSome
         return (← binding ws,keep)
@@ -346,8 +353,8 @@ private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
     return ⟨i,p,input,raw,after,lines,spans,found,frame⟩
   else none
 
-def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
-  [.fitting,.inPlace,.relocated].findSome? fun how => (input? src requests how which).bind qualify?
+def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) (initial : Option Removal.NameFields := none) :=
+  [.fitting,.inPlace,.relocated].findSome? fun how => (input? src requests how which initial).bind qualify?
 
 def answers? (o : Removal.Original src) (p : Plan mid ns) : Bool :=
   o.accepts Removal.associations p.rows && o.accepts Removal.versionRequirements p.rows
@@ -360,8 +367,8 @@ theorem answers_read (o : Removal.Original src) (p : Plan mid ns) (valid : answe
 
 /-- Qualify the same proposed publication against the input to the whole operation. -/
 def checkedPlan? (mid : ByteArray) (ns : List ByteArray) (source : Plan mid ns → Removal.Original src)
-    (skip := false) :=
-  (prepare? mid ns).filter fun p => skip || answers? (source p) p
+    (skip := false) (initial : Option Removal.NameFields := none) :=
+  (prepare? mid ns .needed initial).filter fun p => skip || answers? (source p) p
 
 def add? (src : ByteArray) (requests : List ByteArray) :=
   (checkedPlan? src requests (·.input.original) requests.isEmpty).map (·.rows.output)
@@ -375,12 +382,12 @@ theorem Plan.answers_of_source (p : Plan mid ns) (o : Removal.Original src) (ws 
 
 /-- Original qualifying resources: one table binding and encoded row sequence, old
     subscribers through the complete writes, and a licensed fixed-size row publication. -/
-def Source (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) : Prop :=
-  ∃ (how : Binding) (i : Input src requests which) (spans extra : List Area), input? src requests how which = some i ∧
+def Source (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) (initial : Option Removal.NameFields := none) : Prop :=
+  ∃ (how : Binding) (i : Input src requests which) (spans extra : List Area), input? src requests how which initial = some i ∧
     i.protection? = some spans ∧ ((∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans i.writes) ∧
     i.bound.support? i.after i.raw (!which.isPath) = some extra ∧ Removal.licensed i.bound i.raw extra
 
-theorem feasible (h : Source src requests which) : (prepare? src requests which).isSome := by
+theorem feasible (h : Source src requests which initial) : (prepare? src requests which initial).isSome := by
   obtain ⟨m,i,spans,extra,bound,found,framed,support,room⟩ := h
   apply List.findSome?_isSome_iff.mpr
   exact ⟨m,by cases m <;> simp,by
@@ -617,7 +624,7 @@ def invalidated? (src name : ByteArray) (force : Bool) :=
     fun ws => ⟨ws.val,ws.property.notes⟩) (fun b => (ResolutionNote.prefixErasure (CachedReplacement.storage b) b).toOption)
 
 def dependencySchedule? (o : Removal.Original src) (mid : ByteArray) (ns : List ByteArray) : Option (RetainedSchedule mid) := do
-  let p ← checkedPlan? mid ns (fun _ => o)
+  let p ← checkedPlan? mid ns (fun _ => o) (initial := some o.nameFields)
   let ws := p.input.writes
   CacheEdit.retained? mid ws
 
@@ -797,8 +804,8 @@ theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
     (f : Removal.Original (emit src erase)) (rows : o.rows = f.rows) (tables : o.tables = f.tables)
     (lines : o.lines = f.lines) (named : o.root.named.file = f.root.named.file)
     (runtime : o.root.runtime.va = f.root.runtime.va) (mapping : LoadMapping.agrees o.root.programs f.root.programs)
-    (capacity : Source (emit src erase) ns)
-    (resources : ∀ p : Plan (emit src erase) ns, prepare? (emit src erase) ns = some p →
+    (capacity : Source (emit src erase) ns .needed (some o.nameFields))
+    (resources : ∀ p : Plan (emit src erase) ns, prepare? (emit src erase) ns .needed (some o.nameFields) = some p →
       o.supplies Removal.associations p.rows (erase ++ p.input.writes) ∧
       o.supplies Removal.versionRequirements p.rows (erase ++ p.input.writes) ∧
       ResolutionNote.state (View.schedule (emit src erase) p.input.writes) = ResolutionNote.state (emit src erase) ∧
@@ -815,7 +822,7 @@ theorem add_cached_from (o : Removal.Original src) (active : ns.isEmpty = false)
   have equal : emit src (erase ++ p.input.writes) = p.rows.output := by
     simp only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded]
   have allowed := p.answers_of_source o _ equal indices needs
-  have checked : checkedPlan? (emit src erase) ns (fun _ => o) = some p := Option.filter_eq_some_iff.mpr ⟨hp,allowed⟩
+  have checked : checkedPlan? (emit src erase) ns (fun _ => o) (initial := some o.nameFields) = some p := Option.filter_eq_some_iff.mpr ⟨hp,allowed⟩
   have combined : CacheEdit.invalidateAt? o (dependencySchedule? o · ns) (CacheEdit.residualFor? o true) = some (emit src (erase ++ p.input.writes)) := by
     simp [CacheEdit.invalidateAt?,dependencySchedule?,checked,CacheEdit.retained?,plan,target,f.selected,agree,sites,paid,guard]
     rw [ite_eq_left ⟨⟨⟨⟨⟨rows,tables⟩,lines⟩,named⟩,runtime⟩,mapping⟩,ite_eq_left bound]

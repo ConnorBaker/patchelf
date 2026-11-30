@@ -87,22 +87,32 @@ private theorem matches_iff : hasSpelling t (encoded n) i ↔ Indirect.spelling 
 def wordFits (src : ByteArray) (held : List Area) (f : Format) (pos i : Nat) :=
   i < f.limit && pos+f.width ≤ src.size && preserves src held [f.putWord pos 0 i]
 
-def resident? (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
+def resident? (src : ByteArray) (held : List Area) (f : Format) (pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray)
+    (incoming : List (ByteArray × ByteArray) := []) :=
   let limit := (tables.headD .empty).size
-  let views := tables.map fun t => (t,encoded (want t))
+  let views := (tables.map fun t => (t,encoded (want t))) ++ incoming.map fun (t,name) => (t,encoded name)
   ((f.read src pos f.width).toOption.toList ++ List.range limit).find? fun i =>
     i < limit && views.all (fun (t,wire) => hasSpelling t wire i) && wordFits src held f pos i
 
-theorem resident_iff : (resident? src held f pos tables want).isSome ↔
-    ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held f pos i := by
+theorem resident_resources : (resident? src held f pos tables want extra).isSome ↔
+    ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧
+      (∀ d ∈ extra, Indirect.spelling d.1 i = some d.2) ∧ wordFits src held f pos i := by
   simp only [resident?,List.find?_isSome,List.mem_append,List.mem_range,Bool.and_eq_true,
-    decide_eq_true_eq,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff]
+    decide_eq_true_eq,List.all_append,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff]
   grind
 
-theorem resident_reads (hit : resident? src held f pos ts want = some i) :
-    ∀ t ∈ ts, Indirect.spelling t i = some (want t) := by
+theorem resident_iff : (resident? src held f pos tables want).isSome ↔
+    ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held f pos i := by
+  simpa using (resident_resources (extra := []) (src := src) (held := held) (f := f) (pos := pos) (tables := tables) (want := want))
+
+theorem resident_satisfies (hit : resident? src held f pos ts want extra = some i) :
+    (∀ t ∈ ts, Indirect.spelling t i = some (want t)) ∧
+    (∀ d ∈ extra, Indirect.spelling d.1 i = some d.2) ∧ wordFits src held f pos i := by
   have ok := List.find?_some hit
-  simp only [Bool.and_eq_true,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff] at ok
-  exact ok.1.2
+  simp only [Bool.and_eq_true,List.all_append,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff] at ok
+  exact ⟨ok.1.2.1,ok.1.2.2,ok.2⟩
+
+theorem resident_reads (hit : resident? src held f pos ts want extra = some i) :
+    ∀ t ∈ ts, Indirect.spelling t i = some (want t) := (resident_satisfies hit).1
 
 end ElfTheory.Addition
