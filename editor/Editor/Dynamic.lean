@@ -1,3 +1,4 @@
+import ElfTheory.NeededPool
 import Std.Data.Iterators.Producers.Range
 import Editor.AreaQuery
 import Editor.Header
@@ -682,18 +683,9 @@ def invalidatesNames (src : ByteArray) (request : Request) : E Bool := do
   let v ← image src
   v.anyReading src (← v.references src) (invalidatesName request)
 
-private abbrev NameState := ByteArray × List Area × Writes
-
-/-- A proposed word and its bounded spelling supply equations on the same file.
-    Each later write must agree with all the intervals already interpreted. -/
-private def reserve (ws : Writes) (state : NameState) := ws.foldlM (m := Option)
-  (fun (src,held,chosen) w => do
-    let (pos,raw) := w
-    let a : Area := ⟨pos,raw.size⟩
-    guard (a.stop ≤ src.size)
-    if a.bytes src == raw then return (src,a::held,chosen)
-    guard (Header.preserves src held [w])
-    return (emit src [w],a::held,w::chosen)) state
+/-- Concrete byte equations at each physical coordinate of an offered field. -/
+private def cells (ws : Writes) : ElfTheory.NeededPool.Bytes :=
+  ws.flatMap fun (pos,b) => (b.data.toList.zipIdx pos).map fun (x,i) => (.inl i,x)
 
 private def assignNames (v : Image) (src original : ByteArray) (spans : List Area)
     (refs : List Reference) (request : Request) (keep : Bool) : E (ByteArray × Writes) := do
@@ -718,38 +710,38 @@ private def assignNames (v : Image) (src original : ByteArray) (spans : List Are
     let idx ← (preferred.lookup r.offset).elim (pure r.index) (fun b => f.read b 0 r.width)
     goals := (r,name,idx,extra) :: goals
   let tail : Area := ⟨v.pool.size,pool.size-v.pool.size⟩
-  let indexed (op : Operand) (idx limit : Nat) (n : Option ByteArray) (active : Nat → Bool)
-      (static copy : Bool) (next : NameState → Option Writes) (state : NameState) : Option Writes := Id.run do
-    let offer (use : Bool) (i : Nat) := do
-      guard (i < 256^op.width && active i)
-      let word := (op.offset,f.encode i op.width)
-      guard (!static || Header.preserves src shadowHeld [word])
-      let mut qs := [word]
-      if let some name := n then
-        let a : Area := ⟨i,name.size+1⟩
-        guard (a.stop ≤ st.len && !(0 ∈ name.data))
-        let w := (st.pos+i,name.push 0)
-        let permitted := fun pos => released.any (·.covers ⟨pos-st.pos,1⟩) || (!static && tail.covers ⟨pos-st.pos,1⟩)
-        guard (state.1.extract w.1 (w.1+w.2.size) == w.2 || (use && copy &&
-          (static || (!keep && a.stop ≤ pool.size)) && Header.preserves src shadowHeld [w] &&
-          w.2.size.all fun j hj =>
-            Header.licensedByte state.1.size (fun p => state.1[p]?.getD 0) permitted (w.1+j) w.2[j]))
-        qs := w :: qs
-      next (← reserve qs state)
-    return offer (!static) idx <|> (if static then (List.range limit).findSome? (offer false) else none) <|>
-      (List.range limit).findSome? (offer true)
-  let solve (copy : Bool) (syms : List (Operand × ByteArray)) : Option Writes := do
-    let finish := syms.foldr (init := fun (s : NameState) => some s.2.2.reverse) fun (op,n) next =>
-      let a : Area := ⟨op.index,n.size+1⟩
-      let frozen := (op.index == 0 && n.isEmpty) || (!tail.overlaps a && released.all (!·.overlaps a))
-      indexed op op.index (if frozen then 0 else st.len) (some n) (fun _ => true) true copy next
-    let keepEnds (s : NameState) := finish (s.1,⟨st.pos,1⟩ :: ⟨st.stop-1,1⟩ :: s.2.1,s.2.2)
-    let k := goals.foldl (init := keepEnds) fun next (r,name,idx,extra) =>
-      let fixed := keep || (r.name == name && extra.isNone)
-      indexed r.toOperand idx (if fixed then 0 else pool.size) (extra.map Prod.snd)
-        (fun i => (StringPool.lookup pool i).toOption == some name) false copy next
-    k (← reserve tags (src,spans,[]))
-  if let some ws := solve false [] then return (pool,ws)
+  let solve (copy : Option Bool) (syms : List (Operand × ByteArray)) : Option Writes := do
+    let (fixed,others) := syms.partition fun (op,n) =>
+      let a := Area.mk op.index (n.size+1)
+      (op.index == 0 && n.isEmpty) || (copy != some true && !tail.overlaps a && released.all (!·.overlaps a))
+    let frame := spans ++ (if copy.isSome then [⟨st.pos,1⟩,⟨st.stop-1,1⟩] else []) ++
+      fixed.flatMap (fun (op,n) => [⟨op.offset,op.width⟩,⟨st.pos+op.index,n.size+1⟩])
+    let choices (op : Operand) (idx limit : Nat) (active : Nat → Bool) (named : Option ByteArray) (static : Bool) : ElfTheory.NeededPool.Offers :=
+      let offer (change : Bool) (i : Nat) := do
+        guard (i < 256^op.width && active i)
+        let word := (op.offset,f.encode i op.width)
+        guard (Header.preserves src (if static then frame ++ shadowHeld else frame) [word])
+        let some n := named | return cells [word]
+        let a := Area.mk i (n.size+1)
+        let wire := (st.pos+i,n.push 0)
+        guard (a.stop ≤ st.len && !(0 ∈ n.data) && Header.preserves src frame [wire])
+        let paid := fun pos => released.any (·.covers ⟨pos-st.pos,1⟩) || (!static && tail.covers ⟨pos-st.pos,1⟩)
+        guard (src.extract wire.1 (wire.1+wire.2.size) == wire.2 || (copy.isSome && change && Header.preserves src shadowHeld [wire] &&
+          (copy == some true || ((static || (!keep && a.stop ≤ pool.size)) &&
+            wire.2.size.all fun j hj => Header.licensedByte src.size (fun k => src[k]?.getD 0) paid (wire.1+j) wire.2[j]))))
+        return cells [word,wire]
+      ElfTheory.NeededPool.Offers.preferred limit idx static offer
+    let main := goals.reverse.map fun (r,n,idx,extra) =>
+      choices r.toOperand idx (if keep || (r.name == n && extra.isNone) then 0 else pool.size)
+        (fun i => (StringPool.lookup pool i).toOption == some n) (extra.map Prod.snd) false
+    let priv := others.map fun (op,n) => choices op op.index st.len (fun _ => true) (some n) true
+    guard (Header.preserves src frame tags)
+    let q ← ElfTheory.NeededPool.fromOffers (main ++ priv) (cells tags)
+    return q.val.filterMap fun (p,b) => do
+      let i ← p.getLeft?
+      guard (src[i]? != some b)
+      return (i,⟨#[b]⟩)
+  if let some ws := solve none [] then return (pool,ws)
   let some ws := (do
     let s ← separate
     let idx ← v.ss.findIdx? (fun t => t.base == s.base)
@@ -761,7 +753,7 @@ private def assignNames (v : Image) (src original : ByteArray) (spans : List Are
     let reader := {v with dynamic := {v.dynamic with info := idx}}
     let ops ← ((reader.symbolOperands src f).run.run src).toOption
     let syms ← ops.mapM fun op => return (op,← (StringPool.lookup (st.bytes src) op.index).toOption)
-    solve true syms) | throw "name assignment changes observed storage"
+    solve (some false) syms <|> solve (some true) syms) | throw "name assignment changes observed storage"
   return (pool,ws)
 
 private def objectQuery (ss : Array Entry) (memory : Area)

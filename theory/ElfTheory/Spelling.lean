@@ -1,9 +1,8 @@
-import ElfTheory.Dependent
 import ElfTheory.Indirect
 import ElfTheory.Word
 
 namespace ElfTheory.Spelling
-open Coordinates Dependent
+open Coordinates
 
 /-- A single byte assignment supplies both the index and its bounded string table. -/
 def pool (pos len : Nat) (file : Nat → UInt8) : ByteArray :=
@@ -53,46 +52,49 @@ theorem at_iff (pos len i : Nat) (file : Nat → UInt8) (name : ByteArray) :
       omega
     simp [requirements,fits,short]
 
-def atInverse (pos len i : Nat) : Inverse (atIndex pos len i) where
-  compile name := (requirements pos len i name).toList
-  exact_iff file name := by cases h : requirements pos len i name <;> simp [Models,at_iff,h]
+theorem requirements_bounds (h : requirements pos len j name = some q) :
+    j < len ∧ ∀ i b, (.inl i,b) ∈ q → pos ≤ i ∧ i < pos+len := by
+  unfold requirements at h
+  split at h <;> simp_all only [Option.some.injEq,reduceCtorEq]
+  subst q
+  refine ⟨by omega,?_⟩
+  intro i b hp
+  simp [bytesAndNul,List.mem_map] at hp
+  obtain ⟨_,_,m,rfl,rfl⟩ := hp
+  have low := List.le_snd_of_mem_zipIdx m
+  have bounds := List.snd_lt_add_of_mem_zipIdx m
+  simp at low bounds
+  omega
 
-private def wordInverse (word width : Nat) : Inverse (fun file => some (Word.valueAt file word width)) where
-  compile i := if i < 256^width then [Word.requestAt word i width] else []
-  exact_iff file i := by
-    have lt := Word.valueAt_lt file word width
-    split <;> rename_i h
-    · simp [Models,Word.requestAt_iff _ _ _ _ h]
-    · simp [Models]; omega
+structure Target where
+  pos : Nat
+  len : Nat
+  want : Option ByteArray
 
-/-- Union over candidate offsets of the word and spelling requirements on the same file. -/
-def inverseAt (word width pos len : Nat) : Inverse (readAt word width pos len) :=
-  (wordInverse word width).bind (k := fun i => atIndex pos len i) (atInverse pos len)
-    (List.range len) (by
-      intro file i name _ h
-      obtain ⟨q,hq,_⟩ := (at_iff ..).mp h
-      unfold requirements at hq
-      split at hq <;> simp_all <;> omega)
+def Target.claim (p : Target) (i : Nat) := p.want.bind (Spelling.requirements p.pos p.len i)
 
-/-- Every constrained coordinate belongs to the selector word or its bounded pool. -/
-theorem mem_bounds (hq : q ∈ (inverseAt word width pos len).compile name) (hd : (.inl i,b) ∈ q) :
-    (word ≤ i ∧ i < word+width) ∨ (pos ≤ i ∧ i < pos+len) := by
-  simp only [inverseAt,Inverse.bind,List.mem_flatMap,both,wordInverse,atInverse,List.mem_map,
-    Option.mem_toList] at hq
-  obtain ⟨j,_,x,hx,y,hy,rfl⟩ := hq
-  split at hx <;> simp_all only [List.mem_singleton,List.not_mem_nil]
-  subst x
-  rcases List.mem_append.mp hd with hw | hp
-  · exact .inl (Word.mem_requestAt _ _ _ hw)
-  · unfold requirements at hy
-    split at hy <;> simp_all only [Option.some.injEq,reduceCtorEq]
-    subst y
-    simp [bytesAndNul,List.mem_map] at hp
-    obtain ⟨_,_,m,rfl,rfl⟩ := hp
-    have low := List.le_snd_of_mem_zipIdx m
-    have bounds := List.snd_lt_add_of_mem_zipIdx m
-    simp at low bounds
-    omega
+private def sheets (ts : List Target) (i : Nat) : Option (Request Nat UInt8) :=
+  ts.foldr (fun t tail => (t.claim i).bind fun h => tail.map (h ++ ·)) (some [])
+
+private theorem sheets_iff (terms : List Target) (i : Nat) (P : _ → Prop) :
+    (∃ q, sheets terms i = some q ∧ ∀ b ∈ q, P b) ↔
+      ∀ t ∈ terms, ∃ q, t.claim i = some q ∧ ∀ b ∈ q, P b := by
+  induction terms with
+  | nil => simp [sheets]
+  | cons t ts ih =>
+    rw [List.forall_mem_cons,← ih]
+    simp only [sheets,List.foldr_cons,Option.bind_eq_some_iff,Option.map_eq_some_iff]
+    grind
+def packet (slot : Nat × Nat) (terms : List Target) (i : Nat) :=
+  if i < 256^slot.2 then (sheets terms i).map (Word.requestAt slot.1 i slot.2 ++ ·) else none
+
+theorem packet_iff (s : Nat × Nat) (ts : List Target) (i : Nat) (P : _ → Prop) :
+    (∃ q, packet s ts i = some q ∧ ∀ b ∈ q, P b) ↔
+      i < 256^s.2 ∧ (∀ b ∈ Word.requestAt s.1 i s.2, P b) ∧
+      ∀ t ∈ ts, ∃ q, t.claim i = some q ∧ ∀ b ∈ q, P b := by
+  rw [← sheets_iff]
+  by_cases h : i < 256^s.2 <;> simp [packet,h, Option.map_eq_some_iff]
+  grind
 
 theorem pool_file (src : ByteArray) (pos len : Nat) (fits : pos+len ≤ src.size) :
     pool pos len (fun i => src[i]?.getD 0) = src.extract pos (pos+len) := by

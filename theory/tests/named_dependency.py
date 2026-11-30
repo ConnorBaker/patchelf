@@ -177,6 +177,29 @@ def check(command, root):
             edit(out, again, b"box", b"x", 31)
             assert filename(again, ordinal) == b"red"
 
+    # The named table keeps qibold.so while the loader switches to x, a name also used by an export.
+    data = bytearray(held.read_bytes())
+    _, sections, _, _, labels = directory(data)
+    named, = (s for s in sections if string(data, labels + s[0]) == b".dynstr")
+    data[data.index(b"libold.so\0", named[4], named[4] + named[5])] = ord("q")
+    held.write_bytes(data)
+    (root / "x").write_bytes((root / "box").read_bytes())
+    static = run("nm", "-aj", held).stdout
+    get_x = "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).x())"
+
+    def retained(loader, value):
+        assert observe(command, held) == (b"qibold.so\n", (b"qibold.so", loader, loader),
+                                          f"{value} 46\n".encode())
+        assert tags(held)[0] == [b"qibold.so"] and filename(held, ordinal) == b"red"
+        assert run("nm", "-aj", held).stdout == static
+        assert run(sys.executable, "-c", get_x, held).stdout == b"7\n"
+
+    retained(b"libold.so", 31)
+    run(command, "--replace-needed", "libold.so", "x", held)
+    retained(b"x", 79)
+    run(command, "--replace-needed", "x", "libold.so", held)
+    retained(b"libold.so", 31)
+
 
 def released_name(command, root):
     """Replace the section-selected name while retaining the loader's name and a live export."""

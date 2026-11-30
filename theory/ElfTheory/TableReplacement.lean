@@ -74,7 +74,7 @@ private abbrev Plan.window (p : Plan src) : Area := ⟨(TableExtent.original p.o
 
 /-- Each reader offers compatible scalar and spelling bytes on the projected geometry. -/
 def offers (v : View) (l : NeededRead.Layout) (refs : List Ref) (op : Operation) (w : Area) :=
-  refs.map (Family.optionsBy v.size (viewByte v) (fun r => r.nameView v) l refs (VersionEdit.demand op) w [])
+  Family.optionsBy v.size (viewByte v) (fun r => r.nameView v) l refs (VersionEdit.demand op) w []
 
 def Plan.alternatives (p : Plan src) (op : Operation) := offers p.view p.layoutWithFrame p.layout.refs op p.window
 
@@ -153,7 +153,7 @@ def edit? (src : ByteArray) (sub : ByteArray → ByteArray) :=
 private theorem capacity_iff (p : Plan src) : Capacity p op ↔ (p.solve op).isSome := by
   rw [Plan.solve,Family.realizes_iff]
   have eq (file : ByteArray) (l : NeededRead.Layout) (refs : List Ref) (w : Area) :
-      offers (View.source file) l refs op w = refs.map (Family.options file l refs (VersionEdit.demand op) w []) := by
+      offers (View.source file) l refs op w = Family.options file l refs (VersionEdit.demand op) w [] := by
     simp only [offers,Family.options,funext (viewByte_source file),Ref.nameView_source]
     rfl
   simp only [Capacity,Plan.alternatives,show p.view = View.source _ from p.fields.view_eq ..,eq,Family.Source]
