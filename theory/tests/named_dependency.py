@@ -335,10 +335,42 @@ def versioned_removal(editor, root):
             observe(following, [OLD.encode()], [])
 
 
+def named_extents(command, root):
+    source = linked_package(root, "$ORIGIN", "-Wl,-soname,libreader.so")
+    guest = "import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).call())"
+    marker, client, moved = (root / n for n in ("metadata", "client.so", "relocated"))
+    moved.mkdir()
+    provider, out = moved / "libold.so", moved / "output.so"
+    provider.hardlink_to(root / "libold.so")
+    marker.write_bytes(b"metadata")
+    run("objcopy", "--add-section", f".unread={marker}", source, client)
+    original = client.read_bytes()
+    _, sections, base, stride, labels = directory(original)
+    word, pos = ("<I", 16) if original[4] == 1 else ("<Q", 24)
+    for name in (b".unread", b".dynstr"):
+        row, = (i for i, s in enumerate(sections) if string(original, labels + s[0]) == name)
+        data = bytearray(original)
+        struct.pack_into(word, data, base + row * stride + pos, len(data) + 32)
+        client.write_bytes(data)
+        assert run(sys.executable, "-c", guest, client).stdout == b"31\n"
+        out.write_bytes(b"prior destination")
+        args = [command, "--print-needed", "--print-rpath", "--print-soname", "--output", out, client]
+        result = subprocess.run(args, env=ENV, capture_output=True)
+        if name == b".unread":
+            assert (result.returncode, result.stdout, result.stderr) == (0, b"libreader.so\n$ORIGIN\nlibold.so\n", b""), result
+            assert out.read_bytes() == data and run(sys.executable, "-c", guest, out).stdout == b"31\n"
+            provider.unlink()
+            missing = subprocess.run([sys.executable, "-c", guest, out], env=ENV, capture_output=True)
+            assert missing.returncode and b"libold.so" in missing.stderr, missing
+        else:
+            assert result.returncode == 1 and not result.stdout and out.read_bytes() == b"prior destination", result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--named-extents", dest="test", action="store_const", const=named_extents)
     modes.add_argument("--released-name", dest="test", action="store_const", const=released_name)
     modes.add_argument("--versioned-removal", dest="test", action="store_const", const=versioned_removal)
     parser.set_defaults(test=check)
