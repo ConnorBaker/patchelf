@@ -76,6 +76,18 @@ private abbrev effectiveRead := visibleWith 4
 
 private abbrev backing := Linkage.backing
 
+/-- A physical span can also be supplied by the same effective file bytes in every supported mapping. -/
+private def readOffset (ps : Array Entry) (a : Area) : E Nat := do
+  match mapped ps a with
+  | .ok (_,pos) => return pos
+  | .error why =>
+    let some (_,pos) := Header.filePage? ps 4096 a.pos (a.pos+1) | throw why
+    require (a.len > 0 && effectiveRead ps (sourcePages ps none) pos a.pos a.len) why
+    return pos
+
+private def readSection (ps : Array Entry) (s : Entry) : E Unit := do
+  require ((← readOffset ps ⟨s.va,s.file.len⟩) == s.file.pos) "runtime and section file origins differ"
+
 private def hasProgram (ps : Array Entry) := ps.any (·.kind == 2)
 
 private def programFor (ps : Array Entry) (dyn : Entry) : E (Option Entry) := do
@@ -103,7 +115,7 @@ private def geometryLoad (tables : Section.Table × Section.Table) (header : Are
   let ((pht,ps),(sht,ss)) := tables
   let metadata := [header,pht,sht]
   let load ← backing ps st
-  let _ ← backing ps dyn
+  readSection ps dyn
   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
     ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
       effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
@@ -318,7 +330,7 @@ private def Image.relocationQuery (v : Image) (head : ByteArray) (count : Nat) (
   let stride := f.pick 16 24
   let machine ← field f 18 2
   let origin := fun (va len : Nat) => do
-    let (_,off) ← mapped v.ps ⟨va,len⟩
+    let off ← readOffset v.ps ⟨va,len⟩
     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
     return off
   let alpha := machine == 0x9026
@@ -880,7 +892,7 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
   let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind) && !linkEditorRelocs src ss s)
   for p in ps do
     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
-    let _ ← (backing ps p).toOption
+    let _ ← (readSection ps p).toOption
     let r ← (rows src p.file).toOption
     guard (effectiveRead ps worlds p.file.pos p.va ((r.length+1)*2*f.width))
     relocs := relocs || r.any (fun x => demands x || [4,6,11,0x6ffffef5].contains x.tag)

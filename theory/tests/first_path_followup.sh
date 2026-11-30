@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run with the Lean path editor and the upstream patchelf from this checkout.
+# Run with the selected editor, upstream patchelf and optionally the broader Lean editor.
 set -eu
 editor=${1:?expected path to the Lean editor}
 upstream=${2:?expected path to upstream patchelf}
@@ -28,3 +28,19 @@ for file in "$src" "$work/first"; do
     "$upstream" --replace-needed libc.so.6 libc.so.7 "$work/next"
     expect_line libc.so.7 "$upstream" --print-needed "$work/next"
 done
+
+if [ "$#" -ge 3 ]; then
+    i386="${src%/*}/no-rpath-i386"
+    "$editor" --set-rpath libc.so.6 --output "$work/i386-first" "$i386"
+    expect_line libc.so.6 "$3" --print-rpath --set-rpath /q --output "$work/i386-next" "$work/i386-first"
+    expect_line /q "$upstream" --print-rpath "$work/i386-next"
+    for file in "$work/i386-first" "$work/i386-next"; do
+        expect_line libc.so.6 "$upstream" --print-needed "$file"
+    done
+    if "$i386" > "$work/hello" 2>/dev/null; then
+        for file in "$work/i386-first" "$work/i386-next"; do
+            "$file" > "$work/stdout"
+            cmp "$work/hello" "$work/stdout"
+        done
+    fi
+fi
