@@ -277,21 +277,22 @@ assert bool(ld.dlopen(b"PACKAGE_1", os.RTLD_NOLOAD | os.RTLD_LAZY)) == (sys.argv
             files = [src]
             for j, command in enumerate(commands):
                 out = root / f"removed-{j}"
-                out.write_bytes(b"prior destination")
-                p = subprocess.run([command, "--print-needed", "--remove-needed", NEW, "--output", out, src],
-                                   env=ENV, capture_output=True)
+                p = run(command, "--print-needed", "--remove-needed", NEW, "--output", out, src)
                 assert p.stdout.splitlines() == [OLD.encode(), NEW.encode()]
-                if p.returncode:
-                    assert front and p.returncode > 0 and out.read_bytes() == b"prior destination"
-                else:
-                    files.append(out)
+                files.append(out)
+                if j == 0 and width == len(spellings):
+                    pathless = root / "pathless"
+                    assert run(command, "--print-rpath", "--remove-rpath", "--output", pathless, out).stdout == b"$ORIGIN\n"
+                    assert all(names_for_tag(pathless, tag) == ([],) * 3 for tag in (15, 29))
+                    files.append(pathless)
             for file in files:
                 expected = [OLD.encode(), NEW.encode()] if file == src else [OLD.encode()]
                 assert needed_names(file) == (expected,) * 3
                 slot, = (l.split()[0] for l in run("readelf", "-rW", file).stdout.splitlines()
                          if b"JUMP_SLOT" in l and b"answer@PACKAGE_1" in l)
                 for present in (False, True):
-                    env = ENV | {"LD_LIBRARY_PATH": str(alternate if present else root)}
+                    search = f"{alternate}{os.pathsep}{root}" if present else str(root)
+                    env = ENV | {"LD_LIBRARY_PATH": search}
                     for mode in (os.RTLD_LAZY, os.RTLD_NOW):
                         subprocess.run([sys.executable, "-c", guest, file, str(mode), slot,
                                         "present" if present else "absent"], env=env, check=True)

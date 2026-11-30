@@ -106,13 +106,13 @@ private theorem remove_winner (p : FilterResult src rule) (win : filterPlan? src
   exact ⟨out,by cases rule <;> simp [remove?,Removal.edit?,ResolutionNote.elected_of_inspect free,Except.toOption,hit],done⟩
 
 open Removal in
-theorem remove_from_grant (o : Original src true) (g : Grant o rule rs to ds)
+theorem remove_from_grant (o : Original src true) (g : Grant o rule rs to ds full)
     (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩) :
     ∃ p out, filterPlan? src rule = some p ∧ p.input = o ∧ remove? src rule = some out ∧
-      p.Published out ∧ runtimeVersions? out true = some ds := by
-  obtain ⟨p,win⟩ := g.plan
+      p.Published out ∧ (full = true → p.full = true) ∧ runtimeVersions? out true = some ds := by
+  obtain ⟨p,win,order⟩ := g.plan
   obtain ⟨out,hit,done⟩ := remove_winner p win free
-  exact ⟨p,out,win,Option.some.inj (p.input.selected.symm.trans o.selected),hit,done,
+  exact ⟨p,out,win,Option.some.inj (p.input.selected.symm.trans o.selected),hit,done,order,
     done.versions.trans (by simp [runtimeVersions?,readDirectory?,o.selected,g.prior,Except.toOption])⟩
 
 open Removal in

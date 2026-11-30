@@ -436,8 +436,18 @@ def Original.survivors (o : Original src true) (rule : Filter) :=
 def Original.filterImage (o : Original src true) (rule : Filter) :=
   DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows (o.survivors rule)
 
+def retainedOrder (full paths : Bool) (after before : List Row) : Prop :=
+  let previous := otherRows paths before
+  let next := otherRows false after
+  let split (rs : List (Nat × Nat × Option Nat)) := rs.partition fun r => r.1 == 0x7ffffffd || r.1 == 0x7fffffff
+  if full then next = previous else split next = split previous
+
+instance : Decidable (retainedOrder full paths after before) := by
+  unfold retainedOrder; split <;> infer_instance
+
 structure FilterResult (src : ByteArray) (rule : Filter) extends FilePlan src true true true where
-  retained : otherRows false (input.root.addressed false after) = otherRows rule.isPath (input.root.addressed false input.rows)
+  full : Bool
+  retained : retainedOrder full rule.isPath (input.root.addressed false after) (input.root.addressed false input.rows)
   flags : markedNames input.tables after = rule.originalMarked input.tables input.rows
   wanted : lines = rule.lines input.lines
   versionFit : input.versionsAllow ⟨after,raw⟩
@@ -506,12 +516,12 @@ def Original.place? (o : Original src anyFormat) (after : List Row) (raw : ByteA
   obtain ⟨t,x⟩ := r; simp [redirect]
 
 /-- These are equations on the proposed rows and original string tables, before any file is written. -/
-def Original.rowsOK (o : Original src true) (rule : Filter) (p : DynamicRows.Plan) : Prop :=
+def Original.rowsOK (o : Original src true) (rule : Filter) (p : DynamicRows.Plan) (full := true) : Prop :=
   key p.after = key o.rows ∧ names o.tables p.after = some (rule.lines o.lines) ∧
-    otherRows false (o.root.addressed false p.after) = otherRows rule.isPath (o.root.addressed false o.rows) ∧
+    retainedOrder full rule.isPath (o.root.addressed false p.after) (o.root.addressed false o.rows) ∧
     markedNames o.tables p.after = rule.originalMarked o.tables o.rows
 
-instance (o : Original src true) (rule : Filter) (p : DynamicRows.Plan) : Decidable (o.rowsOK rule p) := by
+instance (o : Original src true) (rule : Filter) (p : DynamicRows.Plan) (full : Bool) : Decidable (o.rowsOK rule p full) := by
   unfold Original.rowsOK; infer_instance
 
 abbrev Original.proposal (o : Original src true) (rs : List Row) (to : Option Nat) :=
@@ -527,7 +537,8 @@ def Original.withWire (o : Original src anyFormat) (live : List Row)
 
 /-- One file constructor for both operands. Original consumers determine the
     resulting names, modifier associations and intact sequence of other occurrences. -/
-def Original.assemble? (o : Original src true) (rule : Filter) (rs : List Row) (to : Option Nat) : Option (FilterResult src rule) := do
+def Original.assemble? (o : Original src true) (rule : Filter) (rs : List Row) (to : Option Nat) (full := true) :
+    Option {r : FilterResult src rule // r.full = full} := do
   let live := rs.map (redirect to)
   let p := DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows live
   if !to.isNone then
@@ -535,31 +546,28 @@ def Original.assemble? (o : Original src true) (rule : Filter) (rs : List Row) (
     guard (((o.requirements p.after).run.run src).toOption == some old)
   o.withWire live fun wire => do
     if check : o.versionsAllow p && o.agrees associations p then
-      if reads : o.rowsOK rule p then
+      if reads : o.rowsOK rule p full then
         have joint : o.versionsAllow p ∧ o.agrees associations p := by simpa only [Bool.and_eq_true] using check
         let ⟨file,input,after,lines,raw⟩ ← o.place? p.after p.bytes wire _ reads.1 reads.2.1 true true
-        return ⟨file,by simpa only [input,after] using reads.2.2.1,
+        return ⟨⟨file,full,by simpa only [input,after] using reads.2.2.1,
           by simpa only [input,after] using reads.2.2.2,by simpa only [input] using lines,
           by simpa only [input,after,raw] using joint.1,
-          by simpa only [input,after,raw] using joint.2⟩
+          by simpa only [input,after,raw] using joint.2⟩,rfl⟩
       else none
     else none
 
-/-- Merge two ordered streams, projecting each preferred ordinal into the available gap. A modifier,
-    when present, occupies the preceding row; the operand is solved at its final word. -/
-private def fillSites (operand : Nat → Nat → Option Nat) (other : List Row) (next column : Nat) :
-    List (Nat × Option Nat) → Option (List Row)
+/-- Insert each original role at its remaining physical slot or metadata rank and solve the spelling at the elected row. -/
+private def fillSites (operand : Nat → Nat → Option Nat) (other : List Row) (next used column : Nat) :
+    List (Nat × Option Nat × Option Row) → Option (List Row)
   | [] => some other
-  | (pos,flag) :: sites => do
-    let modifier := flag.toList.map (0x6ffffdfd,·)
-    let gap := min (pos-next-modifier.length) other.length
-    let pos := next+modifier.length+gap
-    let i ← operand pos column
-    return other.take gap ++ modifier ++ (1,i) :: (← fillSites operand (other.drop gap) (pos+1) (column+1) sites)
+  | (target,flag,role)::rest => do
+    let mods := flag.toList.map (0x6ffffdfd,·)
+    let gap := min (if role.isSome then target-used else target-next-mods.length) other.length
+    let pos := next+mods.length+gap
+    let row ← match role with | some r => some r | none => (operand pos column).map (1,·)
+    return other.take gap ++ mods ++ row :: (← fillSites operand (other.drop gap) (pos+1) (used+gap) (column+role.isNone.toNat) rest)
 
-/-- A consecutive window of original dependencies has a common displacement when
-    its preceding dependencies are erased. Existing ordinal readers can require zero. -/
-def Original.residents (o : Original src true) (rule : Filter) : List (List Row) := Id.run do
+def Original.residents (o : Original src true) (rule : Filter) (full := true) : List (List Row) := Id.run do
   let goals := o.tables.zip (rule.lines o.lines)
   let count := (goals.head?.map (·.2.length)).getD 0
   if count == 0 || !goals.all (fun g => g.2.length == count) then return []
@@ -567,8 +575,12 @@ def Original.residents (o : Original src true) (rule : Filter) : List (List Row)
   let xs := (o.root.addressed false o.rows).dropLast
   let sites := (xs.zipIdx.filter (·.1.1 == 1)).map fun (_,j) =>
     (j,((xs[j-1]?).filter (·.1 == 0x6ffffdfd)).map Prod.snd)
-  let other := ((xs.zip o.rows.tail).filter fun (r,s) =>
-    r.1 != 1 && !(rule.isPath && [15,29].contains r.1) && !(r.1 == 0x6ffffdfd && s.1 == 1)).map Prod.fst
+  let aux (t : Nat) := !full && (t == 0x7ffffffd || t == 0x7fffffff)
+  let base := ((xs.zip o.rows.tail).filter fun (r,s) =>
+    r.1 != 1 && !(rule.isPath && [15,29].contains r.1) && !(r.1 == 0x6ffffdfd && (s.1 == 1 || aux s.1))).map Prod.fst
+  let other := base.filter (fun r => !aux r.1)
+  let auxSites := (base.zipIdx.filter (fun (r,_) => aux r.1)).mapIdx (fun n (r,i) => (i-n,r))
+  let edges := (rule.originalMarked o.tables o.rows).headD []
   let fields := o.nameFields
   let extra := incoming fields fields
   let operand (pos k : Nat) :=
@@ -577,26 +589,36 @@ def Original.residents (o : Original src true) (rule : Filter) : List (List Row)
   let offers (fixed : Bool) := (List.range (sites.length+1-count)).filterMap fun start => do
     let shift := (sites.take start).foldl (fun n s => n+1+s.2.toList.length) 0
     guard (!fixed || shift != 0)
-    let window := (sites.drop start).take count
-    o.root.addressed true <$> fillSites operand other 0 0 (if fixed then window else window.map fun (pos,flag) => (pos-shift,flag))
+    let ws := (sites.drop start).take count
+    let ws := if fixed then ws else ws.map fun (pos,flag) => (pos-shift,flag)
+    let wants := if full then ws.map (fun (pos,flag) => (pos,flag,none)) else
+      edges.mapIdx fun i (tag,flag,_) =>
+        let j := (edges.take i).countP (·.1 == 1)
+        if tag == 1 then ((ws.getD j (0,none)).1,flag,none)
+        else let (rank,r) := auxSites.getD (i-j) (0,(0,0)); (rank,flag,some r)
+    o.root.addressed true <$> fillSites operand other 0 0 0 wants
   return offers false ++ offers true
+
+def Original.candidate? (o : Original src true) (rule : Filter) (full : Bool) :
+    Option {p : FilterResult src rule // p.full = full} := do
+  let choose (rs : List Row) := o.assemble? rule rs none full <|> o.root.sections.toList.findSome? fun s =>
+    if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) full else none
+  choose (o.survivors rule) <|> (o.residents rule full).findSome? choose
 
 def filterPlan? (src : ByteArray) (rule : Filter) : Option (FilterResult src rule) := do
   let o ← original? src true
-  let choose (rs : List Row) := o.assemble? rule rs none <|> o.root.sections.toList.findSome? fun s =>
-    if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) else none
-  choose (o.survivors rule) <|> (o.residents rule).findSome? choose
+  (o.candidate? rule true).map Subtype.val <|> (o.candidate? rule false).map Subtype.val
 
 /-- Original resources for one represented order and optional GNU version root.
     Named rows, modifier associations and version demands use the original pools.
     Neither the dispatcher nor the resulting file is an input. -/
 structure Grant (o : Original src true) (rule : Filter) (rs : List Row) (to : Option Nat)
-    (ds : List (Nat × List VersionDemand)) : Prop where
-  order : rs = o.survivors rule ∨ rs ∈ o.residents rule
+    (ds : List (Nat × List VersionDemand)) (full := true) : Prop where
+  order : rs = o.survivors rule ∨ rs ∈ o.residents rule full
   root : to = none ∨ ∃ s ∈ o.root.sections.toList, s.kind == 0x6ffffffe ∧ to = some s.va
   fits : ∀ r ∈ rs.map (redirect to), DynamicRows.Fits o.root.f r
   room : rs.length ≤ o.rows.dropLast.length
-  rows : o.rowsOK rule (o.proposal rs to)
+  rows : o.rowsOK rule (o.proposal rs to) full
   prior : (o.requirements o.rows).run.run src = .ok ds
   supplied : (o.requirements (o.proposal rs to).after).run.run src = .ok ds
   frame : preserves src ((o.requirements (o.proposal rs to).after).run.spans src) (o.write (o.proposal rs to).bytes)
@@ -608,28 +630,39 @@ structure Grant (o : Original src true) (rule : Filter) (rs : List Row) (to : Op
   permissions : ∃ extra, o.support? (o.proposal rs to).after (o.proposal rs to).bytes true true = some extra ∧
     licensed o (o.proposal rs to).bytes extra
 
-theorem Grant.plan {o : Original src true} (g : Grant o rule rs to ds) : ∃ p, filterPlan? src rule = some p := by
+theorem Grant.candidate {o : Original src true} (g : Grant o rule rs to ds full) :
+    ∃ p, o.candidate? rule full = some p := by
   obtain ⟨extra,support,bytes⟩ := g.permissions
   obtain ⟨_,prior,supply,paid,room⟩ := g.ordinals
   have symbols := o.agrees_of_original associations (o.proposal rs to) prior supply paid room
   have allowed := o.versionsAllow_of_original (o.proposal rs to) g.prior g.supplied g.frame g.bounds
-  have available : (o.assemble? rule rs to).isSome := by
+  have available : (o.assemble? rule rs to full).isSome := by
     obtain ⟨_,_,fit,len,roles,prior,supplied,_⟩ := g
     cases to <;> simp [Original.assemble?,Original.withWire,guard,prior,supplied,Except.toOption,roles,allowed,symbols,Original.place?,support,bytes,Option.attach] <;> simpa using And.intro fit len
-  let sectionAt rs (s : Entry) := if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) else none
-  let choose rs := o.assemble? rule rs none <|> o.root.sections.toList.findSome? (sectionAt rs)
+  let sectionAt rs (s : Entry) := if s.kind == 0x6ffffffe then o.assemble? rule rs (some s.va) full else none
+  let choose rs := o.assemble? rule rs none full <|> o.root.sections.toList.findSome? (sectionAt rs)
   have root : (choose rs).isSome := by
     simp only [choose,Option.orElse_eq_orElse,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true,List.findSome?_isSome_iff]
     rcases g.root with rfl|⟨s,hs,kind,rfl⟩
     · exact Or.inl available
     · exact Or.inr ⟨s,hs,by simpa [sectionAt,beq_iff_eq.mp kind] using available⟩
   apply Option.isSome_iff_exists.mp
-  simp only [filterPlan?,o.selected,Option.bind_eq_bind,Option.bind]
-  change (choose (o.survivors rule) <|> (o.residents rule).findSome? choose).isSome
+  unfold Original.candidate?
+  change (choose (o.survivors rule) <|> (o.residents rule full).findSome? choose).isSome
   simp only [Option.orElse_eq_orElse,Option.orElse_eq_or,Option.isSome_or,Bool.or_eq_true,List.findSome?_isSome_iff]
   rcases g.order with rfl|m
   · exact Or.inl root
   · exact Or.inr ⟨rs,m,root⟩
+
+theorem Grant.plan {o : Original src true} (g : Grant o rule rs to ds full) :
+    ∃ p, filterPlan? src rule = some p ∧ (full = true → p.full = true) := by
+  obtain ⟨p,h⟩ := g.candidate
+  cases full with
+  | true => exact ⟨p.val,by simp [filterPlan?,o.selected,h],fun _ => p.property⟩
+  | false =>
+    cases qualified : o.candidate? rule true with
+    | none => exact ⟨p.val,by simp [filterPlan?,o.selected,h,qualified],by simp⟩
+    | some q => exact ⟨q.val,by simp [filterPlan?,o.selected,qualified],by simp⟩
 
 def FilterSource (src : ByteArray) (rule : Filter) := ∃ o, original? src true = some o ∧
   (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧ (o.survivors rule).length ≤ o.rows.dropLast.length ∧
@@ -643,8 +676,8 @@ theorem FilterSource.plan (h : FilterSource src rule) :
     ∃ p, filterPlan? src rule = some p ∧ p.raw = (p.input.filterImage rule).bytes ∧
       p.after.dropLast = p.input.survivors rule := by
   obtain ⟨o,input,fit,len,reads,versions,symbols,extra,support,bytes⟩ := h
-  have one : ∃ p, o.assemble? rule (o.survivors rule) none = some p ∧ p.raw = (p.input.filterImage rule).bytes ∧
-      p.after.dropLast = p.input.survivors rule := by
+  have one : ∃ p, o.assemble? rule (o.survivors rule) none = some p ∧ p.val.raw = (p.val.input.filterImage rule).bytes ∧
+      p.val.after.dropLast = p.val.input.survivors rule := by
     have ident : redirect none = id := funext unchanged_root
     unfold Original.filterImage at versions symbols support bytes reads
     have valid : (∀ r ∈ o.survivors rule, DynamicRows.Fits o.root.f r) ∧
@@ -654,11 +687,11 @@ theorem FilterSource.plan (h : FilterSource src rule) :
     refine ⟨_,⟨by simpa using valid,rfl⟩,rfl,?_⟩
     simp
   obtain ⟨p,done,raw,after⟩ := one
-  exact ⟨p,by simp [filterPlan?,input,done],raw,after⟩
+  exact ⟨p.val,by simp [filterPlan?,Original.candidate?,input,done],raw,after⟩
 
 def FilterResult.Readings (p : FilterResult src rule) (f : Original out true) : Prop :=
   original? out true = some f ∧ f.root = p.input.root ∧ f.rows = p.after ∧ f.tables = p.input.tables ∧
-    f.lines = rule.lines p.input.lines ∧ otherRows false (p.input.root.addressed false f.rows) = otherRows rule.isPath (p.input.root.addressed false p.input.rows) ∧
+    f.lines = rule.lines p.input.lines ∧ retainedOrder p.full rule.isPath (p.input.root.addressed false f.rows) (p.input.root.addressed false p.input.rows) ∧
     markedNames f.tables f.rows = rule.originalMarked p.input.tables p.input.rows
 
 /-- Observations of the actual winning file, including the identity branch. -/
