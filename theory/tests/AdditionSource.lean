@@ -197,3 +197,9 @@ def main : List String → IO UInt32
       return 0
     return 1
   | _ => return 2
+
+/-- String-pool acquisition observes the address and size independently at any row position. -/
+example (before after : List Removal.Row) (address size : Nat) :
+    Removal.key (before ++ (5,address) :: (10,size) :: after) =
+      Removal.key (before ++ (10,size) :: (5,address) :: after) := by
+  simp [Removal.key, NeededRead.values, List.filterMap_append]
